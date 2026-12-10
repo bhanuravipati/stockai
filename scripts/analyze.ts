@@ -5,7 +5,8 @@ import "dotenv/config"; // must stay first: lib/db reads DATABASE_URL when impor
 import { analyzeStock } from "@/lib/sentiment/analyze";
 import { fetchNumbers } from "@/lib/sentiment/fetch-numbers";
 import { QUESTIONS } from "@/lib/sentiment/questions";
-import type { Answer, Report } from "@/lib/sentiment/types";
+import { runResearch } from "@/lib/sentiment/research";
+import type { Answer, Report, ResearchResult } from "@/lib/sentiment/types";
 import { prisma } from "@/lib/db";
 
 function printReasons(title: string, reasons: Answer[]) {
@@ -31,7 +32,18 @@ async function main() {
   const symbol = args.find((a) => !a.startsWith("--"));
   if (!symbol) throw new Error("Usage: npm run analyze -- <SYMBOL> [--numbers-only]");
 
+  const numbersOnly = args.includes("--numbers-only");
+  let usage: ResearchResult["usage"] | undefined;
+  if (!numbersOnly) console.log("Researching on the web. This takes a few minutes…");
+
   const report = await analyzeStock(symbol, {
+    research: numbersOnly
+      ? undefined
+      : async (input) => {
+          const result = await runResearch(input);
+          usage = result.usage;
+          return result;
+        },
     findCompany: (s) => prisma.company.findUnique({ where: { symbol: s } }),
     fetchNumbers,
     save: async (companyId, r) => {
@@ -48,6 +60,9 @@ async function main() {
     },
   });
   print(report);
+  if (usage) {
+    console.log(`\nUsed ${usage.inputTokens} input tokens, ${usage.outputTokens} output tokens, ${usage.searches} web searches.`);
+  }
 }
 
 main()
