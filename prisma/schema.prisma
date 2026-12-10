@@ -40,6 +40,7 @@ model Company {
   peerOf            PeerRelation[]      @relation("PeerOf")
   newsItems         NewsItem[]
   insights          AIInsight[]
+  sentimentReports  SentimentReport[]
 
   @@index([sector])
   @@index([name])
@@ -321,4 +322,20 @@ model ScreenerMetric {
 
   @@index([marketCap(sort: Desc)])
   @@index([sector, marketCap(sort: Desc)])
+}
+
+// One saved sentiment verdict per analysis run. Kept as history so verdicts
+// can later be compared with what the share price did.
+model SentimentReport {
+  id             String   @id @default(cuid())
+  companyId      String
+  company        Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  verdict        String
+  score          Int?
+  confidence     String
+  priceAtVerdict Float?
+  report         Json
+  createdAt      DateTime @default(now())
+
+  @@index([companyId, createdAt])
 }
