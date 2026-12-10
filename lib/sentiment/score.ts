@@ -1,0 +1,89 @@
+import { PILLARS } from "./questions";
+import type { Answer, Confidence, PillarResult, Question, RedFlag, ScoreResult, Source, Verdict } from "./types";
+
+function verdictFor(score: number): Verdict {
+  if (score >= 50) return "STRONG_BULLISH";
+  if (score >= 15) return "BULLISH";
+  if (score >= -14) return "NEUTRAL";
+  if (score >= -49) return "BEARISH";
+  return "STRONG_BEARISH";
+}
+
+function confidenceFor(coverage: number, pillarScores: number[], questions: Question[]): Confidence {
+  if (questions.every((q) => q.pillar === "reality")) return "LOW";
+  const spread = pillarScores.length ? Math.max(...pillarScores) - Math.min(...pillarScores) : 0;
+  if (coverage >= 0.8 && spread <= 80) return "HIGH";
+  return coverage >= 0.65 ? "MEDIUM" : "LOW";
+}
+
+export function scoreReport(input: {
+  questions: Question[];
+  answers: Answer[];
+  redFlags: RedFlag[];
+  sources: Source[];
+}): ScoreResult {
+  const known = new Set(input.sources.map((s) => s.id));
+  const validIds = (ids: string[]) => ids.filter((id) => known.has(id));
+
+  // One answer per question asked; anything without a real source is unanswered.
+  const answers: Answer[] = input.questions.map((q) => {
+    const given = input.answers.find((a) => a.questionId === q.id);
+    const sourceIds = validIds(given?.sourceIds ?? []);
+    return {
+      questionId: q.id,
+      score: sourceIds.length ? (given?.score ?? null) : null,
+      reason: given?.reason ?? "",
+      sourceIds,
+    };
+  });
+  const redFlags = input.redFlags
+    .map((f) => ({ ...f, sourceIds: validIds(f.sourceIds) }))
+    .filter((f) => f.sourceIds.length > 0);
+
+  const pillarOf = new Map(input.questions.map((q) => [q.id, q.pillar]));
+  const pillars: PillarResult[] = PILLARS.map((p) => {
+    const mine = answers.filter((a) => pillarOf.get(a.questionId) === p.id);
+    const scores = mine.flatMap((a) => (a.score === null ? [] : [a.score as number]));
+    return {
+      id: p.id,
+      score: scores.length ? Math.round((scores.reduce((s, n) => s + n, 0) / scores.length) * 50) : null,
+      answered: scores.length,
+      total: mine.length,
+    };
+  }).filter((p) => p.total > 0);
+
+  const answered = answers.filter((a) => a.score !== null);
+  const coverage = input.questions.length ? answered.length / input.questions.length : 0;
+  const weightOf = (id: string) => PILLARS.find((p) => p.id === id)!.weight;
+
+  const scored = pillars.filter((p) => p.score !== null);
+  const totalWeight = scored.reduce((s, p) => s + weightOf(p.id), 0);
+  const enough = coverage >= 0.5 && totalWeight > 0;
+  const score = enough
+    ? Math.round(scored.reduce((s, p) => s + p.score! * weightOf(p.id), 0) / totalWeight)
+    : null;
+
+  let verdict: Verdict = score === null ? "NOT_ENOUGH_DATA" : verdictFor(score);
+  const cappedByRedFlag = redFlags.length > 0 && (verdict === "BULLISH" || verdict === "STRONG_BULLISH");
+  if (cappedByRedFlag) verdict = "NEUTRAL";
+
+  const impact = (a: Answer) => Math.abs(a.score!) * weightOf(pillarOf.get(a.questionId)!);
+  const top = (sign: 1 | -1) =>
+    answered
+      .filter((a) => Math.sign(a.score!) === sign)
+      .sort((a, b) => impact(b) - impact(a))
+      .slice(0, 3);
+
+  return {
+    verdict,
+    score,
+    confidence: confidenceFor(coverage, scored.map((p) => p.score!), input.questions),
+    coverage,
+    cappedByRedFlag,
+    pillars,
+    topFor: top(1),
+    topAgainst: top(-1),
+    answers,
+    redFlags,
+  };
+}

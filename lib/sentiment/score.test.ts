@@ -1,0 +1,58 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { QUESTIONS, PILLARS } from "./questions";
+import { scoreReport } from "./score";
+import type { Answer, AnswerScore, PillarId } from "./types";
+
+const sources = [{ id: "s1", url: "https://example.com", title: "x" }];
+const answers = (pillar: PillarId, scores: AnswerScore[]): Answer[] =>
+  QUESTIONS.filter((q) => q.pillar === pillar)
+    .slice(0, scores.length)
+    .map((q, i) => ({ questionId: q.id, score: scores[i], reason: q.id, sourceIds: ["s1"] }));
+const worked = [
+  ...answers("macro", [2, 1, 1, 1, 1]),
+  ...answers("edge", [2, 2, 1, 1, 1]),
+  ...answers("execution", [1, 1, 1, 1, 0]),
+  ...answers("reality", [-1, -1, -1, 0, 0]),
+];
+const run = (a: Answer[], redFlags: Parameters<typeof scoreReport>[0]["redFlags"] = []) =>
+  scoreReport({ questions: QUESTIONS, answers: a, redFlags, sources });
+
+test("26 questions, weights total 100", () => {
+  assert.equal(QUESTIONS.length, 26);
+  assert.equal(PILLARS.reduce((s, p) => s + p.weight, 0), 100);
+});
+
+test("worked example is Bullish +39, Medium confidence", () => {
+  const r = run(worked);
+  assert.deepEqual(r.pillars.map((p) => p.score), [60, 70, 40, -30]);
+  assert.equal(r.score, 39);
+  assert.equal(r.verdict, "BULLISH");
+  assert.equal(r.confidence, "MEDIUM");
+  assert.equal(r.topFor.length, 3);
+  assert.equal(r.topAgainst.length, 3);
+});
+
+test("answers citing unknown sources are dropped", () => {
+  const r = run(worked.map((a) => ({ ...a, sourceIds: ["made-up"] })));
+  assert.equal(r.coverage, 0);
+  assert.equal(r.verdict, "NOT_ENOUGH_DATA");
+  assert.equal(r.score, null);
+  assert.deepEqual(r.topFor, []);
+});
+
+test("sourced red flag caps at Neutral; unsourced one is ignored", () => {
+  const flag = { type: "auditor" as const, detail: "resigned", sourceIds: ["s1"] };
+  const capped = run(worked, [flag]);
+  assert.equal(capped.verdict, "NEUTRAL");
+  assert.equal(capped.cappedByRedFlag, true);
+  assert.equal(capped.score, 39);
+  assert.equal(run(worked, [{ ...flag, sourceIds: ["nope"] }]).verdict, "BULLISH");
+});
+
+test("numbers-only is Low confidence", () => {
+  const questions = QUESTIONS.filter((q) => q.pillar === "reality");
+  const r = scoreReport({ questions, answers: answers("reality", [2, 2, 2, 2, 2, 2, 2]), redFlags: [], sources });
+  assert.equal(r.verdict, "STRONG_BULLISH");
+  assert.equal(r.confidence, "LOW");
+});
