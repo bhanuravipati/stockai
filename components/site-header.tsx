@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronDownIcon, GitCompareArrows, GraduationCap, LayoutGrid, LineChart, ScanSearch, type LucideIcon } from "lucide-react";
+import { ChevronDownIcon, Gauge, GitCompareArrows, GraduationCap, LayoutGrid, LineChart, ScanSearch, type LucideIcon } from "lucide-react";
 import { HeaderSearch } from "@/components/search/header-search";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -44,6 +44,14 @@ const TOOLS: ToolEntry[] = [
     title: "Screens",
     description: "Filter the market by your own conditions",
     accent: "bg-chart-2/10 text-chart-2",
+    badge: "New",
+  },
+  {
+    href: "/sentiment",
+    icon: Gauge,
+    title: "Sentiment",
+    description: "See why a stock looks strong or weak",
+    accent: "bg-chart-4/10 text-chart-4",
     badge: "New",
   },
   {
