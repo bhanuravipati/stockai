@@ -20,11 +20,17 @@ LEAD_MODEL_CALLS = 10
 RECURSION_LIMIT = 120
 
 
+class CheckedFlag(RedFlag):
+    """A red-flag check. Models tend to report clean checks too, so they must say which it is."""
+
+    problem_exists: bool
+
+
 class PillarFindings(Wire):
     """One specialist's report."""
 
     answers: list[Answer]
-    red_flags: list[RedFlag]
+    red_flags: list[CheckedFlag]
     change_triggers: list[str]
 
     @field_validator("answers", "red_flags", "change_triggers", mode="before")
@@ -163,7 +169,11 @@ def run_research(input: ResearchInput, model, backend: SearchBackend, limits: Li
             continue  # it never searched, so nothing it says is evidence
         allowed = {q["id"] for q in questions if q["pillar"] == pillar}
         answers.update({a.question_id: a for a in reports[pillar].answers if a.question_id in allowed})
-        red_flags.extend(reports[pillar].red_flags)
+        red_flags.extend(
+            RedFlag(type=f.type, detail=f.detail, source_ids=f.source_ids)
+            for f in reports[pillar].red_flags
+            if f.problem_exists
+        )
         triggers.extend(reports[pillar].change_triggers)
 
     result = validate_result(

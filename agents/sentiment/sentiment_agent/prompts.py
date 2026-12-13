@@ -27,5 +27,7 @@ Do not write files or a to-do list; report straight away once you have looked. K
 Also report any of these serious problems, with the page: auditor resignation or qualified accounts (auditor),
 regulatory action for fraud or manipulation (fraud_action), loan default or sharp rating downgrade
 (default_or_downgrade), high and rising promoter share pledge (promoter_pledge).
+redFlags lists only problems a page shows are real and current: set problemExists true for those.
+If you checked and found nothing, leave redFlags empty.
 Name the events that would most change this picture in changeTriggers.
 {numbers}"""

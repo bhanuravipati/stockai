@@ -198,3 +198,26 @@ def test_list_written_as_text_is_accepted():
         {"answers": "[]", "redFlags": "[]", "changeTriggers": '["a", "b"]'}
     )
     assert findings.change_triggers == ["a", "b"]
+
+
+def test_a_check_that_found_no_problem_is_not_a_red_flag():
+    class Thorough(ScriptedModel):
+        """Reports every check it made, including the ones that came up clean."""
+
+        def _reply(self, messages):
+            reply = super()._reply(messages)
+            if reply.tool_calls and reply.tool_calls[0]["name"] == "PillarFindings":
+                reply.tool_calls[0]["args"]["redFlags"] = [
+                    {"type": "auditor", "detail": "No resignation found.", "sourceIds": ["s1"], "problemExists": False},
+                    {"type": "fraud_action", "detail": "Regulator action.", "sourceIds": ["s1"], "problemExists": True},
+                ]
+            return reply
+
+    out = research(Thorough())
+    assert {f.detail for f in out.red_flags} == {"Regulator action."}
+
+
+def test_a_red_flag_must_say_whether_the_problem_exists():
+    flag = {"type": "auditor", "detail": "d", "sourceIds": ["s1"]}
+    with pytest.raises(ValueError):
+        PillarFindings.model_validate({"answers": [], "redFlags": [flag], "changeTriggers": []})
