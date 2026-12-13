@@ -29,7 +29,7 @@ from .contract import (
 from .identity import build_profile, select_packs
 from .prompts import FOCUS, LEAD, PROPOSE, SPECIALIST
 from .questions import gate, researched, resolve
-from .review import review
+from .review import review_with_trims
 from .search_backends import SearchBackend
 from .sources import SourceRegistry
 from .tools import Limits, make_tools
@@ -233,7 +233,7 @@ def run_research(
         registry,
     )
     progress("verdict", "working")
-    checked, flags, removed = review(cited.answers, cited.red_flags, registry, model, [usage], backend)
+    checked, flags, removed, trimmed = review_with_trims(cited.answers, cited.red_flags, registry, model, [usage], backend)
 
     every_log = [identity_log, *logs.values()]
     return cited.model_copy(
@@ -255,6 +255,7 @@ def run_research(
                 "toolCalls": logs,
                 "identityCalls": identity_log,
                 "removedClaims": removed,
+                "trimmedClaims": trimmed,
                 "sourcesByQuestion": {a.question_id: a.source_ids for a in checked},
             },
         }

@@ -21,6 +21,7 @@ PAGE_BUDGET = 60_000
 class ReviewItem(Wire):
     id: str
     supported: bool
+    supported_part: str = ""
     why: str = ""
 
 
@@ -88,19 +89,19 @@ def _verdicts(claims: list[tuple[str, str, list[str]]], registry, model, callbac
     return found
 
 
-def review(
+def review_with_trims(
     answers: list[Answer],
     red_flags: list[RedFlag],
     registry: SourceRegistry,
     model,
     callbacks: list | None = None,
     backend: SearchBackend | None = None,
-) -> tuple[list[Answer], list[RedFlag], list[dict]]:
-    """Returns the answers, the red flags and the claims that were removed, with why."""
+) -> tuple[list[Answer], list[RedFlag], list[dict], list[dict]]:
+    """The answers and red flags as checked, the claims removed and the claims cut down to what the pages say."""
     claims = [(f"a:{a.question_id}", a.reason, a.source_ids) for a in answers if a.score is not None]
     claims += [(f"f:{n}", f.detail, f.source_ids) for n, f in enumerate(red_flags)]
     if not claims:
-        return answers, red_flags, []
+        return answers, red_flags, [], []
     if backend:
         _read_pages(dict.fromkeys(i for _, _, ids in claims for i in ids), registry, backend)
     found = _verdicts(claims, registry, model, callbacks or [])
@@ -108,22 +109,36 @@ def review(
     if skipped:  # asked once more; a claim still unjudged is removed
         found.update(_verdicts(skipped, registry, model, callbacks or []))
 
-    ok = {cid for cid, _, _ in claims if _key(cid) in found and found[_key(cid)].supported}
-    checked = [
-        a
-        if a.score is None or f"a:{a.question_id}" in ok
-        else a.model_copy(update={"score": None, "reason": "", "source_ids": []})
-        for a in answers
+    # What each claim becomes: itself, the part the pages support, or None when it goes.
+    kept: dict[str, str | None] = {}
+    for cid, text, _ in claims:
+        item = found.get(_key(cid))
+        kept[cid] = None if item is None else text if item.supported else (item.supported_part.strip() or None)
+
+    checked = []
+    for a in answers:
+        cid = f"a:{a.question_id}"
+        if a.score is None or cid not in kept:
+            checked.append(a)
+        elif kept[cid] is None:
+            checked.append(a.model_copy(update={"score": None, "reason": "", "source_ids": []}))
+        else:
+            checked.append(a.model_copy(update={"reason": kept[cid]}))
+    flags = [f.model_copy(update={"detail": kept[f"f:{n}"]}) for n, f in enumerate(red_flags) if kept[f"f:{n}"]]
+
+    def why(cid):
+        return found[_key(cid)].why if _key(cid) in found else "The reviewer gave no verdict."
+
+    removed = [{"id": c, "claim": t, "sourceIds": ids, "why": why(c)} for c, t, ids in claims if kept[c] is None]
+    trimmed = [
+        {"id": c, "claim": t, "keptAs": kept[c], "why": why(c)}
+        for c, t, _ in claims
+        if kept[c] is not None and kept[c] != t
     ]
-    flags = [f for n, f in enumerate(red_flags) if f"f:{n}" in ok]
-    removed = [
-        {
-            "id": cid,
-            "claim": text,
-            "sourceIds": ids,
-            "why": found[_key(cid)].why if _key(cid) in found else "The reviewer gave no verdict.",
-        }
-        for cid, text, ids in claims
-        if cid not in ok
-    ]
+    return checked, flags, removed, trimmed
+
+
+def review(answers, red_flags, registry, model, callbacks=None, backend=None):
+    """The answers, the red flags and the claims that were removed, with why."""
+    checked, flags, removed, _ = review_with_trims(answers, red_flags, registry, model, callbacks, backend)
     return checked, flags, removed

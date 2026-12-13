@@ -350,3 +350,8 @@ def test_a_saved_profile_does_not_skip_the_price_check():
         research(model, input=no_price)
     assert model.seen == []
 
+
+
+def test_trimmed_claims_are_kept_in_the_trace():
+    out = research(ScriptedModel())
+    assert out.trace["trimmedClaims"] == []

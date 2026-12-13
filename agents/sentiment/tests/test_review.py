@@ -157,3 +157,41 @@ def test_one_review_call_never_carries_more_than_the_page_budget():
     assert removed == [] and all(a.score == 1 for a in answers)
     assert all(len(turn[-1].text) <= review_module.PAGE_BUDGET + 4000 for turn in model.seen)
 
+
+
+class Trims(Reviewer):
+    """Says each claim is only partly supported and gives the part that is."""
+
+    def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+        self.seen.append(messages)
+        items = [
+            {"id": i, "supported": False, "supportedPart": part, "why": "one detail is not on the page"}
+            for i, part in self.verdicts.items()
+        ]
+        reply = AIMessage(content="", tool_calls=[{"name": "ReviewVerdicts", "args": {"items": items}, "id": "v"}])
+        return ChatResult(generations=[ChatGeneration(message=reply)])
+
+
+def test_a_partly_supported_reason_keeps_its_score_with_the_supported_part():
+    answers, _, removed = review([answer("a")], [], registry(), Trims(verdicts={"a:a": "revenue rose"}, seen=[]))
+    assert (answers[0].score, answers[0].reason, answers[0].source_ids) == (1, "revenue rose", ["s1"])
+    assert removed == []
+
+
+def test_a_partly_supported_red_flag_is_kept_with_the_supported_part():
+    _, flags, removed = review([], [FLAG], registry(), Trims(verdicts={"f:0": "sources disagree on the auditor"}, seen=[]))
+    assert [f.detail for f in flags] == ["sources disagree on the auditor"] and removed == []
+
+
+def test_what_was_trimmed_is_reported():
+    from sentiment_agent.review import review_with_trims
+
+    _, _, removed, trimmed = review_with_trims([answer("a")], [], registry(), Trims(verdicts={"a:a": "revenue rose"}, seen=[]))
+    assert removed == []
+    assert trimmed == [{"id": "a:a", "claim": "reason a", "keptAs": "revenue rose", "why": "one detail is not on the page"}]
+
+
+def test_the_reviewer_is_told_to_judge_the_main_point():
+    from sentiment_agent.prompts import REVIEWER
+
+    assert "main point" in REVIEWER and "supportedPart" in REVIEWER and "disagree" in REVIEWER
