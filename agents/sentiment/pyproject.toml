@@ -8,6 +8,7 @@ dependencies = [
   "python-dotenv>=1",
   "deepagents>=0.7,<0.8",
   "langchain>=1.6,<2",
+  "langchain-anthropic>=1.9,<2",
   "ddgs>=9,<10",
   "httpx>=0.29",
 ]

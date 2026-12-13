@@ -7,6 +7,7 @@ from urllib.parse import urljoin, urlsplit
 
 import httpx
 from ddgs import DDGS
+from ddgs.exceptions import DDGSException
 
 MAX_REDIRECTS = 5
 MAX_PAGE_BYTES = 2_000_000
@@ -63,7 +64,12 @@ class DuckDuckGoBackend:
     """Needs no key. Fine for local use; replace before going live."""
 
     def search(self, query: str) -> list[dict[str, str]]:
-        rows = DDGS().text(query, region="in-en", max_results=8)
+        try:
+            rows = DDGS().text(query, region="in-en", max_results=8)
+        except DDGSException as error:
+            if str(error) == "No results found.":
+                return []  # the agent can try other words
+            raise
         return [{"title": r.get("title", ""), "url": r.get("href", ""), "snippet": r.get("body", "")} for r in rows]
 
     def fetch(self, url: str) -> str:

@@ -1,5 +1,7 @@
 import pytest
 
+from sentiment_agent import search_backends
+
 from sentiment_agent.search_backends import html_to_text, is_public_url
 from sentiment_agent.sources import SourceRegistry
 from sentiment_agent.tools import Limits, make_tools
@@ -104,3 +106,22 @@ def test_html_to_text_drops_scripts_and_styles():
 @pytest.mark.parametrize("url", ["http://127.0.0.1/", "http://localhost:5433/", "http://10.0.0.5/x", "http://169.254.169.254/"])
 def test_private_addresses_are_not_public(url):
     assert not is_public_url(url)
+
+
+def test_a_query_with_no_hits_is_empty_not_an_error(monkeypatch):
+    class NoHits:
+        def text(self, *args, **kwargs):
+            raise search_backends.DDGSException("No results found.")
+
+    monkeypatch.setattr(search_backends, "DDGS", NoHits)
+    assert search_backends.DuckDuckGoBackend().search("nothing") == []
+
+
+def test_other_search_failures_still_raise(monkeypatch):
+    class Down:
+        def text(self, *args, **kwargs):
+            raise search_backends.DDGSException("connection refused")
+
+    monkeypatch.setattr(search_backends, "DDGS", Down)
+    with pytest.raises(search_backends.DDGSException):
+        search_backends.DuckDuckGoBackend().search("x")
