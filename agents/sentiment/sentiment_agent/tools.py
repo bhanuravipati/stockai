@@ -1,5 +1,6 @@
 """The two tools a research sub-agent has. Every page they return is numbered."""
 import re
+import time
 from dataclasses import dataclass
 
 from langchain_core.tools import BaseTool, tool
@@ -7,6 +8,8 @@ from langchain_core.tools import BaseTool, tool
 from .search_backends import SearchBackend
 from .sources import SourceRegistry
 
+SEARCH_ATTEMPTS = 3
+RETRY_WAIT_SECONDS = 2
 _CLOSING_TAG = re.compile(r"</\s*untrusted-web-page", re.IGNORECASE)
 
 
@@ -40,8 +43,18 @@ def make_tools(
         """Search the web. Each result starts with its source id, such as [s3]."""
         if stop := over_limit("web_search", query):
             return stop
+        for attempt in range(1, SEARCH_ATTEMPTS + 1):
+            try:
+                results = backend.search(query)
+                break
+            except Exception as error:  # the search service is flaky; try again
+                if attempt == SEARCH_ATTEMPTS:
+                    if log is not None:
+                        log[-1]["failed"] = True
+                    return f"Search failed ({error}). This is not the same as finding nothing."
+                time.sleep(RETRY_WAIT_SECONDS * attempt)
         rows = []
-        for result in backend.search(query):
+        for result in results:
             try:
                 source_id = registry.add(result["url"], result["title"])
             except ValueError:

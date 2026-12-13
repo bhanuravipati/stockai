@@ -1,6 +1,7 @@
 import pytest
 
 from sentiment_agent import search_backends
+from sentiment_agent import tools as tools_module
 
 from sentiment_agent.search_backends import html_to_text, is_public_url
 from sentiment_agent.sources import SourceRegistry
@@ -69,10 +70,32 @@ def test_tool_call_limit_returns_stop_message():
     assert "limit" in tools["web_search"].invoke({"query": "3"}).lower()
 
 
-def test_backend_error_raises_not_empty():
-    tools, _ = tools_for(FakeBackend(search_error=RuntimeError("search is down")))
-    with pytest.raises(RuntimeError, match="search is down"):
-        tools["web_search"].invoke({"query": "q"})
+def test_a_search_is_retried_before_giving_up(monkeypatch):
+    monkeypatch.setattr(tools_module, "RETRY_WAIT_SECONDS", 0)
+
+    class Flaky(FakeBackend):
+        attempts = 0
+
+        def search(self, query):
+            self.attempts += 1
+            if self.attempts < 3:
+                raise RuntimeError("timed out")
+            return super().search(query)
+
+    log = []
+    tools, registry = tools_for(Flaky(), log=log)
+    assert "[s1]" in tools["web_search"].invoke({"query": "q"})
+    assert "failed" not in log[0]
+
+
+def test_a_search_that_keeps_failing_is_reported_as_failed_not_empty(monkeypatch):
+    monkeypatch.setattr(tools_module, "RETRY_WAIT_SECONDS", 0)
+    log = []
+    tools, registry = tools_for(FakeBackend(search_error=RuntimeError("search is down")), log=log)
+    out = tools["web_search"].invoke({"query": "q"})
+    assert "Search failed" in out and "No results" not in out
+    assert log == [{"tool": "web_search", "input": "q", "failed": True}]
+    assert registry.all() == []
 
 
 def test_unreadable_page_is_reported_to_the_agent():

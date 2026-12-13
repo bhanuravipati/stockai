@@ -5,6 +5,7 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
+from sentiment_agent import tools as tools_module
 from sentiment_agent.__main__ import main
 from sentiment_agent.agent import PILLARS, load_questions, run_research
 from sentiment_agent.contract import ResearchInput
@@ -141,3 +142,16 @@ def test_missing_sentiment_model_refuses_to_start(monkeypatch, capsys):
     assert main(stdin=json.dumps(INPUT.model_dump(by_alias=True))) != 0
     captured = capsys.readouterr()
     assert captured.out == "" and "SENTIMENT_MODEL" in captured.err
+
+
+def test_specialist_whose_searches_all_fail_fails_the_run(monkeypatch):
+    monkeypatch.setattr(tools_module, "RETRY_WAIT_SECONDS", 0)
+
+    class DownForEdge(FakeBackend):
+        def search(self, query):
+            if query == "edge":
+                raise RuntimeError("timed out")
+            return super().search(query)
+
+    with pytest.raises(RuntimeError, match="could not search"):
+        research(ScriptedModel(), DownForEdge())

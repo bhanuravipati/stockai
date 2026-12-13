@@ -104,6 +104,10 @@ def run_research(input: ResearchInput, model, backend: SearchBackend, limits: Li
     missing = [p for p in PILLARS if p not in reports]
     if missing:
         raise RuntimeError(f"These specialists never reported: {', '.join(missing)}.")
+    for pillar in PILLARS:
+        searches = [c for c in logs[pillar] if c["tool"] == "web_search"]
+        if searches and all(c.get("failed") for c in searches):
+            raise RuntimeError(f"The {pillar} specialist could not search the web, so nothing was saved.")
     if not registry.all():
         raise RuntimeError("The web search returned no search results, so nothing can be verified.")
 
