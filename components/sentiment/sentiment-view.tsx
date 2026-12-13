@@ -35,7 +35,6 @@ export function SentimentView() {
       </header>
       <CompanyPicker onPick={pick} />
       {symbol ? <Analysis key={symbol} symbol={symbol} /> : <Recent />}
-      <p className="text-xs text-muted-foreground">{DISCLAIMER}</p>
     </div>
   );
 }
@@ -66,6 +65,7 @@ function Recent() {
           </li>
         ))}
       </ul>
+      <p className="mt-3 text-xs text-muted-foreground">{DISCLAIMER}</p>
     </section>
   );
 }

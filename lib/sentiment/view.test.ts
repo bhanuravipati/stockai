@@ -1,0 +1,57 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { QUESTIONS } from "./questions";
+import type { Answer, PillarResult, Report } from "./types";
+import { contributions, figureRows, questionsFor, questionsWithoutFigures, scalePosition } from "./view";
+
+const pillar = (id: PillarResult["id"], score: number | null): PillarResult => ({ id, score, answered: score === null ? 0 : 1, total: 1 });
+const answer = (questionId: string, score: Answer["score"]): Answer => ({ questionId, score, reason: "r", sourceIds: ["yahoo"] });
+
+test("a report with no questions falls back to the core list", () => {
+  assert.deepEqual(questionsFor({} as Report), QUESTIONS);
+});
+
+test("a pack question keeps its own text", () => {
+  const questions = [{ id: "bad_loans", pillar: "reality" as const, text: "Are bad loans low and falling?" }];
+  assert.deepEqual(questionsFor({ questions } as Report), questions);
+});
+
+test("contributions add up to the score within 1", () => {
+  const parts = contributions([pillar("macro", 20), pillar("edge", 70), pillar("execution", -10), pillar("reality", 33)]);
+  const score = Math.round((20 * 20 + 70 * 30 - 10 * 30 + 33 * 20) / 100);
+  assert.ok(Math.abs(parts.reduce((s, p) => s + p.points, 0) - score) <= 1);
+});
+
+test("an unscored pillar contributes nothing and leaves the others the whole weight", () => {
+  const parts = contributions([pillar("macro", null), pillar("edge", 40)]);
+  assert.deepEqual(parts, [{ id: "edge", points: 40 }]);
+});
+
+test("scale position is 0, 50, 100 at -100, 0, +100", () => {
+  assert.deepEqual([-100, 0, 100].map(scalePosition), [0, 50, 100]);
+});
+
+test("figures show their comparison and score", () => {
+  const rows = figureRows(
+    { price: 110, twoHundredDayAverage: 100, peRatio: 20, peerPeRatios: [10, 30], debtToEquity: 45 },
+    [answer("valuation", 1), answer("price_trend", 1), answer("debt_level", 1)]
+  );
+  assert.deepEqual(rows.map((r) => r.id), ["valuation", "debt_level", "price_trend"]);
+  assert.equal(rows[0].value, "20.0");
+  assert.equal(rows[0].against, "similar companies 20.0");
+  assert.equal(rows[1].value, "0.45×");
+  assert.match(rows[2].against!, /200-day average ₹100/);
+});
+
+test("a figure with no data is kept with a null score", () => {
+  const [row] = figureRows({ peerPeRatios: [] }, [answer("revenue_growth", null)]);
+  assert.deepEqual([row.id, row.value, row.score], ["revenue_growth", "—", null]);
+});
+
+test("questions without a figure row are listed, so an old report keeps its reasons", () => {
+  const old = { answers: [answer("valuation", 1), answer("debt_level", 0)] } as Report;
+  assert.equal(questionsWithoutFigures(old).some((q) => q.id === "valuation"), true);
+  const current = { ...old, numbers: { peerPeRatios: [] } } as Report;
+  const ids = questionsWithoutFigures(current).map((q) => q.id);
+  assert.equal(ids.includes("valuation") || ids.includes("debt_level"), false);
+});

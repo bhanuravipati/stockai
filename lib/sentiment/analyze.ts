@@ -40,6 +40,8 @@ export async function analyzeStock(
   const now = new Date();
   const saved = deps.research ? await deps.loadProfile(company.id) : null;
   const reused = saved && reusable(saved, numbers, now, refresh) ? saved : null;
+  // The agent takes a few seconds to start; show that the next step has begun.
+  if (deps.research) onProgress?.("company", "working");
   const research = await deps.research?.(
     {
       companyName: company.name,

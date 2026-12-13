@@ -1,5 +1,8 @@
 /** What the sentiment screens draw. No React here, so it can be tested. */
-import type { Verdict } from "./types";
+import { formatINR } from "@/lib/format";
+import { median, type NumbersInput } from "./numbers";
+import { PILLARS, QUESTIONS } from "./questions";
+import type { Answer, AnswerScore, PillarId, PillarResult, Question, Report, Verdict } from "./types";
 
 export const VERDICT_LABEL: Record<Verdict, string> = {
   STRONG_BULLISH: "Strong bullish",
@@ -22,3 +25,86 @@ export const VERDICT_SIGN: Record<Verdict, number> = {
 export const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
 export const DISCLAIMER = "Research information, not investment advice. The accuracy of these verdicts has not been proven.";
+
+/** The questions this report asked; reports saved before company packs used the core list. */
+export const questionsFor = (report: Report): Question[] => report.questions ?? QUESTIONS;
+
+/** How many points of the total score each scored area added or took away. */
+export function contributions(pillars: PillarResult[]): { id: PillarId; points: number }[] {
+  const scored = pillars.filter((p) => p.score !== null);
+  const weight = (id: PillarId) => PILLARS.find((p) => p.id === id)!.weight;
+  const total = scored.reduce((sum, p) => sum + weight(p.id), 0);
+  return scored.map((p) => ({ id: p.id, points: Math.round((p.score! * weight(p.id)) / total) }));
+}
+
+/** Where a score from -100 to +100 falls along the bar, in percent. */
+export const scalePosition = (score: number) => (Math.min(100, Math.max(-100, score)) + 100) / 2;
+
+export interface FigureRow {
+  id: string;
+  label: string;
+  value: string;
+  against: string | null;
+  score: AnswerScore | null;
+}
+
+const percent = (n: number | undefined) => (n == null ? "—" : `${(n * 100).toFixed(1)}%`);
+
+const FIGURES: [string, string, (n: NumbersInput) => [string, string | null]][] = [
+  [
+    "valuation",
+    "Price to earnings",
+    (n) => {
+      const peers = n.peerPeRatios.filter((p) => p > 0);
+      return [
+        n.peRatio && n.peRatio > 0 ? n.peRatio.toFixed(1) : "—",
+        peers.length >= 2 ? `similar companies ${median(peers).toFixed(1)}` : null,
+      ];
+    },
+  ],
+  ["revenue_growth", "Revenue growth, year on year", (n) => [percent(n.revenueGrowth), null]],
+  ["profit_growth", "Profit growth, year on year", (n) => [percent(n.earningsGrowth), null]],
+  [
+    "cash_conversion",
+    "Cash left after investment",
+    (n) => [
+      n.freeCashflow != null && n.operatingCashflow != null && n.operatingCashflow > 0
+        ? percent(n.freeCashflow / n.operatingCashflow)
+        : "—",
+      null,
+    ],
+  ],
+  ["debt_level", "Debt to equity", (n) => [n.debtToEquity == null ? "—" : `${(n.debtToEquity / 100).toFixed(2)}×`, null]],
+  [
+    "price_trend",
+    "Share price",
+    (n) => [
+      n.price ? formatINR(n.price) : "—",
+      n.twoHundredDayAverage ? `200-day average ${formatINR(n.twoHundredDayAverage)}` : null,
+    ],
+  ],
+  [
+    "analyst_view",
+    "Analyst rating (1 buy, 5 sell)",
+    (n) => [
+      n.recommendationMean == null ? "—" : n.recommendationMean.toFixed(1),
+      n.analystCount ? `${n.analystCount} analysts` : null,
+    ],
+  ],
+];
+
+/** The Yahoo figures behind the code-scored questions this report asked. */
+export function figureRows(numbers: NumbersInput, answers: Answer[]): FigureRow[] {
+  return FIGURES.flatMap(([id, label, read]) => {
+    const answer = answers.find((a) => a.questionId === id);
+    if (!answer) return [];
+    const [value, against] = read(numbers);
+    return [{ id, label, value, against, score: answer.score }];
+  });
+}
+
+/** The numbers-area questions that have no figure to show: lender ones, or all of them on an old report. */
+export function questionsWithoutFigures(report: Report): Question[] {
+  const shown = new Set(report.numbers ? figureRows(report.numbers, report.answers).map((r) => r.id) : []);
+  return questionsFor(report).filter((q) => q.pillar === "reality" && !shown.has(q.id) && report.answers.some((a) => a.questionId === q.id));
+}

@@ -154,13 +154,13 @@ test("refresh rebuilds the profile as the next version", async () => {
 test("progress runs from numbers to verdict", async () => {
   const { deps } = fakeDeps({
     research: async (_input, onProgress) => {
-      onProgress?.("company", "working");
+      onProgress?.("company", "done");
       return researchResult();
     },
   });
   const seen: string[] = [];
   await analyzeStock("TCS", deps, { onProgress: (step, state) => seen.push(`${step}:${state}`) });
-  assert.deepEqual(seen, ["numbers:working", "numbers:done", "company:working", "verdict:done"]);
+  assert.deepEqual(seen, ["numbers:working", "numbers:done", "company:working", "company:done", "verdict:done"]);
 });
 
 test("unknown symbol fails and saves nothing", async () => {
