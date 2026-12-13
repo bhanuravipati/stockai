@@ -18,7 +18,7 @@ def main(stdin: str | None = None) -> int:
         from .search_backends import DuckDuckGoBackend
 
         raw = stdin if stdin is not None else sys.stdin.buffer.read().decode("utf-8")
-        result = run_research(ResearchInput.model_validate_json(raw), init_chat_model(model_name), DuckDuckGoBackend())
+        result = run_research(ResearchInput.model_validate_json(raw), init_chat_model(model_name, max_retries=8), DuckDuckGoBackend())
         sys.stdout.buffer.write(result.model_dump_json(by_alias=True).encode("utf-8"))
         return 0
     except Exception as error:
