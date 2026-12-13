@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseProgress } from "./progress";
+import { parseProgress, stepState, type StepId, type StepState } from "./progress";
 import { QUESTIONS } from "./questions";
 import type { Answer, PillarResult, Report } from "./types";
 import { areaLabel, contributions, LENS_NAME, lensWord, numbersFigureRows, valuationRows, DIAL_BANDS, weightOf, toneChip, toneText, dialAngle, figureRows, scoreBreakdown, summaryLine, leftOut, questionsFor, questionsWithoutFigures, scalePosition } from "./view";
@@ -186,4 +186,9 @@ test("Buffett quality speaks of the business, not the price; unanswered is not '
   assert.deepEqual([2, 0, -1].map((n) => lensWord(n as Answer["score"], "buffett_quality")), ["Strong", "Average", "Weak"]);
   assert.equal(lensWord(null, "premium_justified"), "Not answered");
   assert.equal(lensWord(null, "graham_value", true), "Doesn't apply");
+});
+
+test("a job started before a step existed shows that step as waiting", () => {
+  assert.equal(stepState({ company: "done" } as Partial<Record<StepId, StepState>>, "valuation"), "waiting");
+  assert.equal(stepState({ company: "done" }, "company"), "done");
 });

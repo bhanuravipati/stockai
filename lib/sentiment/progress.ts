@@ -18,3 +18,8 @@ export function parseProgress(line: string): { step: StepId; state: StepState } 
     return null;
   }
 }
+
+/** A step's state; a job started before the step existed has no entry for it, so it reads as waiting. */
+export function stepState(steps: Partial<Record<StepId, StepState>>, id: StepId): StepState {
+  return steps[id] ?? "waiting";
+}

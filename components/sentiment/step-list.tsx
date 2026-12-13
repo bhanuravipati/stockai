@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CheckIcon, CircleIcon, Loader2Icon, XIcon } from "lucide-react";
-import { STEP_IDS, type StepId, type StepState } from "@/lib/sentiment/progress";
+import { STEP_IDS, stepState, type StepId, type StepState } from "@/lib/sentiment/progress";
 import { cn } from "@/lib/utils";
 
 export const STEP_LABEL: Record<StepId, string> = {
@@ -49,11 +49,11 @@ export function StepList({ steps, linked }: { steps: Record<StepId, StepState>; 
   return (
     <ol className="flex flex-wrap gap-x-4 gap-y-1 rounded-2xl border bg-card p-3 text-sm lg:flex-col">
       {STEP_IDS.map((id) => {
-        const { icon: Icon, className, label } = STATE[steps[id]];
+        const { icon: Icon, className, label } = STATE[stepState(steps, id)];
         const body = (
           <>
             <Icon className={cn("size-4 shrink-0", className)} aria-hidden />
-            <span className={steps[id] === "waiting" ? "text-muted-foreground" : "font-medium"}>{STEP_LABEL[id]}</span>
+            <span className={stepState(steps, id) === "waiting" ? "text-muted-foreground" : "font-medium"}>{STEP_LABEL[id]}</span>
             {!linked && <span className="text-xs text-muted-foreground">{label}</span>}
           </>
         );
