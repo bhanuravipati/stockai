@@ -241,6 +241,7 @@ def run_research(
             "answers": checked,
             "red_flags": flags,
             "removed_by_review": len(removed),
+            "trimmed_by_review": [t["id"].removeprefix("a:") for t in trimmed if t["id"].startswith("a:")],
             "profile": profile,
             "question_plan": plan,
             "questions": questions,

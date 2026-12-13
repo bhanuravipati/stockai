@@ -68,6 +68,7 @@ const Output = z.object({
   questionPlan: Plan,
   questions: z.array(question),
   removedByReview: z.number(),
+  trimmedByReview: z.array(z.string()).default([]),
   model: z.string(),
   usage: z.object({ inputTokens: z.number(), outputTokens: z.number(), searches: z.number() }),
   trace: z.record(z.string(), z.unknown()).optional(),

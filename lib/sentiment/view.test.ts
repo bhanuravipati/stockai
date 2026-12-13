@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { QUESTIONS } from "./questions";
 import type { Answer, PillarResult, Report } from "./types";
-import { contributions, figureRows, leftOut, questionsFor, questionsWithoutFigures, scalePosition } from "./view";
+import { contributions, figureRows, scoreBreakdown, leftOut, questionsFor, questionsWithoutFigures, scalePosition } from "./view";
 
 const pillar = (id: PillarResult["id"], score: number | null): PillarResult => ({ id, score, answered: score === null ? 0 : 1, total: 1 });
 const answer = (questionId: string, score: Answer["score"]): Answer => ({ questionId, score, reason: "r", sourceIds: ["yahoo"] });
@@ -67,3 +67,17 @@ test("left-out questions show their own text and why, including a pack's switch-
   assert.deepEqual(leftOut({} as Report), []);
 });
 
+test("the score breakdown shows each area's score, weight and points, adding up to the score", () => {
+  const rows = scoreBreakdown([pillar("macro", 50), pillar("edge", 14), pillar("execution", 29), pillar("reality", 30)]);
+  assert.deepEqual(
+    rows.map((r) => [r.id, r.score, r.weight, r.points]),
+    [["macro", 50, 20, 10], ["edge", 14, 30, 4], ["execution", 29, 30, 9], ["reality", 30, 20, 6]]
+  );
+  assert.equal(rows.reduce((s, r) => s + r.points, 0), 29);
+  assert.equal(rows[0].label, "Macro and policy");
+});
+
+test("an area with no score shares out its weight to the others", () => {
+  const rows = scoreBreakdown([pillar("macro", null), pillar("edge", 40), pillar("execution", 40), pillar("reality", 40)]);
+  assert.deepEqual(rows.map((r) => [r.id, r.weight]), [["edge", 37.5], ["execution", 37.5], ["reality", 25]]);
+});

@@ -9,11 +9,14 @@ function verdictFor(score: number): Verdict {
   return "STRONG_BEARISH";
 }
 
-function confidenceFor(coverage: number, pillarScores: number[], questions: Question[]): Confidence {
+const LEVELS: Confidence[] = ["LOW", "MEDIUM", "HIGH"];
+
+function confidenceFor(coverage: number, pillarScores: number[], questions: Question[], mostlyTrimmed: boolean): Confidence {
   if (questions.every((q) => q.pillar === "reality")) return "LOW";
   const spread = pillarScores.length ? Math.max(...pillarScores) - Math.min(...pillarScores) : 0;
-  if (coverage >= 0.8 && spread <= 80) return "HIGH";
-  return coverage >= 0.65 ? "MEDIUM" : "LOW";
+  const level = coverage >= 0.8 && spread <= 80 ? 2 : coverage >= 0.65 ? 1 : 0;
+  // Reasons the checker had to cut down are thinner evidence, so many of them lower the confidence a step.
+  return LEVELS[Math.max(0, level - (mostlyTrimmed ? 1 : 0))];
 }
 
 export function scoreReport(input: {
@@ -21,6 +24,8 @@ export function scoreReport(input: {
   answers: Answer[];
   redFlags: RedFlag[];
   sources: Source[];
+  /** Questions whose reason the checker cut down to what the cited pages support. */
+  trimmed?: string[];
 }): ScoreResult {
   const known = new Set(input.sources.map((s) => s.id));
   const validIds = (ids: string[]) => ids.filter((id) => known.has(id));
@@ -67,6 +72,10 @@ export function scoreReport(input: {
   const cappedByRedFlag = redFlags.length > 0 && (verdict === "BULLISH" || verdict === "STRONG_BULLISH");
   if (cappedByRedFlag) verdict = "NEUTRAL";
 
+  const researched = answered.filter((a) => pillarOf.get(a.questionId) !== "reality");
+  const trimmed = new Set(input.trimmed ?? []);
+  const mostlyTrimmed = researched.filter((a) => trimmed.has(a.questionId)).length * 3 > researched.length;
+
   const impact = (a: Answer) => Math.abs(a.score!) * weightOf(pillarOf.get(a.questionId)!);
   const top = (sign: 1 | -1) =>
     answered
@@ -77,7 +86,7 @@ export function scoreReport(input: {
   return {
     verdict,
     score,
-    confidence: confidenceFor(coverage, scored.map((p) => p.score!), input.questions),
+    confidence: confidenceFor(coverage, scored.map((p) => p.score!), input.questions, mostlyTrimmed),
     coverage,
     cappedByRedFlag,
     pillars,

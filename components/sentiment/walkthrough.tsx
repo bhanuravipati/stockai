@@ -27,7 +27,7 @@ export function Walkthrough({ report, history }: { report: Report; history: Hist
         <span className={`rounded-md px-3 py-1 text-lg font-bold ${gainLossBg(VERDICT_SIGN[report.verdict])}`}>
           {VERDICT_LABEL[report.verdict]}
         </span>
-        {report.score !== null && <span className="font-semibold">Score {signed(report.score)} of 100</span>}
+        {report.score !== null && <span className="font-semibold">Score {signed(report.score)} (−100 to +100)</span>}
         <span className="text-sm text-muted-foreground">Confidence: {report.confidence.toLowerCase()}</span>
         <a href="#step-verdict" className="ml-auto text-sm text-primary hover:underline">
           See why

@@ -1,4 +1,5 @@
 """Every reason and red flag is read against the pages it cites. Unsupported ones go."""
+import re
 from concurrent.futures import ThreadPoolExecutor
 
 from langchain.agents import create_agent
@@ -16,6 +17,8 @@ BATCH = 8
 PAGE_CHARS = 7000
 # Page text per reviewer call, so a run citing many pages stays inside the model's context.
 PAGE_BUDGET = 60_000
+# A shortened reason must read as a fact about the company, not as notes on the checking.
+CHECKING_TALK = re.compile(r"passages?|not supported|unsupported|unverified|\bthe claim\b|cited (?:page|source)", re.I)
 
 
 class ReviewItem(Wire):
@@ -113,7 +116,8 @@ def review_with_trims(
     kept: dict[str, str | None] = {}
     for cid, text, _ in claims:
         item = found.get(_key(cid))
-        kept[cid] = None if item is None else text if item.supported else (item.supported_part.strip() or None)
+        part = "" if item is None or CHECKING_TALK.search(item.supported_part) else item.supported_part.strip()
+        kept[cid] = None if item is None else text if item.supported else (part or None)
 
     checked = []
     for a in answers:

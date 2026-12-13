@@ -56,3 +56,14 @@ test("numbers-only is Low confidence", () => {
   assert.equal(r.verdict, "STRONG_BULLISH");
   assert.equal(r.confidence, "LOW");
 });
+
+test("confidence drops one level when more than a third of researched reasons were trimmed", () => {
+  const researched = worked.filter((a) => QUESTIONS.find((q) => q.id === a.questionId)!.pillar !== "reality");
+  const ids = researched.map((a) => a.questionId);
+  const withTrims = (n: number) =>
+    scoreReport({ questions: QUESTIONS, answers: worked, redFlags: [], sources, trimmed: ids.slice(0, n) });
+  assert.equal(run(worked).confidence, "MEDIUM");
+  assert.equal(withTrims(5).confidence, "MEDIUM");
+  assert.equal(withTrims(6).confidence, "LOW");
+  assert.equal(withTrims(6).score, run(worked).score);
+});

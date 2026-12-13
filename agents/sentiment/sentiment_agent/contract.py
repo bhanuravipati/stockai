@@ -160,6 +160,8 @@ class ResearchResult(Wire):
     question_plan: QuestionPlan = Field(default_factory=QuestionPlan)
     questions: list[Question] = Field(default_factory=list)
     removed_by_review: int = 0
+    # Questions whose reason was cut down to the part the pages support.
+    trimmed_by_review: list[str] = Field(default_factory=list)
 
 
 def validate_result(result: ResearchResult, registry: "SourceRegistry") -> ResearchResult:

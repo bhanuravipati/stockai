@@ -109,6 +109,7 @@ export interface Report extends ScoreResult {
   listVersion?: number;
   numbers?: NumbersInput;
   removedByReview?: number;
+  trimmedByReview?: string[];
   /** How the agent got there: plan, tool calls, sources per question. */
   trace?: Record<string, unknown>;
 }
@@ -136,5 +137,7 @@ export interface ResearchResult {
   questionPlan: QuestionPlan;
   questions: Question[];
   removedByReview: number;
+  /** Questions whose reason was cut down to the part the cited pages support. */
+  trimmedByReview: string[];
   trace?: Record<string, unknown>;
 }

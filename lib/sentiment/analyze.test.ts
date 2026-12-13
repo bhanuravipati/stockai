@@ -38,6 +38,7 @@ const researchResult = (over: Partial<ResearchResult> = {}): ResearchResult => (
   questionPlan: { packs: [], added: [], notApplicable: [], rejected: [] },
   questions: QUESTIONS,
   removedByReview: 0,
+  trimmedByReview: [],
   ...over,
 });
 
@@ -183,4 +184,17 @@ test("research failure saves neither report nor profile", async () => {
   });
   await assert.rejects(analyzeStock("TCS", deps), /search failed/);
   assert.equal(saved.length + profiles.length, 0);
+});
+
+test("trimmed reasons are kept on the report and lower the confidence", async () => {
+  const many = QUESTIONS.filter((q) => q.pillar !== "reality").map((q) => ({
+    questionId: q.id, score: 1 as const, reason: "r", sourceIds: ["s1"],
+  }));
+  const all = many.map((a) => a.questionId);
+  const run = (trimmedByReview: string[]) =>
+    analyzeStock("TCS", fakeDeps({ research: async () => researchResult({ answers: many, trimmedByReview }) }).deps);
+  const plain = await run([]);
+  const trimmed = await run(all);
+  assert.deepEqual(trimmed.trimmedByReview, all);
+  assert.notEqual(plain.confidence, trimmed.confidence);
 });

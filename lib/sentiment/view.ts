@@ -127,3 +127,16 @@ export function leftOut(report: Report): { id: string; text: string; reason: str
   ];
 }
 
+/** How the score is worked out: each scored area's score, its share of the weight, and the points it adds. */
+export function scoreBreakdown(
+  pillars: PillarResult[]
+): { id: PillarId; label: string; score: number; weight: number; points: number }[] {
+  const points = new Map(contributions(pillars).map((c) => [c.id, c.points]));
+  const scored = pillars.filter((p) => p.score !== null);
+  const total = scored.reduce((sum, p) => sum + PILLARS.find((x) => x.id === p.id)!.weight, 0);
+  return scored.map((p) => {
+    const area = PILLARS.find((x) => x.id === p.id)!;
+    return { id: p.id, label: area.label, score: p.score!, weight: (area.weight * 100) / total, points: points.get(p.id)! };
+  });
+}
+

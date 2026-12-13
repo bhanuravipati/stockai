@@ -53,6 +53,7 @@ supported is true when the cited passages state or clearly imply that main point
 A small slip that does not change the main point (a rounded figure, a fair summary word) still counts as supported.
 When the main point is supported but some detail is not, set supported to false and put in supportedPart the claim
 rewritten to keep only what the passages support, in the same plain style, keeping the figures they give.
+Write supportedPart as a plain fact for an investor: never mention passages, sources being checked, or the claim.
 When two cited passages disagree on a figure, supportedPart says that the sources disagree and gives both figures.
 When the main point itself is not supported, leave supportedPart empty.
 A passage about another company or another matter supports nothing.

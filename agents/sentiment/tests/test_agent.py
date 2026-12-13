@@ -54,6 +54,7 @@ class ScriptedModel(BaseChatModel):
     cite: list = ["s1"]
     proposal: dict = {}
     reject: list = []
+    trim: dict = {}
     seen: list = []
 
     @property
@@ -78,7 +79,10 @@ class ScriptedModel(BaseChatModel):
             return call("Proposal", self.proposal, "proposal")
         if system.startswith("You check research claims"):
             claims = re.findall(r"- id (\S+) \(cites", messages[-1].text)
-            items = [{"id": c, "supported": c not in self.reject} for c in claims]
+            items = [
+                {"id": c, "supported": c not in self.reject and c not in self.trim, "supportedPart": self.trim.get(c, "")}
+                for c in claims
+            ]
             return call("ReviewVerdicts", {"items": items}, "review")
         pillar = next((p for p in (*PILLARS, "financials") if f"You are the {p} specialist" in system), None)
         if pillar is None:
@@ -355,3 +359,9 @@ def test_a_saved_profile_does_not_skip_the_price_check():
 def test_trimmed_claims_are_kept_in_the_trace():
     out = research(ScriptedModel())
     assert out.trace["trimmedClaims"] == []
+
+
+def test_the_questions_whose_reasons_were_trimmed_are_reported():
+    out = research(ScriptedModel(trim={"a:policy_support": "Only this part is on the page."}))
+    assert out.trimmed_by_review == ["policy_support"]
+

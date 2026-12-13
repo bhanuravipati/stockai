@@ -3,9 +3,8 @@ import { PolarBar, SourceLinks, Step } from "@/components/sentiment/parts";
 import type { HistoryRow } from "@/components/sentiment/walkthrough";
 import { gainLossBg, gainLossText } from "@/lib/colors";
 import { formatINR } from "@/lib/format";
-import { PILLARS } from "@/lib/sentiment/questions";
 import type { Answer, Report, Source } from "@/lib/sentiment/types";
-import { contributions, scalePosition, signed, VERDICT_LABEL, VERDICT_SIGN } from "@/lib/sentiment/view";
+import { scalePosition, scoreBreakdown, signed, VERDICT_LABEL, VERDICT_SIGN } from "@/lib/sentiment/view";
 
 // Widths follow the score ranges of each verdict.
 const BANDS = [
@@ -73,7 +72,7 @@ export function VerdictStep({ report, history }: { report: Report; history: Hist
         <span className={`rounded-md px-3 py-1 text-xl font-bold ${gainLossBg(VERDICT_SIGN[report.verdict])}`}>
           {VERDICT_LABEL[report.verdict]}
         </span>
-        {report.score !== null && <span className="font-semibold">Score {signed(report.score)} of 100</span>}
+        {report.score !== null && <span className="font-semibold">Score {signed(report.score)} on a scale from −100 to +100</span>}
         <span className="text-sm text-muted-foreground">Confidence: {report.confidence.toLowerCase()}</span>
       </div>
       {report.score !== null ? (
@@ -89,15 +88,50 @@ export function VerdictStep({ report, history }: { report: Report; history: Hist
 
       {report.score !== null && (
         <>
-          <h4 className="mt-6 mb-2 text-sm font-semibold">What each area added or took away</h4>
-          <ul className="space-y-1">
-            {contributions(report.pillars).map((part) => (
-              <li key={part.id} className="flex flex-wrap items-center gap-3 text-sm">
-                <span className="min-w-48 flex-1">{PILLARS.find((p) => p.id === part.id)!.label}</span>
-                <PolarBar value={part.points} max={50} />
-              </li>
-            ))}
-          </ul>
+          <h4 className="mt-6 mb-2 text-sm font-semibold">How the score is worked out</h4>
+          <p className="mb-3 text-sm text-muted-foreground">
+            Each question is answered from −2 (bad for shareholders) to +2 (good). An area&apos;s score is the average of
+            its answers times 50, so it also runs from −100 to +100. The overall score weights the areas as shown and adds
+            up their points. +15 to +49 is Bullish, +50 and above Strong bullish, −14 to +14 Neutral.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-muted-foreground">
+                <tr>
+                  <th className="py-1 pr-4 font-medium">Area</th>
+                  <th className="py-1 pr-4 text-right font-medium">Area score</th>
+                  <th className="py-1 pr-4 text-right font-medium">Weight</th>
+                  <th className="py-1 pr-4 text-right font-medium">Points</th>
+                  <th className="py-1 font-medium" />
+                </tr>
+              </thead>
+              <tbody>
+                {scoreBreakdown(report.pillars).map((row) => (
+                  <tr key={row.id} className="border-t">
+                    <td className="py-2 pr-4">{row.label}</td>
+                    <td className="py-2 pr-4 text-right tabular-nums">{signed(row.score)}</td>
+                    <td className="py-2 pr-4 text-right tabular-nums">{Math.round(row.weight)}%</td>
+                    <td className="py-2 pr-4 text-right font-semibold tabular-nums">{signed(row.points)}</td>
+                    <td className="py-2">
+                      <PolarBar value={row.points} max={50} />
+                    </td>
+                  </tr>
+                ))}
+                <tr className="border-t font-semibold">
+                  <td className="py-2 pr-4">Overall score</td>
+                  <td className="py-2 pr-4" />
+                  <td className="py-2 pr-4" />
+                  <td className="py-2 pr-4 text-right tabular-nums">{signed(report.score)}</td>
+                  <td className="py-2" />
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Confidence is high when at least 80% of the questions are answered and the areas do not pull in very different
+            directions. It drops a step when more than a third of the researched reasons had to be shortened to what their
+            pages support.
+          </p>
         </>
       )}
 
@@ -110,6 +144,13 @@ export function VerdictStep({ report, history }: { report: Report; history: Hist
         <p className="mt-4 text-sm text-muted-foreground">
           {report.removedByReview} {report.removedByReview === 1 ? "claim was" : "claims were"} removed because the cited page did
           not support {report.removedByReview === 1 ? "it" : "them"}.
+        </p>
+      )}
+
+      {!!report.trimmedByReview?.length && (
+        <p className="mt-2 text-sm text-muted-foreground">
+          {report.trimmedByReview.length} {report.trimmedByReview.length === 1 ? "reason was" : "reasons were"} shortened to
+          the part the cited page supports.
         </p>
       )}
 

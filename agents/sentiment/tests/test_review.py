@@ -195,3 +195,16 @@ def test_the_reviewer_is_told_to_judge_the_main_point():
     from sentiment_agent.prompts import REVIEWER
 
     assert "main point" in REVIEWER and "supportedPart" in REVIEWER and "disagree" in REVIEWER
+
+
+def test_a_rewrite_that_talks_about_the_checking_is_removed():
+    note = "Revenue rose, but the other figure is not supported by the passages."
+    answers, _, removed = review([answer("a")], [], registry(), Trims(verdicts={"a:a": note}, seen=[]))
+    assert answers[0].score is None and [r["id"] for r in removed] == ["a:a"]
+
+
+def test_the_reviewer_is_told_to_write_the_kept_part_as_a_plain_fact():
+    from sentiment_agent.prompts import REVIEWER
+
+    assert "plain fact" in REVIEWER
+

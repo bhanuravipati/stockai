@@ -35,6 +35,7 @@ const output = {
   questionPlan: { packs: [], added: [], notApplicable: [], rejected: [] },
   questions: [{ id: "policy_support", pillar: "macro", text: "q" }],
   removedByReview: 0,
+  trimmedByReview: ["policy_support"],
 };
 
 const spawns =
@@ -91,4 +92,11 @@ test("progress lines reach the callback and not the error text", async () => {
     (error: Error) => error.message === "Research failed: boom"
   );
   assert.deepEqual(seen, ["company:working"]);
+});
+
+test("a result from an older agent without trimmed questions still parses", async () => {
+  const { trimmedByReview, ...older } = output;
+  assert.deepEqual(trimmedByReview, ["policy_support"]);
+  const out = await runPythonResearch(input, { run: spawns(0, JSON.stringify(older)) });
+  assert.deepEqual(out.trimmedByReview, []);
 });

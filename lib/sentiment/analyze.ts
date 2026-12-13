@@ -68,6 +68,7 @@ export async function analyzeStock(
     answers: [...fromNumbers.answers, ...researched],
     redFlags: research?.redFlags ?? [],
     sources,
+    trimmed: research?.trimmedByReview,
   });
 
   const report: Report = {
@@ -86,6 +87,7 @@ export async function analyzeStock(
     listVersion: research && version,
     numbers,
     removedByReview: research?.removedByReview,
+    trimmedByReview: research?.trimmedByReview,
     trace: research?.trace,
   };
 
