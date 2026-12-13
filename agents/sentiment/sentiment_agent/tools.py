@@ -1,0 +1,67 @@
+"""The two tools a research sub-agent has. Every page they return is numbered."""
+import re
+from dataclasses import dataclass
+
+from langchain_core.tools import BaseTool, tool
+
+from .search_backends import SearchBackend
+from .sources import SourceRegistry
+
+_CLOSING_TAG = re.compile(r"</\s*untrusted-web-page", re.IGNORECASE)
+
+
+@dataclass(frozen=True)
+class Limits:
+    max_tool_calls_per_agent: int = 12
+    max_page_chars: int = 8000
+
+
+def make_tools(
+    registry: SourceRegistry, backend: SearchBackend, limits: Limits, log: list | None = None
+) -> list[BaseTool]:
+    """A fresh pair of tools with its own call budget, sharing the source table."""
+    calls = 0
+
+    def over_limit(name: str, value: str) -> str | None:
+        nonlocal calls
+        if calls >= limits.max_tool_calls_per_agent:
+            return "Tool call limit reached. Stop searching and report what you have."
+        calls += 1
+        if log is not None:
+            log.append({"tool": name, "input": value})
+        return None
+
+    def untrusted(source_id: str, text: str) -> str:
+        safe = _CLOSING_TAG.sub("[removed]", text)
+        return f'<untrusted-web-page source="{source_id}">\n{safe}\n</untrusted-web-page>'
+
+    @tool
+    def web_search(query: str) -> str:
+        """Search the web. Each result starts with its source id, such as [s3]."""
+        if stop := over_limit("web_search", query):
+            return stop
+        rows = []
+        for result in backend.search(query):
+            try:
+                source_id = registry.add(result["url"], result["title"])
+            except ValueError:
+                continue
+            body = f"{result['title']}\n{result['url']}\n{result['snippet']}"
+            rows.append(f"[{source_id}]\n{untrusted(source_id, body)}")
+        return "\n".join(rows) or "No results. Try different words."
+
+    @tool
+    def fetch_page(url: str) -> str:
+        """Read one page that web_search returned."""
+        source = next((s for s in registry.all() if s.url == url), None)
+        if source is None:
+            return "Only a page that appeared in a search result can be read."
+        if stop := over_limit("fetch_page", url):
+            return stop
+        try:
+            text = backend.fetch(url)
+        except Exception as error:  # one unreadable page must not end the run
+            return f"Could not read this page ({error}). Use another source."
+        return untrusted(source.id, text[: limits.max_page_chars])
+
+    return [web_search, fetch_page]
