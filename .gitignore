@@ -42,3 +42,9 @@ dev-*.log
 next-env.d.ts
 
 /lib/generated/prisma
+
+# python agent
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/

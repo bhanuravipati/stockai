@@ -1,0 +1,15 @@
+[project]
+name = "sentiment-agent"
+version = "0.1.0"
+description = "Agentic research for the Nebulion sentiment score"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools]
+packages = ["sentiment_agent"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
