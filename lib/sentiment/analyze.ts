@@ -33,6 +33,7 @@ export async function analyzeStock(symbol: string, deps: AnalyzeDeps): Promise<R
     symbol: company.symbol,
     exchange: company.exchange,
     today: now.toISOString().slice(0, 10),
+    numbers: { ...numbers },
   });
 
   const questions = research ? QUESTIONS : QUESTIONS.filter((q) => q.pillar === "reality");
@@ -59,6 +60,7 @@ export async function analyzeStock(symbol: string, deps: AnalyzeDeps): Promise<R
     sources,
     priceAtVerdict: numbers.price ?? null,
     model: research?.model ?? null,
+    trace: research?.trace,
   };
 
   await deps.save(company.id, report);

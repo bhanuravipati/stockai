@@ -23,6 +23,7 @@ const BY_PILLAR: Record<PillarId, [string, string][]> = {
     ["hard_to_copy", "Would the advantage take years and heavy capital to copy?"],
     ["customer_adoption", "Are customers choosing it, with growth ahead of the industry?"],
     ["competitive_threats", "Is it safe from competitors and substitutes? (+2 means low threat)"],
+    ["future_products", "Does the company build products or services the world will need in the future?"],
     ["concentration_risk", "Is it free of heavy dependence on one product, customer, supplier or person? (+2 means low risk)"],
   ],
   execution: [

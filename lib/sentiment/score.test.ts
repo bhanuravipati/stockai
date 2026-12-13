@@ -18,8 +18,8 @@ const worked = [
 const run = (a: Answer[], redFlags: Parameters<typeof scoreReport>[0]["redFlags"] = []) =>
   scoreReport({ questions: QUESTIONS, answers: a, redFlags, sources });
 
-test("26 questions, weights total 100", () => {
-  assert.equal(QUESTIONS.length, 26);
+test("27 questions, weights total 100", () => {
+  assert.equal(QUESTIONS.length, 27);
   assert.equal(PILLARS.reduce((s, p) => s + p.weight, 0), 100);
 });
 

@@ -55,6 +55,11 @@
     "text": "Is it safe from competitors and substitutes? (+2 means low threat)"
   },
   {
+    "id": "future_products",
+    "pillar": "edge",
+    "text": "Does the company build products or services the world will need in the future?"
+  },
+  {
     "id": "concentration_risk",
     "pillar": "edge",
     "text": "Is it free of heavy dependence on one product, customer, supplier or person? (+2 means low risk)"

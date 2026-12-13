@@ -5,7 +5,7 @@ import "dotenv/config"; // must stay first: lib/db reads DATABASE_URL when impor
 import { analyzeStock } from "@/lib/sentiment/analyze";
 import { fetchNumbers } from "@/lib/sentiment/fetch-numbers";
 import { QUESTIONS } from "@/lib/sentiment/questions";
-import { runResearch } from "@/lib/sentiment/research";
+import { runPythonResearch } from "@/lib/sentiment/research";
 import type { Answer, Report, ResearchResult } from "@/lib/sentiment/types";
 import { prisma } from "@/lib/db";
 
@@ -40,7 +40,7 @@ async function main() {
     research: numbersOnly
       ? undefined
       : async (input) => {
-          const result = await runResearch(input);
+          const result = await runPythonResearch(input);
           usage = result.usage;
           return result;
         },

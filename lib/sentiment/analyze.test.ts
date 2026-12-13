@@ -49,7 +49,7 @@ test("research answers and sources are merged with the numbers", async () => {
   });
   const r = await analyzeStock("TCS", deps);
   assert.equal(r.researchIncluded, true);
-  assert.equal(r.answers.length, 26);
+  assert.equal(r.answers.length, 27);
   assert.equal(r.answers.find((a) => a.questionId === "policy_support")?.score, 2);
   assert.deepEqual(r.sources.map((s) => s.id).sort(), ["s1", "yahoo"]);
   assert.deepEqual(r.changeTriggers, ["a rate cut"]);

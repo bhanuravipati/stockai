@@ -65,6 +65,8 @@ export interface Report extends ScoreResult {
   sources: Source[];
   priceAtVerdict: number | null;
   model: string | null;
+  /** How the agent got there: plan, tool calls, sources per question. */
+  trace?: Record<string, unknown>;
 }
 
 export interface ResearchInput {
@@ -72,6 +74,8 @@ export interface ResearchInput {
   symbol: string;
   exchange: string;
   today: string;
+  /** Yahoo figures already collected, so the agent does not search for them. */
+  numbers?: Record<string, unknown>;
 }
 
 export interface ResearchResult {
@@ -81,4 +85,5 @@ export interface ResearchResult {
   sources: Source[];
   model: string;
   usage: { inputTokens: number; outputTokens: number; searches: number };
+  trace?: Record<string, unknown>;
 }
