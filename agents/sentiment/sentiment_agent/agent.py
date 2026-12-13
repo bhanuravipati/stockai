@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from deepagents import create_deep_agent
-from langchain.agents.middleware import ModelCallLimitMiddleware
+from langchain.agents.middleware import AgentMiddleware, ModelCallLimitMiddleware
 from langchain.agents.structured_output import ToolStrategy
 from langchain_core.callbacks import UsageMetadataCallbackHandler
 from langchain_core.messages import AIMessage, ToolMessage
@@ -28,6 +28,22 @@ class PillarFindings(Wire):
     change_triggers: list[str]
 
 
+class ReportWhenSpent(AgentMiddleware):
+    """Takes the tools away once the budget is used, so only the report is left to file.
+
+    A "stop searching" message is not enough: small models keep calling the tool.
+    """
+
+    def __init__(self, log: list, limit: int) -> None:
+        super().__init__()
+        self.log, self.limit = log, limit
+
+    def wrap_model_call(self, request, handler):
+        if len(self.log) >= self.limit:
+            request = request.override(tools=[])
+        return handler(request)
+
+
 def load_questions() -> list[dict[str, str]]:
     return json.loads(Path(__file__).with_name("questions.json").read_text(encoding="utf-8"))
 
@@ -38,7 +54,7 @@ def build_agent(input: ResearchInput, model, backend: SearchBackend, limits: Lim
     logs: dict[str, list] = {pillar: [] for pillar in PILLARS}
     numbers = f"\nFigures already collected from Yahoo Finance:\n{json.dumps(input.numbers)}" if input.numbers else ""
     # Room for every allowed tool call, plus notes and the final report.
-    specialist_calls = limits.max_tool_calls_per_agent + 6
+    specialist_calls = limits.max_tool_calls_per_agent + 12
 
     subagents = []
     for pillar in PILLARS:
@@ -58,7 +74,10 @@ def build_agent(input: ResearchInput, model, backend: SearchBackend, limits: Lim
                     numbers=numbers,
                 ),
                 "tools": make_tools(registry, backend, limits, logs[pillar]),
-                "middleware": [ModelCallLimitMiddleware(run_limit=specialist_calls, exit_behavior="error")],
+                "middleware": [
+                    ReportWhenSpent(logs[pillar], limits.max_tool_calls_per_agent),
+                    ModelCallLimitMiddleware(run_limit=specialist_calls, exit_behavior="error"),
+                ],
                 "response_format": ToolStrategy(PillarFindings),
             }
         )

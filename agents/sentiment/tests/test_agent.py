@@ -155,3 +155,22 @@ def test_specialist_whose_searches_all_fail_fails_the_run(monkeypatch):
 
     with pytest.raises(RuntimeError, match="could not search"):
         research(ScriptedModel(), DownForEdge())
+
+
+def test_search_tools_are_withdrawn_once_the_budget_is_spent():
+    class Persistent(ScriptedModel):
+        """Keeps searching for as long as it is offered the search tool."""
+
+        offered: list = []
+
+        def bind_tools(self, tools, **kwargs):
+            self.offered[:] = [getattr(t, "name", None) for t in tools]
+            return self
+
+        def _reply(self, messages):
+            self.loops = "You are the" in messages[0].text and "web_search" in self.offered
+            return super()._reply(messages)
+
+    out = research(Persistent(offered=[]), limits=Limits(max_tool_calls_per_agent=2))
+    assert out.answers
+    assert all(len(calls) == 2 for calls in out.trace["toolCalls"].values())
