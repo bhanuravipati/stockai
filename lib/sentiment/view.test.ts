@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { QUESTIONS } from "./questions";
 import type { Answer, PillarResult, Report } from "./types";
-import { contributions, figureRows, scoreBreakdown, leftOut, questionsFor, questionsWithoutFigures, scalePosition } from "./view";
+import { contributions, DIAL_BANDS, dialAngle, figureRows, scoreBreakdown, summaryLine, leftOut, questionsFor, questionsWithoutFigures, scalePosition } from "./view";
 
 const pillar = (id: PillarResult["id"], score: number | null): PillarResult => ({ id, score, answered: score === null ? 0 : 1, total: 1 });
 const answer = (questionId: string, score: Answer["score"]): Answer => ({ questionId, score, reason: "r", sourceIds: ["yahoo"] });
@@ -81,3 +81,36 @@ test("an area with no score shares out its weight to the others", () => {
   const rows = scoreBreakdown([pillar("macro", null), pillar("edge", 40), pillar("execution", 40), pillar("reality", 40)]);
   assert.deepEqual(rows.map((r) => [r.id, r.weight]), [["edge", 37.5], ["execution", 37.5], ["reality", 25]]);
 });
+
+test("the dial runs from -90 to +90 degrees and clamps", () => {
+  assert.equal(dialAngle(-100), -90);
+  assert.equal(dialAngle(0), 0);
+  assert.equal(dialAngle(29), 26.1);
+  assert.equal(dialAngle(250), 90);
+  assert.equal(dialAngle(-250), -90);
+});
+
+test("dial bands follow the verdict ranges", () => {
+  assert.deepEqual(DIAL_BANDS.map((b) => [b.from, b.to]), [[-100, -50], [-50, -15], [-15, 15], [15, 50], [50, 100]]);
+});
+
+test("the summary names the area that lifted and the one that held back", () => {
+  const p = [pillar("macro", 50), pillar("edge", -20), pillar("execution", 29), pillar("reality", 30)];
+  assert.equal(summaryLine(p), "Lifted most by macro and policy; held back most by competitive edge.");
+});
+
+test("the summary with nothing negative says so", () => {
+  const p = [pillar("macro", 50), pillar("edge", 14), pillar("execution", 29), pillar("reality", 30)];
+  assert.equal(summaryLine(p), "Lifted most by macro and policy; nothing pulled it down much.");
+});
+
+test("the summary with nothing positive says so", () => {
+  const p = [pillar("macro", -50), pillar("edge", -14)];
+  assert.equal(summaryLine(p), "Pulled down most by macro and policy; nothing lifted it much.");
+});
+
+test("no summary with one scored area or none", () => {
+  assert.equal(summaryLine([pillar("macro", 50)]), null);
+  assert.equal(summaryLine([]), null);
+});
+

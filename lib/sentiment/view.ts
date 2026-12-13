@@ -140,3 +140,27 @@ export function scoreBreakdown(
   });
 }
 
+
+/** Where the needle points: -90 degrees for -100, +90 for +100. */
+export const dialAngle = (score: number) => Math.round(Math.min(100, Math.max(-100, score)) * 0.9 * 10) / 10;
+
+/** The verdict ranges as stretches of the dial, from most bearish to most bullish. */
+export const DIAL_BANDS: { label: string; from: number; to: number; tone: -2 | -1 | 0 | 1 | 2 }[] = [
+  { label: "Strong bearish", from: -100, to: -50, tone: -2 },
+  { label: "Bearish", from: -50, to: -15, tone: -1 },
+  { label: "Neutral", from: -15, to: 15, tone: 0 },
+  { label: "Bullish", from: 15, to: 50, tone: 1 },
+  { label: "Strong bullish", from: 50, to: 100, tone: 2 },
+];
+
+/** One plain sentence on which area lifted the score most and which held it back most. */
+export function summaryLine(pillars: PillarResult[]): string | null {
+  const rows = scoreBreakdown(pillars);
+  if (rows.length < 2) return null;
+  const top = rows.reduce((best, r) => (r.points > best.points ? r : best));
+  const bottom = rows.reduce((worst, r) => (r.points < worst.points ? r : worst));
+  const name = (r: { label: string }) => r.label.toLowerCase();
+  if (top.points <= 0) return `Pulled down most by ${name(bottom)}; nothing lifted it much.`;
+  if (bottom.points >= 0) return `Lifted most by ${name(top)}; nothing pulled it down much.`;
+  return `Lifted most by ${name(top)}; held back most by ${name(bottom)}.`;
+}
