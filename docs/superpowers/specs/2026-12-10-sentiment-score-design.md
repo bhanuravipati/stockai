@@ -43,6 +43,8 @@ A was chosen for the first build. All logic lives in `lib/sentiment/` so it can 
 
 `--numbers-only` skips step 3 and needs no AI account.
 
+Running from the web app (local only) and the visual walkthrough are in `2026-12-13-sentiment-tool-ui-design.md`, which replaces "the tab only reads saved reports" for a local machine with the run switch on.
+
 ## Pillars
 
 | Pillar | Weight | Answered by | Questions |
