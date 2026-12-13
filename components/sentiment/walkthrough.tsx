@@ -38,11 +38,11 @@ export function Walkthrough({ report, history }: { report: Report; history: Hist
         </section>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[11rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[11rem_minmax(0,1fr)]">
         <nav aria-label="Steps of the analysis" className="lg:sticky lg:top-20 lg:self-start">
           <StepList steps={ALL_DONE} linked />
         </nav>
-        <div className="space-y-4">
+        <div className="relative space-y-4 pl-10 before:absolute before:top-4 before:bottom-4 before:left-4 before:w-px before:bg-border">
           <CompanyStep report={report} />
           <NumbersStep report={report} />
           <PillarStep report={report} id="outlook" pillar="macro" title="Outlook: policy and economy" />

@@ -1,14 +1,20 @@
 /** Small pieces the walkthrough steps share. */
 import type { ReactNode } from "react";
 import { gainLossText } from "@/lib/colors";
-import type { StepId } from "@/lib/sentiment/progress";
+import { STEP_IDS, type StepId } from "@/lib/sentiment/progress";
 import type { Source } from "@/lib/sentiment/types";
 import { signed } from "@/lib/sentiment/view";
 import { cn } from "@/lib/utils";
 
 export function Step({ id, title, aside, children }: { id: StepId; title: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section id={`step-${id}`} className="scroll-mt-20 rounded-lg border bg-card p-4 md:p-6">
+    <section id={`step-${id}`} className="relative scroll-mt-20 rounded-2xl border bg-card p-4 md:p-6">
+      <span
+        className="absolute top-4 -left-10 flex size-8 items-center justify-center rounded-full border-2 border-primary/60 bg-background text-sm font-semibold md:top-6"
+        aria-hidden
+      >
+        {STEP_IDS.indexOf(id) + 1}
+      </span>
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-lg font-semibold">{title}</h3>
         {aside && <div className="text-sm text-muted-foreground">{aside}</div>}

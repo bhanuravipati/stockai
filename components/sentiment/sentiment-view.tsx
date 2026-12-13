@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import { format } from "date-fns";
 import { CompanyPicker } from "@/components/sentiment/company-picker";
+import { Dial } from "@/components/sentiment/dial";
 import { StepList, STEP_LABEL } from "@/components/sentiment/step-list";
 import { Walkthrough, type HistoryRow } from "@/components/sentiment/walkthrough";
 import { Button } from "@/components/ui/button";
@@ -49,18 +50,26 @@ function Recent() {
   if (!data?.items.length) return <p className="text-sm text-muted-foreground">No analyses yet. Choose a company to start.</p>;
 
   return (
-    <section className="rounded-lg border bg-card p-6">
+    <section>
       <h2 className="mb-3 font-semibold">Recent analyses</h2>
-      <ul className="divide-y text-sm">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {data.items.map((item) => (
           <li key={item.symbol}>
-            <Link href={`/sentiment?symbol=${encodeURIComponent(item.symbol)}`} className="flex flex-wrap items-center gap-3 py-2 hover:text-primary">
-              <span className="min-w-0 flex-1 truncate">
-                {item.name} <span className="text-muted-foreground">{item.symbol}</span>
+            <Link
+              href={`/sentiment?symbol=${encodeURIComponent(item.symbol)}`}
+              className="flex items-center gap-4 rounded-2xl border bg-card p-4 transition-colors hover:border-primary/50 hover:bg-accent/40"
+            >
+              <Dial score={item.score} size="sm" label={item.name} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium">{item.name}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {item.symbol} · {format(new Date(item.createdAt), "MMM d, yyyy")}
+                </span>
+                <span className={`mt-1 block text-sm font-semibold ${gainLossText(VERDICT_SIGN[item.verdict])}`}>
+                  {VERDICT_LABEL[item.verdict]}
+                  {item.score !== null && <span className="ml-2 tabular-nums">{signed(item.score)}</span>}
+                </span>
               </span>
-              <span className={`font-medium ${gainLossText(VERDICT_SIGN[item.verdict])}`}>{VERDICT_LABEL[item.verdict]}</span>
-              <span className="w-10 text-right tabular-nums">{item.score === null ? "—" : signed(item.score)}</span>
-              <span className="w-24 text-right text-muted-foreground">{format(new Date(item.createdAt), "MMM d, yyyy")}</span>
             </Link>
           </li>
         ))}

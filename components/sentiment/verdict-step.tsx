@@ -44,21 +44,28 @@ function Scale({ score }: { score: number }) {
   );
 }
 
-function Reasons({ title, reasons, sources, tone }: { title: string; reasons: Answer[]; sources: Source[]; tone: number }) {
+function Reasons({ title, reasons, sources, tone }: { title: string; reasons: Answer[]; sources: Source[]; tone: 1 | -1 }) {
   return (
-    <div>
-      <h4 className={`mb-2 text-sm font-semibold ${gainLossText(tone)}`}>{title}</h4>
+    <div className={`rounded-xl border p-4 ${tone > 0 ? "border-gain/30 bg-gain/5" : "border-loss/30 bg-loss/5"}`}>
+      <h4 className={`mb-3 text-sm font-semibold ${gainLossText(tone)}`}>{title}</h4>
       {reasons.length === 0 ? (
         <p className="text-sm text-muted-foreground">None found in the evidence.</p>
       ) : (
-        <ol className="list-decimal space-y-2 pl-5 text-sm">
+        <ul className="space-y-3">
           {reasons.map((r) => (
-            <li key={r.questionId}>
-              {r.reason}
-              <SourceLinks ids={r.sourceIds} sources={sources} />
+            <li key={r.questionId} className="flex gap-3 rounded-lg bg-card p-3 text-sm shadow-xs">
+              <span
+                className={`flex h-6 min-w-8 shrink-0 items-center justify-center rounded-md text-xs font-bold tabular-nums ${gainLossBg(r.score)}`}
+              >
+                {r.score === null ? "—" : signed(r.score)}
+              </span>
+              <span>
+                {r.reason}
+                <SourceLinks ids={r.sourceIds} sources={sources} />
+              </span>
             </li>
           ))}
-        </ol>
+        </ul>
       )}
     </div>
   );
