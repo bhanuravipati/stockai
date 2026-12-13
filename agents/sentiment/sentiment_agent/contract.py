@@ -20,6 +20,43 @@ class ResearchInput(Wire):
     numbers: dict[str, Any] = Field(default_factory=dict)
 
 
+class Question(Wire):
+    id: str
+    pillar: str
+    text: str
+
+
+class ProposedQuestion(Wire):
+    pillar: str
+    text: str
+    public_source: str
+    plus_two_means: str
+
+
+class NotApplicable(Wire):
+    question_id: str
+    reason: str
+
+
+class Proposal(Wire):
+    """What the orchestrator asks to change. The gate decides."""
+
+    add: list[ProposedQuestion] = Field(default_factory=list)
+    not_applicable: list[NotApplicable] = Field(default_factory=list)
+
+
+class Rejected(Wire):
+    what: str
+    reason: str
+
+
+class QuestionPlan(Wire):
+    packs: list[str] = Field(default_factory=list)
+    added: list[Question] = Field(default_factory=list)
+    not_applicable: list[NotApplicable] = Field(default_factory=list)
+    rejected: list[Rejected] = Field(default_factory=list)
+
+
 class Source(Wire):
     id: str
     url: str
