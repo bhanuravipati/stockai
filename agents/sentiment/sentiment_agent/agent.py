@@ -35,7 +35,8 @@ from .sources import SourceRegistry
 from .tools import Limits, make_tools
 
 PILLARS = ("macro", "edge", "execution")
-LEAD_MODEL_CALLS = 10
+# Models often update the to-do list around each delegation, and may retry one.
+LEAD_CALLS_BASE, LEAD_CALLS_EACH = 8, 3
 RECURSION_LIMIT = 120
 # The page step each specialist fills in.
 STEPS = {"macro": "outlook", "edge": "strengths", "execution": "management", "financials": "numbers"}
@@ -117,9 +118,9 @@ def build_agent(input: ResearchInput, groups: dict[str, list[Question]], model, 
 
     graph = create_deep_agent(
         model=model,
-        system_prompt=LEAD.format(names=", ".join(groups)),
+        system_prompt=LEAD.format(names=", ".join(groups), count=len(groups)),
         subagents=subagents,
-        middleware=[ModelCallLimitMiddleware(run_limit=LEAD_MODEL_CALLS, exit_behavior="error")],
+        middleware=[ModelCallLimitMiddleware(run_limit=LEAD_CALLS_BASE + LEAD_CALLS_EACH * len(groups), exit_behavior="error")],
     )
     return graph, registry, logs
 
@@ -230,14 +231,14 @@ def run_research(
         registry,
     )
     progress("verdict", "working")
-    checked, flags, removed = review(cited.answers, cited.red_flags, registry, model, [usage])
+    checked, flags, removed = review(cited.answers, cited.red_flags, registry, model, [usage], backend)
 
     every_log = [identity_log, *logs.values()]
     return cited.model_copy(
         update={
             "answers": checked,
             "red_flags": flags,
-            "removed_by_review": removed,
+            "removed_by_review": len(removed),
             "profile": profile,
             "question_plan": plan,
             "questions": questions,
@@ -251,6 +252,7 @@ def run_research(
                 "plan": [t["content"] for t in state.get("todos", [])],
                 "toolCalls": logs,
                 "identityCalls": identity_log,
+                "removedClaims": removed,
                 "sourcesByQuestion": {a.question_id: a.source_ids for a in checked},
             },
         }

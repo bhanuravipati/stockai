@@ -314,3 +314,29 @@ def test_progress_lines_are_prefixed_on_stderr(monkeypatch, capsys):
     assert entry.main(stdin=json.dumps(INPUT.model_dump(by_alias=True))) == 1
     assert 'PROGRESS {"step": "company", "state": "working"}' in capsys.readouterr().err.splitlines()
 
+
+def test_a_lead_that_delegates_one_at_a_time_finishes():
+    class Sequential(ScriptedModel):
+        """Updates its to-do list before and after each delegation, as real models tend to."""
+
+        def _reply(self, messages):
+            system = messages[0].text
+            if not system.startswith("You lead equity research"):
+                return super()._reply(messages)
+            names = re.search(r"exactly once using the task tool: (.+)\.", system).group(1).split(", ")
+            turn = sum(isinstance(m, AIMessage) for m in messages)
+            if turn >= 3 * len(names):
+                return AIMessage(content="done")
+            name = names[turn // 3]
+            if turn % 3 == 1:
+                return call("task", {"description": name, "subagent_type": name}, f"task-{name}")
+            return call("write_todos", {"todos": [{"content": name, "status": "in_progress"}]}, f"todo-{turn}")
+
+    out = research(Sequential(), input=INPUT.model_copy(update={"facts": BANK}))
+    assert "bad_loans" in {a.question_id for a in out.answers}
+
+
+def test_removed_claims_are_kept_in_the_trace():
+    out = research(ScriptedModel(reject=["a:policy_support"]))
+    assert [r["id"] for r in out.trace["removedClaims"]] == ["a:policy_support"]
+

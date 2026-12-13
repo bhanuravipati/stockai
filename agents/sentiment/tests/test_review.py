@@ -43,23 +43,23 @@ def test_unsupported_reason_becomes_unanswered():
     answers, _, removed = review([answer("a"), answer("b")], [], registry(), Reviewer(verdicts={"a:a": True, "a:b": False}))
     assert answers[0].score == 1
     assert (answers[1].score, answers[1].reason, answers[1].source_ids) == (None, "", [])
-    assert removed == 1
+    assert [r["id"] for r in removed] == ["a:b"]
 
 
 def test_item_the_reviewer_skips_is_removed():
     answers, _, removed = review([answer("a")], [], registry(), Reviewer(verdicts={}))
-    assert answers[0].score is None and removed == 1
+    assert answers[0].score is None and len(removed) == 1
 
 
 def test_unsupported_red_flag_is_dropped():
     _, flags, removed = review([], [FLAG], registry(), Reviewer(verdicts={"f:0": False}))
-    assert flags == [] and removed == 1
+    assert flags == [] and len(removed) == 1
 
 
 def test_unanswered_questions_are_not_sent():
     model = Reviewer(verdicts={}, seen=[])
     _, _, removed = review([answer("a", score=None, ids=())], [], registry(), model)
-    assert model.seen == [] and removed == 0
+    assert model.seen == [] and removed == []
 
 
 def test_passages_are_wrapped_as_untrusted():
@@ -73,7 +73,7 @@ def test_passages_are_wrapped_as_untrusted():
 
 
 def test_claims_go_in_batches_of_eight_with_each_page_once():
-    model = Reviewer(verdicts={}, seen=[])
+    model = Reviewer(verdicts={f"a:q{i}": True for i in range(9)}, seen=[])
     review([answer(f"q{i}") for i in range(9)], [], registry(), model)
     assert len(model.seen) == 2
     assert model.seen[0][-1].text.count("<untrusted-web-page") == 1
@@ -86,3 +86,60 @@ def test_fetched_page_replaces_snippet():
     assert made.passage("s1") == "the whole fetched page, much longer"
     made.add_passage("s1", "x" * 9000)
     assert len(made.passage("s1")) == 8000
+
+
+def test_an_id_written_without_its_prefix_still_counts():
+    answers, flags, removed = review([answer("a")], [FLAG], registry(), Reviewer(verdicts={" A ": True, "F:0": True}))
+    assert answers[0].score == 1 and flags and removed == []
+
+
+def test_skipped_claims_are_asked_about_once_more():
+    class Forgetful(Reviewer):
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+            self.verdicts = {"a:a": True} if not self.seen else {"a:b": True}
+            return super()._generate(messages, stop, run_manager, **kwargs)
+
+    model = Forgetful(verdicts={}, seen=[])
+    answers, _, removed = review([answer("a"), answer("b")], [], registry(), model)
+    assert [a.score for a in answers] == [1, 1] and removed == []
+    assert len(model.seen) == 2 and "a:a" not in model.seen[1][-1].text
+
+
+def test_what_was_removed_and_why_is_reported():
+    class Explains(Reviewer):
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+            item = {"id": "a:a", "supported": False, "why": "page is about another firm"}
+            call = {"name": "ReviewVerdicts", "args": {"items": [item]}, "id": "v"}
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content="", tool_calls=[call]))])
+
+    _, _, removed = review([answer("a")], [], registry(), Explains(verdicts={}))
+    assert removed == [{"id": "a:a", "claim": "reason a", "sourceIds": ["s1"], "why": "page is about another firm"}]
+
+
+class Pages:
+    def __init__(self, fail=False):
+        self.fail, self.asked = fail, []
+
+    def fetch(self, url):
+        self.asked.append(url)
+        if self.fail:
+            raise RuntimeError("blocked")
+        return "the full article says revenue rose 12 percent"
+
+
+def test_a_cited_page_nobody_opened_is_read_before_judging():
+    model, pages = Reviewer(verdicts={"a:a": True}, seen=[]), Pages()
+    review([answer("a")], [], registry(), model, backend=pages)
+    text = model.seen[0][-1].text
+    assert "revenue rose 12 percent" in text and "revenue rose" in text
+    assert pages.asked == ["https://a.example/x"]
+
+
+def test_a_page_already_read_or_unreadable_is_left_as_it_is():
+    made, pages = registry(), Pages()
+    made.mark_read("s1")
+    review([answer("a")], [], made, Reviewer(verdicts={"a:a": True}), backend=pages)
+    assert pages.asked == []
+    answers, _, _ = review([answer("a")], [], registry(), Reviewer(verdicts={"a:a": True}), backend=Pages(fail=True))
+    assert answers[0].score == 1
+

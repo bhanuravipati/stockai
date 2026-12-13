@@ -11,6 +11,7 @@ class SourceRegistry:
         self._prefix = prefix
         self._by_url: dict[str, Source] = {}
         self._passages: dict[str, str] = {}
+        self._read: set[str] = set()
 
     def add(self, url: str, title: str) -> str:
         parts = urlsplit(url)
@@ -27,6 +28,16 @@ class SourceRegistry:
 
     def passage(self, source_id: str) -> str:
         return self._passages.get(source_id, "")
+
+    def mark_read(self, source_id: str) -> None:
+        """The page itself was opened, not only listed in a search."""
+        self._read.add(source_id)
+
+    def was_read(self, source_id: str) -> bool:
+        return source_id in self._read
+
+    def url(self, source_id: str) -> str | None:
+        return next((s.url for s in self._by_url.values() if s.id == source_id), None)
 
     def all(self) -> list[Source]:
         return list(self._by_url.values())

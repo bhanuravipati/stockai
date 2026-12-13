@@ -1,4 +1,6 @@
 """Every reason and red flag is read against the pages it cites. Unsupported ones go."""
+from concurrent.futures import ThreadPoolExecutor
+
 from langchain.agents import create_agent
 from langchain.agents.middleware import ModelCallLimitMiddleware
 from langchain.agents.structured_output import ToolStrategy
@@ -6,15 +8,18 @@ from pydantic import field_validator
 
 from .contract import Answer, RedFlag, Wire, parse_json_text
 from .prompts import REVIEWER
+from .search_backends import SearchBackend
 from .sources import SourceRegistry
 from .tools import untrusted
 
 BATCH = 8
+PAGE_CHARS = 7000
 
 
 class ReviewItem(Wire):
     id: str
     supported: bool
+    why: str = ""
 
 
 class ReviewVerdicts(Wire):
@@ -25,7 +30,26 @@ class ReviewVerdicts(Wire):
     _from_text = field_validator("items", mode="before")(parse_json_text)
 
 
-def _supported(claims: list[tuple[str, str, list[str]]], registry, model, callbacks) -> set[str]:
+def _key(claim_id: str) -> str:
+    """Models sometimes drop the "a:" or change the case when echoing an id."""
+    return claim_id.strip().lower().removeprefix("a:")
+
+
+def _read_pages(ids, registry: SourceRegistry, backend: SearchBackend) -> None:
+    """Opens cited pages the researcher only saw as a search snippet. A page that fails stays a snippet."""
+
+    def read(source_id: str) -> None:
+        try:
+            page = backend.fetch(registry.url(source_id))
+        except Exception:
+            return
+        registry.add_passage(source_id, f"{registry.passage(source_id)}\n\n{page[:PAGE_CHARS]}")
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(read, [i for i in ids if not registry.was_read(i)]))
+
+
+def _verdicts(claims: list[tuple[str, str, list[str]]], registry, model, callbacks) -> dict[str, ReviewItem]:
     agent = create_agent(
         model,
         [],
@@ -33,7 +57,7 @@ def _supported(claims: list[tuple[str, str, list[str]]], registry, model, callba
         middleware=[ModelCallLimitMiddleware(run_limit=4, exit_behavior="error")],
         response_format=ToolStrategy(ReviewVerdicts),
     )
-    supported: set[str] = set()
+    found: dict[str, ReviewItem] = {}
     for start in range(0, len(claims), BATCH):
         batch = claims[start : start + BATCH]
         listed = "\n".join(f"- id {cid} (cites {', '.join(ids)}): {text}" for cid, text, ids in batch)
@@ -43,8 +67,8 @@ def _supported(claims: list[tuple[str, str, list[str]]], registry, model, callba
             {"messages": [{"role": "user", "content": f"Claims:\n{listed}\n\nPages:\n{pages}"}]},
             {"callbacks": callbacks},
         )
-        supported |= {item.id for item in state["structured_response"].items if item.supported}
-    return supported
+        found.update({_key(item.id): item for item in state["structured_response"].items})
+    return found
 
 
 def review(
@@ -53,13 +77,21 @@ def review(
     registry: SourceRegistry,
     model,
     callbacks: list | None = None,
-) -> tuple[list[Answer], list[RedFlag], int]:
-    """Returns the answers, the red flags and how many claims were removed."""
+    backend: SearchBackend | None = None,
+) -> tuple[list[Answer], list[RedFlag], list[dict]]:
+    """Returns the answers, the red flags and the claims that were removed, with why."""
     claims = [(f"a:{a.question_id}", a.reason, a.source_ids) for a in answers if a.score is not None]
     claims += [(f"f:{n}", f.detail, f.source_ids) for n, f in enumerate(red_flags)]
     if not claims:
-        return answers, red_flags, 0
-    ok = _supported(claims, registry, model, callbacks or [])
+        return answers, red_flags, []
+    if backend:
+        _read_pages(dict.fromkeys(i for _, _, ids in claims for i in ids), registry, backend)
+    found = _verdicts(claims, registry, model, callbacks or [])
+    skipped = [c for c in claims if _key(c[0]) not in found]
+    if skipped:  # asked once more; a claim still unjudged is removed
+        found.update(_verdicts(skipped, registry, model, callbacks or []))
+
+    ok = {cid for cid, _, _ in claims if _key(cid) in found and found[_key(cid)].supported}
     checked = [
         a
         if a.score is None or f"a:{a.question_id}" in ok
@@ -67,4 +99,14 @@ def review(
         for a in answers
     ]
     flags = [f for n, f in enumerate(red_flags) if f"f:{n}" in ok]
-    return checked, flags, sum(cid not in ok for cid, _, _ in claims)
+    removed = [
+        {
+            "id": cid,
+            "claim": text,
+            "sourceIds": ids,
+            "why": found[_key(cid)].why if _key(cid) in found else "The reviewer gave no verdict.",
+        }
+        for cid, text, ids in claims
+        if cid not in ok
+    ]
+    return checked, flags, removed

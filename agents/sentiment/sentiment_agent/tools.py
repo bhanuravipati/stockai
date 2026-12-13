@@ -79,6 +79,7 @@ def make_tools(
         except Exception as error:  # one unreadable page must not end the run
             return f"Could not read this page ({error}). Use another source."
         registry.add_passage(source.id, text[: limits.max_page_chars])
+        registry.mark_read(source.id)
         return untrusted(source.id, text[: limits.max_page_chars])
 
     return [web_search, fetch_page]
