@@ -160,7 +160,24 @@ export function summaryLine(pillars: PillarResult[]): string | null {
   const top = rows.reduce((best, r) => (r.points > best.points ? r : best));
   const bottom = rows.reduce((worst, r) => (r.points < worst.points ? r : worst));
   const name = (r: { label: string }) => r.label.toLowerCase();
+  if (top.points === 0 && bottom.points === 0) return "No area moved the score much.";
   if (top.points <= 0) return `Pulled down most by ${name(bottom)}; nothing lifted it much.`;
   if (bottom.points >= 0) return `Lifted most by ${name(top)}; nothing pulled it down much.`;
   return `Lifted most by ${name(top)}; held back most by ${name(bottom)}.`;
 }
+
+/**
+ * Colour for small signed text. The app's green is too light for small text on white, so the
+ * Sentiment page uses a darker shade of it (the same green in dark mode).
+ */
+export function toneText(n: number | null): string {
+  if (n === null || n === 0) return "text-muted-foreground";
+  return n > 0 ? "text-gain-text" : "text-loss";
+}
+
+/** A tinted chip behind a signed number. */
+export function toneChip(n: number | null): string {
+  if (n === null || n === 0) return "bg-muted text-muted-foreground";
+  return n > 0 ? "bg-gain/10 text-gain-text" : "bg-loss/10 text-loss";
+}
+

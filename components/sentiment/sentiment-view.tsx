@@ -11,11 +11,10 @@ import { StepList, STEP_LABEL } from "@/components/sentiment/step-list";
 import { Walkthrough, type HistoryRow } from "@/components/sentiment/walkthrough";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { gainLossText } from "@/lib/colors";
 import { STEP_IDS } from "@/lib/sentiment/progress";
 import type { Job } from "@/lib/sentiment/jobs";
 import type { Report, Verdict } from "@/lib/sentiment/types";
-import { DISCLAIMER, signed, VERDICT_LABEL, VERDICT_SIGN } from "@/lib/sentiment/view";
+import { DISCLAIMER, signed, toneText, VERDICT_LABEL, VERDICT_SIGN } from "@/lib/sentiment/view";
 import { extractErrorMessage, fetcher } from "@/lib/swr-fetcher";
 
 interface RunStatus {
@@ -65,7 +64,7 @@ function Recent() {
                 <span className="block text-xs text-muted-foreground">
                   {item.symbol} · {format(new Date(item.createdAt), "MMM d, yyyy")}
                 </span>
-                <span className={`mt-1 block text-sm font-semibold ${gainLossText(VERDICT_SIGN[item.verdict])}`}>
+                <span className={`mt-1 block text-sm font-semibold ${toneText(VERDICT_SIGN[item.verdict])}`}>
                   {VERDICT_LABEL[item.verdict]}
                   {item.score !== null && <span className="ml-2 tabular-nums">{signed(item.score)}</span>}
                 </span>

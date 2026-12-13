@@ -1,10 +1,9 @@
 import { format } from "date-fns";
 import { PolarBar, SourceLinks, Step } from "@/components/sentiment/parts";
 import type { HistoryRow } from "@/components/sentiment/walkthrough";
-import { gainLossBg, gainLossText } from "@/lib/colors";
 import { formatINR } from "@/lib/format";
 import type { Answer, Report, Source } from "@/lib/sentiment/types";
-import { scalePosition, scoreBreakdown, signed, VERDICT_LABEL, VERDICT_SIGN } from "@/lib/sentiment/view";
+import { scalePosition, scoreBreakdown, signed, toneChip, toneText, VERDICT_LABEL, VERDICT_SIGN } from "@/lib/sentiment/view";
 
 // Widths follow the score ranges of each verdict.
 const BANDS = [
@@ -47,7 +46,7 @@ function Scale({ score }: { score: number }) {
 function Reasons({ title, reasons, sources, tone }: { title: string; reasons: Answer[]; sources: Source[]; tone: 1 | -1 }) {
   return (
     <div className={`rounded-xl border p-4 ${tone > 0 ? "border-gain/30 bg-gain/5" : "border-loss/30 bg-loss/5"}`}>
-      <h4 className={`mb-3 text-sm font-semibold ${gainLossText(tone)}`}>{title}</h4>
+      <h4 className={`mb-3 text-sm font-semibold ${toneText(tone)}`}>{title}</h4>
       {reasons.length === 0 ? (
         <p className="text-sm text-muted-foreground">None found in the evidence.</p>
       ) : (
@@ -55,7 +54,7 @@ function Reasons({ title, reasons, sources, tone }: { title: string; reasons: An
           {reasons.map((r) => (
             <li key={r.questionId} className="flex gap-3 rounded-lg bg-card p-3 text-sm shadow-xs">
               <span
-                className={`flex h-6 min-w-8 shrink-0 items-center justify-center rounded-md text-xs font-bold tabular-nums ${gainLossBg(r.score)}`}
+                className={`flex h-6 min-w-8 shrink-0 items-center justify-center rounded-md text-xs font-bold tabular-nums ${toneChip(r.score)}`}
               >
                 {r.score === null ? "—" : signed(r.score)}
               </span>
@@ -76,7 +75,7 @@ export function VerdictStep({ report, history }: { report: Report; history: Hist
   return (
     <Step id="verdict" title="The verdict" aside={`${answered} of ${report.answers.length} questions answered`}>
       <div className="flex flex-wrap items-center gap-3">
-        <span className={`rounded-md px-3 py-1 text-xl font-bold ${gainLossBg(VERDICT_SIGN[report.verdict])}`}>
+        <span className={`rounded-md px-3 py-1 text-xl font-bold ${toneChip(VERDICT_SIGN[report.verdict])}`}>
           {VERDICT_LABEL[report.verdict]}
         </span>
         {report.score !== null && <span className="font-semibold">Score {signed(report.score)} on a scale from −100 to +100</span>}

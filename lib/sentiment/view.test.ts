@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { QUESTIONS } from "./questions";
 import type { Answer, PillarResult, Report } from "./types";
-import { contributions, DIAL_BANDS, dialAngle, figureRows, scoreBreakdown, summaryLine, leftOut, questionsFor, questionsWithoutFigures, scalePosition } from "./view";
+import { contributions, DIAL_BANDS, toneChip, toneText, dialAngle, figureRows, scoreBreakdown, summaryLine, leftOut, questionsFor, questionsWithoutFigures, scalePosition } from "./view";
 
 const pillar = (id: PillarResult["id"], score: number | null): PillarResult => ({ id, score, answered: score === null ? 0 : 1, total: 1 });
 const answer = (questionId: string, score: Answer["score"]): Answer => ({ questionId, score, reason: "r", sourceIds: ["yahoo"] });
@@ -112,5 +112,18 @@ test("the summary with nothing positive says so", () => {
 test("no summary with one scored area or none", () => {
   assert.equal(summaryLine([pillar("macro", 50)]), null);
   assert.equal(summaryLine([]), null);
+});
+
+test("no area moving the score is said plainly, not as pulled down", () => {
+  assert.equal(summaryLine([pillar("macro", 0), pillar("edge", 0)]), "No area moved the score much.");
+});
+
+test("small green text uses the darker readable shade", () => {
+  assert.equal(toneText(2), "text-gain-text");
+  assert.equal(toneText(-1), "text-loss");
+  assert.equal(toneText(0), "text-muted-foreground");
+  assert.equal(toneText(null), "text-muted-foreground");
+  assert.equal(toneChip(1), "bg-gain/10 text-gain-text");
+  assert.equal(toneChip(-2), "bg-loss/10 text-loss");
 });
 

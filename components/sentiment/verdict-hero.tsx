@@ -3,7 +3,7 @@
 import { differenceInDays } from "date-fns";
 import { cn } from "@/lib/utils";
 import type { Confidence, Report } from "@/lib/sentiment/types";
-import { scoreBreakdown, signed, summaryLine, VERDICT_LABEL, VERDICT_SIGN } from "@/lib/sentiment/view";
+import { scoreBreakdown, signed, summaryLine, toneText, VERDICT_LABEL, VERDICT_SIGN } from "@/lib/sentiment/view";
 import { CountUp } from "./count-up";
 import { Dial } from "./dial";
 
@@ -13,7 +13,7 @@ const GLOW = {
   [-1]: "from-loss/20 via-loss/5",
 } as const;
 
-const TEXT = { 1: "text-gain", 0: "text-foreground", [-1]: "text-loss" } as const;
+const TEXT = { 1: "text-gain-text", 0: "text-foreground", [-1]: "text-loss" } as const;
 
 const LEVEL: Record<Confidence, number> = { LOW: 1, MEDIUM: 2, HIGH: 3 };
 
@@ -91,7 +91,7 @@ export function VerdictHero({ report }: { report: Report }) {
                 <p className="text-xs text-muted-foreground">
                   Area <span className="tabular-nums">{signed(area.score)}</span> · weight {Math.round(area.weight)}%
                 </p>
-                <p className={cn("text-sm font-semibold tabular-nums", area.points > 0 ? "text-gain" : area.points < 0 ? "text-loss" : "text-muted-foreground")}>
+                <p className={cn("text-sm font-semibold tabular-nums", toneText(area.points))}>
                   {signed(area.points)} points
                 </p>
               </div>

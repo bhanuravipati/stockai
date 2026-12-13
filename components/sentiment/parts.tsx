@@ -1,9 +1,8 @@
 /** Small pieces the walkthrough steps share. */
 import type { ReactNode } from "react";
-import { gainLossText } from "@/lib/colors";
 import { STEP_IDS, type StepId } from "@/lib/sentiment/progress";
 import type { Source } from "@/lib/sentiment/types";
-import { signed } from "@/lib/sentiment/view";
+import { signed, toneText } from "@/lib/sentiment/view";
 import { cn } from "@/lib/utils";
 
 export function Step({ id, title, aside, children }: { id: StepId; title: string; aside?: ReactNode; children: ReactNode }) {
@@ -60,7 +59,7 @@ export function PolarBar({ value, max, className }: { value: number | null; max:
           />
         )}
       </span>
-      <span className={cn("w-9 text-right text-sm font-semibold tabular-nums", gainLossText(value))}>
+      <span className={cn("w-9 text-right text-sm font-semibold tabular-nums", toneText(value))}>
         {value === null ? "—" : signed(value)}
       </span>
     </span>
