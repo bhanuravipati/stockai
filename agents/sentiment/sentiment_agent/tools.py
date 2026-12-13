@@ -13,6 +13,12 @@ RETRY_WAIT_SECONDS = 2
 _CLOSING_TAG = re.compile(r"</\s*untrusted-web-page", re.IGNORECASE)
 
 
+def untrusted(source_id: str, text: str) -> str:
+    """Marks page text as data, and stops the page from closing the mark itself."""
+    safe = _CLOSING_TAG.sub("[removed]", text)
+    return f'<untrusted-web-page source="{source_id}">\n{safe}\n</untrusted-web-page>'
+
+
 @dataclass(frozen=True)
 class Limits:
     max_tool_calls_per_agent: int = 12
@@ -33,10 +39,6 @@ def make_tools(
         if log is not None:
             log.append({"tool": name, "input": value})
         return None
-
-    def untrusted(source_id: str, text: str) -> str:
-        safe = _CLOSING_TAG.sub("[removed]", text)
-        return f'<untrusted-web-page source="{source_id}">\n{safe}\n</untrusted-web-page>'
 
     @tool
     def web_search(query: str) -> str:
@@ -60,6 +62,7 @@ def make_tools(
             except ValueError:
                 continue
             body = f"{result['title']}\n{result['url']}\n{result['snippet']}"
+            registry.add_passage(source_id, body)
             rows.append(f"[{source_id}]\n{untrusted(source_id, body)}")
         return "\n".join(rows) or "No results. Try different words."
 
@@ -75,6 +78,7 @@ def make_tools(
             text = backend.fetch(url)
         except Exception as error:  # one unreadable page must not end the run
             return f"Could not read this page ({error}). Use another source."
+        registry.add_passage(source.id, text[: limits.max_page_chars])
         return untrusted(source.id, text[: limits.max_page_chars])
 
     return [web_search, fetch_page]
