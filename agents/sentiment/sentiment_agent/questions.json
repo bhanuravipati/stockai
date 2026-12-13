@@ -1,0 +1,97 @@
+[
+  {
+    "id": "policy_support",
+    "pillar": "macro",
+    "text": "Does government policy support this company's industry?"
+  },
+  {
+    "id": "political_signals",
+    "pillar": "macro",
+    "text": "Are political leaders signalling support that reaches this company?"
+  },
+  {
+    "id": "regulation",
+    "pillar": "macro",
+    "text": "Is regulation getting friendlier for this company?"
+  },
+  {
+    "id": "rates_currency",
+    "pillar": "macro",
+    "text": "Do interest rates, inflation and the rupee work in its favour?"
+  },
+  {
+    "id": "global_exposure",
+    "pillar": "macro",
+    "text": "Do global events (trade, tariffs, war, supply chains) help more than hurt it?"
+  },
+  {
+    "id": "pain_point",
+    "pillar": "edge",
+    "text": "Does it solve an urgent, expensive problem for its customers?"
+  },
+  {
+    "id": "unique_advantage",
+    "pillar": "edge",
+    "text": "Does it have a real advantage that competitors lack?"
+  },
+  {
+    "id": "advantage_scale",
+    "pillar": "edge",
+    "text": "Is that advantage large, visible in market share, pricing power or margins?"
+  },
+  {
+    "id": "hard_to_copy",
+    "pillar": "edge",
+    "text": "Would the advantage take years and heavy capital to copy?"
+  },
+  {
+    "id": "customer_adoption",
+    "pillar": "edge",
+    "text": "Are customers choosing it, with growth ahead of the industry?"
+  },
+  {
+    "id": "competitive_threats",
+    "pillar": "edge",
+    "text": "Is it safe from competitors and substitutes? (+2 means low threat)"
+  },
+  {
+    "id": "concentration_risk",
+    "pillar": "edge",
+    "text": "Is it free of heavy dependence on one product, customer, supplier or person? (+2 means low risk)"
+  },
+  {
+    "id": "plan_delivery",
+    "pillar": "execution",
+    "text": "Do reported results match the company's current plans?"
+  },
+  {
+    "id": "past_targets",
+    "pillar": "execution",
+    "text": "Did it meet the targets it set two to three years ago?"
+  },
+  {
+    "id": "funding_capacity",
+    "pillar": "execution",
+    "text": "Can it fund its next phase of plans?"
+  },
+  {
+    "id": "management_record",
+    "pillar": "execution",
+    "text": "Does the leadership have a strong, clean track record?"
+  },
+  {
+    "id": "promoter_behaviour",
+    "pillar": "execution",
+    "text": "Are promoters holding or buying, with little or no share pledge?"
+  },
+  {
+    "id": "institutional_flows",
+    "pillar": "execution",
+    "text": "Are foreign (FII) and domestic (DII) institutions raising their holdings?"
+  },
+  {
+    "id": "strategic_interest",
+    "pillar": "execution",
+    "text": "Are large companies, well-known investors or analysts showing growing interest backed by substance, not hype?"
+  }
+]

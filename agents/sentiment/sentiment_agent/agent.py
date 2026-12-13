@@ -1,0 +1,142 @@
+"""A lead deep agent with one specialist per AI-answered pillar. Code, not the model, compiles the answers."""
+import json
+from pathlib import Path
+
+from deepagents import create_deep_agent
+from langchain.agents.middleware import ModelCallLimitMiddleware
+from langchain.agents.structured_output import ToolStrategy
+from langchain_core.callbacks import UsageMetadataCallbackHandler
+from langchain_core.messages import AIMessage, ToolMessage
+from pydantic import ValidationError
+
+from .contract import Answer, RedFlag, ResearchInput, ResearchResult, Usage, Wire, validate_result
+from .prompts import FOCUS, LEAD, SPECIALIST
+from .search_backends import SearchBackend
+from .sources import SourceRegistry
+from .tools import Limits, make_tools
+
+PILLARS = ("macro", "edge", "execution")
+LEAD_MODEL_CALLS = 10
+RECURSION_LIMIT = 120
+
+
+class PillarFindings(Wire):
+    """One specialist's report."""
+
+    answers: list[Answer]
+    red_flags: list[RedFlag]
+    change_triggers: list[str]
+
+
+def load_questions() -> list[dict[str, str]]:
+    return json.loads(Path(__file__).with_name("questions.json").read_text(encoding="utf-8"))
+
+
+def build_agent(input: ResearchInput, model, backend: SearchBackend, limits: Limits):
+    """The graph, the source table it fills, and each specialist's tool log."""
+    registry = SourceRegistry()
+    logs: dict[str, list] = {pillar: [] for pillar in PILLARS}
+    numbers = f"\nFigures already collected from Yahoo Finance:\n{json.dumps(input.numbers)}" if input.numbers else ""
+    # Room for every allowed tool call, plus notes and the final report.
+    specialist_calls = limits.max_tool_calls_per_agent + 6
+
+    subagents = []
+    for pillar in PILLARS:
+        questions = "\n".join(f"- {q['id']}: {q['text']}" for q in load_questions() if q["pillar"] == pillar)
+        subagents.append(
+            {
+                "name": pillar,
+                "description": f"Researches {FOCUS[pillar]}.",
+                "system_prompt": SPECIALIST.format(
+                    pillar=pillar,
+                    focus=FOCUS[pillar],
+                    company=input.company_name,
+                    symbol=input.symbol,
+                    exchange=input.exchange,
+                    today=input.today,
+                    questions=questions,
+                    numbers=numbers,
+                ),
+                "tools": make_tools(registry, backend, limits, logs[pillar]),
+                "middleware": [ModelCallLimitMiddleware(run_limit=specialist_calls, exit_behavior="error")],
+                "response_format": ToolStrategy(PillarFindings),
+            }
+        )
+
+    graph = create_deep_agent(
+        model=model,
+        system_prompt=LEAD.format(names=", ".join(PILLARS)),
+        subagents=subagents,
+        middleware=[ModelCallLimitMiddleware(run_limit=LEAD_MODEL_CALLS, exit_behavior="error")],
+    )
+    return graph, registry, logs
+
+
+def _reports(messages) -> dict[str, PillarFindings]:
+    """What each specialist returned, read straight from its tool message."""
+    pillar_by_call = {
+        c["id"]: c["args"].get("subagent_type")
+        for m in messages
+        if isinstance(m, AIMessage)
+        for c in m.tool_calls
+        if c["name"] == "task"
+    }
+    reports = {}
+    for message in messages:
+        pillar = pillar_by_call.get(getattr(message, "tool_call_id", None))
+        if isinstance(message, ToolMessage) and pillar in PILLARS:
+            try:
+                reports[pillar] = PillarFindings.model_validate_json(message.text)
+            except ValidationError:
+                continue
+    return reports
+
+
+def run_research(input: ResearchInput, model, backend: SearchBackend, limits: Limits = Limits()) -> ResearchResult:
+    graph, registry, logs = build_agent(input, model, backend, limits)
+    usage = UsageMetadataCallbackHandler()
+    state = graph.invoke(
+        {"messages": [{"role": "user", "content": f"Research {input.company_name} ({input.exchange}: {input.symbol})."}]},
+        {"callbacks": [usage], "recursion_limit": RECURSION_LIMIT},
+    )
+
+    reports = _reports(state["messages"])
+    missing = [p for p in PILLARS if p not in reports]
+    if missing:
+        raise RuntimeError(f"These specialists never reported: {', '.join(missing)}.")
+    if not registry.all():
+        raise RuntimeError("The web search returned no search results, so nothing can be verified.")
+
+    questions = load_questions()
+    answers: dict[str, Answer] = {}
+    red_flags: list[RedFlag] = []
+    triggers: list[str] = []
+    for pillar in PILLARS:
+        if not logs[pillar]:
+            continue  # it never searched, so nothing it says is evidence
+        allowed = {q["id"] for q in questions if q["pillar"] == pillar}
+        answers.update({a.question_id: a for a in reports[pillar].answers if a.question_id in allowed})
+        red_flags.extend(reports[pillar].red_flags)
+        triggers.extend(reports[pillar].change_triggers)
+
+    result = validate_result(
+        ResearchResult(
+            answers=list(answers.values()),
+            red_flags=red_flags,
+            change_triggers=triggers,
+            sources=[],
+            model=next(iter(usage.usage_metadata), getattr(model, "model_name", "unknown")),
+            usage=Usage(
+                input_tokens=sum(u["input_tokens"] for u in usage.usage_metadata.values()),
+                output_tokens=sum(u["output_tokens"] for u in usage.usage_metadata.values()),
+                searches=sum(c["tool"] == "web_search" for log in logs.values() for c in log),
+            ),
+        ),
+        registry,
+    )
+    trace = {
+        "plan": [t["content"] for t in state.get("todos", [])],
+        "toolCalls": logs,
+        "sourcesByQuestion": {a.question_id: a.source_ids for a in result.answers},
+    }
+    return result.model_copy(update={"trace": trace})

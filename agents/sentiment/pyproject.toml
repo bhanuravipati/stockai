@@ -5,6 +5,7 @@ description = "Agentic research for the Nebulion sentiment score"
 requires-python = ">=3.11"
 dependencies = [
   "pydantic>=2",
+  "python-dotenv>=1",
   "deepagents>=0.7,<0.8",
   "langchain>=1.6,<2",
   "ddgs>=9,<10",
@@ -19,3 +20,6 @@ packages = ["sentiment_agent"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+sentiment_agent = ["questions.json"]

@@ -17,6 +17,7 @@ class ResearchInput(Wire):
     symbol: str
     exchange: str
     today: str
+    numbers: dict[str, Any] = Field(default_factory=dict)
 
 
 class Source(Wire):
