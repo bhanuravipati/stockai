@@ -21,6 +21,14 @@ export interface Question {
   text: string;
 }
 
+export type PackId = "lender" | "it_services" | "pharma" | "government";
+
+/** Questions a company type adds to the core list, and core ids that do not apply to it. */
+export interface Pack {
+  adds: Question[];
+  switchesOff: string[];
+}
+
 export interface Answer {
   questionId: string;
   score: AnswerScore | null;

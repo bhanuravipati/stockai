@@ -74,8 +74,14 @@ class ReportWhenSpent(AgentMiddleware):
         return "\n\n".join(parts)
 
 
-def load_questions() -> list[dict[str, str]]:
+def load_catalog() -> dict:
+    """The core list and company-type packs, exported from lib/sentiment/questions.ts."""
     return json.loads(Path(__file__).with_name("questions.json").read_text(encoding="utf-8"))
+
+
+def load_questions() -> list[dict[str, str]]:
+    """The core questions the agent answers; Yahoo figures answer the rest."""
+    return [q for q in load_catalog()["core"] if q["pillar"] != "reality"]
 
 
 def build_agent(input: ResearchInput, model, backend: SearchBackend, limits: Limits):

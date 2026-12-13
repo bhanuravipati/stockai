@@ -1,4 +1,4 @@
-import type { PillarId, Question } from "./types";
+import type { Pack, PackId, PillarId, Question } from "./types";
 
 export const PILLARS: { id: PillarId; label: string; weight: number }[] = [
   { id: "macro", label: "Macro and policy", weight: 20 },
@@ -49,3 +49,36 @@ const BY_PILLAR: Record<PillarId, [string, string][]> = {
 export const QUESTIONS: Question[] = PILLARS.flatMap((p) =>
   BY_PILLAR[p.id].map(([id, text]) => ({ id, pillar: p.id, text }))
 );
+
+/** Raise when the core list or a pack changes, so saved question plans are rebuilt. */
+export const QUESTIONS_VERSION = 2;
+
+const pack = (rows: [string, PillarId, string][], switchesOff: string[] = []): Pack => ({
+  adds: rows.map(([id, pillar, text]) => ({ id, pillar, text })),
+  switchesOff,
+});
+
+export const PACKS: Record<PackId, Pack> = {
+  lender: pack(
+    [
+      ["margin_trend", "reality", "Is the lending margin (NIM) holding up or improving?"],
+      ["loan_deposit_growth", "reality", "Are loans and deposits growing steadily?"],
+      ["bad_loans", "reality", "Are bad loans low and falling?"],
+      ["capital_adequacy", "reality", "Is capital comfortably above the regulatory minimum?"],
+    ],
+    ["revenue_growth", "cash_conversion", "debt_level"]
+  ),
+  it_services: pack([
+    ["deal_wins", "execution", "Are large deal wins strong and rising?"],
+    ["headcount_attrition", "execution", "Are hiring and staff turnover at healthy levels?"],
+    ["ai_effect", "edge", "Does AI help more than hurt its existing revenue?"],
+  ]),
+  pharma: pack([
+    ["regulator_findings", "execution", "Is it clear of serious findings by drug regulators such as the USFDA?"],
+    ["product_pipeline", "edge", "Is the pipeline of new products strong?"],
+  ]),
+  government: pack([
+    ["policy_control", "macro", "Is it free of government price or policy control that hurts shareholders?"],
+    ["dividend_stake_sale", "execution", "Do dividend and stake-sale plans favour shareholders?"],
+  ]),
+};
