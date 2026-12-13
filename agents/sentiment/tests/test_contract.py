@@ -66,7 +66,8 @@ def test_validate_fills_sources_from_registry():
 def test_result_json_matches_typescript_field_names():
     out = result([Answer(question_id="q", score=1, reason="r", source_ids=["s1"])])
     data = json.loads(out.model_dump_json(by_alias=True))
-    assert set(data) == {"answers", "redFlags", "changeTriggers", "sources", "model", "usage", "trace"}
+    assert set(data) == {"answers", "redFlags", "changeTriggers", "sources", "model", "usage", "trace",
+                         "profile", "questionPlan", "questions", "removedByReview"}
     assert set(data["answers"][0]) == {"questionId", "score", "reason", "sourceIds"}
     assert set(data["usage"]) == {"inputTokens", "outputTokens", "searches"}
 

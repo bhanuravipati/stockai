@@ -50,7 +50,8 @@ class Identity(BaseChatModel):
 
     def _generate(self, messages, stop=None, run_manager=None, **kwargs):
         self.seen.append(messages)
-        if not any(isinstance(m, ToolMessage) for m in messages):
+        spent = "searches are used up" in messages[-1].text
+        if not spent and not any(isinstance(m, ToolMessage) for m in messages):
             reply = AIMessage(content="", tool_calls=[{"name": "web_search", "args": {"query": "about"}, "id": "q1"}])
         else:
             reply = AIMessage(content="", tool_calls=[{"name": "IdentityFindings", "args": self.report, "id": "f1"}])
@@ -112,3 +113,18 @@ def test_government_pack_is_added_on_top_of_lender():
 def test_industry_picks_the_it_and_pharma_packs():
     assert select_packs(profile(Facts(industry="Information Technology Services", price=1.0))) == ["it_services"]
     assert select_packs(profile(Facts(industry="Drug Manufacturers - Specialty & Generic", price=1.0))) == ["pharma"]
+
+
+def test_a_thorough_check_does_not_hit_a_step_limit():
+    class Thorough(Identity):
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+            done = sum(isinstance(m, ToolMessage) for m in messages)
+            if 0 < done < 12:
+                call = {"name": "web_search", "args": {"query": "more"}, "id": f"q{done}"}
+                return ChatResult(generations=[ChatGeneration(message=AIMessage(content="", tool_calls=[call]))])
+            return super()._generate(messages, stop, run_manager, **kwargs)
+
+    log = []
+    build_profile(INPUT, BANK, Thorough(report=findings(), seen=[]), FakeBackend(), Limits(), log=log)
+    assert len(log) == 12
+

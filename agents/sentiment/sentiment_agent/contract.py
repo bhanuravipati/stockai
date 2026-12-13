@@ -2,7 +2,7 @@
 import json
 from typing import TYPE_CHECKING, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic.alias_generators import to_camel
 
 if TYPE_CHECKING:
@@ -21,14 +21,6 @@ def parse_json_text(cls, value):
         except json.JSONDecodeError:
             return value
     return value
-
-
-class ResearchInput(Wire):
-    company_name: str
-    symbol: str
-    exchange: str
-    today: str
-    numbers: dict[str, Any] = Field(default_factory=dict)
 
 
 class Facts(Wire):
@@ -96,6 +88,8 @@ class Proposal(Wire):
     add: list[ProposedQuestion] = Field(default_factory=list)
     not_applicable: list[NotApplicable] = Field(default_factory=list)
 
+    _from_text = field_validator("add", "not_applicable", mode="before")(parse_json_text)
+
 
 class Rejected(Wire):
     what: str
@@ -131,6 +125,23 @@ class RedFlag(Wire):
     source_ids: list[str]
 
 
+class SavedPlan(Wire):
+    """A profile and question plan from an earlier run, sent back to be reused."""
+
+    profile: CompanyProfile
+    plan: QuestionPlan
+
+
+class ResearchInput(Wire):
+    company_name: str
+    symbol: str
+    exchange: str
+    today: str
+    numbers: dict[str, Any] = Field(default_factory=dict)
+    facts: Facts = Field(default_factory=Facts)
+    saved: SavedPlan | None = None
+
+
 class Usage(Wire):
     input_tokens: int = 0
     output_tokens: int = 0
@@ -145,6 +156,10 @@ class ResearchResult(Wire):
     model: str
     usage: Usage
     trace: dict[str, Any] = Field(default_factory=dict)
+    profile: CompanyProfile | None = None
+    question_plan: QuestionPlan = Field(default_factory=QuestionPlan)
+    questions: list[Question] = Field(default_factory=list)
+    removed_by_review: int = 0
 
 
 def validate_result(result: ResearchResult, registry: "SourceRegistry") -> ResearchResult:

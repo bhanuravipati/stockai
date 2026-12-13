@@ -82,11 +82,13 @@ def build_profile(
     )
     state = agent.invoke(
         {"messages": [{"role": "user", "content": f"Identify {input.company_name} ({input.exchange}: {input.symbol})."}]},
-        {"callbacks": callbacks or []},
+        {"callbacks": callbacks or [], "recursion_limit": 120},
     )
     searches = [c for c in log if c["tool"] == "web_search"]
     if searches and all(c.get("failed") for c in searches):
         raise RuntimeError("The identity check could not search the web, so nothing was saved.")
+    if not registry.all():
+        raise RuntimeError("The web search returned no search results, so nothing can be verified.")
     found: IdentityFindings = state["structured_response"]
 
     def known(ids: list[str]) -> list[str]:
