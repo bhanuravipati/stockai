@@ -129,7 +129,7 @@ function Analysis({ symbol }: { symbol: string }) {
       {job && running && (
         <div className="space-y-2">
           <StepList steps={job.steps} />
-          <p className="text-sm text-muted-foreground">This takes a minute or two. You can leave the page and come back.</p>
+          <p className="text-sm text-muted-foreground">This usually takes 3 to 10 minutes. You can leave the page and come back.</p>
         </div>
       )}
 

@@ -143,3 +143,17 @@ def test_a_page_already_read_or_unreadable_is_left_as_it_is():
     answers, _, _ = review([answer("a")], [], registry(), Reviewer(verdicts={"a:a": True}), backend=Pages(fail=True))
     assert answers[0].score == 1
 
+
+def test_one_review_call_never_carries_more_than_the_page_budget():
+    from sentiment_agent import review as review_module
+
+    made = SourceRegistry()
+    for n in range(1, 21):
+        made.add(f"https://p{n}.example/", "P")
+        made.add_passage(f"s{n}", "x" * 8000)
+    claims = [answer(f"q{n}", ids=(f"s{n}",)) for n in range(1, 21)]
+    model = Reviewer(verdicts={f"a:q{n}": True for n in range(1, 21)}, seen=[])
+    answers, _, removed = review(claims, [], made, model)
+    assert removed == [] and all(a.score == 1 for a in answers)
+    assert all(len(turn[-1].text) <= review_module.PAGE_BUDGET + 4000 for turn in model.seen)
+

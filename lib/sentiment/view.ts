@@ -1,7 +1,7 @@
 /** What the sentiment screens draw. No React here, so it can be tested. */
 import { formatINR } from "@/lib/format";
 import { median, type NumbersInput } from "./numbers";
-import { PILLARS, QUESTIONS } from "./questions";
+import { PACKS, PILLARS, QUESTIONS } from "./questions";
 import type { Answer, AnswerScore, PillarId, PillarResult, Question, Report, Verdict } from "./types";
 
 export const VERDICT_LABEL: Record<Verdict, string> = {
@@ -108,3 +108,22 @@ export function questionsWithoutFigures(report: Report): Question[] {
   const shown = new Set(report.numbers ? figureRows(report.numbers, report.answers).map((r) => r.id) : []);
   return questionsFor(report).filter((q) => q.pillar === "reality" && !shown.has(q.id) && report.answers.some((a) => a.questionId === q.id));
 }
+
+const PACK_REASON = {
+  lender: "Not meaningful for a lender; replaced by lending questions.",
+  it_services: "",
+  pharma: "",
+  government: "",
+};
+
+/** Core questions this report did not ask, with the reason. */
+export function leftOut(report: Report): { id: string; text: string; reason: string }[] {
+  const plan = report.questionPlan;
+  if (!plan) return [];
+  const text = (id: string) => QUESTIONS.find((q) => q.id === id)?.text ?? id.replaceAll("_", " ");
+  return [
+    ...plan.notApplicable.map((n) => ({ id: n.questionId, text: text(n.questionId), reason: n.reason })),
+    ...plan.packs.flatMap((p) => PACKS[p].switchesOff.map((id) => ({ id, text: text(id), reason: PACK_REASON[p] }))),
+  ];
+}
+

@@ -21,7 +21,7 @@ test("one different verdict fails", () => {
   assert.equal(stability([run("NEUTRAL", 14), run("BULLISH", 15)]).passed, false);
 });
 
-test("not enough data every time is stable, with no spread", () => {
+test("not enough data every time does not count as stable", () => {
   const result = stability([run("NOT_ENOUGH_DATA", null), run("NOT_ENOUGH_DATA", null)]);
-  assert.deepEqual(result, { sameVerdict: true, spread: null, passed: true });
+  assert.deepEqual(result, { sameVerdict: true, spread: null, passed: false });
 });

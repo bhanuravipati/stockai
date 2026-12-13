@@ -14,6 +14,8 @@ from .tools import untrusted
 
 BATCH = 8
 PAGE_CHARS = 7000
+# Page text per reviewer call, so a run citing many pages stays inside the model's context.
+PAGE_BUDGET = 60_000
 
 
 class ReviewItem(Wire):
@@ -49,6 +51,22 @@ def _read_pages(ids, registry: SourceRegistry, backend: SearchBackend) -> None:
         list(pool.map(read, [i for i in ids if not registry.was_read(i)]))
 
 
+def _batches(claims, registry: SourceRegistry):
+    """Up to BATCH claims a call, closed early once their pages would pass PAGE_BUDGET."""
+    batch, pages, size = [], set(), 0
+    for claim in claims:
+        extra = sum(len(registry.passage(i)) for i in claim[2] if i not in pages)
+        if batch and (len(batch) == BATCH or size + extra > PAGE_BUDGET):
+            yield batch
+            batch, pages, size = [], set(), 0
+            extra = sum(len(registry.passage(i)) for i in claim[2])
+        batch.append(claim)
+        pages.update(claim[2])
+        size += extra
+    if batch:
+        yield batch
+
+
 def _verdicts(claims: list[tuple[str, str, list[str]]], registry, model, callbacks) -> dict[str, ReviewItem]:
     agent = create_agent(
         model,
@@ -58,8 +76,7 @@ def _verdicts(claims: list[tuple[str, str, list[str]]], registry, model, callbac
         response_format=ToolStrategy(ReviewVerdicts),
     )
     found: dict[str, ReviewItem] = {}
-    for start in range(0, len(claims), BATCH):
-        batch = claims[start : start + BATCH]
+    for batch in _batches(claims, registry):
         listed = "\n".join(f"- id {cid} (cites {', '.join(ids)}): {text}" for cid, text, ids in batch)
         cited = dict.fromkeys(i for _, _, ids in batch for i in ids)
         pages = "\n\n".join(untrusted(i, registry.passage(i)) for i in cited)

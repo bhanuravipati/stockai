@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { QUESTIONS } from "./questions";
 import type { Answer, PillarResult, Report } from "./types";
-import { contributions, figureRows, questionsFor, questionsWithoutFigures, scalePosition } from "./view";
+import { contributions, figureRows, leftOut, questionsFor, questionsWithoutFigures, scalePosition } from "./view";
 
 const pillar = (id: PillarResult["id"], score: number | null): PillarResult => ({ id, score, answered: score === null ? 0 : 1, total: 1 });
 const answer = (questionId: string, score: Answer["score"]): Answer => ({ questionId, score, reason: "r", sourceIds: ["yahoo"] });
@@ -55,3 +55,15 @@ test("questions without a figure row are listed, so an old report keeps its reas
   const ids = questionsWithoutFigures(current).map((q) => q.id);
   assert.equal(ids.includes("valuation") || ids.includes("debt_level"), false);
 });
+
+test("left-out questions show their own text and why, including a pack's switch-offs", () => {
+  const report = {
+    questionPlan: { packs: ["lender"], added: [], rejected: [], notApplicable: [{ questionId: "policy_support", reason: "r" }] },
+  } as unknown as Report;
+  const rows = leftOut(report);
+  assert.deepEqual(rows[0], { id: "policy_support", text: QUESTIONS.find((q) => q.id === "policy_support")!.text, reason: "r" });
+  assert.deepEqual(rows.slice(1).map((r) => r.id), ["revenue_growth", "cash_conversion", "debt_level"]);
+  assert.match(rows[1].reason, /lender/i);
+  assert.deepEqual(leftOut({} as Report), []);
+});
+

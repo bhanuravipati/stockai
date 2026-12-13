@@ -177,6 +177,8 @@ def run_research(
     identity_log: list = []
 
     progress("company", "working")
+    if not input.facts.price:
+        raise RuntimeError(f"There is no current price for {input.symbol}.")
     if input.saved:
         profile, plan = input.saved.profile, input.saved.plan
     else:

@@ -2,7 +2,7 @@ import { NotRecorded, SourceLinks, Step } from "@/components/sentiment/parts";
 import { Badge } from "@/components/ui/badge";
 import { formatCr } from "@/lib/format";
 import type { PackId, Report } from "@/lib/sentiment/types";
-import { questionsFor } from "@/lib/sentiment/view";
+import { leftOut } from "@/lib/sentiment/view";
 
 const PACK_LABEL: Record<PackId, string> = {
   lender: "Lender questions",
@@ -33,7 +33,6 @@ export function CompanyStep({ report }: { report: Report }) {
     profile.cyclical && "Swings with the economy",
     profile.recentlyListed && "Recently listed",
   ].filter((t): t is string => !!t);
-  const texts = new Map(questionsFor(report).map((q) => [q.id, q.text]));
 
   return (
     <Step id="company" title="The company">
@@ -78,12 +77,12 @@ export function CompanyStep({ report }: { report: Report }) {
                 {q.text}
               </li>
             ))}
-            {plan.notApplicable.map((n) => (
-              <li key={n.questionId} className="text-muted-foreground">
+            {leftOut(report).map((row) => (
+              <li key={row.id} className="text-muted-foreground">
                 <Badge variant="outline" className="mr-2">
                   Left out
                 </Badge>
-                {texts.get(n.questionId) ?? n.questionId.replaceAll("_", " ")}: {n.reason}
+                {row.text} {row.reason}
               </li>
             ))}
           </ul>

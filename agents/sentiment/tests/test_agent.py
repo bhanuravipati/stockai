@@ -340,3 +340,13 @@ def test_removed_claims_are_kept_in_the_trace():
     out = research(ScriptedModel(reject=["a:policy_support"]))
     assert [r["id"] for r in out.trace["removedClaims"]] == ["a:policy_support"]
 
+
+def test_a_saved_profile_does_not_skip_the_price_check():
+    first = research(ScriptedModel())
+    saved = SavedPlan(profile=first.profile, plan=first.question_plan)
+    no_price = INPUT.model_copy(update={"saved": saved, "facts": FACTS.model_copy(update={"price": None})})
+    model = ScriptedModel(seen=[])
+    with pytest.raises(RuntimeError, match="price"):
+        research(model, input=no_price)
+    assert model.seen == []
+
