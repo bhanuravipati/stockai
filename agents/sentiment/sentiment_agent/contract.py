@@ -1,4 +1,5 @@
 """The JSON shape shared with lib/sentiment/types.ts (camelCase on the wire)."""
+import json
 from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -12,12 +13,63 @@ class Wire(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
 
 
+def parse_json_text(cls, value):
+    """Small models sometimes send a list or object as a JSON string."""
+    if isinstance(value, str):
+        try:
+            return json.loads(value)
+        except json.JSONDecodeError:
+            return value
+    return value
+
+
 class ResearchInput(Wire):
     company_name: str
     symbol: str
     exchange: str
     today: str
     numbers: dict[str, Any] = Field(default_factory=dict)
+
+
+class Facts(Wire):
+    """What Yahoo already says about the company."""
+
+    sector: str | None = None
+    industry: str | None = None
+    market_cap: float | None = None
+    price: float | None = None
+
+
+class Sourced(Wire):
+    text: str
+    source_ids: list[str]
+
+
+class RevenueSource(Wire):
+    name: str
+    detail: str
+    source_ids: list[str]
+
+
+class CompanyProfile(Wire):
+    """Saved per company. Unknown is None. Its sources have their own p1, p2 ids."""
+
+    symbol: str
+    name: str
+    exchange: str
+    sector: str | None
+    industry: str | None
+    market_cap: float | None
+    size: Literal["large", "mid", "small"] | None
+    business_summary: Sourced
+    revenue_sources: list[RevenueSource]
+    is_lender: bool | None
+    is_insurer: bool | None
+    government_owned: bool | None
+    export_heavy: bool | None
+    cyclical: bool | None
+    recently_listed: bool | None
+    sources: list["Source"]
 
 
 class Question(Wire):
@@ -61,6 +113,9 @@ class Source(Wire):
     id: str
     url: str
     title: str
+
+
+CompanyProfile.model_rebuild()
 
 
 class Answer(Wire):
