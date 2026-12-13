@@ -68,8 +68,11 @@ def gate(proposal: Proposal, packs: list[str], catalog: dict) -> QuestionPlan:
 
 
 def researched(questions: list[Question], catalog: dict) -> dict[str, list[Question]]:
-    """The questions each specialist gets. Core valuation questions are answered by code."""
+    """The questions each specialist gets. Questions answered from figures (byCode) go to no one."""
     from_packs = {q["id"] for p in catalog["packs"].values() for q in p["adds"]}
-    groups = {pillar: [q for q in questions if q.pillar == pillar] for pillar in PROPOSABLE}
-    groups["financials"] = [q for q in questions if q.pillar == "reality" and q.id in from_packs]
+    by_code = set(catalog.get("byCode", []))
+    mine = [q for q in questions if q.id not in by_code]
+    groups = {pillar: [q for q in mine if q.pillar == pillar] for pillar in PROPOSABLE}
+    groups["valuation"] = [q for q in mine if q.pillar == "valuation"]
+    groups["financials"] = [q for q in mine if q.pillar == "reality" and q.id in from_packs]
     return {name: mine for name, mine in groups.items() if mine}

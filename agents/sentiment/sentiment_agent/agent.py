@@ -39,7 +39,7 @@ PILLARS = ("macro", "edge", "execution")
 LEAD_CALLS_BASE, LEAD_CALLS_EACH = 8, 3
 RECURSION_LIMIT = 120
 # The page step each specialist fills in.
-STEPS = {"macro": "outlook", "edge": "strengths", "execution": "management", "financials": "numbers"}
+STEPS = {"macro": "outlook", "edge": "strengths", "execution": "management", "valuation": "valuation", "financials": "numbers"}
 
 
 class CheckedFlag(RedFlag):
@@ -65,7 +65,9 @@ def load_catalog() -> dict:
 
 def load_questions() -> list[dict[str, str]]:
     """The core questions the agent answers; Yahoo figures answer the rest."""
-    return [q for q in load_catalog()["core"] if q["pillar"] != "reality"]
+    catalog = load_catalog()
+    by_code = set(catalog["byCode"])
+    return [q for q in catalog["core"] if q["id"] not in by_code]
 
 
 class Progress(AgentMiddleware):

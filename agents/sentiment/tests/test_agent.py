@@ -84,7 +84,7 @@ class ScriptedModel(BaseChatModel):
                 for c in claims
             ]
             return call("ReviewVerdicts", {"items": items}, "review")
-        pillar = next((p for p in (*PILLARS, "financials") if f"You are the {p} specialist" in system), None)
+        pillar = next((p for p in (*PILLARS, "valuation", "financials") if f"You are the {p} specialist" in system), None)
         if pillar is None:
             if not self.delegates or done:
                 return AIMessage(content="done")
@@ -114,7 +114,7 @@ def test_each_subagent_calls_search_before_answering():
     out = research(ScriptedModel())
     assert {a.question_id for a in out.answers} == {q["id"] for q in load_questions()}
     assert all(out.trace["toolCalls"][p][0]["tool"] == "web_search" for p in PILLARS)
-    assert out.usage.searches == 4  # the identity check, then one per specialist
+    assert out.usage.searches == 5  # the identity check, then one per specialist
 
 
 def test_answers_cite_only_registry_ids():
@@ -165,7 +165,7 @@ def test_trace_lists_tools_per_subagent():
     out = research(ScriptedModel(fetches=True))
     assert [c["tool"] for c in out.trace["toolCalls"]["macro"]] == ["web_search", "fetch_page"]
     assert out.trace["sourcesByQuestion"]["policy_support"] == ["s1"]
-    assert out.change_triggers == ["macro news", "edge news", "execution news"]
+    assert out.change_triggers == ["macro news", "edge news", "execution news", "valuation news"]
 
 
 def test_missing_sentiment_model_refuses_to_start(monkeypatch, capsys):
@@ -269,7 +269,7 @@ def test_saved_plan_skips_identity_and_proposal():
     model = ScriptedModel(seen=[])
     out = research(model, input=INPUT.model_copy(update={"saved": saved}))
     assert not any(turn[0].text.startswith(("You check who", "You decide which")) for turn in model.seen)
-    assert out.profile == first.profile and out.usage.searches == 3
+    assert out.profile == first.profile and out.usage.searches == 4
 
 
 def test_bank_run_has_a_financials_specialist():
@@ -364,4 +364,17 @@ def test_trimmed_claims_are_kept_in_the_trace():
 def test_the_questions_whose_reasons_were_trimmed_are_reported():
     out = research(ScriptedModel(trim={"a:policy_support": "Only this part is on the page."}))
     assert out.trimmed_by_review == ["policy_support"]
+
+
+def test_the_valuation_specialist_answers_the_judgment_questions():
+    out = research(ScriptedModel())
+    answered = {a.question_id for a in out.answers}
+    assert {"premium_justified", "margin_of_safety"} <= answered
+    assert not answered & {"graham_value", "valuation", "own_history"}
+    assert "valuation" in out.trace["toolCalls"]
+
+
+def test_figures_questions_are_not_in_the_agents_list():
+    ids = {q["id"] for q in load_questions()}
+    assert "premium_justified" in ids and not ids & {"graham_value", "valuation", "revenue_growth"}
 

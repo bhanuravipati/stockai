@@ -61,8 +61,8 @@ def test_lender_plan_drops_debt_and_adds_bad_loans():
     assert "debt_level" not in chosen and "bad_loans" in chosen
 
 
-def test_core_list_alone_has_27():
-    assert len(resolve(QuestionPlan(), CATALOG)) == 27
+def test_core_list_alone_has_35():
+    assert len(resolve(QuestionPlan(), CATALOG)) == 35
 
 
 def test_marked_question_is_left_out_and_added_one_is_in():
@@ -74,6 +74,20 @@ def test_marked_question_is_left_out_and_added_one_is_in():
 def test_lender_questions_go_to_financials_specialist():
     plan_ = QuestionPlan(packs=["lender"])
     groups = researched(resolve(plan_, CATALOG), CATALOG)
-    assert list(groups) == ["macro", "edge", "execution", "financials"]
+    assert list(groups) == ["macro", "edge", "execution", "valuation", "financials"]
     assert ids(groups["financials"]) == {"margin_trend", "loan_deposit_growth", "bad_loans", "capital_adequacy"}
     assert "financials" not in researched(resolve(QuestionPlan(), CATALOG), CATALOG)
+
+
+def test_only_the_judgment_questions_go_to_the_valuation_specialist():
+    groups = researched(resolve(QuestionPlan(), CATALOG), CATALOG)
+    assert list(groups) == ["macro", "edge", "execution", "valuation"]
+    assert [q.id for q in groups["valuation"]] == ["premium_justified", "margin_of_safety"]
+
+
+def test_figures_questions_never_go_to_a_specialist():
+    groups = researched(resolve(QuestionPlan(packs=["lender"]), CATALOG), CATALOG)
+    sent = {q.id for mine in groups.values() for q in mine}
+    assert not sent & set(CATALOG["byCode"])
+    assert "pb_value" in CATALOG["byCode"] and "pb_value" not in sent
+

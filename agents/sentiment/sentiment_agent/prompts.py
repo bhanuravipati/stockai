@@ -5,6 +5,10 @@ FOCUS = {
     "edge": "the problem the company solves, its advantage over competitors and how durable it is",
     "execution": "plans and past targets, management, and interest from institutions and large companies",
     "financials": "lending margins, loan and deposit growth, bad loans and capital",
+    "valuation": (
+        "whether the share price is justified by the business: use the Yahoo figures given, and search only for what "
+        "they lack, such as how durable its growth is and what could go wrong"
+    ),
 }
 
 LEAD = """You lead equity research on an Indian listed company for first-time investors.
