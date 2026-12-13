@@ -6,7 +6,8 @@ import { spawn } from "node:child_process";
 import path from "node:path";
 import { z } from "zod";
 import { parseProgress, PROGRESS_PREFIX, type OnProgress } from "./progress";
-import type { ResearchInput, ResearchResult } from "./types";
+import { PILLARS } from "./questions";
+import type { PillarId, ResearchInput, ResearchResult } from "./types";
 
 const TIMEOUT_MS = 20 * 60 * 1000;
 
@@ -18,7 +19,9 @@ export type Spawn = (
 const sourceIds = z.array(z.string());
 const nullableBoolean = z.boolean().nullable();
 const source = z.object({ id: z.string(), url: z.string().regex(/^https?:\/\//i), title: z.string() });
-const question = z.object({ id: z.string(), pillar: z.enum(["macro", "edge", "execution", "reality"]), text: z.string() });
+// Every area, taken from the catalogue so a new area cannot be rejected here again.
+const PILLAR_IDS = PILLARS.map((p) => p.id) as [PillarId, ...PillarId[]];
+const question = z.object({ id: z.string(), pillar: z.enum(PILLAR_IDS), text: z.string() });
 
 const Profile = z.object({
   symbol: z.string(),

@@ -21,6 +21,8 @@ export interface NumbersInput {
   targetMeanPrice?: number;
   /** Year-end P/Es over up to the last five years, oldest first. */
   pastPERatios?: number[];
+  /** Yearly growth in annual profit across the statements on file. */
+  profitGrowthYears?: { rate: number; years: number };
 }
 
 // Rules of thumb behind the valuation lenses.
@@ -29,7 +31,8 @@ const COST_OF_EQUITY = 0.13;
 const LYNCH_GROWTH_CAP = 50; // percent
 const PAST_YEARS = 5;
 
-type Result = [AnswerScore | null, string];
+/** Score and reason; a third value `true` marks a question that cannot apply to this company. */
+type Result = [AnswerScore | null, string] | [null, string, true];
 
 const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
 
@@ -58,7 +61,8 @@ function valuation({ peRatio, peerPeRatios }: NumbersInput): Result {
   ];
 }
 
-const doesNotApply = (why: string): Result => [null, `Does not apply: ${why}`];
+const doesNotApply = (why: string): Result => [null, `Does not apply: ${why}`, true];
+const missing = (what: string): Result => [null, `Not answered: there is no ${what}.`];
 const losing = "the company has no positive earnings, so its P/E means nothing.";
 
 /** Graham: price against sqrt(22.5 x EPS x book value per share); the ratio depends only on P/E x P/B. */
@@ -74,21 +78,24 @@ function grahamValue({ price, peRatio, priceToBook }: NumbersInput): Result {
 }
 
 /** Lynch: (earnings growth % + dividend yield %) / P/E; 2 or more is excellent, under 1 poor. */
-function lynchValue({ peRatio, earningsGrowth, dividendYield }: NumbersInput): Result {
+function lynchValue({ peRatio, earningsGrowth, dividendYield, profitGrowthYears: years }: NumbersInput): Result {
   if (!peRatio || peRatio <= 0) return doesNotApply(losing);
-  if (earningsGrowth == null) return doesNotApply("there is no earnings growth figure.");
-  const growthPct = Math.min(earningsGrowth * 100, LYNCH_GROWTH_CAP);
+  // Lynch meant long-run growth; one quarter's change is a noisy stand-in, used only when there is nothing better.
+  const growth = years?.rate ?? earningsGrowth;
+  if (growth == null) return missing("earnings growth figure");
+  const growthPct = Math.min(growth * 100, LYNCH_GROWTH_CAP);
   const yieldPct = (dividendYield ?? 0) * 100;
   const ratio = (growthPct + yieldPct) / peRatio;
+  const which = years ? `Profit growth of ${growthPct.toFixed(1)}% a year over ${years.years} years` : `The latest quarter's earnings growth of ${growthPct.toFixed(1)}%`;
   return [
     atLeast(ratio, 2, 1.5, 1, 0.5),
-    `Earnings growth of ${growthPct.toFixed(1)}% plus a ${yieldPct.toFixed(1)}% dividend yield, over a P/E of ${peRatio.toFixed(1)}, gives ${ratio.toFixed(2)}; Lynch called 2 or more excellent and under 1 poor.`,
+    `${which} plus a ${yieldPct.toFixed(1)}% dividend yield, over a P/E of ${peRatio.toFixed(1)}, gives ${ratio.toFixed(2)}; Lynch called 2 or more excellent and under 1 poor.`,
   ];
 }
 
 /** Buffett: a high return on equity without leaning on debt. */
 function buffettQuality({ sector, roe, debtToEquity }: NumbersInput): Result {
-  if (roe == null) return doesNotApply("there is no return-on-equity figure.");
+  if (roe == null) return missing("return-on-equity figure");
   const base = atLeast(roe, 0.2, 0.15, 0.1, 0.05);
   // Borrowing is a lender's business, so debt only counts against other companies.
   const heavyDebt = sector !== "Financial Services" && debtToEquity != null && debtToEquity > 100;
@@ -102,7 +109,7 @@ function buffettQuality({ sector, roe, debtToEquity }: NumbersInput): Result {
 /** The cash the business throws off for each rupee of share price, against government bonds. */
 function ownerYield({ sector, freeCashflow, marketCap }: NumbersInput): Result {
   if (sector === "Financial Services") return doesNotApply("free cash flow means little for a financial company.");
-  if (freeCashflow == null || !marketCap) return doesNotApply("there is no free cash flow or market value figure.");
+  if (freeCashflow == null || !marketCap) return missing("free cash flow or market value figure");
   const y = freeCashflow / marketCap;
   return [
     atLeast(y, BOND_YIELD, 0.05, 0.03, 0.01),
@@ -112,7 +119,7 @@ function ownerYield({ sector, freeCashflow, marketCap }: NumbersInput): Result {
 
 function growthUpside({ price, targetMeanPrice, analystCount }: NumbersInput): Result {
   if (!analystCount || analystCount < 3) return doesNotApply("fewer than three analysts set a price target.");
-  if (!price || !targetMeanPrice) return doesNotApply("there is no analyst price target.");
+  if (!price || !targetMeanPrice) return missing("analyst price target");
   const gap = targetMeanPrice / price - 1;
   return [
     atLeast(gap, 0.25, 0.1, -0.05, -0.15),
@@ -132,8 +139,10 @@ function ownHistory({ peRatio, pastPERatios = [] }: NumbersInput): Result {
 
 /** For lenders: price-to-book against the P/B its return on equity justifies (ROE / cost of equity). */
 function pbValue({ priceToBook, roe }: NumbersInput): Result {
-  if (!priceToBook || priceToBook <= 0) return doesNotApply("there is no positive price-to-book figure.");
-  if (roe == null || roe <= 0) return doesNotApply("return on equity is not positive.");
+  if (priceToBook == null) return missing("price-to-book figure");
+  if (priceToBook <= 0) return doesNotApply("the company has no positive book value.");
+  if (roe == null) return missing("return-on-equity figure");
+  if (roe <= 0) return doesNotApply("return on equity is not positive.");
   const fair = roe / COST_OF_EQUITY;
   return [
     atMost(priceToBook / fair, 0.7, 1.0, 1.3, 1.8),
@@ -213,11 +222,12 @@ export function scoreNumbers(input: NumbersInput, ticker: string): { answers: An
     pb_value: pbValue(input),
   };
   return {
-    answers: Object.entries(results).map(([questionId, [score, reason]]) => ({
+    answers: Object.entries(results).map(([questionId, [score, reason, notApplicable]]) => ({
       questionId,
       score,
       reason,
       sourceIds: ["yahoo"],
+      ...(notApplicable ? { notApplicable } : {}),
     })),
     source: { id: "yahoo", url: `https://finance.yahoo.com/quote/${encodeURIComponent(ticker)}`, title: "Yahoo Finance" },
   };
@@ -232,5 +242,16 @@ export function inRupees(input: NumbersInput, rate: number | null): NumbersInput
   if (rate === null) return { ...input, freeCashflow: undefined, operatingCashflow: undefined, pastPERatios: [] };
   const times = (v?: number) => (v == null ? undefined : v * rate);
   return { ...input, freeCashflow: times(input.freeCashflow), operatingCashflow: times(input.operatingCashflow) };
+}
+
+/** Yearly profit growth from the oldest to the newest annual result; none unless both ends are profits. */
+export function profitGrowthYears(statements: { date: string; netIncome?: number }[]): { rate: number; years: number } | undefined {
+  const known = statements.filter((s) => s.netIncome != null).sort((a, b) => a.date.localeCompare(b.date));
+  if (known.length < 2) return undefined;
+  const first = known[0].netIncome!;
+  const last = known.at(-1)!.netIncome!;
+  if (first <= 0 || last <= 0) return undefined;
+  const years = known.length - 1;
+  return { rate: Math.round(((last / first) ** (1 / years) - 1) * 1000) / 1000, years };
 }
 

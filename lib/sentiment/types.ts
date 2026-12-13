@@ -36,6 +36,8 @@ export interface Answer {
   score: AnswerScore | null;
   reason: string;
   sourceIds: string[];
+  /** Set when the question cannot apply to this company (a P/E test on a loss-maker); left out of coverage. */
+  notApplicable?: true;
 }
 
 export type RedFlagType = "auditor" | "fraud_action" | "default_or_downgrade" | "promoter_pledge";

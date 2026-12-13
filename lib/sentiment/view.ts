@@ -205,11 +205,12 @@ export function numbersFigureRows(report: Report): FigureRow[] {
   return isOld(report.pillars ?? []) ? rows : rows.filter((r) => r.id !== "valuation");
 }
 
-export type LensWord = "Attractive" | "Fair" | "Expensive" | "Doesn't apply";
+export type LensWord = "Attractive" | "Fair" | "Expensive" | "Strong" | "Average" | "Weak" | "Doesn't apply" | "Not answered";
 
-/** A lens score as a plain word. */
-export function lensWord(score: AnswerScore | null): LensWord {
-  if (score === null) return "Doesn't apply";
+/** A lens score as a plain word. Buffett's quality lens judges the business, not the price. */
+export function lensWord(score: AnswerScore | null, id = "", notApplicable = false): LensWord {
+  if (score === null) return notApplicable ? "Doesn't apply" : "Not answered";
+  if (id === "buffett_quality") return score > 0 ? "Strong" : score < 0 ? "Weak" : "Average";
   return score > 0 ? "Attractive" : score < 0 ? "Expensive" : "Fair";
 }
 
@@ -242,7 +243,7 @@ export function valuationRows(report: Report): ValuationRow[] {
     .map((q) => {
       const a = report.answers.find((x) => x.questionId === q.id);
       const score = a?.score ?? null;
-      return { id: q.id, name: LENS_NAME[q.id] ?? q.text, word: lensWord(score), score, reason: a?.reason ?? "", sourceIds: a?.sourceIds ?? [] };
+      return { id: q.id, name: LENS_NAME[q.id] ?? q.text, word: lensWord(score, q.id, !!a?.notApplicable), score, reason: a?.reason ?? "", sourceIds: a?.sourceIds ?? [] };
     });
 }
 

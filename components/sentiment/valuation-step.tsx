@@ -38,7 +38,7 @@ export function ValuationStep({ report }: { report: Report }) {
   }
   const lenses = rows.filter((r) => BY_CODE.has(r.id));
   const judgments = rows.filter((r) => !BY_CODE.has(r.id));
-  const count = (word: ValuationRow["word"]) => lenses.filter((r) => r.word === word).length;
+  const count = (test: (s: ValuationRow["score"]) => boolean) => lenses.filter((r) => test(r.score)).length;
 
   return (
     <Step id="valuation" title="Is the price right?" aside={`${area.answered} of ${area.total} answered`}>
@@ -49,7 +49,7 @@ export function ValuationStep({ report }: { report: Report }) {
             Area score {area.score === null ? "—" : signed(area.score)} <span className="text-muted-foreground">(−100 to +100)</span>
           </p>
           <p className="text-muted-foreground">
-            {`${count("Attractive")} attractive · ${count("Fair")} fair · ${count("Expensive")} expensive · ${count("Doesn't apply")} doesn't apply`}
+            {`${count((s) => s !== null && s > 0)} in favour · ${count((s) => s === 0)} neutral · ${count((s) => s !== null && s < 0)} against · ${count((s) => s === null)} not scored`}
           </p>
         </div>
       </div>

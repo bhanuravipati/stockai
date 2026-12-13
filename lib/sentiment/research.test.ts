@@ -100,3 +100,9 @@ test("a result from an older agent without trimmed questions still parses", asyn
   const out = await runPythonResearch(input, { run: spawns(0, JSON.stringify(older)) });
   assert.deepEqual(out.trimmedByReview, []);
 });
+
+test("the agent's question list may hold every area, valuation included", async () => {
+  const all = { ...output, questions: QUESTIONS.map(({ id, pillar, text }) => ({ id, pillar, text })) };
+  const result = await runPythonResearch(input, { run: spawns(0, JSON.stringify(all)) });
+  assert.ok(result.questions.some((q) => q.pillar === "valuation"));
+});

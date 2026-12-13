@@ -144,7 +144,7 @@ test("a current report's breakdown uses the new weights", () => {
 
 test("each lens score reads as a plain word", () => {
   assert.deepEqual([2, 1, 0, -1, -2, null].map((n) => lensWord(n as Answer["score"])), [
-    "Attractive", "Attractive", "Fair", "Expensive", "Expensive", "Doesn't apply",
+    "Attractive", "Attractive", "Fair", "Expensive", "Expensive", "Not answered",
   ]);
   assert.equal(LENS_NAME.graham_value, "Graham");
   assert.equal(LENS_NAME.own_history, "Its own past");
@@ -168,7 +168,7 @@ test("the price step lists the valuation questions asked, lenses named, judgment
   assert.deepEqual([graham.name, graham.word, graham.score], ["Graham", "Attractive", 1]);
   const premium = rows.find((r) => r.id === "premium_justified")!;
   assert.equal(premium.name, QUESTIONS.find((q) => q.id === "premium_justified")!.text);
-  assert.equal(rows.find((r) => r.id === "lynch_value")!.word, "Doesn't apply");
+  assert.equal(rows.find((r) => r.id === "lynch_value")!.word, "Not answered");
 });
 
 test("an old report has no price step rows and keeps P/E in the numbers step", () => {
@@ -182,3 +182,8 @@ test("the agent's valuation progress step is understood", () => {
   assert.deepEqual(parseProgress('PROGRESS {"step":"valuation","state":"working"}'), { step: "valuation", state: "working" });
 });
 
+test("Buffett quality speaks of the business, not the price; unanswered is not 'doesn't apply'", () => {
+  assert.deepEqual([2, 0, -1].map((n) => lensWord(n as Answer["score"], "buffett_quality")), ["Strong", "Average", "Weak"]);
+  assert.equal(lensWord(null, "premium_justified"), "Not answered");
+  assert.equal(lensWord(null, "graham_value", true), "Doesn't apply");
+});

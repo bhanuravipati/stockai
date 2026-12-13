@@ -39,15 +39,18 @@ export function scoreReport(input: {
       score: sourceIds.length ? (given?.score ?? null) : null,
       reason: given?.reason ?? "",
       sourceIds,
+      ...(given?.notApplicable && given.score === null ? { notApplicable: true as const } : {}),
     };
   });
+  // Questions that cannot apply to this company are not missing evidence, so they leave the count.
+  const applicable = answers.filter((a) => !a.notApplicable);
   const redFlags = input.redFlags
     .map((f) => ({ ...f, sourceIds: validIds(f.sourceIds) }))
     .filter((f) => f.sourceIds.length > 0);
 
   const pillarOf = new Map(input.questions.map((q) => [q.id, q.pillar]));
   const pillars: PillarResult[] = PILLARS.map((p) => {
-    const mine = answers.filter((a) => pillarOf.get(a.questionId) === p.id);
+    const mine = applicable.filter((a) => pillarOf.get(a.questionId) === p.id);
     const scores = mine.flatMap((a) => (a.score === null ? [] : [a.score as number]));
     return {
       id: p.id,
@@ -55,10 +58,10 @@ export function scoreReport(input: {
       answered: scores.length,
       total: mine.length,
     };
-  }).filter((p) => p.total > 0);
+  }).filter((p) => input.questions.some((q) => q.pillar === p.id)); // an area stays when it was asked, even if nothing applied
 
   const answered = answers.filter((a) => a.score !== null);
-  const coverage = input.questions.length ? answered.length / input.questions.length : 0;
+  const coverage = applicable.length ? answered.length / applicable.length : 0;
   const weightOf = (id: string) => PILLARS.find((p) => p.id === id)!.weight;
 
   const scored = pillars.filter((p) => p.score !== null);

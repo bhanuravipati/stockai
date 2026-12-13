@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { inRupees, pastPERatios, scoreNumbers, type NumbersInput } from "./numbers";
+import { inRupees, pastPERatios, profitGrowthYears, scoreNumbers, type NumbersInput } from "./numbers";
 
 const good: NumbersInput = {
   sector: "Technology", price: 120, twoHundredDayAverage: 100,
@@ -138,3 +138,27 @@ test("without an exchange rate, cash figures are dropped rather than misread", (
   assert.deepEqual([out.freeCashflow, out.operatingCashflow, out.pastPERatios], [undefined, undefined, []]);
 });
 
+const answerOf = (i: NumbersInput, id: string) => scoreNumbers(i, "TCS.NS").answers.find((a) => a.questionId === id)!;
+
+test("a lens that cannot apply is marked so; a missing figure is just unanswered", () => {
+  const loss = { ...good, peRatio: -5 };
+  for (const id of ["graham_value", "lynch_value", "own_history"]) assert.equal(answerOf(loss, id).notApplicable, true, id);
+  assert.equal(answerOf({ ...good, analystCount: 2 }, "growth_upside").notApplicable, true);
+  assert.equal(answerOf({ ...good, pastPERatios: [10] }, "own_history").notApplicable, true);
+  assert.equal(answerOf({ ...good, roe: undefined }, "buffett_quality").notApplicable, undefined);
+  assert.equal(answerOf({ ...good, earningsGrowth: undefined }, "lynch_value").notApplicable, undefined);
+  assert.equal(answerOf(good, "graham_value").notApplicable, undefined);
+});
+
+test("Lynch uses profit growth over several years when there is one, and says so", () => {
+  const lynch = { ...good, peRatio: 14, earningsGrowth: 0, dividendYield: 0, profitGrowthYears: { rate: 0.14, years: 4 } };
+  assert.equal(scores(lynch).lynch_value, 0);
+  assert.match(answerOf(lynch, "lynch_value").reason, /over 4 years/);
+  assert.match(answerOf({ ...good, profitGrowthYears: undefined }, "lynch_value").reason, /latest quarter/);
+});
+
+test("profit growth per year from annual profits, oldest to newest", () => {
+  assert.deepEqual(profitGrowthYears([{ date: "2022", netIncome: 100 }, { date: "2023", netIncome: 50 }, { date: "2024", netIncome: 121 }]), { rate: 0.1, years: 2 });
+  assert.equal(profitGrowthYears([{ date: "2023", netIncome: 100 }]), undefined);
+  assert.equal(profitGrowthYears([{ date: "2022", netIncome: -10 }, { date: "2024", netIncome: 121 }]), undefined);
+});

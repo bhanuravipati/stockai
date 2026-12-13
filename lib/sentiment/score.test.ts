@@ -69,3 +69,16 @@ test("confidence drops one level when more than a third of researched reasons we
   assert.equal(withTrims(6).confidence, "LOW");
   assert.equal(withTrims(6).score, run(worked).score);
 });
+
+test("questions that cannot apply to this company do not count against coverage", () => {
+  const questions = QUESTIONS.filter((q) => ["macro", "valuation"].includes(q.pillar));
+  const given = answers("macro", [1, 1, 1, 1]);
+  const na = QUESTIONS.filter((q) => q.pillar === "valuation").map((q) => ({
+    questionId: q.id, score: null, reason: "Does not apply", sourceIds: ["s1"], notApplicable: true as const,
+  }));
+  const macroCount = QUESTIONS.filter((q) => q.pillar === "macro").length;
+  const r = scoreReport({ questions, answers: [...given, ...na], redFlags: [], sources });
+  assert.equal(r.coverage, given.length / macroCount);
+  assert.equal(r.pillars.find((p) => p.id === "valuation")!.total, 0);
+  assert.equal(r.answers.find((a) => a.questionId === "graham_value")!.notApplicable, true);
+});
