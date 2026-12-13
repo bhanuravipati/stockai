@@ -30,7 +30,7 @@ export interface ResolvedCompany {
  * documented fix for exactly this: it only dedupes `fetch()` calls
  * automatically, not raw Prisma/SDK calls like the ones here.
  */
-export const resolveCompanyForLayout = cache(async (symbol: string): Promise<ResolvedCompany> => {
+export async function resolveCompany(symbol: string): Promise<ResolvedCompany> {
   try {
     const existing = await prisma.company.findUnique({ where: { symbol } });
 
@@ -67,7 +67,9 @@ export const resolveCompanyForLayout = cache(async (symbol: string): Promise<Res
       error: error instanceof Error ? error.message : "An unexpected error occurred",
     };
   }
-});
+}
+
+export const resolveCompanyForLayout = cache(resolveCompany);
 
 export function getAnnualStatements(companyId: string) {
   return prisma.financialStatement.findMany({

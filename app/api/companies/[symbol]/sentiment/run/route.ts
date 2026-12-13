@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { resolveCompany } from "@/lib/queries";
+import { companyForRun } from "@/lib/sentiment/company";
 import { analyzeStock } from "@/lib/sentiment/analyze";
 import { prismaDeps } from "@/lib/sentiment/deps";
 import { jobs } from "@/lib/sentiment/jobs";
@@ -29,7 +31,10 @@ export async function POST(request: NextRequest, { params }: Context) {
   }
   try {
     const symbol = (await params).symbol.toUpperCase();
-    const company = await prisma.company.findUnique({ where: { symbol } });
+    const company = await companyForRun(symbol, {
+      find: (s) => prisma.company.findUnique({ where: { symbol: s } }),
+      resolve: async (s) => (await resolveCompany(s)).company,
+    });
     if (!company) return NextResponse.json({ error: `Unknown company ${symbol}` }, { status: 404 });
 
     const { again } = (await request.json().catch(() => ({}))) as { again?: boolean };

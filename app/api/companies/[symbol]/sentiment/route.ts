@@ -13,9 +13,8 @@ export async function GET(
   try {
     const { symbol } = await params;
     const company = await prisma.company.findUnique({ where: { symbol: symbol.toUpperCase() } });
-    if (!company) {
-      return NextResponse.json({ error: `Unknown company ${symbol}` }, { status: 404 });
-    }
+    // Not opened yet, so nothing saved: an empty report lets the page offer to analyse it.
+    if (!company) return NextResponse.json({ report: null, history: [] });
 
     const rows = await prisma.sentimentReport.findMany({
       where: { companyId: company.id },
