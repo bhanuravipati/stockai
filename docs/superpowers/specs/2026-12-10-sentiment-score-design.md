@@ -57,7 +57,7 @@ A was chosen for the first build. All logic lives in `lib/sentiment/` so it can 
 - Each answer is an integer from -2 to +2, or unanswered. An answer with no valid source counts as unanswered.
 - Pillar score = mean of its answered questions × 50.
 - Total = weighted mean over pillars that have a score.
-- Coverage = answered ÷ asked. Below 0.5 the verdict is "Not enough data".
+- Coverage = answered ÷ asked, where asked leaves out questions switched off or marked not applicable. Below 0.5 the verdict is "Not enough data".
 - Strong bullish ≥ 50; Bullish 15 to 49; Neutral -14 to 14; Bearish -49 to -15; Strong bearish ≤ -50.
 - A sourced red flag (auditor resignation or qualified accounts, fraud or manipulation action, default or sharp rating downgrade, high and rising promoter pledge) caps the verdict at Neutral.
 - Confidence: High if coverage ≥ 0.8 and pillar scores span 80 points or less; Medium if coverage ≥ 0.65; otherwise Low. Numbers-only reports are always Low.
@@ -77,10 +77,62 @@ Built with LangChain's Deep Agents SDK (`deepagents`, `create_deep_agent`), whic
 - **Search backend.** A small adapter behind `web_search`, so the provider and the search service can change independently. The first adapter is chosen when the model is.
 - **Testing.** Unit tests use a scripted fake model and fake tools, so they cost nothing. A separate tool-calling check replays the same questions against a real model and reports, per question, whether tools were called, sources were valid and answers were supported. It is also how model providers get compared.
 
+## Company identity and question sets (added 2026-12-13)
+
+The questions fit the company. Chosen approach: a fixed core list, plus a pack for the company's type, plus a few questions the orchestrator proposes. Rejected: the agent writing the whole list each time (scores could not be compared and would swing more), and hand-written packs only (no tailoring by the agent).
+
+### Order of a run
+
+1. Identity and sanity check: build or reuse the company profile; stop if it fails.
+2. Router (code): pick the packs from the profile.
+3. Orchestrator: propose extra questions and "not applicable" marks.
+4. Question gate (code): accept or reject them and fix the final list.
+5. Specialists research. 6. Reviewer checks support. 7. Code scores.
+
+### Company profile (JSON)
+
+| Field | Filled by |
+| --- | --- |
+| symbol, name, exchange, sector, industry, market cap | Code, from the company list and Yahoo |
+| size: large (market cap from Rs 1,00,000 crore), mid (from Rs 33,000 crore), small | Code |
+| businessSummary, revenueSources | Model, with source ids |
+| isLender, isInsurer, governmentOwned, exportHeavy, cyclical, recentlyListed | Code where Yahoo settles it, otherwise model with a source id; unknown is allowed |
+
+The run stops and saves nothing if the symbol is unknown, there is no current price, the sources describe a different company, or no business summary can be supported by a source. Thin news alone does not stop it: it lowers confidence.
+
+### Packs
+
+The core list is the 27 questions above. A pack can add questions and can switch core questions off.
+
+| Pack | Applies when | Adds | Switches off |
+| --- | --- | --- | --- |
+| Lenders | isLender | margin trend (NIM), loan and deposit growth, bad loans, capital adequacy | revenue_growth, cash_conversion, debt_level |
+| IT services | IT services industry | deal wins, headcount and attrition, effect of AI on existing revenue | none |
+| Pharma | pharma industry | drug regulator findings (USFDA and others), product pipeline | none |
+| Government-owned (added on top) | governmentOwned | government pricing or policy control, dividend and stake-sale plans | none |
+
+Any other company gets the core list. Lender questions on margins, bad loans and capital sit in "Valuation and financials" and are answered by the research agents with sources, because Yahoo does not provide them.
+
+### Question gate
+
+- The orchestrator may add at most 2 questions to each of the three researched pillars, none to the code-scored one.
+- An added question must be answerable from public sources, phrased so that +2 is good for the shareholder, and not repeat an existing one.
+- It may mark a core question "not applicable" only with a written reason, and at most 2 per pillar. Red-flag checks can never be removed.
+- A rejected proposal is logged with the reason and does not fail the run.
+
+### Keeping it stable
+
+- The profile and final question list are saved per company and reused. They are rebuilt on request (`--refresh`), after 90 days, or when the company's sector or industry changes.
+- Each report records its profile, question list, and a version number for that list.
+- The agent still does not touch the database: the saved profile and list go in on stdin and new ones come back in its output.
+- A reviewer step reads each cited page passage and the reason. A reason the passage does not support becomes unanswered; the same applies to red flags.
+- Every step's output is checked against a fixed schema.
+- Stability check: run each test company 3 times. Target: the same verdict all 3 times and scores within 10 points. Missing the target is reported, not hidden.
+
 ## Constraints
 
 - No user accounts. No public endpoint may spend AI credit.
-- Financial companies: debt-to-equity and cash-flow questions do not apply and stay unanswered.
+- Lenders: revenue growth, debt-to-equity and cash-flow questions do not apply (see Packs). Other financial companies: debt-to-equity and cash-flow questions stay unanswered.
 - Every report page says it is research information, not investment advice, and that accuracy is unproven.
 - Before public launch, check whether publishing verdicts falls under SEBI's research analyst rules.
 
