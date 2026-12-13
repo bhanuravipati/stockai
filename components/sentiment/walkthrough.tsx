@@ -3,6 +3,7 @@ import { NumbersStep } from "@/components/sentiment/numbers-step";
 import { SourceLinks } from "@/components/sentiment/parts";
 import { PillarStep } from "@/components/sentiment/pillar-step";
 import { StepList } from "@/components/sentiment/step-list";
+import { ValuationStep } from "@/components/sentiment/valuation-step";
 import { VerdictHero } from "@/components/sentiment/verdict-hero";
 import { VerdictStep } from "@/components/sentiment/verdict-step";
 import { STEP_IDS, type StepId, type StepState } from "@/lib/sentiment/progress";
@@ -48,6 +49,7 @@ export function Walkthrough({ report, history }: { report: Report; history: Hist
           <PillarStep report={report} id="outlook" pillar="macro" title="Outlook: policy and economy" />
           <PillarStep report={report} id="strengths" pillar="edge" title="Strengths and competition" />
           <PillarStep report={report} id="management" pillar="execution" title="Plans, management and interest" />
+          <ValuationStep report={report} />
           <VerdictStep report={report} history={history} />
         </div>
       </div>

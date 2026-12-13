@@ -1,10 +1,10 @@
 import { PolarBar, SourceLinks, Step } from "@/components/sentiment/parts";
 import { QuestionRows } from "@/components/sentiment/pillar-step";
 import type { Report } from "@/lib/sentiment/types";
-import { figureRows, questionsWithoutFigures } from "@/lib/sentiment/view";
+import { numbersFigureRows, questionsWithoutFigures } from "@/lib/sentiment/view";
 
 export function NumbersStep({ report }: { report: Report }) {
-  const rows = report.numbers ? figureRows(report.numbers, report.answers) : [];
+  const rows = numbersFigureRows(report);
   const others = questionsWithoutFigures(report);
   const result = report.pillars.find((p) => p.id === "reality");
 

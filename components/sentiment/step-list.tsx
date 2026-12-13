@@ -11,6 +11,7 @@ export const STEP_LABEL: Record<StepId, string> = {
   outlook: "Outlook",
   strengths: "Strengths",
   management: "Management",
+  valuation: "Price",
   verdict: "Verdict",
 };
 

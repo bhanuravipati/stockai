@@ -3,7 +3,7 @@ import type { fetchNumbers } from "./fetch-numbers";
 import { scoreNumbers } from "./numbers";
 import { reusable, type SavedProfile } from "./profile";
 import type { OnProgress } from "./progress";
-import { QUESTIONS, QUESTIONS_VERSION } from "./questions";
+import { BY_CODE, QUESTIONS, QUESTIONS_VERSION } from "./questions";
 import { scoreReport } from "./score";
 import type { Report, ResearchInput, ResearchResult } from "./types";
 
@@ -56,7 +56,7 @@ export async function analyzeStock(
   );
   const version = reused ? reused.version : (saved?.version ?? 0) + 1;
 
-  const questions = research?.questions ?? QUESTIONS.filter((q) => q.pillar === "reality");
+  const questions = research?.questions ?? QUESTIONS.filter((q) => BY_CODE.has(q.id));
   const sources = [fromNumbers.source, ...(research?.sources ?? []), ...(research?.profile.sources ?? [])];
   // The AI may not answer the numbers questions; those belong to the code.
   const researched = (research?.answers ?? []).filter(

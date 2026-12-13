@@ -117,9 +117,10 @@ export function figureRows(numbers: NumbersInput, answers: Answer[]): FigureRow[
 
 /** The numbers-area questions that have no figure to show: lender ones, or all of them on an old report. */
 export function questionsWithoutFigures(report: Report): Question[] {
-  const shown = new Set(report.numbers ? figureRows(report.numbers, report.answers).map((r) => r.id) : []);
+  const shown = new Set(numbersFigureRows(report).map((r) => r.id));
   // "valuation" sat in this area before valuation became its own area.
-  return questionsFor(report).filter((q) => (q.pillar === "reality" || q.id === "valuation") && !shown.has(q.id) && report.answers.some((a) => a.questionId === q.id));
+  const old = isOld(report.pillars ?? []);
+  return questionsFor(report).filter((q) => (q.pillar === "reality" || (old && q.id === "valuation")) && !shown.has(q.id) && report.answers.some((a) => a.questionId === q.id));
 }
 
 const PACK_REASON = {
@@ -195,5 +196,53 @@ export function toneText(n: number | null): string {
 export function toneChip(n: number | null): string {
   if (n === null || n === 0) return "bg-muted text-muted-foreground";
   return n > 0 ? "bg-gain/10 text-gain-text" : "bg-loss/10 text-loss";
+}
+
+/** The figure rows for the numbers step. P/E against peers moves to the price step once valuation is its own area. */
+export function numbersFigureRows(report: Report): FigureRow[] {
+  if (!report.numbers) return [];
+  const rows = figureRows(report.numbers, report.answers);
+  return isOld(report.pillars ?? []) ? rows : rows.filter((r) => r.id !== "valuation");
+}
+
+export type LensWord = "Attractive" | "Fair" | "Expensive" | "Doesn't apply";
+
+/** A lens score as a plain word. */
+export function lensWord(score: AnswerScore | null): LensWord {
+  if (score === null) return "Doesn't apply";
+  return score > 0 ? "Attractive" : score < 0 ? "Expensive" : "Fair";
+}
+
+/** Short names for the price lenses; the judgment questions show their own text. */
+export const LENS_NAME: Record<string, string> = {
+  valuation: "Against similar companies",
+  graham_value: "Graham",
+  lynch_value: "Lynch",
+  buffett_quality: "Buffett: quality",
+  owner_yield: "Buffett: cash return",
+  growth_upside: "Growth investor",
+  own_history: "Its own past",
+  pb_value: "Price to book",
+};
+
+export interface ValuationRow {
+  id: string;
+  name: string;
+  word: LensWord;
+  score: AnswerScore | null;
+  reason: string;
+  sourceIds: string[];
+}
+
+/** One row per valuation question this report asked; none for reports from before the valuation area. */
+export function valuationRows(report: Report): ValuationRow[] {
+  if (isOld(report.pillars ?? [])) return [];
+  return questionsFor(report)
+    .filter((q) => q.pillar === "valuation")
+    .map((q) => {
+      const a = report.answers.find((x) => x.questionId === q.id);
+      const score = a?.score ?? null;
+      return { id: q.id, name: LENS_NAME[q.id] ?? q.text, word: lensWord(score), score, reason: a?.reason ?? "", sourceIds: a?.sourceIds ?? [] };
+    });
 }
 

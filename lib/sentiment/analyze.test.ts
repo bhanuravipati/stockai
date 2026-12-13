@@ -89,7 +89,8 @@ test("numbers-only report is saved with the price", async () => {
   assert.equal(r.symbol, "TCS");
   assert.equal(r.researchIncluded, false);
   assert.equal(r.priceAtVerdict, 120);
-  assert.equal(r.questions?.every((q) => q.pillar === "reality"), true);
+  assert.deepEqual(r.questions?.map((q) => q.id), QUESTIONS.filter((q) => BY_CODE.has(q.id)).map((q) => q.id));
+  assert.ok(r.pillars.some((p) => p.id === "valuation"), "the figures-only report has the valuation lenses");
   assert.equal(saved.length, 1);
   assert.equal(profiles.length, 0);
 });

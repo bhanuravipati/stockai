@@ -12,7 +12,7 @@ function verdictFor(score: number): Verdict {
 const LEVELS: Confidence[] = ["LOW", "MEDIUM", "HIGH"];
 
 function confidenceFor(coverage: number, pillarScores: number[], questions: Question[], mostlyTrimmed: boolean): Confidence {
-  if (questions.every((q) => q.pillar === "reality")) return "LOW";
+  if (questions.every((q) => BY_CODE.has(q.id))) return "LOW";
   const spread = pillarScores.length ? Math.max(...pillarScores) - Math.min(...pillarScores) : 0;
   const level = coverage >= 0.8 && spread <= 80 ? 2 : coverage >= 0.65 ? 1 : 0;
   // Reasons the checker had to cut down are thinner evidence, so many of them lower the confidence a step.

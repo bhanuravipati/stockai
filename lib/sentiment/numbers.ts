@@ -222,3 +222,15 @@ export function scoreNumbers(input: NumbersInput, ticker: string): { answers: An
     source: { id: "yahoo", url: `https://finance.yahoo.com/quote/${encodeURIComponent(ticker)}`, title: "Yahoo Finance" },
   };
 }
+
+/**
+ * Some Indian companies (Infosys, Wipro) report to Yahoo in US dollars while the price is in rupees.
+ * Cash figures are turned into rupees; with no exchange rate they are dropped rather than misread.
+ */
+export function inRupees(input: NumbersInput, rate: number | null): NumbersInput {
+  if (rate === 1) return input;
+  if (rate === null) return { ...input, freeCashflow: undefined, operatingCashflow: undefined, pastPERatios: [] };
+  const times = (v?: number) => (v == null ? undefined : v * rate);
+  return { ...input, freeCashflow: times(input.freeCashflow), operatingCashflow: times(input.operatingCashflow) };
+}
+

@@ -1,19 +1,21 @@
 import {
   getCompanyInfo,
   getFinancialRatios,
+  getFxRateToInr,
   getIncomeStatement,
   getPeerComparison,
   getPriceHistory,
   getQuote,
 } from "@/lib/yfinance";
-import { pastPERatios, type NumbersInput } from "./numbers";
+import { inRupees, pastPERatios, type NumbersInput } from "./numbers";
 
 /**
  * Year-end P/Es for the last five years; empty when either history is unavailable.
  * Yahoo often has no EPS for Indian annual results, so net profit over today's share count stands in
  * (prices are split-adjusted, so the two match; buybacks shift it slightly).
  */
-async function pastPEs(symbol: string, exchange: string, shares: number | undefined): Promise<number[]> {
+async function pastPEs(symbol: string, exchange: string, shares: number | undefined, rate: number | null): Promise<number[]> {
+  if (rate === null) return [];
   try {
     const [statements, prices] = await Promise.all([
       getIncomeStatement(symbol, exchange),
@@ -21,10 +23,10 @@ async function pastPEs(symbol: string, exchange: string, shares: number | undefi
     ]);
     const annual = statements
       .filter((s) => s.periodType === "annual")
-      .map((s) => ({
-        date: s.date,
-        eps: s.dilutedEps ?? s.basicEps ?? (s.netIncome != null && shares ? s.netIncome / shares : undefined),
-      }));
+      .map((s) => {
+        const perShare = s.dilutedEps ?? s.basicEps ?? (s.netIncome != null && shares ? s.netIncome / shares : undefined);
+        return { date: s.date, eps: perShare == null ? undefined : perShare * rate };
+      });
     return pastPERatios(annual, prices.map((p) => ({ date: p.date.slice(0, 10), close: p.close })));
   } catch {
     return [];
@@ -42,9 +44,10 @@ export async function fetchNumbers(symbol: string, exchange: string): Promise<Nu
     getPeerComparison(symbol, exchange),
   ]);
   const shares = info?.marketCap && quote.price ? info.marketCap / quote.price : undefined;
-  const past = await pastPEs(symbol, exchange, shares);
+  const rate = await getFxRateToInr(ratios.financialCurrency);
+  const past = await pastPEs(symbol, exchange, shares, rate);
 
-  return {
+  return inRupees({
     sector: info?.sector,
     industry: info?.industry,
     marketCap: info?.marketCap,
@@ -66,5 +69,5 @@ export async function fetchNumbers(symbol: string, exchange: string): Promise<Nu
     dividendYield: ratios.dividendYield,
     targetMeanPrice: ratios.targetMeanPrice,
     pastPERatios: past,
-  };
+  }, rate);
 }

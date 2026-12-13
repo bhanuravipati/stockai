@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pastPERatios, scoreNumbers, type NumbersInput } from "./numbers";
+import { inRupees, pastPERatios, scoreNumbers, type NumbersInput } from "./numbers";
 
 const good: NumbersInput = {
   sector: "Technology", price: 120, twoHundredDayAverage: 100,
@@ -125,5 +125,16 @@ test("past P/Es look at the last five years only", () => {
 
 test("Buffett quality does not mark a lender down for borrowing, which is its business", () => {
   assert.equal(scores({ ...good, sector: "Financial Services", roe: 0.22, debtToEquity: 400 }).buffett_quality, 2);
+});
+
+test("cash figures reported in another currency are turned into rupees", () => {
+  const usd = { ...good, freeCashflow: 2, operatingCashflow: 3 };
+  assert.deepEqual([inRupees(usd, 85).freeCashflow, inRupees(usd, 85).operatingCashflow], [170, 255]);
+  assert.equal(inRupees(usd, 1), usd);
+});
+
+test("without an exchange rate, cash figures are dropped rather than misread", () => {
+  const out = inRupees({ ...good, freeCashflow: 2, operatingCashflow: 3, pastPERatios: [1, 2, 3] }, null);
+  assert.deepEqual([out.freeCashflow, out.operatingCashflow, out.pastPERatios], [undefined, undefined, []]);
 });
 

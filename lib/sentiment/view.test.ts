@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { parseProgress } from "./progress";
 import { QUESTIONS } from "./questions";
 import type { Answer, PillarResult, Report } from "./types";
-import { areaLabel, contributions, DIAL_BANDS, weightOf, toneChip, toneText, dialAngle, figureRows, scoreBreakdown, summaryLine, leftOut, questionsFor, questionsWithoutFigures, scalePosition } from "./view";
+import { areaLabel, contributions, LENS_NAME, lensWord, numbersFigureRows, valuationRows, DIAL_BANDS, weightOf, toneChip, toneText, dialAngle, figureRows, scoreBreakdown, summaryLine, leftOut, questionsFor, questionsWithoutFigures, scalePosition } from "./view";
 
 const pillar = (id: PillarResult["id"], score: number | null): PillarResult => ({ id, score, answered: score === null ? 0 : 1, total: 1 });
 const answer = (questionId: string, score: Answer["score"]): Answer => ({ questionId, score, reason: "r", sourceIds: ["yahoo"] });
@@ -139,5 +140,45 @@ test("reports from before the valuation area keep their old weights and label", 
 test("a current report's breakdown uses the new weights", () => {
   const rows = scoreBreakdown([pillar("macro", 60), pillar("edge", 70), pillar("execution", 40), pillar("reality", -30), pillar("valuation", 10)]);
   assert.deepEqual(rows.map((r) => [r.weight, r.points]), [[15, 9], [25, 18], [25, 10], [15, -4], [20, 2]]);
+});
+
+test("each lens score reads as a plain word", () => {
+  assert.deepEqual([2, 1, 0, -1, -2, null].map((n) => lensWord(n as Answer["score"])), [
+    "Attractive", "Attractive", "Fair", "Expensive", "Expensive", "Doesn't apply",
+  ]);
+  assert.equal(LENS_NAME.graham_value, "Graham");
+  assert.equal(LENS_NAME.own_history, "Its own past");
+});
+
+const withValuation = (answers: Answer[]) =>
+  ({
+    answers,
+    pillars: [pillar("macro", 10), pillar("valuation", 20)],
+    numbers: { peRatio: 14, peerPeRatios: [20, 20] },
+    questions: QUESTIONS,
+  }) as unknown as Report;
+
+test("the price step lists the valuation questions asked, lenses named, judgment questions by their text", () => {
+  const rows = valuationRows(withValuation([answer("graham_value", 1), answer("premium_justified", -1)]));
+  assert.deepEqual(rows.map((r) => r.id), [
+    "valuation", "graham_value", "lynch_value", "buffett_quality", "owner_yield",
+    "growth_upside", "own_history", "premium_justified", "margin_of_safety",
+  ]);
+  const graham = rows.find((r) => r.id === "graham_value")!;
+  assert.deepEqual([graham.name, graham.word, graham.score], ["Graham", "Attractive", 1]);
+  const premium = rows.find((r) => r.id === "premium_justified")!;
+  assert.equal(premium.name, QUESTIONS.find((q) => q.id === "premium_justified")!.text);
+  assert.equal(rows.find((r) => r.id === "lynch_value")!.word, "Doesn't apply");
+});
+
+test("an old report has no price step rows and keeps P/E in the numbers step", () => {
+  const old = { answers: [answer("valuation", 1)], pillars: [pillar("reality", 10)], numbers: { peRatio: 14, peerPeRatios: [20, 20] } } as unknown as Report;
+  assert.deepEqual(valuationRows(old), []);
+  assert.ok(numbersFigureRows(old).some((r) => r.id === "valuation"));
+  assert.ok(!numbersFigureRows(withValuation([answer("valuation", 1)])).some((r) => r.id === "valuation"));
+});
+
+test("the agent's valuation progress step is understood", () => {
+  assert.deepEqual(parseProgress('PROGRESS {"step":"valuation","state":"working"}'), { step: "valuation", state: "working" });
 });
 

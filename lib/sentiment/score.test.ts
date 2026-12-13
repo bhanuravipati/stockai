@@ -52,8 +52,9 @@ test("sourced red flag caps at Neutral; unsourced one is ignored", () => {
 });
 
 test("numbers-only is Low confidence", () => {
-  const questions = QUESTIONS.filter((q) => q.pillar === "reality");
-  const r = scoreReport({ questions, answers: answers("reality", [2, 2, 2, 2, 2, 2, 2]), redFlags: [], sources });
+  const questions = QUESTIONS.filter((q) => BY_CODE.has(q.id));
+  const all = [...answers("reality", [2, 2, 2, 2, 2, 2]), ...answers("valuation", [2, 2, 2, 2, 2, 2, 2])];
+  const r = scoreReport({ questions, answers: all, redFlags: [], sources });
   assert.equal(r.verdict, "STRONG_BULLISH");
   assert.equal(r.confidence, "LOW");
 });

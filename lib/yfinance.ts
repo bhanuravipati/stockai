@@ -809,6 +809,8 @@ export interface StockRatios {
   operatingCashflow?: number;
   totalCash?: number;
   totalDebt?: number;
+  /** Currency of the money figures; not always INR (Infosys reports in USD). */
+  financialCurrency?: string;
 }
 
 /**
@@ -867,6 +869,8 @@ export async function getFinancialRatios(
       operatingCashflow: fd?.operatingCashflow,
       totalCash: fd?.totalCash,
       totalDebt: fd?.totalDebt,
+      /** The currency of the money figures above; not always INR (Infosys reports in USD). */
+      financialCurrency: fd?.financialCurrency ?? undefined,
     };
   } catch (error) {
     console.error(`Error fetching ratios for ${symbol}:`, error);
@@ -962,7 +966,7 @@ const fxRateCache = new Map<string, { promise: Promise<number | null>; expiresAt
 const FX_TTL_MS = 60 * 60 * 1000;
 const FX_FAILURE_TTL_MS = 60 * 1000;
 
-async function getFxRateToInr(currency?: string | null): Promise<number | null> {
+export async function getFxRateToInr(currency?: string | null): Promise<number | null> {
   if (!currency || currency === "INR") return 1;
   const cached = fxRateCache.get(currency);
   if (cached && cached.expiresAt > Date.now()) return cached.promise;

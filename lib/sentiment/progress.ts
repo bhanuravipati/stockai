@@ -1,5 +1,5 @@
 /** The steps a run goes through, as the page shows them. */
-export const STEP_IDS = ["company", "numbers", "outlook", "strengths", "management", "verdict"] as const;
+export const STEP_IDS = ["company", "numbers", "outlook", "strengths", "management", "valuation", "verdict"] as const;
 
 export type StepId = (typeof STEP_IDS)[number];
 export type StepState = "waiting" | "working" | "done" | "failed";
