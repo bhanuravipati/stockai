@@ -7,7 +7,7 @@ from langchain_core.outputs import ChatGeneration, ChatResult
 
 from sentiment_agent import tools as tools_module
 from sentiment_agent.__main__ import main
-from sentiment_agent.agent import PILLARS, load_questions, run_research
+from sentiment_agent.agent import PILLARS, PillarFindings, load_questions, run_research
 from sentiment_agent.contract import ResearchInput
 from sentiment_agent.tools import Limits
 
@@ -66,7 +66,7 @@ class ScriptedModel(BaseChatModel):
             ])
         if self.loops:
             return call("web_search", {"query": "again"}, f"{pillar}-{len(done)}")
-        if self.specialist_searches and not done:
+        if self.specialist_searches and not done and "searches are used up" not in messages[-1].text:
             return call("web_search", {"query": pillar}, f"{pillar}-search")
         if self.fetches and len(done) == 1:
             return call("fetch_page", {"url": "https://a.example/x"}, f"{pillar}-fetch")
@@ -174,3 +174,27 @@ def test_search_tools_are_withdrawn_once_the_budget_is_spent():
     out = research(Persistent(offered=[]), limits=Limits(max_tool_calls_per_agent=2))
     assert out.answers
     assert all(len(calls) == 2 for calls in out.trace["toolCalls"].values())
+
+
+def test_a_model_that_copies_its_earlier_calls_still_reports():
+    class Copycat(ScriptedModel):
+        """Repeats a search whenever its history shows one, offered or not."""
+
+        def _reply(self, messages):
+            self.loops = any(
+                c["name"] == "web_search" for m in messages if isinstance(m, AIMessage) for c in m.tool_calls
+            )
+            return super()._reply(messages)
+
+    model = Copycat(seen=[])
+    out = research(model, limits=Limits(max_tool_calls_per_agent=1))
+    assert out.answers and out.change_triggers
+    final = [turn for turn in model.seen if "searches are used up" in turn[-1].text]
+    assert final and all("<untrusted-web-page" in turn[-1].text for turn in final)
+
+
+def test_list_written_as_text_is_accepted():
+    findings = PillarFindings.model_validate(
+        {"answers": "[]", "redFlags": "[]", "changeTriggers": '["a", "b"]'}
+    )
+    assert findings.change_triggers == ["a", "b"]

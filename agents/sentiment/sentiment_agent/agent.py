@@ -6,8 +6,8 @@ from deepagents import create_deep_agent
 from langchain.agents.middleware import AgentMiddleware, ModelCallLimitMiddleware
 from langchain.agents.structured_output import ToolStrategy
 from langchain_core.callbacks import UsageMetadataCallbackHandler
-from langchain_core.messages import AIMessage, ToolMessage
-from pydantic import ValidationError
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from pydantic import ValidationError, field_validator
 
 from .contract import Answer, RedFlag, ResearchInput, ResearchResult, Usage, Wire, validate_result
 from .prompts import FOCUS, LEAD, SPECIALIST
@@ -27,11 +27,24 @@ class PillarFindings(Wire):
     red_flags: list[RedFlag]
     change_triggers: list[str]
 
+    @field_validator("answers", "red_flags", "change_triggers", mode="before")
+    @classmethod
+    def _list_written_as_text(cls, value):
+        """Small models sometimes send a list as a JSON string."""
+        if isinstance(value, str):
+            try:
+                return json.loads(value)
+            except json.JSONDecodeError:
+                return value
+        return value
+
 
 class ReportWhenSpent(AgentMiddleware):
-    """Takes the tools away once the budget is used, so only the report is left to file.
+    """Once the budget is used, asks for the report in a fresh conversation.
 
-    A "stop searching" message is not enough: small models keep calling the tool.
+    A "stop searching" message is not enough, and neither is removing the tools: small
+    models copy the earlier calls in their history. So the history is replaced by the
+    task and the pages collected.
     """
 
     def __init__(self, log: list, limit: int) -> None:
@@ -39,9 +52,20 @@ class ReportWhenSpent(AgentMiddleware):
         self.log, self.limit = log, limit
 
     def wrap_model_call(self, request, handler):
-        if len(self.log) >= self.limit:
-            request = request.override(tools=[])
-        return handler(request)
+        if len(self.log) < self.limit:
+            return handler(request)
+        return handler(request.override(tools=[], messages=[HumanMessage(self._brief(request.messages))]))
+
+    @staticmethod
+    def _brief(messages) -> str:
+        task = next((m.text for m in messages if isinstance(m, HumanMessage)), "")
+        results = [m.text for m in messages if isinstance(m, ToolMessage)]
+        pages = [t for t in results if "<untrusted-web-page" in t]
+        rejected = [t for t in results if t.startswith("Error:") and "PillarFindings" in t]
+        parts = [task, "Your searches are used up. These are the pages you collected. File your report now.", *pages]
+        if rejected:
+            parts.append(f"Your last report was rejected, so correct it. {rejected[-1]}")
+        return "\n\n".join(parts)
 
 
 def load_questions() -> list[dict[str, str]]:
