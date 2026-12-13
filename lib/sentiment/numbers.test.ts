@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { scoreNumbers, type NumbersInput } from "./numbers";
+import { pastPERatios, scoreNumbers, type NumbersInput } from "./numbers";
 
 const good: NumbersInput = {
   sector: "Technology", price: 120, twoHundredDayAverage: 100,
   peRatio: 14, peerPeRatios: [20, 20, 20], revenueGrowth: 0.25, earningsGrowth: 0.12,
   operatingCashflow: 100, freeCashflow: 70, debtToEquity: 10, recommendationMean: 1.5, analystCount: 10,
+  marketCap: 1000, priceToBook: 1.5, roe: 0.22, dividendYield: 0.02, targetMeanPrice: 150, pastPERatios: [16, 18, 20],
 };
 const scores = (i: NumbersInput) =>
   Object.fromEntries(scoreNumbers(i, "TCS.NS").answers.map((a) => [a.questionId, a.score]));
@@ -14,6 +15,7 @@ test("scores each measure", () => {
   assert.deepEqual(scores(good), {
     valuation: 2, revenue_growth: 2, profit_growth: 1, cash_conversion: 2,
     debt_level: 2, price_trend: 2, analyst_view: 2,
+    graham_value: 1, lynch_value: 0, buffett_quality: 2, owner_yield: 2, growth_upside: 2, own_history: 2, pb_value: 1,
   });
 });
 
@@ -35,8 +37,93 @@ test("cash burn and thin analyst coverage", () => {
   assert.equal(scores({ ...good, analystCount: 2 }).analyst_view, null);
 });
 
-test("no data gives seven unanswered questions", () => {
+test("no data leaves every figures question unanswered", () => {
   const { answers } = scoreNumbers({ peerPeRatios: [] }, "X.NS");
-  assert.equal(answers.length, 7);
+  assert.equal(answers.length, 14);
   assert.ok(answers.every((a) => a.score === null));
 });
+
+const reason = (i: NumbersInput, id: string) => scoreNumbers(i, "TCS.NS").answers.find((a) => a.questionId === id)!.reason;
+
+test("Graham: price against the Graham number, which depends on P/E times P/B", () => {
+  const g = (peRatio: number, priceToBook: number) => scores({ ...good, peRatio, priceToBook }).graham_value;
+  assert.deepEqual([g(10, 1.1), g(15, 1.5), g(20, 2.5), g(30, 4), g(40, 5)], [2, 1, 0, -1, -2]);
+  assert.match(reason({ ...good, peRatio: 15, priceToBook: 1.5 }, "graham_value"), /Graham number/);
+});
+
+test("Graham does not apply to a loss-maker or negative book value", () => {
+  assert.equal(scores({ ...good, peRatio: -5 }).graham_value, null);
+  assert.equal(scores({ ...good, priceToBook: -1 }).graham_value, null);
+  assert.match(reason({ ...good, peRatio: -5 }, "graham_value"), /does not apply/i);
+});
+
+test("Lynch: growth plus dividend yield over P/E, growth capped at 50%", () => {
+  const l = (peRatio: number, earningsGrowth: number) => scores({ ...good, peRatio, earningsGrowth }).lynch_value;
+  assert.equal(l(14, 0.12), 0);
+  assert.equal(l(7, 0.12), 2);
+  assert.equal(l(40, 0.9), 0);
+  assert.equal(l(14, -0.1), -2);
+  assert.equal(scores({ ...good, earningsGrowth: undefined }).lynch_value, null);
+  assert.equal(scores({ ...good, peRatio: -3 }).lynch_value, null);
+});
+
+test("Buffett quality: return on equity, a step lower with heavy debt", () => {
+  const b = (roe: number | undefined, debtToEquity = 10) => scores({ ...good, roe, debtToEquity }).buffett_quality;
+  assert.deepEqual([b(0.22), b(0.22, 150), b(0.12), b(0.04), b(undefined)], [2, 1, 0, -2, null]);
+});
+
+test("Cash return: free cash flow over market value, against a 7% bond yield", () => {
+  const o = (freeCashflow: number | undefined, marketCap: number | undefined = 1000) =>
+    scores({ ...good, freeCashflow, marketCap }).owner_yield;
+  assert.deepEqual([o(70), o(50), o(30), o(10), o(5), o(-20)], [2, 1, 0, -1, -2, -2]);
+  assert.equal(o(undefined), null);
+  assert.equal(scores({ ...good, marketCap: undefined }).owner_yield, null);
+  assert.equal(scores({ ...good, sector: "Financial Services" }).owner_yield, null);
+});
+
+test("Growth investor: price against the analysts' average target", () => {
+  const u = (targetMeanPrice: number | undefined, analystCount = 10) => scores({ ...good, targetMeanPrice, analystCount }).growth_upside;
+  assert.deepEqual([u(150), u(132), u(120), u(105), u(95)], [2, 1, 0, -1, -2]);
+  assert.equal(u(150, 2), null);
+  assert.equal(u(undefined), null);
+});
+
+test("Own past: P/E against its median over past years", () => {
+  const h = (peRatio: number, pastPERatios = [16, 18, 20]) => scores({ ...good, peRatio, pastPERatios }).own_history;
+  assert.deepEqual([h(14), h(17), h(19), h(22), h(30)], [2, 1, 0, -1, -2]);
+  assert.equal(h(14, [16, 18]), null);
+  assert.equal(h(-2), null);
+});
+
+test("Price to book against what return on equity justifies", () => {
+  const p = (priceToBook: number | undefined, roe: number | undefined = 0.22) => scores({ ...good, priceToBook, roe }).pb_value;
+  assert.deepEqual([p(1.1), p(1.5), p(2.0), p(3.0), p(4.0)], [2, 1, 0, -1, -2]);
+  assert.equal(p(1.5, -0.05), null);
+  assert.equal(p(undefined), null);
+});
+
+test("past P/Es use the close on or before each year end and skip losses", () => {
+  const eps = [
+    { date: "2021-03-31", eps: 5 },
+    { date: "2022-03-31", eps: 10 },
+    { date: "2023-03-31", eps: -2 },
+    { date: "2024-03-31", eps: 20 },
+  ];
+  const prices = [
+    { date: "2022-03-30", close: 200 },
+    { date: "2022-04-02", close: 999 },
+    { date: "2024-03-28", close: 300 },
+  ];
+  assert.deepEqual(pastPERatios(eps, prices), [20, 15]);
+});
+
+test("past P/Es look at the last five years only", () => {
+  const eps = Array.from({ length: 8 }, (_, i) => ({ date: `${2017 + i}-03-31`, eps: 10 }));
+  const prices = eps.map((e, i) => ({ date: e.date, close: 100 + i }));
+  assert.deepEqual(pastPERatios(eps, prices), [10.3, 10.4, 10.5, 10.6, 10.7]);
+});
+
+test("Buffett quality does not mark a lender down for borrowing, which is its business", () => {
+  assert.equal(scores({ ...good, sector: "Financial Services", roe: 0.22, debtToEquity: 400 }).buffett_quality, 2);
+});
+

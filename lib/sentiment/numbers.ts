@@ -15,7 +15,19 @@ export interface NumbersInput {
   debtToEquity?: number; // Yahoo percent: 45 = 0.45x
   recommendationMean?: number; // 1 = strong buy, 5 = sell
   analystCount?: number;
+  priceToBook?: number;
+  roe?: number; // fraction
+  dividendYield?: number; // fraction
+  targetMeanPrice?: number;
+  /** Year-end P/Es over up to the last five years, oldest first. */
+  pastPERatios?: number[];
 }
+
+// Rules of thumb behind the valuation lenses.
+const BOND_YIELD = 0.07; // India 10-year government bond
+const COST_OF_EQUITY = 0.13;
+const LYNCH_GROWTH_CAP = 50; // percent
+const PAST_YEARS = 5;
 
 type Result = [AnswerScore | null, string];
 
@@ -44,6 +56,105 @@ function valuation({ peRatio, peerPeRatios }: NumbersInput): Result {
     atMost(peRatio / mid, 0.7, 0.9, 1.1, 1.4),
     `The P/E is ${peRatio.toFixed(1)} against a typical ${mid.toFixed(1)} for similar companies.`,
   ];
+}
+
+const doesNotApply = (why: string): Result => [null, `Does not apply: ${why}`];
+const losing = "the company has no positive earnings, so its P/E means nothing.";
+
+/** Graham: price against sqrt(22.5 x EPS x book value per share); the ratio depends only on P/E x P/B. */
+function grahamValue({ price, peRatio, priceToBook }: NumbersInput): Result {
+  if (!price || !peRatio || peRatio <= 0) return doesNotApply(losing);
+  if (!priceToBook || priceToBook <= 0) return doesNotApply("there is no positive book value per share.");
+  const grahamNumber = Math.sqrt(22.5 * (price / peRatio) * (price / priceToBook));
+  const ratio = Math.sqrt((peRatio * priceToBook) / 22.5);
+  return [
+    atMost(ratio, 0.7, 1.0, 1.5, 2.5),
+    `The Graham number is ₹${grahamNumber.toFixed(0)} against a price of ₹${price.toFixed(0)}; Graham wanted P/E times P/B under 22.5, and it is ${(peRatio * priceToBook).toFixed(1)}.`,
+  ];
+}
+
+/** Lynch: (earnings growth % + dividend yield %) / P/E; 2 or more is excellent, under 1 poor. */
+function lynchValue({ peRatio, earningsGrowth, dividendYield }: NumbersInput): Result {
+  if (!peRatio || peRatio <= 0) return doesNotApply(losing);
+  if (earningsGrowth == null) return doesNotApply("there is no earnings growth figure.");
+  const growthPct = Math.min(earningsGrowth * 100, LYNCH_GROWTH_CAP);
+  const yieldPct = (dividendYield ?? 0) * 100;
+  const ratio = (growthPct + yieldPct) / peRatio;
+  return [
+    atLeast(ratio, 2, 1.5, 1, 0.5),
+    `Earnings growth of ${growthPct.toFixed(1)}% plus a ${yieldPct.toFixed(1)}% dividend yield, over a P/E of ${peRatio.toFixed(1)}, gives ${ratio.toFixed(2)}; Lynch called 2 or more excellent and under 1 poor.`,
+  ];
+}
+
+/** Buffett: a high return on equity without leaning on debt. */
+function buffettQuality({ sector, roe, debtToEquity }: NumbersInput): Result {
+  if (roe == null) return doesNotApply("there is no return-on-equity figure.");
+  const base = atLeast(roe, 0.2, 0.15, 0.1, 0.05);
+  // Borrowing is a lender's business, so debt only counts against other companies.
+  const heavyDebt = sector !== "Financial Services" && debtToEquity != null && debtToEquity > 100;
+  const score = (heavyDebt ? Math.max(-2, base - 1) : base) as AnswerScore;
+  return [
+    score,
+    `Return on equity is ${pct(roe)}${heavyDebt ? `, with debt at ${(debtToEquity! / 100).toFixed(2)} times equity` : ""}; Buffett looks for 15% or more without heavy debt.`,
+  ];
+}
+
+/** The cash the business throws off for each rupee of share price, against government bonds. */
+function ownerYield({ sector, freeCashflow, marketCap }: NumbersInput): Result {
+  if (sector === "Financial Services") return doesNotApply("free cash flow means little for a financial company.");
+  if (freeCashflow == null || !marketCap) return doesNotApply("there is no free cash flow or market value figure.");
+  const y = freeCashflow / marketCap;
+  return [
+    atLeast(y, BOND_YIELD, 0.05, 0.03, 0.01),
+    `Free cash flow is ${pct(y)} of the market value, against about ${pct(BOND_YIELD)} from a 10-year government bond.`,
+  ];
+}
+
+function growthUpside({ price, targetMeanPrice, analystCount }: NumbersInput): Result {
+  if (!analystCount || analystCount < 3) return doesNotApply("fewer than three analysts set a price target.");
+  if (!price || !targetMeanPrice) return doesNotApply("there is no analyst price target.");
+  const gap = targetMeanPrice / price - 1;
+  return [
+    atLeast(gap, 0.25, 0.1, -0.05, -0.15),
+    `Analysts' average target is ₹${targetMeanPrice.toFixed(0)}, ${pct(Math.abs(gap))} ${gap >= 0 ? "above" : "below"} the price.`,
+  ];
+}
+
+function ownHistory({ peRatio, pastPERatios = [] }: NumbersInput): Result {
+  if (!peRatio || peRatio <= 0) return doesNotApply(losing);
+  if (pastPERatios.length < 3) return doesNotApply("fewer than three past years with profits to compare.");
+  const usual = median(pastPERatios);
+  return [
+    atMost(peRatio / usual, 0.8, 0.95, 1.1, 1.3),
+    `The P/E is ${peRatio.toFixed(1)} against its usual ${usual.toFixed(1)} over the last ${pastPERatios.length} years.`,
+  ];
+}
+
+/** For lenders: price-to-book against the P/B its return on equity justifies (ROE / cost of equity). */
+function pbValue({ priceToBook, roe }: NumbersInput): Result {
+  if (!priceToBook || priceToBook <= 0) return doesNotApply("there is no positive price-to-book figure.");
+  if (roe == null || roe <= 0) return doesNotApply("return on equity is not positive.");
+  const fair = roe / COST_OF_EQUITY;
+  return [
+    atMost(priceToBook / fair, 0.7, 1.0, 1.3, 1.8),
+    `Price-to-book is ${priceToBook.toFixed(2)}; a ${pct(roe)} return on equity justifies about ${fair.toFixed(2)}.`,
+  ];
+}
+
+/** Year-end P/E for each of the last five annual results: the close on or before that date / its EPS. */
+export function pastPERatios(
+  eps: { date: string; eps?: number }[],
+  prices: { date: string; close: number }[]
+): number[] {
+  const sorted = [...prices].sort((a, b) => a.date.localeCompare(b.date));
+  return [...eps]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-PAST_YEARS)
+    .flatMap(({ date, eps: e }) => {
+      if (!e || e <= 0) return [];
+      const close = sorted.filter((p) => p.date <= date).at(-1)?.close;
+      return close ? [close / e] : [];
+    });
 }
 
 function growth(value: number | undefined, what: string): Result {
@@ -93,6 +204,13 @@ export function scoreNumbers(input: NumbersInput, ticker: string): { answers: An
     debt_level: debtLevel(input),
     price_trend: priceTrend(input),
     analyst_view: analystView(input),
+    graham_value: grahamValue(input),
+    lynch_value: lynchValue(input),
+    buffett_quality: buffettQuality(input),
+    owner_yield: ownerYield(input),
+    growth_upside: growthUpside(input),
+    own_history: ownHistory(input),
+    pb_value: pbValue(input),
   };
   return {
     answers: Object.entries(results).map(([questionId, [score, reason]]) => ({

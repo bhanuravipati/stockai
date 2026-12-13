@@ -1,10 +1,35 @@
 import {
   getCompanyInfo,
   getFinancialRatios,
+  getIncomeStatement,
   getPeerComparison,
+  getPriceHistory,
   getQuote,
 } from "@/lib/yfinance";
-import type { NumbersInput } from "./numbers";
+import { pastPERatios, type NumbersInput } from "./numbers";
+
+/**
+ * Year-end P/Es for the last five years; empty when either history is unavailable.
+ * Yahoo often has no EPS for Indian annual results, so net profit over today's share count stands in
+ * (prices are split-adjusted, so the two match; buybacks shift it slightly).
+ */
+async function pastPEs(symbol: string, exchange: string, shares: number | undefined): Promise<number[]> {
+  try {
+    const [statements, prices] = await Promise.all([
+      getIncomeStatement(symbol, exchange),
+      getPriceHistory(symbol, 5 * 365 + 30, exchange),
+    ]);
+    const annual = statements
+      .filter((s) => s.periodType === "annual")
+      .map((s) => ({
+        date: s.date,
+        eps: s.dilutedEps ?? s.basicEps ?? (s.netIncome != null && shares ? s.netIncome / shares : undefined),
+      }));
+    return pastPERatios(annual, prices.map((p) => ({ date: p.date.slice(0, 10), close: p.close })));
+  } catch {
+    return [];
+  }
+}
 
 /** Everything the reality pillar needs from Yahoo. Null when there is no quote at all. */
 export async function fetchNumbers(symbol: string, exchange: string): Promise<NumbersInput | null> {
@@ -16,6 +41,8 @@ export async function fetchNumbers(symbol: string, exchange: string): Promise<Nu
     getFinancialRatios(symbol, exchange),
     getPeerComparison(symbol, exchange),
   ]);
+  const shares = info?.marketCap && quote.price ? info.marketCap / quote.price : undefined;
+  const past = await pastPEs(symbol, exchange, shares);
 
   return {
     sector: info?.sector,
@@ -34,5 +61,10 @@ export async function fetchNumbers(symbol: string, exchange: string): Promise<Nu
     debtToEquity: ratios.debtToEquity,
     recommendationMean: ratios.recommendationMean,
     analystCount: ratios.numberOfAnalystOpinions,
+    priceToBook: ratios.priceToBook,
+    roe: ratios.roe,
+    dividendYield: ratios.dividendYield,
+    targetMeanPrice: ratios.targetMeanPrice,
+    pastPERatios: past,
   };
 }

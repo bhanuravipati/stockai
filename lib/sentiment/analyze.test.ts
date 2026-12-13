@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { analyzeStock, type AnalyzeDeps } from "./analyze";
 import type { NumbersInput } from "./numbers";
 import type { SavedProfile } from "./profile";
-import { PACKS, QUESTIONS, QUESTIONS_VERSION } from "./questions";
+import { BY_CODE, PACKS, QUESTIONS, QUESTIONS_VERSION } from "./questions";
 import type { CompanyProfile, Report, ResearchInput, ResearchResult } from "./types";
 
 type Company = Awaited<ReturnType<AnalyzeDeps["findCompany"]>>;
@@ -187,12 +187,18 @@ test("research failure saves neither report nor profile", async () => {
 });
 
 test("trimmed reasons are kept on the report and lower the confidence", async () => {
-  const many = QUESTIONS.filter((q) => q.pillar !== "reality").map((q) => ({
+  const many = QUESTIONS.filter((q) => !BY_CODE.has(q.id)).map((q) => ({
     questionId: q.id, score: 1 as const, reason: "r", sourceIds: ["s1"],
   }));
   const all = many.map((a) => a.questionId);
+  // Enough figures that confidence is not already low before any trimming.
+  const numbers = {
+    price: 120, sector: "Technology", peRatio: 14, peerPeRatios: [20, 20], revenueGrowth: 0.2, earningsGrowth: 0.2,
+    operatingCashflow: 10, freeCashflow: 8, debtToEquity: 10, twoHundredDayAverage: 100, recommendationMean: 2, analystCount: 5,
+    marketCap: 1000, priceToBook: 2, roe: 0.2, targetMeanPrice: 140, pastPERatios: [15, 16, 17],
+  };
   const run = (trimmedByReview: string[]) =>
-    analyzeStock("TCS", fakeDeps({ research: async () => researchResult({ answers: many, trimmedByReview }) }).deps);
+    analyzeStock("TCS", fakeDeps({ numbers, research: async () => researchResult({ answers: many, trimmedByReview }) }).deps);
   const plain = await run([]);
   const trimmed = await run(all);
   assert.deepEqual(trimmed.trimmedByReview, all);
