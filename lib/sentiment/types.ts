@@ -1,3 +1,5 @@
+import type { NumbersInput } from "./numbers";
+
 export type PillarId = "macro" | "edge" | "execution" | "reality";
 export type Verdict =
   | "STRONG_BULLISH"
@@ -44,6 +46,33 @@ export interface RedFlag {
   sourceIds: string[];
 }
 
+export interface QuestionPlan {
+  packs: PackId[];
+  added: Question[];
+  notApplicable: { questionId: string; reason: string }[];
+  rejected: { what: string; reason: string }[];
+}
+
+/** What the agent established about the company. Unknown is null. */
+export interface CompanyProfile {
+  symbol: string;
+  name: string;
+  exchange: string;
+  sector: string | null;
+  industry: string | null;
+  marketCap: number | null;
+  size: "large" | "mid" | "small" | null;
+  businessSummary: { text: string; sourceIds: string[] };
+  revenueSources: { name: string; detail: string; sourceIds: string[] }[];
+  isLender: boolean | null;
+  isInsurer: boolean | null;
+  governmentOwned: boolean | null;
+  exportHeavy: boolean | null;
+  cyclical: boolean | null;
+  recentlyListed: boolean | null;
+  sources: Source[];
+}
+
 export interface PillarResult {
   id: PillarId;
   score: number | null;
@@ -73,6 +102,13 @@ export interface Report extends ScoreResult {
   sources: Source[];
   priceAtVerdict: number | null;
   model: string | null;
+  /** Missing on reports saved before company profiles. */
+  profile?: CompanyProfile;
+  questionPlan?: QuestionPlan;
+  questions?: Question[];
+  listVersion?: number;
+  numbers?: NumbersInput;
+  removedByReview?: number;
   /** How the agent got there: plan, tool calls, sources per question. */
   trace?: Record<string, unknown>;
 }
@@ -84,6 +120,9 @@ export interface ResearchInput {
   today: string;
   /** Yahoo figures already collected, so the agent does not search for them. */
   numbers?: Record<string, unknown>;
+  facts?: { sector?: string; industry?: string; marketCap?: number; price?: number };
+  /** A profile and question plan to reuse, or null to build them. */
+  saved?: { profile: CompanyProfile; plan: QuestionPlan } | null;
 }
 
 export interface ResearchResult {
@@ -93,5 +132,9 @@ export interface ResearchResult {
   sources: Source[];
   model: string;
   usage: { inputTokens: number; outputTokens: number; searches: number };
+  profile: CompanyProfile;
+  questionPlan: QuestionPlan;
+  questions: Question[];
+  removedByReview: number;
   trace?: Record<string, unknown>;
 }

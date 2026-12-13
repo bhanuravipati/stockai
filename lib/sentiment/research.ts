@@ -5,13 +5,47 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { z } from "zod";
+import { parseProgress, PROGRESS_PREFIX, type OnProgress } from "./progress";
 import type { ResearchInput, ResearchResult } from "./types";
 
 const TIMEOUT_MS = 20 * 60 * 1000;
 
-export type Spawn = (stdin: string) => Promise<{ code: number; stdout: string; stderr: string }>;
+export type Spawn = (
+  stdin: string,
+  onStderrLine?: (line: string) => void
+) => Promise<{ code: number; stdout: string; stderr: string }>;
 
 const sourceIds = z.array(z.string());
+const nullableBoolean = z.boolean().nullable();
+const source = z.object({ id: z.string(), url: z.string().regex(/^https?:\/\//i), title: z.string() });
+const question = z.object({ id: z.string(), pillar: z.enum(["macro", "edge", "execution", "reality"]), text: z.string() });
+
+const Profile = z.object({
+  symbol: z.string(),
+  name: z.string(),
+  exchange: z.string(),
+  sector: z.string().nullable(),
+  industry: z.string().nullable(),
+  marketCap: z.number().nullable(),
+  size: z.enum(["large", "mid", "small"]).nullable(),
+  businessSummary: z.object({ text: z.string(), sourceIds }),
+  revenueSources: z.array(z.object({ name: z.string(), detail: z.string(), sourceIds })),
+  isLender: nullableBoolean,
+  isInsurer: nullableBoolean,
+  governmentOwned: nullableBoolean,
+  exportHeavy: nullableBoolean,
+  cyclical: nullableBoolean,
+  recentlyListed: nullableBoolean,
+  sources: z.array(source),
+});
+
+const Plan = z.object({
+  packs: z.array(z.enum(["lender", "it_services", "pharma", "government"])),
+  added: z.array(question),
+  notApplicable: z.array(z.object({ questionId: z.string(), reason: z.string() })),
+  rejected: z.array(z.object({ what: z.string(), reason: z.string() })),
+});
+
 const Output = z.object({
   answers: z.array(
     z.object({
@@ -29,13 +63,17 @@ const Output = z.object({
     })
   ),
   changeTriggers: z.array(z.string()),
-  sources: z.array(z.object({ id: z.string(), url: z.string().regex(/^https?:\/\//i), title: z.string() })),
+  sources: z.array(source),
+  profile: Profile,
+  questionPlan: Plan,
+  questions: z.array(question),
+  removedByReview: z.number(),
   model: z.string(),
   usage: z.object({ inputTokens: z.number(), outputTokens: z.number(), searches: z.number() }),
   trace: z.record(z.string(), z.unknown()).optional(),
 });
 
-const runAgent: Spawn = (stdin) =>
+const runAgent: Spawn = (stdin, onStderrLine) =>
   new Promise((resolve, reject) => {
     const cwd = path.join(process.cwd(), "agents", "sentiment");
     const python = path.join(cwd, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
@@ -46,8 +84,14 @@ const runAgent: Spawn = (stdin) =>
     });
     let stdout = "";
     let stderr = "";
+    let partial = "";
     child.stdout.setEncoding("utf8").on("data", (text) => (stdout += text));
-    child.stderr.setEncoding("utf8").on("data", (text) => (stderr += text));
+    child.stderr.setEncoding("utf8").on("data", (text: string) => {
+      stderr += text;
+      const lines = (partial + text).split(/\r?\n/);
+      partial = lines.pop() ?? "";
+      lines.forEach((line) => onStderrLine?.(line));
+    });
     child.on("error", (error) =>
       reject(new Error(`Could not start the research agent (${error.message}). Set up agents/sentiment/.venv first.`))
     );
@@ -55,9 +99,22 @@ const runAgent: Spawn = (stdin) =>
     child.stdin.end(stdin);
   });
 
-export async function runPythonResearch(input: ResearchInput, run: Spawn = runAgent): Promise<ResearchResult> {
-  const { code, stdout, stderr } = await run(JSON.stringify(input));
-  if (code !== 0) throw new Error(stderr.trim().slice(-2000) || `The research agent stopped with code ${code}.`);
+export async function runPythonResearch(
+  input: ResearchInput,
+  { run = runAgent, onProgress }: { run?: Spawn; onProgress?: OnProgress } = {}
+): Promise<ResearchResult> {
+  const { code, stdout, stderr } = await run(JSON.stringify(input), (line) => {
+    const progress = parseProgress(line);
+    if (progress) onProgress?.(progress.step, progress.state);
+  });
+  if (code !== 0) {
+    const message = stderr
+      .split(/\r?\n/)
+      .filter((line) => !line.startsWith(PROGRESS_PREFIX))
+      .join("\n")
+      .trim();
+    throw new Error(message.slice(-2000) || `The research agent stopped with code ${code}.`);
+  }
 
   let json: unknown;
   try {

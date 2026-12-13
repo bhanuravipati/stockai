@@ -41,6 +41,7 @@ model Company {
   newsItems         NewsItem[]
   insights          AIInsight[]
   sentimentReports  SentimentReport[]
+  sentimentProfile  CompanyProfile?
 
   @@index([sector])
   @@index([name])
@@ -338,4 +339,13 @@ model SentimentReport {
   createdAt      DateTime @default(now())
 
   @@index([companyId, createdAt])
+}
+
+// What the sentiment agent established about a company, and the questions chosen for it.
+model CompanyProfile {
+  id        String   @id @default(cuid())
+  companyId String   @unique
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  data      Json
+  builtAt   DateTime
 }

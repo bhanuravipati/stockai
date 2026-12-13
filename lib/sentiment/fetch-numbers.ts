@@ -19,6 +19,8 @@ export async function fetchNumbers(symbol: string, exchange: string): Promise<Nu
 
   return {
     sector: info?.sector,
+    industry: info?.industry,
+    marketCap: info?.marketCap,
     price: quote.price,
     twoHundredDayAverage: info?.twoHundredDayAverage,
     peRatio: ratios.peRatio,

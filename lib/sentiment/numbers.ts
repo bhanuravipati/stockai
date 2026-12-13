@@ -2,6 +2,8 @@ import type { Answer, AnswerScore, Source } from "./types";
 
 export interface NumbersInput {
   sector?: string;
+  industry?: string;
+  marketCap?: number; // rupees
   price?: number;
   twoHundredDayAverage?: number;
   peRatio?: number;
@@ -28,7 +30,7 @@ function band(passes: [boolean, boolean, boolean, boolean]): AnswerScore {
 const atLeast = (v: number, a: number, b: number, c: number, d: number) => band([v >= a, v >= b, v >= c, v >= d]);
 const atMost = (v: number, a: number, b: number, c: number, d: number) => band([v <= a, v <= b, v <= c, v <= d]);
 
-function median(values: number[]): number {
+export function median(values: number[]): number {
   const s = [...values].sort((a, b) => a - b);
   const mid = Math.floor(s.length / 2);
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
