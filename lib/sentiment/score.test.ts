@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { QUESTIONS, PILLARS } from "./questions";
+import { BY_CODE, QUESTIONS, PILLARS } from "./questions";
 import { scoreReport } from "./score";
 import type { Answer, AnswerScore, PillarId } from "./types";
 
@@ -14,19 +14,20 @@ const worked = [
   ...answers("edge", [2, 2, 1, 1, 1]),
   ...answers("execution", [1, 1, 1, 1, 0]),
   ...answers("reality", [-1, -1, -1, 0, 0]),
+  ...answers("valuation", [0, 0, 1, 1, -1]),
 ];
 const run = (a: Answer[], redFlags: Parameters<typeof scoreReport>[0]["redFlags"] = []) =>
   scoreReport({ questions: QUESTIONS, answers: a, redFlags, sources });
 
-test("27 questions, weights total 100", () => {
-  assert.equal(QUESTIONS.length, 27);
+test("35 questions, weights total 100", () => {
+  assert.equal(QUESTIONS.length, 35);
   assert.equal(PILLARS.reduce((s, p) => s + p.weight, 0), 100);
 });
 
-test("worked example is Bullish +39, Medium confidence", () => {
+test("worked example is Bullish +34, Medium confidence", () => {
   const r = run(worked);
-  assert.deepEqual(r.pillars.map((p) => p.score), [60, 70, 40, -30]);
-  assert.equal(r.score, 39);
+  assert.deepEqual(r.pillars.map((p) => p.score), [60, 70, 40, -30, 10]);
+  assert.equal(r.score, 34);
   assert.equal(r.verdict, "BULLISH");
   assert.equal(r.confidence, "MEDIUM");
   assert.equal(r.topFor.length, 3);
@@ -46,7 +47,7 @@ test("sourced red flag caps at Neutral; unsourced one is ignored", () => {
   const capped = run(worked, [flag]);
   assert.equal(capped.verdict, "NEUTRAL");
   assert.equal(capped.cappedByRedFlag, true);
-  assert.equal(capped.score, 39);
+  assert.equal(capped.score, 34);
   assert.equal(run(worked, [{ ...flag, sourceIds: ["nope"] }]).verdict, "BULLISH");
 });
 
@@ -58,7 +59,7 @@ test("numbers-only is Low confidence", () => {
 });
 
 test("confidence drops one level when more than a third of researched reasons were trimmed", () => {
-  const researched = worked.filter((a) => QUESTIONS.find((q) => q.id === a.questionId)!.pillar !== "reality");
+  const researched = worked.filter((a) => !BY_CODE.has(a.questionId));
   const ids = researched.map((a) => a.questionId);
   const withTrims = (n: number) =>
     scoreReport({ questions: QUESTIONS, answers: worked, redFlags: [], sources, trimmed: ids.slice(0, n) });

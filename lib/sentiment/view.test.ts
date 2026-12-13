@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { QUESTIONS } from "./questions";
 import type { Answer, PillarResult, Report } from "./types";
-import { contributions, DIAL_BANDS, toneChip, toneText, dialAngle, figureRows, scoreBreakdown, summaryLine, leftOut, questionsFor, questionsWithoutFigures, scalePosition } from "./view";
+import { areaLabel, contributions, DIAL_BANDS, weightOf, toneChip, toneText, dialAngle, figureRows, scoreBreakdown, summaryLine, leftOut, questionsFor, questionsWithoutFigures, scalePosition } from "./view";
 
 const pillar = (id: PillarResult["id"], score: number | null): PillarResult => ({ id, score, answered: score === null ? 0 : 1, total: 1 });
 const answer = (questionId: string, score: Answer["score"]): Answer => ({ questionId, score, reason: "r", sourceIds: ["yahoo"] });
@@ -62,7 +62,7 @@ test("left-out questions show their own text and why, including a pack's switch-
   } as unknown as Report;
   const rows = leftOut(report);
   assert.deepEqual(rows[0], { id: "policy_support", text: QUESTIONS.find((q) => q.id === "policy_support")!.text, reason: "r" });
-  assert.deepEqual(rows.slice(1).map((r) => r.id), ["revenue_growth", "cash_conversion", "debt_level"]);
+  assert.deepEqual(rows.slice(1).map((r) => r.id), ["revenue_growth", "cash_conversion", "debt_level", "owner_yield"]);
   assert.match(rows[1].reason, /lender/i);
   assert.deepEqual(leftOut({} as Report), []);
 });
@@ -125,5 +125,19 @@ test("small green text uses the darker readable shade", () => {
   assert.equal(toneText(null), "text-muted-foreground");
   assert.equal(toneChip(1), "bg-gain/10 text-gain-text");
   assert.equal(toneChip(-2), "bg-loss/10 text-loss");
+});
+
+test("reports from before the valuation area keep their old weights and label", () => {
+  const old = [pillar("macro", 50), pillar("edge", 14), pillar("execution", 29), pillar("reality", 30)];
+  assert.deepEqual(["macro", "edge", "execution", "reality"].map((id) => weightOf(old, id as PillarResult["id"])), [20, 30, 30, 20]);
+  assert.equal(areaLabel(old, "reality"), "Valuation and financials");
+  const now = [...old, pillar("valuation", null)];
+  assert.deepEqual(["macro", "edge", "execution", "reality", "valuation"].map((id) => weightOf(now, id as PillarResult["id"])), [15, 25, 25, 15, 20]);
+  assert.equal(areaLabel(now, "reality"), "Financial health");
+});
+
+test("a current report's breakdown uses the new weights", () => {
+  const rows = scoreBreakdown([pillar("macro", 60), pillar("edge", 70), pillar("execution", 40), pillar("reality", -30), pillar("valuation", 10)]);
+  assert.deepEqual(rows.map((r) => [r.weight, r.points]), [[15, 9], [25, 18], [25, 10], [15, -4], [20, 2]]);
 });
 

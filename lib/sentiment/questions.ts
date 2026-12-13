@@ -1,10 +1,11 @@
 import type { Pack, PackId, PillarId, Question } from "./types";
 
 export const PILLARS: { id: PillarId; label: string; weight: number }[] = [
-  { id: "macro", label: "Macro and policy", weight: 20 },
-  { id: "edge", label: "Competitive edge", weight: 30 },
-  { id: "execution", label: "Plans, management and market interest", weight: 30 },
-  { id: "reality", label: "Valuation and financials", weight: 20 },
+  { id: "macro", label: "Macro and policy", weight: 15 },
+  { id: "edge", label: "Competitive edge", weight: 25 },
+  { id: "execution", label: "Plans, management and market interest", weight: 25 },
+  { id: "reality", label: "Financial health", weight: 15 },
+  { id: "valuation", label: "Valuation", weight: 20 },
 ];
 
 // Every question is phrased so that +2 is good for the shareholder.
@@ -36,13 +37,24 @@ const BY_PILLAR: Record<PillarId, [string, string][]> = {
     ["strategic_interest", "Are large companies, well-known investors or analysts showing growing interest backed by substance, not hype?"],
   ],
   reality: [
-    ["valuation", "Is the share price reasonable compared with peers?"],
     ["revenue_growth", "Is revenue growing?"],
     ["profit_growth", "Is profit growing?"],
     ["cash_conversion", "Does the business turn its earnings into spare cash?"],
     ["debt_level", "Is debt at a safe level?"],
     ["price_trend", "Is the share price trending up?"],
     ["analyst_view", "What do analysts recommend?"],
+  ],
+  // How famous investors' rules of thumb see the price. The first seven are worked out from figures.
+  valuation: [
+    ["valuation", "Is the share price reasonable compared with peers?"],
+    ["graham_value", "Is the price below what Graham's formula says the shares are worth?"],
+    ["lynch_value", "Is the price low for its growth and dividend, as Peter Lynch measured it?"],
+    ["buffett_quality", "Is it a business Buffett would like: a high return on equity with little debt?"],
+    ["owner_yield", "Does the price give a cash return above government bonds?"],
+    ["growth_upside", "Is the price below what analysts expect it to be worth?"],
+    ["own_history", "Is the price low compared with its own usual P/E?"],
+    ["premium_justified", "Does its edge justify paying more than these value rules suggest?"],
+    ["margin_of_safety", "Is there a margin of safety if growth disappoints?"],
   ],
 };
 
@@ -51,7 +63,7 @@ export const QUESTIONS: Question[] = PILLARS.flatMap((p) =>
 );
 
 /** Raise when the core list or a pack changes, so saved question plans are rebuilt. */
-export const QUESTIONS_VERSION = 2;
+export const QUESTIONS_VERSION = 3;
 
 const pack = (rows: [string, PillarId, string][], switchesOff: string[] = []): Pack => ({
   adds: rows.map(([id, pillar, text]) => ({ id, pillar, text })),
@@ -65,8 +77,9 @@ export const PACKS: Record<PackId, Pack> = {
       ["loan_deposit_growth", "reality", "Are loans and deposits growing steadily?"],
       ["bad_loans", "reality", "Are bad loans low and falling?"],
       ["capital_adequacy", "reality", "Is capital comfortably above the regulatory minimum?"],
+      ["pb_value", "valuation", "Is the price-to-book fair for its return on equity?"],
     ],
-    ["revenue_growth", "cash_conversion", "debt_level"]
+    ["revenue_growth", "cash_conversion", "debt_level", "owner_yield"]
   ),
   it_services: pack([
     ["deal_wins", "execution", "Are large deal wins strong and rising?"],
@@ -82,3 +95,17 @@ export const PACKS: Record<PackId, Pack> = {
     ["dividend_stake_sale", "execution", "Do dividend and stake-sale plans favour shareholders?"],
   ]),
 };
+
+/** Questions answered from Yahoo figures by code; the AI never answers these. */
+export const BY_CODE = new Set([
+  ...BY_PILLAR.reality.map(([id]) => id),
+  "valuation",
+  "graham_value",
+  "lynch_value",
+  "buffett_quality",
+  "owner_yield",
+  "growth_upside",
+  "own_history",
+  "pb_value",
+]);
+

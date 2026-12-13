@@ -1,6 +1,6 @@
 import type { NumbersInput } from "./numbers";
 
-export type PillarId = "macro" | "edge" | "execution" | "reality";
+export type PillarId = "macro" | "edge" | "execution" | "reality" | "valuation";
 export type Verdict =
   | "STRONG_BULLISH"
   | "BULLISH"

@@ -29,10 +29,22 @@ export const DISCLAIMER = "Research information, not investment advice. The accu
 /** The questions this report asked; reports saved before company packs used the core list. */
 export const questionsFor = (report: Report): Question[] => report.questions ?? QUESTIONS;
 
+// Reports saved before valuation became its own area were scored with these.
+const OLD_WEIGHTS: Partial<Record<PillarId, number>> = { macro: 20, edge: 30, execution: 30, reality: 20 };
+const isOld = (pillars: PillarResult[]) => !pillars.some((p) => p.id === "valuation");
+
+/** The weight an area had when this report was scored. */
+export const weightOf = (pillars: PillarResult[], id: PillarId): number =>
+  (isOld(pillars) ? OLD_WEIGHTS[id] : undefined) ?? PILLARS.find((p) => p.id === id)!.weight;
+
+/** An area's name as this report knew it. */
+export const areaLabel = (pillars: PillarResult[], id: PillarId): string =>
+  isOld(pillars) && id === "reality" ? "Valuation and financials" : PILLARS.find((p) => p.id === id)!.label;
+
 /** How many points of the total score each scored area added or took away. */
 export function contributions(pillars: PillarResult[]): { id: PillarId; points: number }[] {
   const scored = pillars.filter((p) => p.score !== null);
-  const weight = (id: PillarId) => PILLARS.find((p) => p.id === id)!.weight;
+  const weight = (id: PillarId) => weightOf(pillars, id);
   const total = scored.reduce((sum, p) => sum + weight(p.id), 0);
   return scored.map((p) => ({ id: p.id, points: Math.round((p.score! * weight(p.id)) / total) }));
 }
@@ -106,7 +118,8 @@ export function figureRows(numbers: NumbersInput, answers: Answer[]): FigureRow[
 /** The numbers-area questions that have no figure to show: lender ones, or all of them on an old report. */
 export function questionsWithoutFigures(report: Report): Question[] {
   const shown = new Set(report.numbers ? figureRows(report.numbers, report.answers).map((r) => r.id) : []);
-  return questionsFor(report).filter((q) => q.pillar === "reality" && !shown.has(q.id) && report.answers.some((a) => a.questionId === q.id));
+  // "valuation" sat in this area before valuation became its own area.
+  return questionsFor(report).filter((q) => (q.pillar === "reality" || q.id === "valuation") && !shown.has(q.id) && report.answers.some((a) => a.questionId === q.id));
 }
 
 const PACK_REASON = {
@@ -133,11 +146,14 @@ export function scoreBreakdown(
 ): { id: PillarId; label: string; score: number; weight: number; points: number }[] {
   const points = new Map(contributions(pillars).map((c) => [c.id, c.points]));
   const scored = pillars.filter((p) => p.score !== null);
-  const total = scored.reduce((sum, p) => sum + PILLARS.find((x) => x.id === p.id)!.weight, 0);
-  return scored.map((p) => {
-    const area = PILLARS.find((x) => x.id === p.id)!;
-    return { id: p.id, label: area.label, score: p.score!, weight: (area.weight * 100) / total, points: points.get(p.id)! };
-  });
+  const total = scored.reduce((sum, p) => sum + weightOf(pillars, p.id), 0);
+  return scored.map((p) => ({
+    id: p.id,
+    label: areaLabel(pillars, p.id),
+    score: p.score!,
+    weight: (weightOf(pillars, p.id) * 100) / total,
+    points: points.get(p.id)!,
+  }));
 }
 
 

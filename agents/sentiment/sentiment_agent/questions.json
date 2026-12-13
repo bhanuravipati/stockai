@@ -101,11 +101,6 @@
       "text": "Are large companies, well-known investors or analysts showing growing interest backed by substance, not hype?"
     },
     {
-      "id": "valuation",
-      "pillar": "reality",
-      "text": "Is the share price reasonable compared with peers?"
-    },
-    {
       "id": "revenue_growth",
       "pillar": "reality",
       "text": "Is revenue growing?"
@@ -134,6 +129,51 @@
       "id": "analyst_view",
       "pillar": "reality",
       "text": "What do analysts recommend?"
+    },
+    {
+      "id": "valuation",
+      "pillar": "valuation",
+      "text": "Is the share price reasonable compared with peers?"
+    },
+    {
+      "id": "graham_value",
+      "pillar": "valuation",
+      "text": "Is the price below what Graham's formula says the shares are worth?"
+    },
+    {
+      "id": "lynch_value",
+      "pillar": "valuation",
+      "text": "Is the price low for its growth and dividend, as Peter Lynch measured it?"
+    },
+    {
+      "id": "buffett_quality",
+      "pillar": "valuation",
+      "text": "Is it a business Buffett would like: a high return on equity with little debt?"
+    },
+    {
+      "id": "owner_yield",
+      "pillar": "valuation",
+      "text": "Does the price give a cash return above government bonds?"
+    },
+    {
+      "id": "growth_upside",
+      "pillar": "valuation",
+      "text": "Is the price below what analysts expect it to be worth?"
+    },
+    {
+      "id": "own_history",
+      "pillar": "valuation",
+      "text": "Is the price low compared with its own usual P/E?"
+    },
+    {
+      "id": "premium_justified",
+      "pillar": "valuation",
+      "text": "Does its edge justify paying more than these value rules suggest?"
+    },
+    {
+      "id": "margin_of_safety",
+      "pillar": "valuation",
+      "text": "Is there a margin of safety if growth disappoints?"
     }
   ],
   "packs": {
@@ -158,12 +198,18 @@
           "id": "capital_adequacy",
           "pillar": "reality",
           "text": "Is capital comfortably above the regulatory minimum?"
+        },
+        {
+          "id": "pb_value",
+          "pillar": "valuation",
+          "text": "Is the price-to-book fair for its return on equity?"
         }
       ],
       "switchesOff": [
         "revenue_growth",
         "cash_conversion",
-        "debt_level"
+        "debt_level",
+        "owner_yield"
       ]
     },
     "it_services": {
@@ -216,5 +262,21 @@
       ],
       "switchesOff": []
     }
-  }
+  },
+  "byCode": [
+    "revenue_growth",
+    "profit_growth",
+    "cash_conversion",
+    "debt_level",
+    "price_trend",
+    "analyst_view",
+    "valuation",
+    "graham_value",
+    "lynch_value",
+    "buffett_quality",
+    "owner_yield",
+    "growth_upside",
+    "own_history",
+    "pb_value"
+  ]
 }

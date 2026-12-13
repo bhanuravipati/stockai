@@ -1,4 +1,4 @@
-import { PILLARS } from "./questions";
+import { BY_CODE, PILLARS } from "./questions";
 import type { Answer, Confidence, PillarResult, Question, RedFlag, ScoreResult, Source, Verdict } from "./types";
 
 function verdictFor(score: number): Verdict {
@@ -72,7 +72,8 @@ export function scoreReport(input: {
   const cappedByRedFlag = redFlags.length > 0 && (verdict === "BULLISH" || verdict === "STRONG_BULLISH");
   if (cappedByRedFlag) verdict = "NEUTRAL";
 
-  const researched = answered.filter((a) => pillarOf.get(a.questionId) !== "reality");
+  // Only AI answers can be trimmed by the checker; figures are worked out by code.
+  const researched = answered.filter((a) => !BY_CODE.has(a.questionId));
   const trimmed = new Set(input.trimmed ?? []);
   const mostlyTrimmed = researched.filter((a) => trimmed.has(a.questionId)).length * 3 > researched.length;
 

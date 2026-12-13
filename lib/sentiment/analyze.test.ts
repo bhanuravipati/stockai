@@ -98,7 +98,7 @@ test("research answers and sources are merged with the numbers", async () => {
   const { deps } = fakeDeps({ research: async () => researchResult() });
   const r = await analyzeStock("TCS", deps);
   assert.equal(r.researchIncluded, true);
-  assert.equal(r.answers.length, 27);
+  assert.equal(r.answers.length, 35);
   assert.equal(r.answers.find((a) => a.questionId === "policy_support")?.score, 2);
   assert.deepEqual(r.sources.map((s) => s.id).sort(), ["p1", "s1", "yahoo"]);
   assert.deepEqual(r.changeTriggers, ["a rate cut"]);
@@ -119,7 +119,7 @@ test("switched-off questions do not count against coverage", async () => {
   const lender = [...QUESTIONS.filter((q) => !PACKS.lender.switchesOff.includes(q.id)), ...PACKS.lender.adds];
   const { deps } = fakeDeps({ research: async () => researchResult({ questions: lender }) });
   const r = await analyzeStock("TCS", deps);
-  assert.equal(r.answers.length, 28);
+  assert.equal(r.answers.length, 36);
   assert.equal(r.answers.some((a) => a.questionId === "debt_level"), false);
 });
 
