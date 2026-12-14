@@ -21,11 +21,21 @@ PAGE_BUDGET = 60_000
 CHECKING_TALK = re.compile(r"passages?|not supported|unsupported|unverified|\bthe claim\b|cited (?:page|source)", re.I)
 
 
+# What each red-flag type claims, so the reviewer judges the problem and not just the event.
+FLAG_MEANS = {
+    "auditor": "auditor resignation or qualified accounts",
+    "fraud_action": "regulatory action for fraud or manipulation",
+    "default_or_downgrade": "loan default or sharp rating downgrade",
+    "promoter_pledge": "high and rising promoter share pledge",
+}
+
+
 class ReviewItem(Wire):
     id: str
     supported: bool
     supported_part: str = ""
     why: str = ""
+    same_as: str = ""
 
 
 class ReviewVerdicts(Wire):
@@ -60,7 +70,9 @@ def _batches(claims, registry: SourceRegistry):
     batch, pages, size = [], set(), 0
     for claim in claims:
         extra = sum(len(registry.passage(i)) for i in claim[2] if i not in pages)
-        if batch and (len(batch) == BATCH or size + extra > PAGE_BUDGET):
+        # Red flags start their own batch, so the reviewer sees them together and can spot repeats.
+        new_kind = batch and claim[0].startswith("f:") and not batch[-1][0].startswith("f:")
+        if batch and (new_kind or len(batch) == BATCH or size + extra > PAGE_BUDGET):
             yield batch
             batch, pages, size = [], set(), 0
             extra = sum(len(registry.passage(i)) for i in claim[2])
@@ -102,7 +114,8 @@ def review_with_trims(
 ) -> tuple[list[Answer], list[RedFlag], list[dict], list[dict]]:
     """The answers and red flags as checked, the claims removed and the claims cut down to what the pages say."""
     claims = [(f"a:{a.question_id}", a.reason, a.source_ids) for a in answers if a.score is not None]
-    claims += [(f"f:{n}", f.detail, f.source_ids) for n, f in enumerate(red_flags)]
+    flag_claims = [(f"f:{n}", f"red flag, {FLAG_MEANS[f.type]}: {f.detail}", f.source_ids) for n, f in enumerate(red_flags)]
+    claims += flag_claims
     if not claims:
         return answers, red_flags, [], []
     if backend:
@@ -128,11 +141,35 @@ def review_with_trims(
             checked.append(a.model_copy(update={"score": None, "reason": "", "source_ids": []}))
         else:
             checked.append(a.model_copy(update={"reason": kept[cid]}))
-    flags = [f.model_copy(update={"detail": kept[f"f:{n}"]}) for n, f in enumerate(red_flags) if kept[f"f:{n}"]]
+    for cid, sent, _ in flag_claims:
+        # The reviewer saw the flag with its type spelled out; what is kept is the detail alone.
+        n = int(cid[2:])
+        if kept[cid] == sent:
+            kept[cid] = red_flags[n].detail
+        elif kept[cid]:
+            kept[cid] = kept[cid].split(": ", 1)[1] if kept[cid].startswith("red flag, ") else kept[cid]
+    flags_by_id: dict[str, RedFlag] = {}
+    for n, f in enumerate(red_flags):
+        cid = f"f:{n}"
+        if not kept[cid]:
+            continue
+        same = found.get(_key(cid))
+        named = _key(same.same_as) if same and same.same_as else ""
+        earlier = named if named.startswith("f:") or not named else f"f:{named}"
+        if earlier in flags_by_id and earlier != cid:  # a repeat of a kept, earlier flag: one flag, both sources
+            first = flags_by_id[earlier]
+            flags_by_id[earlier] = first.model_copy(
+                update={"source_ids": list(dict.fromkeys(first.source_ids + f.source_ids))}
+            )
+            continue
+        flags_by_id[cid] = f.model_copy(update={"detail": kept[cid]})
+    flags = list(flags_by_id.values())
 
     def why(cid):
         return found[_key(cid)].why if _key(cid) in found else "The reviewer gave no verdict."
 
+    # Reported in the flag's own words, not as sent to the reviewer.
+    claims = [(c, red_flags[int(c[2:])].detail if c.startswith("f:") else t, ids) for c, t, ids in claims]
     removed = [{"id": c, "claim": t, "sourceIds": ids, "why": why(c)} for c, t, ids in claims if kept[c] is None]
     trimmed = [
         {"id": c, "claim": t, "keptAs": kept[c], "why": why(c)}

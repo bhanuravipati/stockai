@@ -208,3 +208,72 @@ def test_the_reviewer_is_told_to_write_the_kept_part_as_a_plain_fact():
 
     assert "plain fact" in REVIEWER
 
+
+def test_the_reviewer_accepts_a_judgment_that_follows_from_cited_figures():
+    from sentiment_agent.prompts import REVIEWER
+
+    assert "follows plainly from figures" in REVIEWER
+
+
+def test_specialists_give_the_figures_behind_a_judgment():
+    from sentiment_agent.prompts import SPECIALIST
+
+    assert "give the figures it rests on" in SPECIALIST
+
+
+def test_a_red_flag_is_sent_with_the_problem_its_type_names():
+    model = Reviewer(verdicts={"f:0": True}, seen=[])
+    fraud = RedFlag(type="fraud_action", detail="RBI fined the bank Rs 91 lakh for KYC lapses", source_ids=["s1"])
+    review([], [fraud], registry(), model)
+    sent = model.seen[0][-1].text
+    assert "red flag, regulatory action for fraud or manipulation: RBI fined the bank" in sent
+
+
+def test_the_reviewer_is_told_a_routine_fine_is_not_fraud():
+    from sentiment_agent.prompts import REVIEWER, SPECIALIST
+
+    assert "routine compliance fine" in REVIEWER and "routine compliance fine" in SPECIALIST
+
+
+class SameAs(Reviewer):
+    """Supports every claim; marks f:1 as the same event as f:0."""
+
+    def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+        self.seen.append(messages)
+        items = [{"id": i, "supported": True, "sameAs": same} for i, same in self.verdicts.items()]
+        reply = AIMessage(content="", tool_calls=[{"name": "ReviewVerdicts", "args": {"items": items}, "id": "v"}])
+        return ChatResult(generations=[ChatGeneration(message=reply)])
+
+
+def two_page_registry():
+    made = registry()
+    sid = made.add("https://b.example/y", "B")
+    made.add_passage(sid, "fine again")
+    return made
+
+
+def test_a_red_flag_repeating_an_earlier_one_is_merged_into_it():
+    first = RedFlag(type="fraud_action", detail="RBI penalty of Rs 91 lakh", source_ids=["s1"])
+    again = RedFlag(type="fraud_action", detail="RBI imposed a Rs 91 lakh penalty", source_ids=["s2"])
+    _, flags, removed = review([], [first, again], two_page_registry(), SameAs(verdicts={"f:0": "", "f:1": "f:0"}, seen=[]))
+    assert [(f.detail, f.source_ids) for f in flags] == [("RBI penalty of Rs 91 lakh", ["s1", "s2"])]
+    assert removed == []  # a repeat is not an unsupported claim
+
+
+def test_same_as_pointing_at_a_dropped_or_unknown_flag_keeps_the_flag():
+    one = RedFlag(type="auditor", detail="auditor quit", source_ids=["s1"])
+    _, flags, _ = review([], [one], registry(), SameAs(verdicts={"f:0": "f:7"}, seen=[]))
+    assert [f.detail for f in flags] == ["auditor quit"]
+
+
+def test_red_flags_are_judged_together_not_split_across_answer_batches():
+    model = Reviewer(verdicts={}, seen=[])
+    review([answer(f"q{i}") for i in range(7)], [FLAG, FLAG], registry(), model)
+    calls = [m[-1].text for m in model.seen[:2]]
+    assert "f:0" not in calls[0] and "f:0" in calls[1] and "f:1" in calls[1]
+
+
+
+def test_a_dropped_red_flag_is_reported_in_its_own_words():
+    _, _, removed = review([], [FLAG], registry(), Reviewer(verdicts={"f:0": False}))
+    assert removed[0]["claim"] == "auditor quit"
