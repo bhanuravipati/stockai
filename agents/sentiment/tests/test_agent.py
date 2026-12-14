@@ -490,3 +490,38 @@ def test_main_runs_without_data_tools_when_the_server_cannot_start(monkeypatch):
     entry.main(stdin=json.dumps(INPUT.model_dump(by_alias=True)))
     assert seen == {"data_server": None, "data_off": "no node"}
 
+
+def test_a_specialist_that_keeps_calling_data_tools_still_reports():
+    class DataLooper(UsesData):
+        def _reply(self, messages):
+            system = messages[0].text
+            if "You are the edge specialist" not in system:
+                return super()._reply(messages)
+            if "searches are used up" in messages[-1].text:
+                return call("PillarFindings", {"answers": [], "redFlags": [], "changeTriggers": []}, "edge-findings")
+            done = [m for m in messages if isinstance(m, ToolMessage)]
+            return call("key_ratios", {"symbol": "TCS"}, f"edge-data-{len(done)}")
+
+    out = research(DataLooper(), limits=Limits(max_data_calls_per_agent=1), data_server=FakeDataServer())
+    assert out.answers  # the run finished instead of hitting the model-call cap
+
+
+def test_a_log_file_that_cannot_be_opened_does_not_stop_the_server(monkeypatch, tmp_path):
+    import sys as _sys
+
+    from sentiment_agent import __main__ as entry
+
+    made = {}
+
+    class Fake:
+        def __init__(self, *args, errlog=None, **kwargs):
+            made["errlog"] = errlog
+
+        def __enter__(self):
+            return self
+
+    monkeypatch.setattr(entry, "SERVER_LOG", tmp_path)  # a folder: open() fails
+    monkeypatch.setattr(entry, "StockDataServer", Fake)
+    entry.stock_data_server()
+    assert made["errlog"] is _sys.stderr
+

@@ -117,7 +117,7 @@ const STATEMENTS: Record<Statement, { title: string; view: string; columns: (cr:
     columns: (cr) => [
       ["Total assets", (r) => cr(r.totalAssets)],
       ["Equity", (r) => cr(r.stockholdersEquity)],
-      ["Total debt", (r) => cr(r.totalDebt ?? r.totalLiabilities)],
+      ["Total debt", (r) => cr(r.totalDebt)],
       ["Cash", (r) => cr(r.cashAndCashEquivalents)],
       ["Receivables", (r) => cr(r.accountsReceivable)],
       ["Inventory", (r) => cr(r.inventory)],
@@ -148,7 +148,11 @@ export async function financialStatements(
       .sort((a, b) => a.date.localeCompare(b.date));
     if (!rows.length) return NO_DATA(what);
 
-    const currency = ratios.financialCurrency ?? "INR";
+    // getFinancialRatios returns {} when Yahoo fails; assuming INR would show dollars as rupees.
+    const currency = ratios.financialCurrency;
+    if (!currency) {
+      return { text: `The ${what}'s reporting currency could not be confirmed, so its figures are not shown.`, sources: [] };
+    }
     const rate = await deps.getFxRateToInr(currency);
     if (rate == null) {
       return { text: `The ${what} is reported in ${currency} and could not be converted to rupees.`, sources: [] };
@@ -251,8 +255,10 @@ export async function companyNews(deps: StockDataDeps, { symbol, exchange }: Com
     }
     if (!articles.length) return NO_DATA("news");
     const date = (a: { publishedAt: string }) => a.publishedAt.slice(0, 10);
+    const ticker = getYahooTicker(symbol, exchange);
     const sources: ToolSource[] = articles.map((a) => ({
-      title: a.title,
+      // Named for the company asked about, so a peer's news is never cited as the subject company's.
+      title: `Yahoo news for ${ticker}: ${a.title}`,
       url: a.link,
       text: [a.title, `${date(a)} — ${a.source}`, a.summary ?? ""].filter(Boolean).join("\n"),
       kind: "page",

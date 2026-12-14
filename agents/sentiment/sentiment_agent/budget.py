@@ -3,6 +3,9 @@ from langchain.agents.middleware import AgentMiddleware
 from langchain_core.messages import HumanMessage, ToolMessage
 
 WEB_TOOLS = ("web_search", "fetch_page")
+DATA_LIMIT_TEXT = "Data tool limit reached"
+# Refusals a model may ignore before it is asked for its report; small models repeat their calls.
+DATA_REFUSALS_ALLOWED = 1
 
 
 class ReportWhenSpent(AgentMiddleware):
@@ -19,7 +22,8 @@ class ReportWhenSpent(AgentMiddleware):
 
     def wrap_model_call(self, request, handler):
         # Data-tool calls have their own budget, enforced by the tools themselves.
-        if sum(c["tool"] in WEB_TOOLS for c in self.log) < self.limit:
+        refused = sum(isinstance(m, ToolMessage) and m.text.startswith(DATA_LIMIT_TEXT) for m in request.messages)
+        if sum(c["tool"] in WEB_TOOLS for c in self.log) < self.limit and refused <= DATA_REFUSALS_ALLOWED:
             return handler(request)
         return handler(request.override(tools=[], messages=[HumanMessage(self._brief(request.messages))]))
 

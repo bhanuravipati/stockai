@@ -148,3 +148,31 @@ def test_other_search_failures_still_raise(monkeypatch):
     monkeypatch.setattr(search_backends, "DDGS", Down)
     with pytest.raises(search_backends.DDGSException):
         search_backends.DuckDuckGoBackend().search("x")
+
+
+def test_opening_a_data_table_gives_the_table_back_not_the_web_page():
+    from sentiment_agent.sources import SourceRegistry
+    from sentiment_agent.tools import Limits, make_tools
+
+    class Backend:
+        fetched = []
+
+        def search(self, query):
+            return []
+
+        def fetch(self, url):
+            self.fetched.append(url)
+            return "Yahoo navigation and figures in USD " * 50
+
+    registry, backend, log = SourceRegistry(), Backend(), []
+    url = "https://finance.yahoo.com/quote/INFY.NS/financials/#financial_statements-income-annual"
+    data_id = registry.add(url, "Yahoo Finance: INFY.NS annual income statement")
+    registry.add_passage(data_id, "Revenue | ₹1.86 Lakh Cr")
+    registry.mark_read(data_id)
+    fetch_page = {t.name: t for t in make_tools(registry, backend, Limits(), log)}["fetch_page"]
+    out = fetch_page.invoke({"url": url})
+    assert "₹1.86 Lakh Cr" in out
+    assert backend.fetched == []
+    assert registry.passage(data_id) == "Revenue | ₹1.86 Lakh Cr"
+    assert log == []
+

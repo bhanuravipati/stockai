@@ -73,6 +73,9 @@ def make_tools(
         source = next((s for s in registry.all() if s.url == url), None)
         if source is None:
             return "Only a page that appeared in a search result can be read."
+        if registry.was_read(source.id):
+            # Already read in full, such as a stock-data table: re-reading the web page could replace it.
+            return untrusted(source.id, registry.passage(source.id))
         if stop := over_limit("fetch_page", url):
             return stop
         try:

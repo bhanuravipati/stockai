@@ -19,7 +19,10 @@ SERVER_LOG = Path(tempfile.gettempdir()) / "nebulion-stock-data-mcp.log"
 
 def stock_data_server() -> StockDataServer:
     """The stock-data MCP server (scripts/stock-data-mcp.ts), started for this run."""
-    errlog = open(SERVER_LOG, "a", encoding="utf-8")  # noqa: SIM115 — lives as long as the process
+    try:
+        errlog = open(SERVER_LOG, "a", encoding="utf-8")  # noqa: SIM115 — lives as long as the process
+    except OSError:
+        errlog = sys.stderr  # a log we cannot open must not cost the run its data tools
     server = StockDataServer(
         "node",
         [str(REPO / "node_modules" / "tsx" / "dist" / "cli.mjs"), str(REPO / "scripts" / "stock-data-mcp.ts")],

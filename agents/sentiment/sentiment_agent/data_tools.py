@@ -15,6 +15,7 @@ from langchain_core.tools import BaseTool, StructuredTool
 from mcp.client.session import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
 
+from .budget import DATA_LIMIT_TEXT
 from .sources import SourceRegistry
 from .tools import Limits, untrusted
 
@@ -128,7 +129,7 @@ def make_data_tools(
             arguments = {k: v for k, v in kwargs.items() if v is not None}
             with lock:
                 if calls >= limits.max_data_calls_per_agent:
-                    return "Data tool limit reached. Use what you have."
+                    return f"{DATA_LIMIT_TEXT}. Use what you have."
                 calls += 1
                 entry = {"tool": name, "input": json.dumps(arguments)}
                 if log is not None:

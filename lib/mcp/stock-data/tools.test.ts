@@ -243,3 +243,41 @@ test("quarterly growth compares with the same quarter a year earlier by date, ev
   assert.match(row("2026-09-30"), /—$/); // no 2025-09-30 on file
 });
 
+test("an unknown reporting currency is never shown as rupees", async () => {
+  const out = await financialStatements(
+    deps({
+      getIncomeStatement: (async () => [{ date: "2026-03-31", periodType: "annual", revenue: 100e6 }]) as StockDataDeps["getIncomeStatement"],
+      getFinancialRatios: (async () => ({})) as StockDataDeps["getFinancialRatios"],
+    }),
+    { symbol: "INFY", exchange: "NSE", statement: "income", period: "annual" }
+  );
+  assert.deepEqual(out.sources, []);
+  assert.match(out.text, /currency could not be confirmed/);
+});
+
+test("Total debt is only ever debt, never total liabilities", async () => {
+  const out = await financialStatements(
+    deps({
+      getBalanceSheet: (async () => [
+        { date: "2026-03-31", periodType: "annual", totalAssets: 900e7, totalLiabilities: 400e7 },
+      ]) as StockDataDeps["getBalanceSheet"],
+    }),
+    { symbol: "TCS", exchange: "NSE", statement: "balance", period: "annual" }
+  );
+  const header = out.text.split("\n").find((l) => l.startsWith("Period"))!.split(" | ");
+  const row = out.text.split("\n").find((l) => l.startsWith("2026-03-31"))!.split(" | ");
+  assert.equal(row[header.indexOf("Total debt")], "—");
+});
+
+test("news sources name the company they were found for", async () => {
+  const out = await companyNews(
+    deps({
+      getCompanyNews: (async () => [
+        { title: "Q3 margins beat estimates", link: "https://news.example.com/w", source: "Mint", publishedAt: "2026-12-01" },
+      ]) as StockDataDeps["getCompanyNews"],
+    }),
+    { symbol: "WIPRO", exchange: "NSE" }
+  );
+  assert.equal(out.sources[0].title, "Yahoo news for WIPRO.NS: Q3 margins beat estimates");
+});
+
