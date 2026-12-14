@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { financialStatements, keyRatios, pricePerformance, type StockDataDeps } from "./tools";
+import { companyNews, financialStatements, keyRatios, ownership, peerComparison, pricePerformance, type StockDataDeps } from "./tools";
 
 type Row = Record<string, unknown> & { date: string; periodType: "annual" | "quarterly" };
 
@@ -142,3 +142,57 @@ test("the exchange is passed through for a BSE company", async () => {
   assert.ok(calls.some(([name, , exchange]) => name === "ratios" && exchange === "BSE"));
   assert.match(out.sources[0].title, /500325\.BO/);
 });
+
+test("peers: one data source, the subject company marked, formatted with formatPeerValue", async () => {
+  const companies = [
+    { symbol: "TCS.NS", name: "TCS", isCurrent: true, marketCap: 9_50_000e7, peRatio: 18.6, priceToBook: 8, roe: 0.456, netMargin: 0.19, revenueGrowth: 0.05, debtToEquity: 9 },
+    { symbol: "INFY.NS", name: "Infosys", peRatio: 16, roe: 0.3 },
+    { symbol: "WIPRO.NS", name: "Wipro", peRatio: 19 },
+  ];
+  const out = await peerComparison(deps({ getPeerComparison: (async () => ({ companies })) as StockDataDeps["getPeerComparison"] }), {
+    symbol: "TCS", exchange: "NSE",
+  });
+  assert.equal(out.sources.length, 1);
+  assert.equal(out.sources[0].kind, "data");
+  assert.match(out.text, /P\/E/);
+  assert.match(out.text, /ROE/);
+  assert.match(out.text, /^TCS .*\(this company\)/m);
+  assert.match(out.text, /Debt \/ Equity is a percent/);
+  assert.match(out.text, /45\.6/);
+  assert.match(out.text, /Infosys/);
+});
+
+test("news: up to 10 headlines, each its own page source with its date", async () => {
+  const articles = Array.from({ length: 12 }, (_, i) => ({
+    title: `Headline ${i}`, link: `https://news.example.com/${i}`, source: "Mint", publishedAt: `2026-12-${String(i + 1).padStart(2, "0")}`, summary: `Summary ${i}`,
+  }));
+  const out = await companyNews(deps({ getCompanyNews: (async () => articles.slice(0, 10)) as StockDataDeps["getCompanyNews"] }), {
+    symbol: "TCS", exchange: "NSE",
+  });
+  assert.equal(out.sources.length, 10);
+  assert.ok(out.sources.every((s) => s.kind === "page"));
+  assert.equal(out.sources[3].url, "https://news.example.com/3");
+  assert.match(out.sources[3].text, /Headline 3/);
+  assert.match(out.sources[3].text, /2026-12-04/);
+  assert.match(out.sources[3].text, /Summary 3/);
+  assert.match(out.text, /2026-12-04 — Mint — Headline 3/);
+});
+
+test("ownership: promoters and insiders and institutions as %, worded for Indian companies", async () => {
+  const out = await ownership(
+    deps({ getOwnership: (async () => ({ insidersPercentHeld: 0.72, institutionsPercentHeld: 0.18, institutionsCount: 640 })) as StockDataDeps["getOwnership"] }),
+    { symbol: "TCS", exchange: "NSE" }
+  );
+  assert.equal(out.sources.length, 1);
+  assert.match(out.text, /72\.0%/);
+  assert.match(out.text, /18\.0%/);
+  assert.match(out.text, /mostly the promoter group/);
+  assert.match(out.text, /no pledge data/);
+});
+
+test("ownership Yahoo does not have: says so, no source", async () => {
+  const out = await ownership(deps({ getOwnership: (async () => null) as StockDataDeps["getOwnership"] }), { symbol: "X", exchange: "NSE" });
+  assert.deepEqual(out.sources, []);
+  assert.match(out.text, /No .* data/);
+});
+

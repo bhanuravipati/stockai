@@ -3,6 +3,7 @@
  * plus the sources an answer may cite. Pure apart from the injected data functions, and never throws.
  */
 import { formatCr, formatINR } from "@/lib/format";
+import { formatPeerValue, getPeerColumn } from "@/lib/peer-columns";
 import {
   getYahooTicker,
   type getBalanceSheet,
@@ -11,6 +12,7 @@ import {
   type getFinancialRatios,
   type getFxRateToInr,
   type getIncomeStatement,
+  type getOwnership,
   type getPeerComparison,
   type getPriceHistory,
   type getQuote,
@@ -39,6 +41,7 @@ export interface StockDataDeps {
   getPriceHistory: typeof getPriceHistory;
   getPeerComparison: typeof getPeerComparison;
   getCompanyNews: typeof getCompanyNews;
+  getOwnership: typeof getOwnership;
 }
 
 interface Company {
@@ -197,3 +200,59 @@ export async function pricePerformance(deps: StockDataDeps, { symbol, exchange }
     return answer(dataSource(ticker, "history", "price_performance", "price performance", lines.join("\n")));
   });
 }
+
+const PEER_KEYS = ["marketCap", "peRatio", "priceToBook", "roe", "netMargin", "revenueGrowth", "debtToEquity"];
+const MAX_PEERS = 10;
+
+export async function peerComparison(deps: StockDataDeps, { symbol, exchange }: Company): Promise<ToolOutput> {
+  return guarded("peer comparison", async () => {
+    const ticker = getYahooTicker(symbol, exchange);
+    const { companies } = await deps.getPeerComparison(symbol, exchange);
+    if (!companies?.length) return NO_DATA("peer comparison");
+    const columns = PEER_KEYS.map((key) => getPeerColumn(key)!);
+    const rows = companies.slice(0, MAX_PEERS).map((c) => {
+      const name = `${c.name} (${c.symbol})${c.isCurrent ? " (this company)" : ""}`;
+      const values = columns.map((col) => formatPeerValue(col, (c as unknown as Record<string, number | undefined>)[col.key]));
+      return [name, ...values].join(" | ");
+    });
+    const table = [
+      ["Company", ...columns.map((c) => c.label)].join(" | "),
+      ...rows,
+      "Debt / Equity is a percent as Yahoo reports it (100 means debt equals equity).",
+    ].join("\n");
+    return answer(dataSource(ticker, "community", "peer_comparison", "peer comparison", table));
+  });
+}
+
+const MAX_NEWS = 10;
+
+export async function companyNews(deps: StockDataDeps, { symbol, exchange }: Company): Promise<ToolOutput> {
+  return guarded("news", async () => {
+    const articles = (await deps.getCompanyNews(symbol, exchange, MAX_NEWS)).slice(0, MAX_NEWS);
+    if (!articles.length) return NO_DATA("news");
+    const date = (a: { publishedAt: string }) => a.publishedAt.slice(0, 10);
+    const sources: ToolSource[] = articles.map((a) => ({
+      title: a.title,
+      url: a.link,
+      text: [a.title, `${date(a)} — ${a.source}`, a.summary ?? ""].filter(Boolean).join("\n"),
+      kind: "page",
+    }));
+    const list = articles.map((a) => `${date(a)} — ${a.source} — ${a.title}`).join("\n");
+    return { text: `Yahoo Finance news for ${getYahooTicker(symbol, exchange)}, newest first:\n${list}`, sources };
+  });
+}
+
+export async function ownership(deps: StockDataDeps, { symbol, exchange }: Company): Promise<ToolOutput> {
+  return guarded("ownership", async () => {
+    const ticker = getYahooTicker(symbol, exchange);
+    const o = await deps.getOwnership(symbol, exchange);
+    if (!o || (o.insidersPercentHeld == null && o.institutionsPercentHeld == null)) return NO_DATA("ownership");
+    const lines = [
+      `Insiders hold ${pct(o.insidersPercentHeld)} (for Indian companies Yahoo's insider figure is mostly the promoter group).`,
+      `Institutions hold ${pct(o.institutionsPercentHeld)}${o.institutionsCount ? ` across ${o.institutionsCount} institutions` : ""}.`,
+      "Yahoo has no pledge data; promoter pledges must come from exchange filings or news.",
+    ];
+    return answer(dataSource(ticker, "holders", "ownership", "ownership", lines.join("\n")));
+  });
+}
+

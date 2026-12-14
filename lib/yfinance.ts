@@ -878,6 +878,33 @@ export async function getFinancialRatios(
   }
 }
 
+export interface Ownership {
+  /** Yahoo's insider holding; for Indian companies this is mostly the promoter group. A fraction. */
+  insidersPercentHeld?: number;
+  institutionsPercentHeld?: number;
+  institutionsCount?: number;
+}
+
+/** Who holds the shares, from Yahoo's majorHoldersBreakdown. Null when Yahoo has nothing. */
+export async function getOwnership(symbol: string, exchange?: string): Promise<Ownership | null> {
+  try {
+    const ticker = getYahooTicker(symbol, exchange);
+    const summary = await withRetry(() =>
+      yahooFinance.quoteSummary(ticker, { modules: ["majorHoldersBreakdown"] }, withTimeout())
+    );
+    const m = summary?.majorHoldersBreakdown;
+    if (!m) return null;
+    return {
+      insidersPercentHeld: m.insidersPercentHeld ?? undefined,
+      institutionsPercentHeld: m.institutionsPercentHeld ?? undefined,
+      institutionsCount: m.institutionsCount ?? undefined,
+    };
+  } catch (error) {
+    console.error(`Error fetching ownership for ${symbol}:`, error);
+    return null;
+  }
+}
+
 export interface NewsArticle {
   title: string;
   link: string;
