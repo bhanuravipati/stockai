@@ -23,6 +23,7 @@ def untrusted(source_id: str, text: str) -> str:
 class Limits:
     max_tool_calls_per_agent: int = 12
     max_page_chars: int = 8000
+    max_data_calls_per_agent: int = 6
 
 
 def make_tools(
