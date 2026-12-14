@@ -11,11 +11,13 @@
     "lint": "eslint",
     "export:vocab": "tsx scripts/export-screener-vocab.ts",
     "test": "node --import tsx --test \"lib/**/*.test.ts\"",
-    "analyze": "tsx scripts/analyze.ts"
+    "analyze": "tsx scripts/analyze.ts",
+    "mcp:stock-data": "tsx scripts/stock-data-mcp.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
     "@base-ui/react": "^1.6.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
     "class-variance-authority": "^0.7.1",
