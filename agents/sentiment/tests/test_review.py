@@ -277,3 +277,9 @@ def test_red_flags_are_judged_together_not_split_across_answer_batches():
 def test_a_dropped_red_flag_is_reported_in_its_own_words():
     _, _, removed = review([], [FLAG], registry(), Reviewer(verdicts={"f:0": False}))
     assert removed[0]["claim"] == "auditor quit"
+
+
+def test_an_unsupported_judgment_on_supported_figures_is_trimmed_not_removed():
+    from sentiment_agent.prompts import REVIEWER
+
+    assert "keep the figures in supportedPart without that judgment" in REVIEWER

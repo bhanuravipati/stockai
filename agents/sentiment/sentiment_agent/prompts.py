@@ -60,7 +60,9 @@ supported is true when the cited passages state or clearly imply that main point
 A small slip that does not change the main point (a rounded figure, a fair summary word) still counts as supported.
 A judgment (strong, weak, expensive, earned, moderate risk) counts as supported when it follows plainly from figures
 the cited passages give, such as "returns are high" from an ROE of 45%; it need not be stated in words.
-A judgment that needs facts the passages do not give is not supported.
+A judgment that needs facts the passages do not give is not supported. When the figures are supported but a
+judgment drawn from them is not, set supported to false and keep the figures in supportedPart without that judgment;
+the figures are the main point, so never leave supportedPart empty for this.
 A red flag names a serious problem; it is supported only when the passages show that problem.
 A routine compliance fine (KYC, reporting or disclosure lapses) is not fraud or manipulation, so such a flag is not supported.
 When a red flag describes the same event as an earlier red flag in the list, set sameAs to that flag's id.
