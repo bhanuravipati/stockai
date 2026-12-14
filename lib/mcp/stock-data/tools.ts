@@ -1,0 +1,199 @@
+/**
+ * The stock-data tools behind the MCP server: Yahoo Finance data from lib/yfinance.ts turned into short text,
+ * plus the sources an answer may cite. Pure apart from the injected data functions, and never throws.
+ */
+import { formatCr, formatINR } from "@/lib/format";
+import {
+  getYahooTicker,
+  type getBalanceSheet,
+  type getCashFlow,
+  type getCompanyNews,
+  type getFinancialRatios,
+  type getFxRateToInr,
+  type getIncomeStatement,
+  type getPeerComparison,
+  type getPriceHistory,
+  type getQuote,
+} from "@/lib/yfinance";
+
+export interface ToolSource {
+  title: string;
+  url: string;
+  text: string;
+  /** "data": a Yahoo figure table, read in full. "page": a web page the agent may open. */
+  kind: "data" | "page";
+}
+export interface ToolOutput {
+  text: string;
+  sources: ToolSource[];
+}
+export type Exchange = "NSE" | "BSE";
+
+export interface StockDataDeps {
+  getIncomeStatement: typeof getIncomeStatement;
+  getBalanceSheet: typeof getBalanceSheet;
+  getCashFlow: typeof getCashFlow;
+  getFinancialRatios: typeof getFinancialRatios;
+  getFxRateToInr: typeof getFxRateToInr;
+  getQuote: typeof getQuote;
+  getPriceHistory: typeof getPriceHistory;
+  getPeerComparison: typeof getPeerComparison;
+  getCompanyNews: typeof getCompanyNews;
+}
+
+interface Company {
+  symbol: string;
+  exchange: Exchange;
+}
+
+export const NO_DATA = (what: string): ToolOutput => ({ text: `No ${what} data is available from Yahoo Finance.`, sources: [] });
+
+const SOURCE_CHARS = 6000;
+const ROWS = { quarterly: 8, annual: 5 } as const;
+
+const pct = (fraction: number | undefined, signed = false) =>
+  fraction == null || !Number.isFinite(fraction) ? "—" : `${signed && fraction > 0 ? "+" : ""}${(fraction * 100).toFixed(1)}%`;
+const times = (n: number | undefined) => (n == null ? "—" : `${n.toFixed(1)}`);
+
+function dataSource(ticker: string, view: string, anchor: string, title: string, text: string): ToolSource {
+  return {
+    title: `Yahoo Finance: ${ticker} ${title}`,
+    url: `https://finance.yahoo.com/quote/${ticker}/${view}/#${anchor}`,
+    text: text.slice(0, SOURCE_CHARS),
+    kind: "data",
+  };
+}
+
+/** One data answer: the text is the table itself, so any MCP client sees what the agent cites. */
+function answer(source: ToolSource): ToolOutput {
+  return { text: `${source.title}\n${source.text}`, sources: [source] };
+}
+
+async function guarded(what: string, work: () => Promise<ToolOutput>): Promise<ToolOutput> {
+  try {
+    return await work();
+  } catch {
+    return NO_DATA(what);
+  }
+}
+
+type Statement = "income" | "balance" | "cash_flow";
+type Column = [label: string, read: (row: Record<string, number | undefined>, earlier?: Record<string, number | undefined>) => string];
+
+const STATEMENTS: Record<Statement, { title: string; view: string; columns: (cr: (v?: number) => string) => Column[] }> = {
+  income: {
+    title: "income statement",
+    view: "financials",
+    columns: (cr) => [
+      ["Revenue", (r) => cr(r.revenue)],
+      ["Operating profit", (r) => cr(r.operatingIncome)],
+      ["Net profit", (r) => cr(r.netIncome)],
+      ["Operating margin", (r) => (r.revenue ? pct((r.operatingIncome ?? NaN) / r.revenue) : "—")],
+      ["Net margin", (r) => (r.revenue ? pct((r.netIncome ?? NaN) / r.revenue) : "—")],
+      ["Revenue growth (YoY)", (r, e) => (r.revenue && e?.revenue ? pct(r.revenue / e.revenue - 1, true) : "—")],
+    ],
+  },
+  balance: {
+    title: "balance sheet",
+    view: "balance-sheet",
+    columns: (cr) => [
+      ["Total assets", (r) => cr(r.totalAssets)],
+      ["Equity", (r) => cr(r.stockholdersEquity)],
+      ["Total debt", (r) => cr(r.totalDebt ?? r.totalLiabilities)],
+      ["Cash", (r) => cr(r.cashAndCashEquivalents)],
+      ["Receivables", (r) => cr(r.accountsReceivable)],
+      ["Inventory", (r) => cr(r.inventory)],
+    ],
+  },
+  cash_flow: {
+    title: "cash flow",
+    view: "cash-flow",
+    columns: (cr) => [
+      ["Operating cash flow", (r) => cr(r.operatingCashFlow)],
+      ["Capex", (r) => cr(r.capitalExpenditure)],
+      ["Free cash flow", (r) => cr(r.freeCashFlow)],
+    ],
+  },
+};
+
+export async function financialStatements(
+  deps: StockDataDeps,
+  { symbol, exchange, statement, period }: Company & { statement: Statement; period: "annual" | "quarterly" }
+): Promise<ToolOutput> {
+  const what = `${period} ${STATEMENTS[statement].title}`;
+  return guarded(what, async () => {
+    const ticker = getYahooTicker(symbol, exchange);
+    const load = { income: deps.getIncomeStatement, balance: deps.getBalanceSheet, cash_flow: deps.getCashFlow }[statement];
+    const [all, ratios] = await Promise.all([load(symbol, exchange), deps.getFinancialRatios(symbol, exchange)]);
+    const rows = (all as unknown as (Record<string, number | undefined> & { date: string; periodType: string })[])
+      .filter((r) => r.periodType === period)
+      .sort((a, b) => a.date.localeCompare(b.date));
+    if (!rows.length) return NO_DATA(what);
+
+    const currency = ratios.financialCurrency ?? "INR";
+    const rate = await deps.getFxRateToInr(currency);
+    if (rate == null) {
+      return { text: `The ${what} is reported in ${currency} and could not be converted to rupees.`, sources: [] };
+    }
+    const cr = (v?: number) => (v == null ? "—" : formatCr(Math.round(((v * rate) / 1e7) * 10) / 10));
+    const columns = STATEMENTS[statement].columns(cr);
+    const back = period === "quarterly" ? 4 : 1; // the same quarter a year earlier, or the previous year
+    const shown = rows.slice(-ROWS[period]);
+    const offset = rows.length - shown.length;
+    const body = shown.map((row, i) => {
+      const earlier = rows[offset + i - back];
+      return [row.date.slice(0, 10), ...columns.map(([, read]) => read(row, earlier))].join(" | ");
+    });
+    const note = currency === "INR" ? "₹ Cr" : `₹ Cr, converted from ${currency} at ${rate.toFixed(2)}`;
+    const table = [`Figures in ${note}.`, ["Period", ...columns.map(([label]) => label)].join(" | "), ...body].join("\n");
+    return answer(dataSource(ticker, STATEMENTS[statement].view, `financial_statements-${statement}-${period}`, what, table));
+  });
+}
+
+export async function keyRatios(deps: StockDataDeps, { symbol, exchange }: Company): Promise<ToolOutput> {
+  return guarded("key ratio", async () => {
+    const ticker = getYahooTicker(symbol, exchange);
+    const r = await deps.getFinancialRatios(symbol, exchange);
+    if (!r || Object.values(r).every((v) => v == null)) return NO_DATA("key ratio");
+    const lines = [
+      `Valuation: P/E ${times(r.peRatio)}, P/B ${times(r.priceToBook)}, PEG ${times(r.pegRatio)}`,
+      `Returns: ROE ${pct(r.roe)}, ROA ${pct(r.roa)}`,
+      `Margins: operating ${pct(r.operatingMargin)}, net ${pct(r.profitMargin)}`,
+      `Growth (latest quarter, year on year): revenue ${pct(r.revenueGrowth, true)}, earnings ${pct(r.earningsGrowth, true)}`,
+      `Debt: debt-to-equity ${r.debtToEquity == null ? "—" : `${(r.debtToEquity / 100).toFixed(2)}x`}, current ratio ${times(r.currentRatio)}`,
+      `Dividends: yield ${pct(r.dividendYield)}, payout ${pct(r.payoutRatio)}`,
+      `Analysts: mean target ${r.targetMeanPrice == null ? "—" : formatINR(r.targetMeanPrice, { decimals: 0 })}` +
+        ` (low ${r.targetLowPrice == null ? "—" : formatINR(r.targetLowPrice, { decimals: 0 })},` +
+        ` high ${r.targetHighPrice == null ? "—" : formatINR(r.targetHighPrice, { decimals: 0 })}),` +
+        ` rating ${r.recommendationKey ?? "—"} from ${r.numberOfAnalystOpinions ?? 0} analysts`,
+    ];
+    return answer(dataSource(ticker, "key-statistics", "key_ratios", "key ratios", lines.join("\n")));
+  });
+}
+
+const DAY = 86_400_000;
+const PERIODS: [label: string, days: number][] = [["1M", 30], ["6M", 182], ["1Y", 365], ["3Y", 1095], ["5Y", 1825]];
+
+export async function pricePerformance(deps: StockDataDeps, { symbol, exchange }: Company): Promise<ToolOutput> {
+  return guarded("price history", async () => {
+    const ticker = getYahooTicker(symbol, exchange);
+    const bars = [...(await deps.getPriceHistory(symbol, 5 * 365 + 30, exchange))].sort((a, b) => a.date.localeCompare(b.date));
+    if (bars.length < 2) return NO_DATA("price history");
+    const last = bars.at(-1)!;
+    const lastTime = Date.parse(last.date.slice(0, 10));
+    const closeOnOrBefore = (time: number) => bars.filter((b) => Date.parse(b.date.slice(0, 10)) <= time).at(-1)?.close;
+    const returns = PERIODS.map(([label, days]) => {
+      const then = closeOnOrBefore(lastTime - days * DAY);
+      return `${label}: ${then ? pct(last.close / then - 1, true) : "—"}`;
+    });
+    const year = bars.filter((b) => Date.parse(b.date.slice(0, 10)) > lastTime - 365 * DAY).map((b) => b.close);
+    const high = Math.max(...year);
+    const low = Math.min(...year);
+    const lines = [
+      `Last close ${formatINR(last.close)} on ${last.date.slice(0, 10)}.`,
+      `Returns: ${returns.join(", ")}`,
+      `52-week range ${formatINR(low)} to ${formatINR(high)}; ${((last.close / high - 1) * 100).toFixed(1)}% from the 52-week high.`,
+    ];
+    return answer(dataSource(ticker, "history", "price_performance", "price performance", lines.join("\n")));
+  });
+}
