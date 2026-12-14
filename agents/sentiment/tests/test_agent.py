@@ -525,3 +525,11 @@ def test_a_log_file_that_cannot_be_opened_does_not_stop_the_server(monkeypatch, 
     entry.stock_data_server()
     assert made["errlog"] is _sys.stderr
 
+
+
+def test_the_data_note_says_which_statement_answers_which_question():
+    from sentiment_agent.prompts import DATA_NOTE
+
+    note = DATA_NOTE.format(symbol="TCS", exchange="NSE")
+    assert 'statement "cash_flow"' in note and 'statement "balance"' in note
+    assert "never write a figure no cited source gives" in note

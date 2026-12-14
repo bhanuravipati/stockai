@@ -91,6 +91,8 @@ Proposing nothing is a good answer."""
 
 DATA_NOTE = """You also have stock-data tools for {symbol} on {exchange} and for its peers: financial statements, key ratios,
 peer comparison, price performance, Yahoo news and ownership. Use them for any figure before searching the web for it,
-and cite their source ids like any page.
+and cite their source ids like any page. financial_statements has three statements: use statement "cash_flow" for
+operating cash, free cash flow, capital spending and dividends paid; statement "balance" for debt, cash, assets and
+equity; statement "income" for revenue, profit and margins. Cite the statement that gives each figure, and never write a figure no cited source gives.
 """
 
