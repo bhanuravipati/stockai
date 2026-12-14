@@ -27,7 +27,8 @@ from .contract import (
     validate_result,
 )
 from .identity import build_profile, select_packs
-from .prompts import FOCUS, LEAD, PROPOSE, SPECIALIST
+from .data_tools import StockDataServer, make_data_tools
+from .prompts import DATA_NOTE, FOCUS, LEAD, PROPOSE, SPECIALIST
 from .questions import gate, researched, resolve
 from .review import review_with_trims
 from .search_backends import SearchBackend
@@ -84,13 +85,22 @@ class Progress(AgentMiddleware):
         self.progress(self.step, "done")
 
 
-def build_agent(input: ResearchInput, groups: dict[str, list[Question]], model, backend, limits, progress):
+def build_agent(
+    input: ResearchInput,
+    groups: dict[str, list[Question]],
+    model,
+    backend,
+    limits,
+    progress,
+    data_server: StockDataServer | None = None,
+):
     """The graph, the source table it fills, and each specialist's tool log."""
     registry = SourceRegistry()
     logs: dict[str, list] = {name: [] for name in groups}
     numbers = f"\nFigures already collected from Yahoo Finance:\n{json.dumps(input.numbers)}" if input.numbers else ""
+    data_note = DATA_NOTE.format(symbol=input.symbol, exchange=input.exchange) if data_server else ""
     # Room for every allowed tool call, plus notes and the final report.
-    specialist_calls = limits.max_tool_calls_per_agent + 12
+    specialist_calls = limits.max_tool_calls_per_agent + (limits.max_data_calls_per_agent if data_server else 0) + 12
 
     subagents = []
     for name, mine in groups.items():
@@ -107,8 +117,10 @@ def build_agent(input: ResearchInput, groups: dict[str, list[Question]], model, 
                     today=input.today,
                     questions="\n".join(f"- {q.id}: {q.text}" for q in mine),
                     numbers=numbers,
+                    data_note=data_note,
                 ),
-                "tools": make_tools(registry, backend, limits, logs[name]),
+                "tools": make_tools(registry, backend, limits, logs[name])
+                + (make_data_tools(data_server, registry, limits, logs[name]) if data_server else []),
                 "middleware": [
                     Progress(STEPS[name], progress),
                     ReportWhenSpent(logs[name], limits.max_tool_calls_per_agent),
@@ -172,6 +184,8 @@ def run_research(
     backend: SearchBackend,
     limits: Limits = Limits(),
     progress: Callable[[str, str], None] = lambda step, state: None,
+    data_server: StockDataServer | None = None,
+    data_off: str = "not started",
 ) -> ResearchResult:
     """Identity, question plan, specialists, reviewer. The caller scores the result."""
     usage = UsageMetadataCallbackHandler()
@@ -191,7 +205,7 @@ def run_research(
     groups = researched(questions, catalog)
     progress("company", "done")
 
-    graph, registry, logs = build_agent(input, groups, model, backend, limits, progress)
+    graph, registry, logs = build_agent(input, groups, model, backend, limits, progress, data_server)
     state = graph.invoke(
         {"messages": [{"role": "user", "content": f"Research {input.company_name} ({input.exchange}: {input.symbol})."}]},
         {"callbacks": [usage], "recursion_limit": RECURSION_LIMIT},
@@ -260,6 +274,7 @@ def run_research(
                 "removedClaims": removed,
                 "trimmedClaims": trimmed,
                 "sourcesByQuestion": {a.question_id: a.source_ids for a in checked},
+                "dataTools": "on" if data_server else f"off: {data_off}",
             },
         }
     )

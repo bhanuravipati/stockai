@@ -775,6 +775,24 @@ export async function getCompanyNews(
   }
 }
 
+/** Yahoo news found by a free-text query, such as a company's name, for symbols whose ticker search finds none. */
+export async function searchNews(query: string, limit: number = 10): Promise<CompanyNewsArticle[]> {
+  try {
+    const results = await withRetry(() => yahooFinance.search(query, { newsCount: limit, quotesCount: 0 }, withTimeout()));
+    return (results?.news ?? [])
+      .filter((article) => article.title && article.link)
+      .slice(0, limit)
+      .map((article) => ({
+        title: article.title,
+        link: article.link,
+        source: article.publisher || "Yahoo Finance",
+        publishedAt: new Date(article.providerPublishTime).toISOString(),
+      }));
+  } catch (error) {
+    console.error(`Error searching news for ${query}:`, error);
+    return [];
+  }
+}
 
 export interface StockRatios {
   // Valuation & leverage

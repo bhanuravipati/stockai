@@ -21,6 +21,8 @@ async function main() {
     getPeerComparison: yahoo.getPeerComparison,
     getCompanyNews: yahoo.getCompanyNews,
     getOwnership: yahoo.getOwnership,
+    getCompanyInfo: yahoo.getCompanyInfo,
+    searchNews: yahoo.searchNews,
   });
   await server.connect(new StdioServerTransport());
 }

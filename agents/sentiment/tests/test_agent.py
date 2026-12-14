@@ -106,6 +106,53 @@ class ScriptedModel(BaseChatModel):
         return call("PillarFindings", findings, f"{pillar}-findings")
 
 
+@pytest.fixture(autouse=True)
+def no_real_data_server(monkeypatch):
+    """Tests never start the real stock-data server."""
+    monkeypatch.setenv("STOCK_DATA_MCP", "off")
+
+
+YAHOO_URL = "https://finance.yahoo.com/quote/TCS.NS/key-statistics/#key_ratios"
+
+
+class FakeDataServer:
+    """Stands in for the stock-data MCP server: one tool, one data source."""
+
+    tools = [
+        {
+            "name": "key_ratios",
+            "description": "Key ratios for one company.",
+            "input_schema": {"type": "object", "properties": {"symbol": {"type": "string"}}, "required": ["symbol"]},
+        }
+    ]
+
+    def __init__(self):
+        self.calls = []
+
+    def call(self, name, arguments):
+        self.calls.append((name, arguments))
+        source = {"title": "Yahoo Finance: TCS.NS key ratios", "url": YAHOO_URL, "text": "P/E 20", "kind": "data"}
+        return "Ratios", [source], False
+
+
+class UsesData(ScriptedModel):
+    """The edge specialist checks the ratios first and cites them; the rest search as usual."""
+
+    def _reply(self, messages):
+        system = messages[0].text
+        if "You are the edge specialist" not in system:
+            return super()._reply(messages)
+        done = [m for m in messages if isinstance(m, ToolMessage)]
+        if not done:
+            return call("key_ratios", {"symbol": "TCS"}, "edge-data")
+        data_id = re.search(r"\[(s\d+)\]", done[0].text).group(1)
+        answers = [
+            {"questionId": q, "score": 1, "reason": "because", "sourceIds": [data_id]}
+            for q in re.findall(r"^- (\w+): ", system, re.MULTILINE)
+        ]
+        return call("PillarFindings", {"answers": answers, "redFlags": [], "changeTriggers": []}, "edge-findings")
+
+
 def research(model, backend=None, limits=Limits(), input=INPUT, **kwargs):
     return run_research(input, model, backend or FakeBackend(), limits, **kwargs)
 
@@ -308,7 +355,7 @@ def test_progress_lines_are_prefixed_on_stderr(monkeypatch, capsys):
 
     from sentiment_agent import __main__ as entry
 
-    def fake(input, model, backend, progress):
+    def fake(input, model, backend, progress, **kwargs):
         progress("company", "working")
         raise RuntimeError("stop")
 
@@ -377,4 +424,69 @@ def test_the_valuation_specialist_answers_the_judgment_questions():
 def test_figures_questions_are_not_in_the_agents_list():
     ids = {q["id"] for q in load_questions()}
     assert "premium_justified" in ids and not ids & {"graham_value", "valuation", "revenue_growth"}
+
+
+def test_specialists_get_the_data_tools_and_their_sources_can_be_cited():
+    server, model = FakeDataServer(), UsesData(seen=[])
+    out = research(model, data_server=server)
+    edge = {q["id"] for q in load_questions() if q["pillar"] == "edge"}
+    cited = {a.question_id: a.source_ids for a in out.answers if a.question_id in edge}
+    assert cited and all(ids for ids in cited.values())
+    data_id = next(s.id for s in out.sources if s.url == YAHOO_URL)
+    assert all(ids == [data_id] for ids in cited.values())
+    assert server.calls == [("key_ratios", {"symbol": "TCS"})]
+    assert out.trace["dataTools"] == "on"
+    assert out.usage.searches == 4  # identity plus three specialists; the data call is not a web search
+    edge_prompt = next(m[0].text for m in model.seen if "You are the edge specialist" in m[0].text)
+    assert "stock-data tools for TCS on NSE" in edge_prompt
+
+
+def test_data_calls_do_not_use_up_the_web_search_budget():
+    class DataThenSearch(UsesData):
+        def _reply(self, messages):
+            system = messages[0].text
+            if "You are the edge specialist" not in system:
+                return super()._reply(messages)
+            done = [m for m in messages if isinstance(m, ToolMessage)]
+            if "searches are used up" in messages[-1].text or len(done) >= 2:
+                return call("PillarFindings", {"answers": [], "redFlags": [], "changeTriggers": []}, "edge-findings")
+            if done:
+                return call("web_search", {"query": "edge"}, "edge-search")
+            return call("key_ratios", {"symbol": "TCS"}, "edge-data")
+
+    out = research(DataThenSearch(), limits=Limits(max_tool_calls_per_agent=1), data_server=FakeDataServer())
+    tools = [c["tool"] for c in out.trace["toolCalls"]["edge"]]
+    assert tools == ["key_ratios", "web_search"]
+
+
+def test_without_a_data_server_the_run_is_unchanged():
+    model = ScriptedModel(seen=[])
+    out = research(model)
+    assert out.trace["dataTools"] == "off: not started"
+    edge_prompt = next(m[0].text for m in model.seen if "You are the edge specialist" in m[0].text)
+    assert "stock-data tools" not in edge_prompt
+
+
+def test_main_runs_without_data_tools_when_the_server_cannot_start(monkeypatch):
+    import langchain.chat_models
+
+    from sentiment_agent import __main__ as entry
+    from sentiment_agent.data_tools import DataServerUnavailable
+
+    seen = {}
+
+    def fake(input, model, backend, progress, data_server=None, data_off="not started"):
+        seen.update(data_server=data_server, data_off=data_off)
+        raise RuntimeError("stop")
+
+    def unavailable():
+        raise DataServerUnavailable("no node")
+
+    monkeypatch.setenv("STOCK_DATA_MCP", "on")
+    monkeypatch.setenv("SENTIMENT_MODEL", "anthropic:x")
+    monkeypatch.setattr(langchain.chat_models, "init_chat_model", lambda *a, **k: None)
+    monkeypatch.setattr(entry, "run_research", fake)
+    monkeypatch.setattr(entry, "stock_data_server", unavailable)
+    entry.main(stdin=json.dumps(INPUT.model_dump(by_alias=True)))
+    assert seen == {"data_server": None, "data_off": "no node"}
 

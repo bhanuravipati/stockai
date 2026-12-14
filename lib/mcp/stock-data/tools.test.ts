@@ -196,3 +196,50 @@ test("ownership Yahoo does not have: says so, no source", async () => {
   assert.match(out.text, /No .* data/);
 });
 
+test("revenue Yahoo leaves out is gross profit plus cost of revenue", async () => {
+  const out = await financialStatements(
+    deps({
+      getIncomeStatement: (async () => [
+        { date: "2026-09-30", periodType: "quarterly", grossProfit: 300e7, costOfRevenue: 700e7, operatingIncome: 250e7 },
+      ]) as StockDataDeps["getIncomeStatement"],
+    }),
+    { symbol: "TCS", exchange: "NSE", statement: "income", period: "quarterly" }
+  );
+  assert.match(out.text, /2026-09-30 \| ₹1,000 Cr \| ₹250 Cr/);
+  assert.match(out.text, /25\.0%/);
+});
+
+test("news: when the ticker finds none, search by the company's name", async () => {
+  const queries: string[] = [];
+  const out = await companyNews(
+    deps({
+      getCompanyNews: (async () => []) as StockDataDeps["getCompanyNews"],
+      getCompanyInfo: (async () => ({ name: "Tata Consultancy Services Limited" })) as unknown as StockDataDeps["getCompanyInfo"],
+      searchNews: (async (query: string) => {
+        queries.push(query);
+        return [{ title: "TCS Q2 call highlights", link: "https://news.example.com/tcs", source: "GuruFocus", publishedAt: "2026-10-10" }];
+      }) as StockDataDeps["searchNews"],
+    }),
+    { symbol: "TCS", exchange: "NSE" }
+  );
+  assert.deepEqual(queries, ["Tata Consultancy Services"]);
+  assert.equal(out.sources.length, 1);
+  assert.match(out.text, /TCS Q2 call highlights/);
+});
+
+test("quarterly growth compares with the same quarter a year earlier by date, even with gaps", async () => {
+  const q = (date: string, revenue: number) => ({ date, periodType: "quarterly", revenue: revenue * 1e7 });
+  const out = await financialStatements(
+    deps({
+      getIncomeStatement: (async () => [
+        q("2025-06-30", 100), q("2025-12-31", 200), q("2026-03-31", 300), q("2026-06-30", 110), q("2026-09-30", 400), q("2026-12-31", 220),
+      ]) as StockDataDeps["getIncomeStatement"],
+    }),
+    { symbol: "TCS", exchange: "NSE", statement: "income", period: "quarterly" }
+  );
+  const row = (date: string) => out.text.split("\n").find((l) => l.startsWith(date))!;
+  assert.match(row("2026-06-30"), /\+10\.0%$/); // against 2025-06-30
+  assert.match(row("2026-12-31"), /\+10\.0%$/); // against 2025-12-31, not the row four places back
+  assert.match(row("2026-09-30"), /—$/); // no 2025-09-30 on file
+});
+

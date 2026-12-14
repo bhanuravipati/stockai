@@ -8,6 +8,7 @@ import {
   getYahooTicker,
   type getBalanceSheet,
   type getCashFlow,
+  type getCompanyInfo,
   type getCompanyNews,
   type getFinancialRatios,
   type getFxRateToInr,
@@ -16,6 +17,7 @@ import {
   type getPeerComparison,
   type getPriceHistory,
   type getQuote,
+  type searchNews,
 } from "@/lib/yfinance";
 
 export interface ToolSource {
@@ -42,6 +44,8 @@ export interface StockDataDeps {
   getPeerComparison: typeof getPeerComparison;
   getCompanyNews: typeof getCompanyNews;
   getOwnership: typeof getOwnership;
+  getCompanyInfo: typeof getCompanyInfo;
+  searchNews: typeof searchNews;
 }
 
 interface Company {
@@ -53,6 +57,13 @@ export const NO_DATA = (what: string): ToolOutput => ({ text: `No ${what} data i
 
 const SOURCE_CHARS = 6000;
 const ROWS = { quarterly: 8, annual: 5 } as const;
+const YEAR_SLACK_DAYS = 20;
+
+/** The period ending about a year before `date`. Yahoo's series has gaps, so rows are matched by date, not position. */
+function yearEarlier<T extends { date: string }>(rows: T[], date: string): T | undefined {
+  const target = Date.parse(date.slice(0, 10)) - 365 * 86_400_000;
+  return rows.find((r) => Math.abs(Date.parse(r.date.slice(0, 10)) - target) <= YEAR_SLACK_DAYS * 86_400_000);
+}
 
 const pct = (fraction: number | undefined, signed = false) =>
   fraction == null || !Number.isFinite(fraction) ? "—" : `${signed && fraction > 0 ? "+" : ""}${(fraction * 100).toFixed(1)}%`;
@@ -81,6 +92,10 @@ async function guarded(what: string, work: () => Promise<ToolOutput>): Promise<T
 }
 
 type Statement = "income" | "balance" | "cash_flow";
+
+/** Yahoo's quarterly series often leaves out total revenue; gross profit plus cost of revenue is the same figure. */
+const revenue = (r: Record<string, number | undefined>) =>
+  r.revenue ?? (r.grossProfit != null && r.costOfRevenue != null ? r.grossProfit + r.costOfRevenue : undefined);
 type Column = [label: string, read: (row: Record<string, number | undefined>, earlier?: Record<string, number | undefined>) => string];
 
 const STATEMENTS: Record<Statement, { title: string; view: string; columns: (cr: (v?: number) => string) => Column[] }> = {
@@ -88,12 +103,12 @@ const STATEMENTS: Record<Statement, { title: string; view: string; columns: (cr:
     title: "income statement",
     view: "financials",
     columns: (cr) => [
-      ["Revenue", (r) => cr(r.revenue)],
+      ["Revenue", (r) => cr(revenue(r))],
       ["Operating profit", (r) => cr(r.operatingIncome)],
       ["Net profit", (r) => cr(r.netIncome)],
-      ["Operating margin", (r) => (r.revenue ? pct((r.operatingIncome ?? NaN) / r.revenue) : "—")],
-      ["Net margin", (r) => (r.revenue ? pct((r.netIncome ?? NaN) / r.revenue) : "—")],
-      ["Revenue growth (YoY)", (r, e) => (r.revenue && e?.revenue ? pct(r.revenue / e.revenue - 1, true) : "—")],
+      ["Operating margin", (r) => (revenue(r) ? pct((r.operatingIncome ?? NaN) / revenue(r)!) : "—")],
+      ["Net margin", (r) => (revenue(r) ? pct((r.netIncome ?? NaN) / revenue(r)!) : "—")],
+      ["Revenue growth (YoY)", (r, e) => (revenue(r) && e && revenue(e) ? pct(revenue(r)! / revenue(e)! - 1, true) : "—")],
     ],
   },
   balance: {
@@ -140,11 +155,9 @@ export async function financialStatements(
     }
     const cr = (v?: number) => (v == null ? "—" : formatCr(Math.round(((v * rate) / 1e7) * 10) / 10));
     const columns = STATEMENTS[statement].columns(cr);
-    const back = period === "quarterly" ? 4 : 1; // the same quarter a year earlier, or the previous year
     const shown = rows.slice(-ROWS[period]);
-    const offset = rows.length - shown.length;
-    const body = shown.map((row, i) => {
-      const earlier = rows[offset + i - back];
+    const body = shown.map((row) => {
+      const earlier = yearEarlier(rows, row.date);
       return [row.date.slice(0, 10), ...columns.map(([, read]) => read(row, earlier))].join(" | ");
     });
     const note = currency === "INR" ? "₹ Cr" : `₹ Cr, converted from ${currency} at ${rate.toFixed(2)}`;
@@ -228,7 +241,14 @@ const MAX_NEWS = 10;
 
 export async function companyNews(deps: StockDataDeps, { symbol, exchange }: Company): Promise<ToolOutput> {
   return guarded("news", async () => {
-    const articles = (await deps.getCompanyNews(symbol, exchange, MAX_NEWS)).slice(0, MAX_NEWS);
+    let articles = (await deps.getCompanyNews(symbol, exchange, MAX_NEWS)).slice(0, MAX_NEWS);
+    if (!articles.length) {
+      // Yahoo often tags no news to .NS/.BO tickers; the company's name finds it. The bare symbol may be another company.
+      const name = (await deps.getCompanyInfo(symbol, exchange))?.name;
+      // Yahoo's news search misses "… Limited", so the legal suffix goes.
+      const query = name?.replace(/[\s,]+(limited|ltd\.?)$/i, "").trim();
+      if (query) articles = (await deps.searchNews(query, MAX_NEWS)).slice(0, MAX_NEWS);
+    }
     if (!articles.length) return NO_DATA("news");
     const date = (a: { publishedAt: string }) => a.publishedAt.slice(0, 10);
     const sources: ToolSource[] = articles.map((a) => ({

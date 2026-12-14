@@ -35,7 +35,7 @@ regulatory action for fraud or manipulation (fraud_action), loan default or shar
 redFlags lists only problems a page shows are real and current: set problemExists true for those.
 If you checked and found nothing, leave redFlags empty.
 Name the events that would most change this picture in changeTriggers.
-{numbers}"""
+{data_note}{numbers}"""
 
 IDENTITY = """You check who a listed company is before anyone analyses it: {company} ({exchange}: {symbol}).
 Today is {today}. Yahoo Finance gives sector "{sector}" and industry "{industry}".
@@ -77,3 +77,9 @@ for this company is not already asked. Each needs publicSource (where the answer
 plusTwoMeans (what a clearly good answer is, for a shareholder), and must be phrased so that yes is good.
 You may mark a question already asked as not applicable, at most 2 per pillar, with the reason.
 Proposing nothing is a good answer."""
+
+DATA_NOTE = """You also have stock-data tools for {symbol} on {exchange} and for its peers: financial statements, key ratios,
+peer comparison, price performance, Yahoo news and ownership. Use them for any figure before searching the web for it,
+and cite their source ids like any page.
+"""
+

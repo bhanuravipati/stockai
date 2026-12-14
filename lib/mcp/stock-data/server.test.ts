@@ -24,6 +24,8 @@ function fakeDeps(calls: string[] = []): StockDataDeps {
     getPeerComparison: track("peers", { companies: [] }),
     getCompanyNews: track("news", []),
     getOwnership: track("ownership", null),
+    getCompanyInfo: track("info", null),
+    searchNews: track("searchNews", []),
   } as unknown as StockDataDeps;
 }
 
