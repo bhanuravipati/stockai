@@ -124,13 +124,37 @@ documents that cover it. The report shows each as covered / thin / not covered.
 Reading up to 3 documents adds roughly 60–100k input tokens; sharing the fact sheet should cut some repeated web
 reading. Expect a run to cost somewhat more than today (an estimate, to be measured), and take about a minute longer.
 
+### 0. A stock-data MCP server the agent can query (added after the user's review; phase 1)
+
+Today the agent gets the Yahoo figures only as one fixed block in its prompt and must search the web for any other
+number ("how did margins move over eight quarters?"). Instead it gets data tools served by an MCP server.
+
+- **Option chosen by the user: a TypeScript MCP server reusing `lib/yfinance.ts`**, so exchange handling, currency
+  conversion and listing dedup are not written twice. Library: `@modelcontextprotocol/sdk` (MIT), stdio transport,
+  launched per run by the Python agent. Any other MCP client (Claude Desktop, Claude Code) can use it too.
+- **Tools:** financial statements (income, balance sheet, cash flow; annual and quarterly; ₹ Cr with margins and growth
+  worked out), key ratios, peer comparison, price performance, Yahoo news headlines with dates, ownership (promoter and
+  institutional holding where Yahoo has it; Yahoo has no pledge data). The document tools of phase 2 join the same server.
+- **Every result is citable.** Each tool returns, besides its text, structured sources (title, link, text); the agent
+  sees them numbered like web pages, the reviewer checks claims against that exact text, and news links become pages
+  the agent may open.
+- **Python side:** a small bridge on the official `mcp` Python library (MIT) turns the server's tools into the
+  agent's tools, counts them against a per-specialist data budget, and records the sources. (`langchain-mcp-adapters`
+  was not used: its tools are async-only and would not record sources or budgets.)
+- **No server, no failure:** if the server cannot start, the run goes on with web search and the figures block, and
+  the trace says so.
+- Rejected: a Python MCP server on the `yfinance` library (rewrites tested Yahoo logic; figures could disagree with
+  the app's), and plain tools calling the app's API (no reusable server).
+
 ## Delivery in phases (each works on its own)
 
-1. Documents: find, read PDFs, page sources, fact sheet, specialists use it, the documents step on the page.
-2. Critical questions with promise check and tone; new area; weights stored on reports.
-3. Coverage checklist.
+1. Stock-data MCP server and the agent's data tools.
+2. Documents: find, read PDFs, page sources, fact sheet, specialists use it, the documents step on the page; the
+   document tools live on the MCP server.
+3. Critical questions with promise check and tone; new area; weights stored on reports.
+4. Coverage checklist.
 
-Before and after phase 1, the same 3–5 stocks are run (paid, with the user's yes) to compare how many answers the
+Before and after phases 1 and 2, the same 3–5 stocks are run (paid, with the user's yes) to compare how many answers the
 reviewer cuts, confidence, and tokens.
 
 ## Left to the builder
