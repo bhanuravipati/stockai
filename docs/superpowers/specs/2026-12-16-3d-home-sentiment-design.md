@@ -37,3 +37,10 @@ Make Nebulion look like a premium product with real depth and 3D, starting with 
 
 ## Builder's choices
 Exact colours, shadow sizes, tilt angle, point count and timing.
+
+## Home, second pass (approved 2026-12-16)
+Replaces the point field. Sentiment is unchanged.
+- Centrepiece: a glass-and-metal crystal with orbiting rings and particles (three.js, new dependency). Decoration only. Turns slowly, follows the cursor, can be dragged.
+- Layout: text and search on the left, object on the right; object above on phones.
+- Three glass cards below link to Compare, Screens and Sentiment.
+- The 3D code loads on Home only, after text and search. Without WebGL a static glow shows. Reduced motion gives a still frame.
