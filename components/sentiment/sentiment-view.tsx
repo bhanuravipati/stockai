@@ -10,6 +10,7 @@ import { Dial } from "@/components/sentiment/dial";
 import { StepList, STEP_LABEL } from "@/components/sentiment/step-list";
 import { Walkthrough, type HistoryRow } from "@/components/sentiment/walkthrough";
 import { Button } from "@/components/ui/button";
+import { TiltCard } from "@/components/visual/tilt-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { STEP_IDS } from "@/lib/sentiment/progress";
 import type { Job } from "@/lib/sentiment/jobs";
@@ -54,9 +55,10 @@ function Recent() {
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {data.items.map((item) => (
           <li key={item.symbol}>
+            <TiltCard className="depth h-full rounded-2xl">
             <Link
               href={`/sentiment?symbol=${encodeURIComponent(item.symbol)}`}
-              className="flex items-center gap-4 rounded-2xl border bg-card p-4 transition-colors hover:border-primary/50 hover:bg-accent/40"
+              className="glass flex h-full items-center gap-4 rounded-2xl border p-4 transition-colors hover:border-primary/50 hover:bg-accent/40"
             >
               <Dial score={item.score} size="sm" label={item.name} />
               <span className="min-w-0 flex-1">
@@ -70,6 +72,7 @@ function Recent() {
                 </span>
               </span>
             </Link>
+            </TiltCard>
           </li>
         ))}
       </ul>

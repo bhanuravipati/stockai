@@ -4,12 +4,15 @@ import { STEP_IDS, type StepId } from "@/lib/sentiment/progress";
 import type { Source } from "@/lib/sentiment/types";
 import { signed, toneText } from "@/lib/sentiment/view";
 import { cn } from "@/lib/utils";
+import { Reveal } from "@/components/visual/reveal";
 
 export function Step({ id, title, aside, children }: { id: StepId; title: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section id={`step-${id}`} className="relative scroll-mt-20 rounded-2xl border bg-card p-4 md:p-6">
+    <section id={`step-${id}`} className="relative scroll-mt-20">
+      <Reveal>
+        <div className="glass depth rounded-2xl border p-4 md:p-6">
       <span
-        className="absolute top-4 -left-10 flex size-8 items-center justify-center rounded-full border-2 border-primary/60 bg-background text-sm font-semibold md:top-6"
+        className="absolute top-4 -left-10 flex size-8 items-center justify-center rounded-full border-2 border-primary/60 bg-background text-sm font-semibold shadow-md md:top-6"
         aria-hidden
       >
         {STEP_IDS.indexOf(id) + 1}
@@ -19,6 +22,8 @@ export function Step({ id, title, aside, children }: { id: StepId; title: string
         {aside && <div className="text-sm text-muted-foreground">{aside}</div>}
       </div>
       {children}
+        </div>
+      </Reveal>
     </section>
   );
 }

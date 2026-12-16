@@ -6,11 +6,12 @@ import type { Confidence, Report } from "@/lib/sentiment/types";
 import { scoreBreakdown, signed, summaryLine, toneText, VERDICT_LABEL, VERDICT_SIGN } from "@/lib/sentiment/view";
 import { CountUp } from "./count-up";
 import { Dial } from "./dial";
+import { TiltCard } from "@/components/visual/tilt-card";
 
 const GLOW = {
-  1: "from-gain/20 via-gain/5",
+  1: "from-gain/30 via-gain/10",
   0: "from-muted-foreground/15 via-transparent",
-  [-1]: "from-loss/20 via-loss/5",
+  [-1]: "from-loss/30 via-loss/10",
 } as const;
 
 const TEXT = { 1: "text-gain-text", 0: "text-foreground", [-1]: "text-loss" } as const;
@@ -41,10 +42,10 @@ export function VerdictHero({ report }: { report: Report }) {
   const areas = report.score === null ? [] : scoreBreakdown(report.pillars);
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border bg-card">
+    <section className="depth relative overflow-hidden rounded-3xl border bg-card">
       <div className={cn("pointer-events-none absolute inset-0 bg-linear-to-br to-transparent", GLOW[sign])} aria-hidden />
       <div className="relative grid items-center gap-6 p-5 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:p-8">
-        <div className="mx-auto w-full max-w-72">
+        <div className="dial-plate mx-auto flex w-full max-w-80 justify-center p-4">
           <Dial score={report.score} label="Overall score" />
         </div>
         <div className="space-y-3 text-center md:text-left">
@@ -82,7 +83,8 @@ export function VerdictHero({ report }: { report: Report }) {
       {areas.length > 0 && (
         <ul className="relative grid grid-cols-1 gap-px border-t bg-border sm:grid-cols-2 lg:grid-cols-4">
           {areas.map((area) => (
-            <li key={area.id} className="flex items-center gap-3 bg-card/95 p-4">
+            <li key={area.id} className="bg-card/95">
+              <TiltCard max={4} className="flex h-full items-center gap-3 p-4">
               <Dial score={area.score} size="sm" label={area.label} />
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium" title={area.label}>
@@ -95,6 +97,7 @@ export function VerdictHero({ report }: { report: Report }) {
                   {signed(area.points)} points
                 </p>
               </div>
+              </TiltCard>
             </li>
           ))}
         </ul>

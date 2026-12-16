@@ -47,7 +47,7 @@ function useStepInView(enabled: boolean): StepId | null {
 export function StepList({ steps, linked }: { steps: Record<StepId, StepState>; linked?: boolean }) {
   const inView = useStepInView(!!linked);
   return (
-    <ol className="flex flex-wrap gap-x-4 gap-y-1 rounded-2xl border bg-card p-3 text-sm lg:flex-col">
+    <ol className="glass depth flex flex-wrap gap-x-4 gap-y-1 rounded-2xl border p-3 text-sm lg:flex-col">
       {STEP_IDS.map((id) => {
         const { icon: Icon, className, label } = STATE[stepState(steps, id)];
         const body = (
@@ -65,7 +65,7 @@ export function StepList({ steps, linked }: { steps: Record<StepId, StepState>; 
                 aria-current={inView === id ? "step" : undefined}
                 className={cn(
                   "flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:text-primary",
-                  inView === id && "bg-primary/10 text-primary"
+                  inView === id && "bg-chart-1/15 text-chart-1 shadow-[inset_2px_0_0_var(--chart-1)]"
                 )}
               >
                 {body}

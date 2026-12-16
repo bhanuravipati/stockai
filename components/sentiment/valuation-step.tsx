@@ -4,11 +4,13 @@ import type { Report } from "@/lib/sentiment/types";
 import { BY_CODE } from "@/lib/sentiment/questions";
 import { signed, toneChip, valuationRows, type ValuationRow } from "@/lib/sentiment/view";
 import { cn } from "@/lib/utils";
+import { TiltCard } from "@/components/visual/tilt-card";
 
 function Lens({ row, report }: { row: ValuationRow; report: Report }) {
   const fromAI = !BY_CODE.has(row.id);
   return (
-    <li className={cn("flex flex-col gap-2 rounded-xl border bg-background/40 p-4", row.score === null && "opacity-70")}>
+    <li className={cn(row.score === null && "opacity-70")}>
+      <TiltCard max={4} className="depth flex h-full flex-col gap-2 rounded-xl border bg-background/40 p-4">
       <div className="flex items-start justify-between gap-3">
         <span className={cn("font-medium", fromAI && "text-sm")}>{row.name}</span>
         <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold", toneChip(row.score))}>
@@ -21,6 +23,7 @@ function Lens({ row, report }: { row: ValuationRow; report: Report }) {
         {fromAI && row.reason && <SourceLinks ids={row.sourceIds} sources={report.sources} />}
       </p>
       {row.score !== null && <PolarBar value={row.score} max={2} className="mt-auto" />}
+      </TiltCard>
     </li>
   );
 }

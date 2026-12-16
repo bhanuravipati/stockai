@@ -43,7 +43,7 @@ export function Dial({ score, size = "lg", label }: { score: number | null; size
   return (
     <svg
       viewBox={large ? "0 0 200 122" : "0 0 200 110"}
-      className={cn("block", large ? "w-full max-w-72" : "w-16")}
+      className={cn("block drop-shadow-[0_4px_6px_rgb(0_0_0/0.3)]", large ? "w-full max-w-72" : "w-16")}
       role="img"
       aria-label={score === null ? `${label}: no score` : `${label}: ${signed(score)} on a scale from −100 to +100`}
     >
@@ -56,6 +56,7 @@ export function Dial({ score, size = "lg", label }: { score: number | null; size
           strokeLinecap="butt"
         />
       ))}
+      {large && <path d={arc(-90, 90, radius + width / 2 - 1.5)} className="fill-none stroke-white/35" strokeWidth={1.5} />}
       {score !== null && (
         <g
           style={{ transform: `rotate(${shownAngle}deg)`, transformOrigin: `${CX}px ${CY}px` }}
