@@ -83,8 +83,8 @@ export function VerdictHero({ report }: { report: Report }) {
       {areas.length > 0 && (
         <ul className="relative grid grid-cols-1 gap-px border-t bg-border sm:grid-cols-2 lg:grid-cols-4">
           {areas.map((area) => (
-            <li key={area.id} className="bg-card/95">
-              <TiltCard max={4} className="flex h-full items-center gap-3 p-4">
+            <li key={area.id}>
+              <TiltCard max={4} className="flex h-full items-center gap-3 bg-card/95 p-4">
               <Dial score={area.score} size="sm" label={area.label} />
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium" title={area.label}>

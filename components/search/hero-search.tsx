@@ -24,7 +24,7 @@ export function HeroSearch() {
   return (
     <Command
       shouldFilter={false}
-      className="glass depth w-full overflow-visible rounded-2xl border border-border bg-transparent"
+      className="glass depth w-full overflow-visible rounded-2xl border border-border bg-card/70"
     >
       <div className="flex items-center gap-3 px-5">
         <Search className="size-5 shrink-0 text-muted-foreground" />

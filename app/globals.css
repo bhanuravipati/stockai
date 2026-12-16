@@ -222,3 +222,11 @@
     translate: 0 24px;
   }
 }
+
+/* A printed report shows every section, scrolled to or not. */
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}

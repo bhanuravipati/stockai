@@ -4,7 +4,7 @@ import { NebulaCanvas } from "@/components/visual/nebula-canvas";
 
 export default function HomePage() {
   return (
-    <div className="relative isolate">
+    <div className="relative isolate overflow-clip">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(ellipse_60%_50%_at_50%_-10%,color-mix(in_oklab,var(--primary)_18%,transparent),transparent)]"
