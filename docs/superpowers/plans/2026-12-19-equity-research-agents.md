@@ -353,6 +353,30 @@ Code then removes any draft claim containing a number not found in its citations
 
 ---
 
+## Milestone 5b: The score (added after the user read both reports)
+
+Design: `docs/superpowers/specs/2026-12-19-equity-research-score-design.md`. The user approved the format, nine categories and weights. These tasks come before Task 10.
+
+### Task 9a: Score from figures
+
+**Files:** Create `equity_agent/scoring.py`, `equity_agent/schemas/score.py`, `tests/test_scoring.py`. Modify `lib/mcp/stock-data/tools.ts` (analyst rating and count rows)
+
+**Produces:** `Scorer(manifest, docs_root, company_type, peers, drivers, ratings).score(verified: bool) -> ResearchScore`; `ResearchScore {overall, band, evidence, coverage, categories[], warnings[], notes[]}`; `Category {id, label, weight, score, signals[], missing[]}`; `Signal {label, value, compared_with, points, citations}`.
+
+- [ ] **Step 1:** Failing tests: same data gives the same score; weights sum to 100; a missing category is not scored and the others scale up; too little data gives no total; a loss scores 0 on P/E; a one-off profit is not cheapness; cheap for a reason; each warning caps the total; a lender is not judged on debt; early-stage bad loans are read from the documents; every fixture company scores without error
+- [ ] **Step 2:** Run, implement, run. Commit: `feat: research score out of 100`
+
+### Task 9b: Ratings, outlook and the score in the report
+
+**Files:** Create `equity_agent/agents/judge.py`, `tests/test_judge.py`. Modify `compiler.py`, `pipeline.py`, `main.py`, `schemas/report.py`, the specialists' skills
+
+**Produces:** `rate(evidence, model, callbacks) -> dict[str, Rating]` for `management`, `products`, `outlook`; `ReportDraft.expect_next: list[Claim]`; `FinalEquityReport.score`; `python -m equity_agent score RUN_DIR --docs DIR` scores a saved report without a model and prints it.
+
+- [ ] **Step 1:** Failing tests: a rating without evidence is dropped; a rating with an unsupported figure is dropped; a failed judge still gives a report; the stance follows the band; expect_next points are checked like any other; scoring a saved report calls no model; older saved reports still load
+- [ ] **Step 2:** Run, implement, run. Commit: `feat: reports carry a score, ratings and what to expect next`
+
+---
+
 ## Milestone 6: In the app (not in the spec; needed for users to see it)
 
 ### Task 11: Storage and API
@@ -360,7 +384,8 @@ Code then removes any draft claim containing a number not found in its citations
 **Files:** Modify `prisma/schema.prisma`, `lib/sentiment/jobs.ts`. Create a migration, `lib/equity/{types,research,progress,deps}.ts` with tests, and the two `research` routes
 
 **Interfaces — Produces:**
-- `model EquityReport { id, companyId, company, stance, confidence, status, report Json, createdAt; @@index([companyId, createdAt]) }`
+- `model EquityReport { id, companyId, company, score Int?, band, evidence, status, report Json, createdAt; @@index([companyId, createdAt]) }`
+- `npm run import:research -- FILE` stores a report JSON the agent already wrote, so a saved run can be shown without paying again.
 - `createJobs(stepIds: readonly string[])`; Sentiment passes its own list.
 - `runEquityResearch(input, { run, onProgress }): Promise<EquityReport>`, checked with zod, following `lib/sentiment/research.ts`.
 - `GET /api/companies/[symbol]/research` returns `{ report, history }`. `GET|POST …/research/run` follows the Sentiment run route, including `runAllowed`, with a separate switch `EQUITY_RUN_ENABLED` that defaults to off.
@@ -375,7 +400,7 @@ Code then removes any draft claim containing a number not found in its citations
 
 **Files:** Create `app/company/[symbol]/research/page.tsx`, `components/research/{research-view,report-view}.tsx`. Modify `components/company/tab-nav.tsx` (after Sentiment)
 
-Order on the page: stance and confidence with the summary; reasons for and against; key metrics table with period, formula and source; macro drivers; management guidance and tone; documents used and missing; contradictions; not covered; what would change the view; sources; disclaimer. A `partial` report says so at the top. Reuse the page states in `sentiment-view.tsx` (loading, none yet, running, failed, switched off), and `lib/format.ts` and `lib/colors.ts`. PDF export is the browser's print, with a print stylesheet.
+The page follows the Page section of the score design. Reuse the page states in `sentiment-view.tsx` (loading, none yet, running, failed, switched off), and `lib/format.ts` and `lib/colors.ts`. PDF export is the browser's print, with a print stylesheet.
 
 - [ ] **Step 1:** Build the page against a saved report.
 - [ ] **Step 2:** Check in the browser: full, partial and empty reports; failed run; switched off; 390 px wide; light and dark; print preview.
