@@ -1,5 +1,7 @@
 "use client";
 
+import type { EquityReport } from "@/lib/equity/types";
+
 /** One or more source references, once each: a number that jumps to the Sources list, or the plain name when it is not listed. */
 export function Refs({ cites, numbers, className = "" }: { cites: { filePath: string; sectionId: string }[]; numbers: Map<string, number>; className?: string }) {
   const seen = new Set<string>();
@@ -21,5 +23,19 @@ export function Refs({ cites, numbers, className = "" }: { cites: { filePath: st
         );
       })}
     </span>
+  );
+}
+
+export function Claims({ items, numbers }: { items: EquityReport["thesisFor"]; numbers: Map<string, number> }) {
+  if (!items.length) return <p className="text-sm text-r-soft">Nothing found.</p>;
+  return (
+    <ul className="space-y-3.5">
+      {items.map((claim, i) => (
+        <li key={i} className="text-[15px] leading-relaxed text-r-ink">
+          {claim.text}
+          <Refs cites={claim.citations} numbers={numbers} className="mt-1 block" />
+        </li>
+      ))}
+    </ul>
   );
 }

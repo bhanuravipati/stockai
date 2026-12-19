@@ -78,6 +78,21 @@ const score = z
   })
   .strict();
 
+const industryOutlook = z
+  .object({
+    industry: z.string(),
+    outlook: z.enum(["positive", "neutral", "negative", "not_clear"]),
+    cycleStage: z.enum(["recovery", "expansion", "peak", "slowdown", "not_clear"]),
+    summary: z.array(claim),
+    demand: z.array(claim),
+    regulation: z.array(claim),
+    competition: z.array(claim),
+    peerTrends: z.array(claim),
+    drivers: z.array(driver),
+    gaps: z.array(z.string()),
+  })
+  .strict();
+
 export const EquityReportSchema = z
   .object({
     stance: z.enum(["bullish", "neutral", "bearish"]),
@@ -110,12 +125,14 @@ export const EquityReportSchema = z
     disclaimer: z.string(),
     model: z.string(),
     usage: z.record(z.string(), z.number()),
+    industryOutlook: industryOutlook.nullable().default(null), // reports written before the industry analyst have none
     score: score.nullable().default(null), // reports written before there was a score have none
   })
   .strict();
 
 export type EquityReport = z.infer<typeof EquityReportSchema>;
 export type ResearchScore = z.infer<typeof score>;
+export type IndustryOutlook = z.infer<typeof industryOutlook>;
 export type ScoreCategory = ResearchScore["categories"][number];
 export type Citation = z.infer<typeof citation>;
 

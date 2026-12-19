@@ -66,3 +66,7 @@ test("the documents folder is handed to the agent", async () => {
   await runEquityResearch({ ...input, docsDir: "C:/docs/ALPHA" }, { run });
   assert.equal(JSON.parse(sent).docsDir, "C:/docs/ALPHA");
 });
+
+test("the industry step counts as progress", () => {
+  assert.deepEqual(parseStep('PROGRESS {"step": "industry", "state": "working"}'), { step: "industry", state: "working" });
+});

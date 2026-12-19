@@ -13,7 +13,7 @@ import type { EquityReport } from "@/lib/equity/types";
 import { extractErrorMessage, fetcher } from "@/lib/swr-fetcher";
 
 const STEP_LABEL: Record<ResearchStep, string> = {
-  documents: "Documents", plan: "Plan", fundamentals: "Fundamentals", macro: "Economy", sentiment: "Management", verify: "Checking", report: "Report",
+  documents: "Documents", plan: "Plan", fundamentals: "Fundamentals", macro: "Economy", industry: "Industry", sentiment: "Management", verify: "Checking", report: "Report",
 };
 type StepState = "waiting" | "working" | "done" | "failed";
 interface RunStatus {
@@ -37,7 +37,7 @@ function downloadPdf(report: EquityReport) {
 
 function Steps({ steps }: { steps: Partial<Record<ResearchStep, StepState>> }) {
   return (
-    <ol className="grid grid-cols-2 gap-3 rounded-2xl border border-r-line bg-r-raised p-4 sm:grid-cols-4 lg:grid-cols-7">
+    <ol className="grid grid-cols-2 gap-3 rounded-2xl border border-r-line bg-r-raised p-4 sm:grid-cols-4 lg:grid-cols-8">
       {RESEARCH_STEPS.map((id, i) => {
         const state = steps[id] ?? "waiting";
         return (

@@ -36,3 +36,21 @@ test("a source link that is neither http nor a local document is rejected", () =
     assert.throws(() => parseEquityReport({ ...base, sources: [{ ...base.sources[0], url }] }), /sources/);
   }
 });
+
+const outlook = {
+  industry: "Machinery", outlook: "positive", cycleStage: "expansion", summary: [claim], demand: [claim],
+  regulation: [], competition: [], peerTrends: [],
+  drivers: [{ name: "Orders", direction: "tailwind", transmission: "More work.", citations: [cite] }], gaps: ["Market share."],
+};
+
+test("an industry outlook is accepted, and older reports have none", () => {
+  assert.equal(parseEquityReport({ ...base, industryOutlook: outlook }).industryOutlook?.outlook, "positive");
+  assert.equal(parseEquityReport({ ...base, industryOutlook: null }).industryOutlook, null);
+  assert.equal(parseEquityReport(base).industryOutlook, null);
+});
+
+test("an industry claim without a source, or an unknown outlook, is rejected", () => {
+  const uncited = { ...outlook, demand: [{ text: "t", citations: [] }] };
+  assert.throws(() => parseEquityReport({ ...base, industryOutlook: uncited }), /industryOutlook/);
+  assert.throws(() => parseEquityReport({ ...base, industryOutlook: { ...outlook, outlook: "buy" } }), /industryOutlook/);
+});

@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
 import { AlertTriangleIcon, ArrowUpRightIcon, CompassIcon, ShieldAlertIcon, TrendingUpIcon } from "lucide-react";
 import { CategoryCard } from "@/components/research/category-card";
-import { Refs } from "@/components/research/refs";
+import { Claims, Refs } from "@/components/research/refs";
+import { IndustrySection } from "@/components/research/industry-section";
 import { ScoreDial } from "@/components/research/score-dial";
 import { TONE, toneOfBand, toneOfScore } from "@/components/research/tone";
 import type { EquityReport } from "@/lib/equity/types";
@@ -28,20 +29,6 @@ function Section({ n, title, note, children }: { n: string; title: string; note?
       </header>
       {children}
     </section>
-  );
-}
-
-function Claims({ items, numbers }: { items: EquityReport["thesisFor"]; numbers: Map<string, number> }) {
-  if (!items.length) return <p className="text-sm text-r-soft">Nothing found.</p>;
-  return (
-    <ul className="space-y-3.5">
-      {items.map((claim, i) => (
-        <li key={i} className="text-[15px] leading-relaxed text-r-ink">
-          {claim.text}
-          <Refs cites={claim.citations} numbers={numbers} className="mt-1 block" />
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -233,6 +220,12 @@ export function ReportView({ report, createdAt, history }: { report: EquityRepor
           </div>
         </div>
       </Section>
+
+      {report.industryOutlook && (
+        <Section n={next()} title="Industry outlook" note="Where the industry stands today. Not a forecast.">
+          <IndustrySection outlook={report.industryOutlook} numbers={numbers} />
+        </Section>
+      )}
 
       <Section n={next()} title="What to expect next" note="Plans and pressures already visible. Not a price forecast.">
         <div className="space-y-5">
