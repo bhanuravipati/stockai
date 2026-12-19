@@ -8,8 +8,10 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import {
   companyNews,
+  companyProfile,
   financialStatements,
   keyRatios,
+  marketSeries,
   ownership,
   peerComparison,
   pricePerformance,
@@ -38,6 +40,14 @@ const outputSchema = {
       url: z.string(),
       text: z.string(),
       kind: z.enum(["data", "page"]),
+      table: z
+        .object({
+          unit: z.string(),
+          rows: z.array(
+            z.object({ id: z.string(), label: z.string(), unit: z.string(), values: z.record(z.string(), z.number().nullable()) })
+          ),
+        })
+        .optional(),
     })
   ),
 };
@@ -46,7 +56,8 @@ function result(out: ToolOutput) {
   return { content: [{ type: "text" as const, text: out.text }], structuredContent: { sources: out.sources } };
 }
 
-export function createStockDataServer(deps: StockDataDeps): McpServer {
+/** `research` adds the tools only the equity research pipeline uses; the Sentiment agent offers every listed tool to its model. */
+export function createStockDataServer(deps: StockDataDeps, { research = false } = {}): McpServer {
   const server = new McpServer({ name: "nebulion-stock-data", version: "1.0.0" });
 
   server.registerTool(
@@ -108,6 +119,18 @@ export function createStockDataServer(deps: StockDataDeps): McpServer {
     },
     async (args) => result(await ownership(deps, args))
   );
+  if (research) {
+    server.registerTool(
+      "company_profile",
+      { description: "Name, sector, industry, business, share price and market capitalisation.", inputSchema: company, outputSchema },
+      async (args) => result(await companyProfile(deps, args))
+    );
+    server.registerTool(
+      "market_series",
+      { description: "Rupee, crude, indices, US yield and commodities: latest, 3-month and 1-year change.", inputSchema: {}, outputSchema },
+      async () => result(await marketSeries(deps))
+    );
+  }
   return server;
 }
 

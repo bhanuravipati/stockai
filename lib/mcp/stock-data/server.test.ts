@@ -91,3 +91,18 @@ test("console output goes to stderr so stdout stays protocol-only", () => {
   assert.match(written.join(""), /hello from yahoo/);
   assert.match(written.join(""), /info/);
 });
+
+test("research tools are listed only when asked for, and their table reaches the client", async () => {
+  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+  await createStockDataServer(fakeDeps(), { research: true }).connect(serverSide);
+  const client = new Client({ name: "test", version: "0" });
+  await client.connect(clientSide);
+  const names = (await client.listTools()).tools.map((t) => t.name);
+  assert.ok(names.includes("market_series") && names.includes("company_profile"));
+  const result = await client.callTool({
+    name: "financial_statements",
+    arguments: { symbol: "TCS", statement: "income", period: "annual" },
+  });
+  const { sources } = result.structuredContent as { sources: { table: { rows: { id: string; values: object }[] } }[] };
+  assert.deepEqual(sources[0].table.rows.find((r) => r.id === "netIncome")?.values, { "2026-03-31": 200 });
+});

@@ -255,6 +255,33 @@ export async function getPriceHistoryRange(
   }
 }
 
+export interface MarketPoint {
+  date: string;
+  close: number;
+}
+
+/** Daily closes for index, currency and commodity tickers, used as given. A ticker that fails is null. */
+export async function getMarketSeries(tickers: string[], days: number): Promise<Record<string, MarketPoint[] | null>> {
+  const now = new Date();
+  const series = await Promise.all(
+    tickers.map(async (ticker) => {
+      try {
+        const result = await withRetry(() =>
+          yahooFinance.chart(ticker, { period1: addDays(now, -days), period2: now, interval: "1d" }, withTimeout())
+        );
+        const points = (result?.quotes ?? [])
+          .filter((bar) => bar.close != null)
+          .map((bar) => ({ date: new Date(bar.date).toISOString().slice(0, 10), close: bar.close as number }));
+        return points.length ? points : null;
+      } catch (error) {
+        console.error(`Error fetching market series ${ticker}:`, error);
+        return null;
+      }
+    })
+  );
+  return Object.fromEntries(tickers.map((ticker, i) => [ticker, series[i]]));
+}
+
 export interface PriceCagr {
   oneYear?: number;
   threeYear?: number;
@@ -417,6 +444,8 @@ export interface IncomeStatementPeriod {
   periodType: "annual" | "quarterly";
   // Core metrics (already shown in UI)
   revenue?: number;
+  /** Yahoo's only top line for Indian companies. For lenders it is already after interest cost. */
+  operatingRevenue?: number;
   grossProfit?: number;
   operatingIncome?: number;
   netIncome?: number;
@@ -441,6 +470,22 @@ export interface IncomeStatementPeriod {
   totalUnusualItems?: number;
   totalExpenses?: number;
   netIncomeCommonStockholders?: number;
+}
+
+/** Lenders and insurers: Yahoo gives net interest income and never a cost of revenue. Judged over every period. */
+export function reportsNetRevenue(rows: Pick<IncomeStatementPeriod, "netInterestIncome" | "costOfRevenue" | "grossProfit">[]): boolean {
+  return (
+    rows.some((r) => r.netInterestIncome != null) && !rows.some((r) => r.costOfRevenue != null || r.grossProfit != null)
+  );
+}
+
+/**
+ * Yahoo no longer sends `totalRevenue` for Indian companies, only `operatingRevenue`. The two mean the same except for
+ * lenders, whose figure is after interest cost; theirs stays out of `revenue` so it is never read as gross sales.
+ */
+export function fillRevenue(rows: IncomeStatementPeriod[]): IncomeStatementPeriod[] {
+  if (reportsNetRevenue(rows)) return rows;
+  return rows.map((r) => ({ ...r, revenue: r.revenue ?? r.operatingRevenue }));
 }
 
 /**
@@ -487,6 +532,7 @@ export async function getIncomeStatement(
         date,
         periodType,
         revenue: el.totalRevenue ?? undefined,
+        operatingRevenue: el.operatingRevenue ?? undefined,
         grossProfit: el.grossProfit ?? undefined,
         operatingIncome: el.operatingIncome ?? undefined,
         netIncome: el.netIncome ?? undefined,
@@ -513,7 +559,7 @@ export async function getIncomeStatement(
       });
     }
 
-    return [...byDate.values()].sort(
+    return fillRevenue([...byDate.values()]).sort(
       (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
     );
   } catch (error) {

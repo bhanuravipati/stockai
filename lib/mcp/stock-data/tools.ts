@@ -3,9 +3,10 @@
  * plus the sources an answer may cite. Pure apart from the injected data functions, and never throws.
  */
 import { formatCr, formatINR } from "@/lib/format";
-import { formatPeerValue, getPeerColumn } from "@/lib/peer-columns";
+import { formatPeerValue, getPeerColumn, toChartValue } from "@/lib/peer-columns";
 import {
   getYahooTicker,
+  reportsNetRevenue,
   type getBalanceSheet,
   type getCashFlow,
   type getCompanyInfo,
@@ -13,6 +14,7 @@ import {
   type getFinancialRatios,
   type getFxRateToInr,
   type getIncomeStatement,
+  type getMarketSeries,
   type getOwnership,
   type getPeerComparison,
   type getPriceHistory,
@@ -20,12 +22,28 @@ import {
   type searchNews,
 } from "@/lib/yfinance";
 
+export interface ToolRow {
+  /** Stable id a citation can name, such as `netIncome`. */
+  id: string;
+  label: string;
+  /** Set when the row is not in the table's own unit. */
+  unit: string;
+  /** Keyed by period end date, or "latest". */
+  values: Record<string, number | null>;
+}
+/** The same figures as the text, unrounded, for callers that calculate with them. */
+export interface ToolTable {
+  unit: string;
+  rows: ToolRow[];
+}
+
 export interface ToolSource {
   title: string;
   url: string;
   text: string;
   /** "data": a Yahoo figure table, read in full. "page": a web page the agent may open. */
   kind: "data" | "page";
+  table?: ToolTable;
 }
 export interface ToolOutput {
   text: string;
@@ -46,6 +64,7 @@ export interface StockDataDeps {
   getOwnership: typeof getOwnership;
   getCompanyInfo: typeof getCompanyInfo;
   searchNews: typeof searchNews;
+  getMarketSeries: typeof getMarketSeries;
 }
 
 interface Company {
@@ -69,12 +88,53 @@ const pct = (fraction: number | undefined, signed = false) =>
   fraction == null || !Number.isFinite(fraction) ? "—" : `${signed && fraction > 0 ? "+" : ""}${(fraction * 100).toFixed(1)}%`;
 const times = (n: number | undefined) => (n == null ? "—" : `${n.toFixed(1)}`);
 
-function dataSource(ticker: string, view: string, anchor: string, title: string, text: string): ToolSource {
+function dataSource(ticker: string, view: string, anchor: string, title: string, text: string, table?: ToolTable): ToolSource {
   return {
     title: `Yahoo Finance: ${ticker} ${title}`,
     url: `https://finance.yahoo.com/quote/${ticker}/${view}/#${anchor}`,
     text: text.slice(0, SOURCE_CHARS),
     kind: "data",
+    ...(table ? { table } : {}),
+  };
+}
+
+/** Drops binary noise such as 12.000000000000002 without rounding anything a reader could see. */
+const exact = (n: number | null | undefined) => (n == null || !Number.isFinite(n) ? null : Number(n.toPrecision(12)));
+const latest = (id: string, label: string, unit: string, value: number | null | undefined): ToolRow => ({
+  id,
+  label,
+  unit,
+  values: { latest: exact(value) },
+});
+const percent = (fraction: number | null | undefined) => (fraction == null ? null : fraction * 100);
+const CRORE = 1e7;
+
+/** "netIncome" → "Net income" */
+const words = (key: string) => {
+  const spaced = key.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+};
+
+/** Every figure Yahoo returned for the statement, one row per line item. */
+function statementTable(rows: StatementRow[], rate: number, netRevenue: boolean): ToolTable {
+  const ids = [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((id) => rows.some((r) => typeof r[id] === "number"));
+  return {
+    unit: "INR Cr",
+    rows: ids.map((id) => {
+      const [unit, scale] = /Eps$/.test(id)
+        ? ["INR", rate]
+        : /Shares$/.test(id)
+          ? ["shares", 1]
+          : id === "taxRateForCalcs"
+            ? ["%", 100]
+            : ["INR Cr", rate / CRORE];
+      return {
+        id,
+        label: id === "operatingRevenue" && netRevenue ? "Net revenue (after interest cost)" : words(id),
+        unit,
+        values: Object.fromEntries(rows.map((r) => [r.date.slice(0, 10), exact(r[id] == null ? null : (r[id] as number) * scale)])),
+      };
+    }),
   };
 }
 
@@ -91,6 +151,7 @@ async function guarded(what: string, work: () => Promise<ToolOutput>): Promise<T
   }
 }
 
+type StatementRow = Record<string, number | undefined> & { date: string; periodType: string };
 type Statement = "income" | "balance" | "cash_flow";
 
 /** Yahoo's quarterly series often leaves out total revenue; gross profit plus cost of revenue is the same figure. */
@@ -143,7 +204,7 @@ export async function financialStatements(
     const ticker = getYahooTicker(symbol, exchange);
     const load = { income: deps.getIncomeStatement, balance: deps.getBalanceSheet, cash_flow: deps.getCashFlow }[statement];
     const [all, ratios] = await Promise.all([load(symbol, exchange), deps.getFinancialRatios(symbol, exchange)]);
-    const rows = (all as unknown as (Record<string, number | undefined> & { date: string; periodType: string })[])
+    const rows = (all as unknown as StatementRow[])
       .filter((r) => r.periodType === period)
       .sort((a, b) => a.date.localeCompare(b.date));
     if (!rows.length) return NO_DATA(what);
@@ -166,7 +227,9 @@ export async function financialStatements(
     });
     const note = currency === "INR" ? "₹ Cr" : `₹ Cr, converted from ${currency} at ${rate.toFixed(2)}`;
     const table = [`Figures in ${note}.`, ["Period", ...columns.map(([label]) => label)].join(" | "), ...body].join("\n");
-    return answer(dataSource(ticker, STATEMENTS[statement].view, `financial_statements-${statement}-${period}`, what, table));
+    const netRevenue = statement === "income" && reportsNetRevenue(all as Parameters<typeof reportsNetRevenue>[0]);
+    const figures = statementTable(rows, rate, netRevenue);
+    return answer(dataSource(ticker, STATEMENTS[statement].view, `financial_statements-${statement}-${period}`, what, table, figures));
   });
 }
 
@@ -187,7 +250,29 @@ export async function keyRatios(deps: StockDataDeps, { symbol, exchange }: Compa
         ` high ${r.targetHighPrice == null ? "—" : formatINR(r.targetHighPrice, { decimals: 0 })}),` +
         ` rating ${r.recommendationKey ?? "—"} from ${r.numberOfAnalystOpinions ?? 0} analysts`,
     ];
-    return answer(dataSource(ticker, "key-statistics", "key_ratios", "key ratios", lines.join("\n")));
+    const table = {
+      unit: "x",
+      rows: [
+        latest("peRatio", "P/E", "x", r.peRatio),
+        latest("priceToBook", "P/B", "x", r.priceToBook),
+        latest("pegRatio", "PEG", "x", r.pegRatio),
+        latest("beta", "Beta", "x", r.beta),
+        latest("roe", "Return on equity", "%", percent(r.roe)),
+        latest("roa", "Return on assets", "%", percent(r.roa)),
+        latest("operatingMargin", "Operating margin", "%", percent(r.operatingMargin)),
+        latest("profitMargin", "Net margin", "%", percent(r.profitMargin)),
+        latest("revenueGrowth", "Revenue growth, latest quarter year on year", "%", percent(r.revenueGrowth)),
+        latest("earningsGrowth", "Earnings growth, latest quarter year on year", "%", percent(r.earningsGrowth)),
+        latest("debtToEquity", "Debt to equity", "x", r.debtToEquity == null ? null : r.debtToEquity / 100),
+        latest("currentRatio", "Current ratio", "x", r.currentRatio),
+        latest("dividendYield", "Dividend yield", "%", percent(r.dividendYield)),
+        latest("payoutRatio", "Dividend payout", "%", percent(r.payoutRatio)),
+        latest("targetMeanPrice", "Analysts' mean target price", "INR", r.targetMeanPrice),
+        latest("targetLowPrice", "Analysts' lowest target price", "INR", r.targetLowPrice),
+        latest("targetHighPrice", "Analysts' highest target price", "INR", r.targetHighPrice),
+      ],
+    };
+    return answer(dataSource(ticker, "key-statistics", "key_ratios", "key ratios", lines.join("\n"), table));
   });
 }
 
@@ -214,11 +299,25 @@ export async function pricePerformance(deps: StockDataDeps, { symbol, exchange }
       `Returns: ${returns.join(", ")}`,
       `52-week range ${formatINR(low)} to ${formatINR(high)}; ${((last.close / high - 1) * 100).toFixed(1)}% from the 52-week high.`,
     ];
-    return answer(dataSource(ticker, "history", "price_performance", "price performance", lines.join("\n")));
+    const table = {
+      unit: "%",
+      rows: [
+        latest("lastClose", `Last close on ${last.date.slice(0, 10)}`, "INR", last.close),
+        latest("high52w", "52-week high", "INR", high),
+        latest("low52w", "52-week low", "INR", low),
+        ...PERIODS.map(([label, days]) => {
+          const then = closeOnOrBefore(lastTime - days * DAY);
+          return latest(`return${label}`, `Share price return over ${label}`, "%", then ? (last.close / then - 1) * 100 : null);
+        }),
+      ],
+    };
+    return answer(dataSource(ticker, "history", "price_performance", "price performance", lines.join("\n"), table));
   });
 }
 
 const PEER_KEYS = ["marketCap", "peRatio", "priceToBook", "roe", "netMargin", "revenueGrowth", "debtToEquity"];
+/** EV/EBITDA is in the table only, so the text stays as it was. */
+const PEER_TABLE_KEYS = [...PEER_KEYS, "evToEbitda"];
 const MAX_PEERS = 10;
 
 export async function peerComparison(deps: StockDataDeps, { symbol, exchange }: Company): Promise<ToolOutput> {
@@ -237,7 +336,19 @@ export async function peerComparison(deps: StockDataDeps, { symbol, exchange }: 
       ...rows,
       "Debt / Equity is a percent as Yahoo reports it (100 means debt equals equity).",
     ].join("\n");
-    return answer(dataSource(ticker, "community", "peer_comparison", "peer comparison", table));
+    const figures: ToolTable = {
+      unit: "x",
+      rows: companies.slice(0, MAX_PEERS).flatMap((c) =>
+        PEER_TABLE_KEYS.map((key) => {
+          const column = getPeerColumn(key)!;
+          const value = toChartValue(column, (c as unknown as Record<string, number | undefined>)[key]);
+          const unit = column.format === "cr" ? "INR Cr" : column.format === "percent" ? "%" : "x";
+          // Yahoo gives debt to equity as a percent.
+          return latest(`${c.symbol}.${key}`, `${c.name}: ${column.label}`, unit, key === "debtToEquity" && value != null ? value / 100 : value);
+        })
+      ),
+    };
+    return answer(dataSource(ticker, "community", "peer_comparison", "peer comparison", table, figures));
   });
 }
 
@@ -278,7 +389,87 @@ export async function ownership(deps: StockDataDeps, { symbol, exchange }: Compa
       `Institutions hold ${pct(o.institutionsPercentHeld)}${o.institutionsCount ? ` across ${o.institutionsCount} institutions` : ""}.`,
       "Yahoo has no pledge data; promoter pledges must come from exchange filings or news.",
     ];
-    return answer(dataSource(ticker, "holders", "ownership", "ownership", lines.join("\n")));
+    const table = {
+      unit: "%",
+      rows: [
+        latest("insidersPercentHeld", "Held by insiders, mostly the promoter group", "%", percent(o.insidersPercentHeld)),
+        latest("institutionsPercentHeld", "Held by institutions", "%", percent(o.institutionsPercentHeld)),
+      ],
+    };
+    return answer(dataSource(ticker, "holders", "ownership", "ownership", lines.join("\n"), table));
   });
 }
 
+
+export async function companyProfile(deps: StockDataDeps, { symbol, exchange }: Company): Promise<ToolOutput> {
+  return guarded("company profile", async () => {
+    const ticker = getYahooTicker(symbol, exchange);
+    const [info, quote] = await Promise.all([deps.getCompanyInfo(symbol, exchange), deps.getQuote(symbol, exchange)]);
+    if (!info?.name) return NO_DATA("company profile");
+    const lines = [
+      `Name: ${info.name}`,
+      `Sector: ${info.sector ?? "not given"}`,
+      `Industry: ${info.industry ?? "not given"}`,
+      ...(info.description ? [`Business: ${info.description}`] : []),
+    ];
+    const table = {
+      unit: "INR",
+      rows: [
+        latest("price", "Share price", "INR", quote?.price),
+        latest("marketCap", "Market capitalisation", "INR Cr", info.marketCap == null ? null : info.marketCap / CRORE),
+      ],
+    };
+    return answer(dataSource(ticker, "profile", "company_profile", "company profile", lines.join("\n"), table));
+  });
+}
+
+/** The same set for every company; the macro agent uses what matters to it. */
+const MARKETS: [id: string, ticker: string, label: string, unit: string][] = [
+  ["usd_inr", "INR=X", "Rupees per US dollar", "INR"],
+  ["brent", "BZ=F", "Brent crude oil", "USD per barrel"],
+  ["nifty_50", "^NSEI", "NIFTY 50", "index points"],
+  ["nifty_bank", "^NSEBANK", "NIFTY Bank", "index points"],
+  ["india_vix", "^INDIAVIX", "India VIX", "index points"],
+  ["us_10y_yield", "^TNX", "US 10-year government bond yield", "%"],
+  ["gold", "GC=F", "Gold", "USD per ounce"],
+  ["silver", "SI=F", "Silver", "USD per ounce"],
+  ["copper", "HG=F", "Copper", "USD per pound"],
+  ["aluminium", "ALI=F", "Aluminium", "USD per tonne"],
+  ["natural_gas", "NG=F", "US natural gas", "USD per mmBtu"],
+];
+const MARKET_DAYS = 400;
+const MARKET_WINDOWS: [id: string, label: string, days: number][] = [["3m", "3 months", 91], ["1y", "1 year", 365]];
+const MARKET_SLACK_DAYS = 10;
+
+export async function marketSeries(deps: StockDataDeps): Promise<ToolOutput> {
+  return guarded("market", async () => {
+    const all = await deps.getMarketSeries(MARKETS.map(([, ticker]) => ticker), MARKET_DAYS);
+    const rows: ToolRow[] = [];
+    const lines: string[] = [];
+    for (const [id, ticker, label, unit] of MARKETS) {
+      const points = [...(all[ticker] ?? [])].sort((a, b) => a.date.localeCompare(b.date));
+      const last = points.at(-1);
+      rows.push(latest(id, last ? `${label} on ${last.date}` : label, unit, last?.close));
+      const changes = MARKET_WINDOWS.map(([window, name, days]) => {
+        const target = last ? Date.parse(last.date) - days * DAY : 0;
+        const then = points.filter((p) => Date.parse(p.date) <= target && Date.parse(p.date) >= target - MARKET_SLACK_DAYS * DAY).at(-1);
+        // A yield's move is the difference between two percentages, not a percent of one.
+        const [value, changeUnit] =
+          unit === "%"
+            ? [last && then ? last.close - then.close : null, "percentage points"]
+            : [last && then ? (last.close / then.close - 1) * 100 : null, "%"];
+        rows.push(latest(`${id}_${window}_change`, `${label}: change over ${name}`, changeUnit, value));
+        return `${name} ${value == null ? "—" : `${value > 0 ? "+" : ""}${value.toFixed(1)} ${changeUnit}`}`;
+      });
+      lines.push(last ? `${label}: ${last.close.toFixed(2)} ${unit} on ${last.date}; ${changes.join("; ")}` : `${label}: not available`);
+    }
+    if (rows.every((r) => r.values.latest == null)) return NO_DATA("market");
+    return answer({
+      title: "Yahoo Finance: market indicators",
+      url: "https://finance.yahoo.com/markets/",
+      text: lines.join("\n"),
+      kind: "data",
+      table: { unit: "index points", rows },
+    });
+  });
+}

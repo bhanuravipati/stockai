@@ -1,6 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { companyNews, financialStatements, keyRatios, ownership, peerComparison, pricePerformance, type StockDataDeps } from "./tools";
+import { fillRevenue } from "@/lib/yfinance";
+import {
+  companyNews,
+  companyProfile,
+  financialStatements,
+  keyRatios,
+  marketSeries,
+  ownership,
+  peerComparison,
+  pricePerformance,
+  type StockDataDeps,
+  type ToolTable,
+} from "./tools";
 
 type Row = Record<string, unknown> & { date: string; periodType: "annual" | "quarterly" };
 
@@ -281,3 +293,133 @@ test("news sources name the company they were found for", async () => {
   assert.equal(out.sources[0].title, "Yahoo news for WIPRO.NS: Q3 margins beat estimates");
 });
 
+
+// ---- exact tables, for the equity research agents ----
+
+const tableOf = (out: { sources: { table?: ToolTable }[] }) => {
+  const table = out.sources[0]?.table;
+  assert.ok(table, "the source has a table");
+  return (id: string) => {
+    const row = table.rows.find((r) => r.id === id);
+    assert.ok(row, `row ${id}`);
+    return row;
+  };
+};
+const income = (rows: Row[], currency = "INR") =>
+  deps({
+    getIncomeStatement: (async () => rows) as unknown as StockDataDeps["getIncomeStatement"],
+    getFinancialRatios: (async () => ({ financialCurrency: currency })) as StockDataDeps["getFinancialRatios"],
+  });
+const ANNUAL = { symbol: "TCS", exchange: "NSE", statement: "income", period: "annual" } as const;
+
+test("a statement table keeps exact values", async () => {
+  const row = tableOf(await financialStatements(income([{ date: "2026-03-31", periodType: "annual", netIncome: 2_553_456_700_000 }]), ANNUAL));
+  assert.equal(row("netIncome").values["2026-03-31"], 255345.67);
+  assert.equal(row("netIncome").unit, "INR Cr");
+});
+
+test("a dollar reporter's table is in rupees", async () => {
+  const row = tableOf(await financialStatements(income([{ date: "2026-03-31", periodType: "annual", netIncome: 100e6, dilutedEps: 0.8 }], "USD"), ANNUAL));
+  assert.equal(row("netIncome").values["2026-03-31"], 850);
+  assert.equal(row("dilutedEps").values["2026-03-31"], 68);
+});
+
+test("per-share values are not divided by a crore", async () => {
+  const row = tableOf(
+    await financialStatements(
+      income([{ date: "2026-03-31", periodType: "annual", netIncome: 1e7, dilutedEps: 134.2, basicAverageShares: 4_000_000, taxRateForCalcs: 0.25 }]),
+      ANNUAL
+    )
+  );
+  assert.equal(row("dilutedEps").values["2026-03-31"], 134.2);
+  assert.equal(row("dilutedEps").unit, "INR");
+  assert.equal(row("basicAverageShares").values["2026-03-31"], 4_000_000);
+  assert.equal(row("basicAverageShares").unit, "shares");
+  assert.equal(row("taxRateForCalcs").values["2026-03-31"], 25);
+  assert.equal(row("taxRateForCalcs").unit, "%");
+});
+
+test("a missing value is null, not zero", async () => {
+  const row = tableOf(
+    await financialStatements(
+      income([{ date: "2025-03-31", periodType: "annual", netIncome: 1e7, ebitda: 2e7 }, { date: "2026-03-31", periodType: "annual", netIncome: 0 }]),
+      ANNUAL
+    )
+  );
+  assert.equal(row("ebitda").values["2026-03-31"], null);
+  assert.equal(row("netIncome").values["2026-03-31"], 0);
+});
+
+test("revenue falls back to operatingRevenue", () => {
+  const [row] = fillRevenue([{ date: "2026-03-31", periodType: "annual", operatingRevenue: 500, costOfRevenue: 300, netInterestIncome: 5 }]);
+  assert.equal(row.revenue, 500);
+  const [kept] = fillRevenue([{ date: "2026-03-31", periodType: "annual", revenue: 510, operatingRevenue: 500, costOfRevenue: 300 }]);
+  assert.equal(kept.revenue, 510);
+});
+
+test("a lender's net revenue is not called revenue", async () => {
+  const rows = fillRevenue([
+    { date: "2026-03-31", periodType: "annual", operatingRevenue: 200e7, netInterestIncome: 190e7, netIncome: 100e7 },
+    // a quarter without net interest income is still the same lender
+    { date: "2026-06-30", periodType: "quarterly", operatingRevenue: 60e7 },
+  ]);
+  assert.deepEqual(rows.map((r) => r.revenue), [undefined, undefined]);
+  const out = await financialStatements(income(rows as unknown as Row[]), ANNUAL);
+  const row = tableOf(out);
+  assert.equal(row("operatingRevenue").label, "Net revenue (after interest cost)");
+  assert.equal(row("operatingRevenue").values["2026-03-31"], 200);
+  assert.ok(!out.sources[0].table!.rows.some((r) => r.id === "revenue"));
+});
+
+test("key ratios and peers come as tables with one unit per row", async () => {
+  const ratios = tableOf(await keyRatios(deps(), { symbol: "TCS", exchange: "NSE" }));
+  assert.deepEqual([ratios("roe").values.latest, ratios("roe").unit], [22, "%"]);
+  assert.deepEqual([ratios("debtToEquity").values.latest, ratios("debtToEquity").unit], [1.5, "x"]);
+  const peers = tableOf(
+    await peerComparison(
+      deps({
+        getPeerComparison: (async () => ({
+          companies: [{ symbol: "AAA.NS", name: "Aaa", isCurrent: true, marketCap: 5e10, roe: 0.2, debtToEquity: 50 }],
+        })) as unknown as StockDataDeps["getPeerComparison"],
+      }),
+      { symbol: "AAA", exchange: "NSE" }
+    )
+  );
+  assert.deepEqual([peers("AAA.NS.marketCap").values.latest, peers("AAA.NS.marketCap").unit], [5000, "INR Cr"]);
+  assert.deepEqual([peers("AAA.NS.roe").values.latest, peers("AAA.NS.roe").unit], [20, "%"]);
+  assert.deepEqual([peers("AAA.NS.debtToEquity").values.latest, peers("AAA.NS.debtToEquity").unit], [0.5, "x"]);
+});
+
+test("market series survives one failed ticker", async () => {
+  const day = (n: number, close: number) => ({ date: new Date(Date.UTC(2026, 11, 18) - n * 86_400_000).toISOString().slice(0, 10), close });
+  const out = await marketSeries(
+    deps({
+      getMarketSeries: (async () => ({
+        "INR=X": [day(365, 80), day(91, 88), day(0, 92)],
+        "^TNX": [day(365, 4.5), day(0, 5)],
+        "BZ=F": null,
+      })) as unknown as StockDataDeps["getMarketSeries"],
+    })
+  );
+  const row = tableOf(out);
+  assert.equal(row("usd_inr").values.latest, 92);
+  assert.equal(row("usd_inr_1y_change").values.latest, 15);
+  assert.equal(row("usd_inr_1y_change").unit, "%");
+  assert.deepEqual([row("us_10y_yield_1y_change").values.latest, row("us_10y_yield_1y_change").unit], [0.5, "percentage points"]);
+  assert.equal(row("brent").values.latest, null);
+  assert.match(out.text, /Brent crude.*not available/);
+});
+
+test("the company profile gives the name, sector and price", async () => {
+  const out = await companyProfile(
+    deps({
+      getCompanyInfo: (async () => ({ name: "Aaa Limited", sector: "Energy", industry: "Oil", marketCap: 5e10 })) as unknown as StockDataDeps["getCompanyInfo"],
+      getQuote: (async () => ({ price: 120.5 })) as unknown as StockDataDeps["getQuote"],
+    }),
+    { symbol: "AAA", exchange: "NSE" }
+  );
+  const row = tableOf(out);
+  assert.equal(row("price").values.latest, 120.5);
+  assert.equal(row("marketCap").values.latest, 5000);
+  assert.match(out.text, /Name: Aaa Limited\nSector: Energy\nIndustry: Oil/);
+});
