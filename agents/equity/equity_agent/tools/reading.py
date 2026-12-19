@@ -116,6 +116,11 @@ def make_reading_tools(docs_root: Path, manifest: Manifest, folders: tuple[str, 
         return table(_TABLES[statement].format(period=period), rows, f"{period} {statement.replace('_', ' ')}")
 
     @tool
+    def read_peer_comparison() -> str:
+        """Yahoo Finance's figures for this company and similar listed ones, side by side."""
+        return table(_TABLES["peers"].format(period="annual"), None, "peer comparison")
+
+    @tool
     def read_company_history(table_name: str, rows: list[str] | None = None) -> str:
         """Longer history from the user's own workbook, such as table_name 'annual_income' or 'balance_sheet'."""
         paths = [d.sections[0].file_path for d in manifest.docs if d.kind == "history" and readable(d)]
@@ -155,7 +160,7 @@ def make_reading_tools(docs_root: Path, manifest: Manifest, folders: tuple[str, 
         return results(query, [c for c in pool(("transcripts",)) if quarter in (None, c[0].period)])
 
     made = [
-        get_manifest_summary, get_company_profile, get_sector_peers, read_financial_table, read_company_history,
+        get_manifest_summary, get_company_profile, get_sector_peers, read_financial_table, read_peer_comparison, read_company_history,
         fetch_macro_indicators, search_filing_sections, search_transcript_sections,
     ]
     return {t.name: t for t in made}

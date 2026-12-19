@@ -45,5 +45,6 @@ For a conglomerate, set `family` to the largest segment. Name the main segments 
 ## Questions worth asking
 
 - **Fundamentals:** What drives growth: price, volume or acquisitions? Is margin change lasting? Does profit turn into cash? How does valuation compare with peers of similar growth and return?
-- **Macro:** Which two or three outside forces move this company's revenue and costs most? Is any rule change pending?
+- **Macro:** Which two or three outside forces move this company's revenue and costs most?
+- **Industry:** Is demand for what it sells rising or slowing, and why? Is any rule change for this industry pending? Is competition getting harder? Are similar companies seeing the same?
 - **Sentiment:** What has management committed to, and for when? Was earlier guidance met? What does it avoid?

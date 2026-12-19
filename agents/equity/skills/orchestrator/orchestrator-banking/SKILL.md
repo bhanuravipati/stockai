@@ -28,5 +28,6 @@ Set `company_type` to `lender`. Choose 8 to 12 metrics from the lists below that
 ## Questions worth asking
 
 - **Fundamentals:** Is growth coming with stable margins and bad loans? Are provisions keeping up? Is return on equity earned by lending well or by leverage? Is P/B justified against peers with similar returns?
-- **Macro:** How do policy rates and liquidity reach funding cost and yield? Which RBI rules affect this kind of lending? How do collateral prices matter?
+- **Macro:** How do policy rates and liquidity reach funding cost and yield? How do collateral prices matter?
+- **Industry:** How fast is this kind of lending growing, and who is taking share? Which RBI rules affect it? Are bad loans rising across similar lenders?
 - **Sentiment:** What guidance is there on growth, margin and credit cost? What does management say about stress in particular loan books?

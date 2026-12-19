@@ -17,6 +17,7 @@ from .ingestion.cache import FetchCache
 from .ingestion.ingest import ingest
 from .ingestion.manifest import Manifest, currency_note
 from .ingestion.yahoo import CompanyRef
+from .scoring import outside_drivers
 from .schemas.plan import ResearchPlan
 from .schemas.score import Rating
 from .schemas.report import FinalEquityReport, VerificationResult
@@ -134,7 +135,7 @@ def run_pipeline(
 
     if PLAN_PATH not in workspace.files:
         raise RuntimeError("The research ended without a plan.")
-    plan = ResearchPlan.model_validate_json(workspace.files[PLAN_PATH])
+    plan = ResearchPlan.saved(workspace.files[PLAN_PATH])
 
     progress("verify", "working")
     result, verified = verify(workspace.files, manifest, docs, ledger, build_critic(model, [usage], currency_note(manifest)))
@@ -169,8 +170,9 @@ def score_saved(folder: Path, docs: Path) -> FinalEquityReport:
     manifest = Manifest.load(docs)
     if (manifest.symbol, manifest.exchange) != (report.symbol, report.exchange):
         raise WrongDocuments(f"these documents are about {manifest.exchange}: {manifest.symbol}, not {report.exchange}: {report.symbol}")
-    plan = ResearchPlan.model_validate_json((folder / "workspace" / "plan.json").read_text(encoding="utf8"))
+    plan = ResearchPlan.saved((folder / "workspace" / "plan.json").read_text(encoding="utf8"))
     result = VerificationResult.model_validate_json((folder / "verification.json").read_text(encoding="utf8"))
-    score = score_findings(report.drivers, result, plan, manifest, Verifier(manifest, docs, CalcLedger()), _ratings(report))
+    industry = report.industry_outlook.drivers if report.industry_outlook else []
+    score = score_findings(outside_drivers(report.drivers, industry), result, plan, manifest, Verifier(manifest, docs, CalcLedger()), _ratings(report))
     stance = STANCE.get(score.band, report.stance)
     return add_sources(report.model_copy(update={"score": score, "stance": stance}), manifest)

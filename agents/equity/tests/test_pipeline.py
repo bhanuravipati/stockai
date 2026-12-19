@@ -13,7 +13,7 @@ from fakes import FakeServer
 from conftest import COMPANIES, FIXTURES
 from scripted import ScriptedModel, calls, finishers, findings, lead, specialist, specialists
 
-STEPS = ["documents", "plan", "fundamentals", "macro", "sentiment", "verify", "report"]
+STEPS = ["documents", "plan", "fundamentals", "macro", "industry", "sentiment", "verify", "report"]
 
 
 def figures(manifest):
@@ -42,7 +42,7 @@ def run(ingested, tmp_path):
     def go(symbol="MUTHOOTFIN", limits=Limits(), orchestrator=None, **scripts):
         got = ingested(symbol)
         cite, figure = evidence(got)
-        roles = specialists(**{d: specialist(d, cite) for d in ("macro", "sentiment")})
+        roles = specialists(**{d: specialist(d, cite) for d in ("macro", "industry", "sentiment")})
         roles["fundamentals"] = saving("fundamentals", findings("fundamentals", cite, metrics=[figure]))
         model = ScriptedModel(scripts={"orchestrator": orchestrator or lead(symbol), **roles, **finishers(), **scripts})
         steps = []
@@ -86,7 +86,7 @@ def test_no_documents_at_all_still_reports(ingested, tmp_path):
     got = ingested("INFY")
     cite, figure = evidence(got)
     model = ScriptedModel(scripts={
-        "orchestrator": lead("INFY"), **specialists(macro=specialist("macro", cite), sentiment=specialist("sentiment", cite)),
+        "orchestrator": lead("INFY"), **specialists(macro=specialist("macro", cite), industry=specialist("industry", cite), sentiment=specialist("sentiment", cite)),
         "fundamentals": saving("fundamentals", findings("fundamentals", cite, metrics=[figure])), **finishers(),
     })
     server = FakeServer({k: ("", s, False) for k, s in recorded["answers"].items()})
@@ -213,3 +213,29 @@ def test_without_a_folder_the_usual_one_is_read(command, ingested, run, tmp_path
 def test_a_folder_outside_the_documents_folder_is_refused(command, ingested, run, tmp_path, monkeypatch, where):
     (code, out, err), seen, root = _seen_documents(command, ingested, run, tmp_path, monkeypatch, lambda r: {"docsDir": str(r / where) if not where.startswith("C:") else where})
     assert code == 1 and out == "" and "docsDir" in err and not seen
+
+
+def test_the_industry_outlook_reaches_the_report(run):
+    made, _, folder = run()
+    assert (made.industry_outlook.outlook, made.industry_outlook.industry) == ("positive", "i")
+    wire = json.loads((folder / "report.json").read_text(encoding="utf8"))
+    assert wire["industryOutlook"]["cycleStage"] == "expansion" and "peerTrends" in wire["industryOutlook"]
+    assert "## Industry outlook" in (folder / "report.md").read_text(encoding="utf8")
+
+
+def test_without_an_industry_analyst_the_report_says_so(run):
+    made, *_ = run(industry=lambda messages, turn: "Nothing to say.")
+    assert made.industry_outlook is None and made.verification_status == "partial"
+    assert any("industry" in line for line in made.not_covered)
+
+
+def test_a_run_from_before_the_industry_analyst_can_be_scored_again(run, ingested, capsys):
+    made, _, folder = run("INFY")
+    plan = json.loads((folder / "workspace/plan.json").read_text(encoding="utf8"))
+    del plan["questions"]["industry"]
+    (folder / "workspace/plan.json").write_text(json.dumps(plan), encoding="utf8")
+    saved = json.loads((folder / "report.json").read_text(encoding="utf8"))
+    del saved["industryOutlook"]
+    (folder / "report.json").write_text(json.dumps(saved), encoding="utf8")
+    assert cli.main(["score", str(folder), "--docs", str(ingested("INFY").docs)]) == 0
+    assert json.loads(capsys.readouterr().out)["industryOutlook"] is None

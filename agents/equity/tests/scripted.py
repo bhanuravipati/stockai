@@ -5,7 +5,7 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
-ROLES = {"fundamental analyst": "fundamentals", "macro analyst": "macro", "transcript analyst": "sentiment"}
+ROLES = {"fundamental analyst": "fundamentals", "macro analyst": "macro", "industry analyst": "industry", "transcript analyst": "sentiment"}
 OTHERS = {"You compare the verified findings": "critic", "You write the research report": "writer", "You are a grader": "grader", "You rate what no figure measures": "judge"}
 
 
@@ -73,6 +73,8 @@ def findings(domain, cite, **extra):
     }
     if domain == "sentiment":
         base |= {"tone": "steady", "tone_shift": "unknown"}
+    if domain == "industry":
+        base |= {"outlook": "positive", "cycle_stage": "expansion"}
     return {**base, **extra}
 
 
@@ -90,10 +92,10 @@ def specialist(domain, cite=CITE, flags=()):
 
 
 def specialists(**replaced):
-    return {d: replaced.get(d) or specialist(d) for d in ("fundamentals", "macro", "sentiment")}
+    return {d: replaced.get(d) or specialist(d) for d in ("fundamentals", "macro", "industry", "sentiment")}
 
 
-NAMES = {"fundamentals": "fundamental-analyst", "macro": "macro-analyst", "sentiment": "transcript-analyst"}
+NAMES = {"fundamentals": "fundamental-analyst", "macro": "macro-analyst", "industry": "industry-analyst", "sentiment": "transcript-analyst"}
 
 
 def task(*domains, text="Answer your questions."):
@@ -104,13 +106,13 @@ def plan(symbol, peers=(), **extra):
     return calls(("save_plan", {
         "symbol": symbol, "metrics": ["ROE"], "peers": list(peers),
         "classification": {"sector": "s", "industry": "i", "company_type": "general", "family": "other", "reason": "r"},
-        "questions": {"fundamentals": ["a"], "macro": ["b"], "sentiment": ["c"]}, **extra,
+        "questions": {"fundamentals": ["a"], "macro": ["b"], "industry": ["d"], "sentiment": ["c"]}, **extra,
     }))
 
 
 def lead(symbol, peers=(), then=()):
-    """Plans, delegates to all three, then plays `then`, then finishes."""
-    steps = [plan(symbol, peers), task("fundamentals", "macro", "sentiment"), *then]
+    """Plans, delegates to all four, then plays `then`, then finishes."""
+    steps = [plan(symbol, peers), task("fundamentals", "macro", "industry", "sentiment"), *then]
     return lambda messages, turn: steps[turn] if turn < len(steps) else "done"
 
 

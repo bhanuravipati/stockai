@@ -169,7 +169,7 @@ def test_save_plan_rejects_made_up_peers():
     plan = {
         "symbol": "ALPHA", "metrics": ["ROE"], "peers": ["GAMMA.NS"],
         "classification": {"sector": "s", "industry": "i", "company_type": "general", "family": "auto", "reason": "r"},
-        "questions": {"fundamentals": ["a"], "macro": ["b"], "sentiment": ["c"]},
+        "questions": {"fundamentals": ["a"], "macro": ["b"], "industry": ["d"], "sentiment": ["c"]},
     }
     backend = MemoryBackend()
     tool = save_plan_tool(backend, "ALPHA", ["BETA.NS"])
@@ -177,3 +177,10 @@ def test_save_plan_rejects_made_up_peers():
     assert tool.invoke({**plan, "peers": ["BETA.NS"], "symbol": "OTHER"}).startswith("Error: ")
     assert "/workspace/plan.json" in tool.invoke({**plan, "peers": ["BETA.NS"]})
     assert "/workspace/plan.json" in backend.files
+
+
+def test_the_industry_analyst_reads_industry_pages_and_peers_only(alpha):
+    tools = alpha()("industry-analyst")
+    assert "4,200" in tools["search_filing_sections"].invoke({"query": "order book"})
+    assert "BETA.NS" in tools["read_peer_comparison"].invoke({})
+    assert "not available" in tools["read_financial_table"].invoke({"statement": "income"})

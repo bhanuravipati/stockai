@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from pydantic import ValidationError
 
@@ -48,3 +50,12 @@ def test_report_is_camel_case_on_the_wire():
     assert wire["classification"]["companyType"] == "general"
     assert "not_covered" not in wire
     assert FinalEquityReport.from_wire(wire) == report
+
+
+def test_a_plan_saved_before_the_industry_analyst_still_opens():
+    plan = ResearchPlan(symbol="ABC", classification=SectorClassification(**CLASS), metrics=["ROE"], peers=[], questions={d: ["q"] for d in FINDINGS})
+    old = plan.model_dump()
+    del old["questions"]["industry"]
+    assert ResearchPlan.saved(json.dumps(old)).questions["macro"] == ["q"]
+    with pytest.raises(ValidationError, match="industry"):
+        ResearchPlan(**old)

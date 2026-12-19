@@ -56,6 +56,8 @@ def files(domain="fundamentals", **content):
     base = {"company": "Alpha", "as_of": "2026-12-19", "stance": "neutral", "confidence": "low"}
     if domain == "sentiment":
         base |= {"tone": "steady", "tone_shift": "unknown"}
+    if domain == "industry":
+        base |= {"outlook": "positive", "cycle_stage": "expansion"}
     return {findings_path(domain): json.dumps(base | content)}
 
 
@@ -256,12 +258,12 @@ def test_a_claim_may_use_a_verified_metric(world):
 
 def test_unresolved_contradiction_means_partial(world):
     good = {"claims": [claim("Margin fell.", cite("p2", "p2", "Net Interest Margin"))]}
-    all_three = {
-        **files(metrics=[metric(255345.67, "INR Cr", "FY26", NET)], **good), **files("macro", **good), **files("sentiment", **good),
+    everyone = {
+        **files(metrics=[metric(255345.67, "INR Cr", "FY26", NET)], **good), **files("macro", **good), **files("industry", **good), **files("sentiment", **good),
     }
-    assert run(world, all_three)[0].status == "verified"
+    assert run(world, everyone)[0].status == "verified"
     clash = Contradiction(between=["macro", "sentiment"], description="d", resolved=False, resolution="")
-    result, _ = run(world, all_three, lambda findings: [clash])
+    result, _ = run(world, everyone, lambda findings: [clash])
     assert result.status == "partial" and result.contradictions == [clash]
 
 
@@ -454,3 +456,12 @@ def test_a_side_note_cannot_use_an_unnamed_chart_value(world, tmp_path):
     page = cite("p1", "p1", "19%")
     found = files(metrics=[metric(19, "%", "Sep-26", page, basis="not_stated")], claims=[claim("Capital is 19%.", page)], anomalies=["The safety margin fell to 46%.", "Capital is 19%."])
     assert run(there, found)[1]["fundamentals"].anomalies == ["Capital is 19%."]
+
+
+def test_industry_topics_are_checked_like_any_claim(world):
+    good, bad = cite("p4", "p4", "We expect loan growth of 15%"), cite("p9", "p9", "y")
+    topics = ("demand", "regulation", "competition", "peer_trends")
+    content = {t: [claim("Loan growth of 15% is expected.", good), claim("Loan growth of 25% is expected.", good), claim("No such page.", bad)] for t in topics}
+    result, kept = run(world, files("industry", **content))
+    assert all([c.text for c in getattr(kept["industry"], t)] == ["Loan growth of 15% is expected."] for t in topics)
+    assert sum(not c.passed for c in result.checks if c.domain == "industry") == 8

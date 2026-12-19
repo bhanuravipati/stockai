@@ -22,25 +22,25 @@ def test_plan_is_saved_before_delegation(run):
 
 
 def test_specialists_run_in_parallel(run):
-    meeting = threading.Barrier(3, timeout=10)
+    meeting = threading.Barrier(4, timeout=10)
 
     def together(domain):
         play = specialist(domain)
 
         def go(messages, turn):
             if turn == 0:
-                meeting.wait()  # fails unless all three are running at once
+                meeting.wait()  # fails unless all four are running at once
             return play(messages, turn)
         return go
-    state, _ = run(**{d: together(d) for d in ("fundamentals", "macro", "sentiment")})
+    state, _ = run(**{d: together(d) for d in ("fundamentals", "macro", "industry", "sentiment")})
     assert all("output_path" in r for r in replies(state))
 
 
 def test_one_followup_round_allowed_second_refused(run):
     state, model = run(then=[task("fundamentals", "macro"), task("fundamentals"), task("sentiment")])
     got = replies(state)
-    assert all("output_path" in r for r in got[:5])
-    assert all(r.startswith("Refused") for r in got[5:]) and len(got) == 7
+    assert all("output_path" in r for r in got[:6])
+    assert all(r.startswith("Refused") for r in got[6:]) and len(got) == 8
     followup = model.seen["fundamentals"][2][-1].text
     assert "/workspace/findings/fundamentals.json" in followup and "follow-up" in followup
 
@@ -52,7 +52,7 @@ def test_the_same_agent_twice_at_once_is_refused(run):
 
 def test_general_purpose_agent_is_unavailable(run):
     state, _ = run(then=[task("general-purpose", "stranger")])
-    assert all(r.startswith("Refused") for r in replies(state)[3:])
+    assert all(r.startswith("Refused") for r in replies(state)[4:])
 
 
 def test_orchestrator_sees_pointers_not_findings(run):
@@ -84,7 +84,7 @@ def test_orchestration_completes_for_every_fixture(run, ingested, symbol):
     look = calls(("get_company_profile", {}), ("get_sector_peers", {}), ("get_manifest_summary", {}))
     script = lead(symbol, peers)
     state, _ = run(symbol=symbol, orchestrator=lambda m, t: look if t == 0 else script(m, t - 1))
-    assert all(saved(state, d) for d in ("fundamentals", "macro", "sentiment"))
+    assert all(saved(state, d) for d in ("fundamentals", "macro", "industry", "sentiment"))
     assert json.loads(state["files"]["/workspace/plan.json"]["content"])["peers"] == peers
     assert not any(m.text.startswith("Error") for m in results(state["messages"]))
 

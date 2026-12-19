@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from langchain_core.tools import BaseTool, StructuredTool
 from pydantic import ValidationError
 
-from ..schemas.findings import FINDINGS, Findings
+from ..schemas.findings import CLAIM_FIELDS, FINDINGS, Findings
 from ..schemas.plan import ResearchPlan
 
 PLAN_PATH = "/workspace/plan.json"
@@ -33,8 +33,8 @@ class Rounds:
 
 
 _KEY = {
-    "metrics": lambda m: (m.name.lower(), m.period.lower(), m.unit, m.basis, m.entity), "claims": lambda c: c.text,
-    "qa_pushback": lambda c: c.text, "drivers": lambda d: d.name.lower(), "guidance": lambda g: g.statement,
+    "metrics": lambda m: (m.name.lower(), m.period.lower(), m.unit, m.basis, m.entity),
+    **{field: lambda c: c.text for field in CLAIM_FIELDS}, "drivers": lambda d: d.name.lower(), "guidance": lambda g: g.statement,
     "assumptions": str.lower, "anomalies": str.lower, "gaps": str.lower,
 }
 
@@ -87,7 +87,7 @@ def save_plan_tool(backend, symbol: str, peers: Sequence[str], keep: Keep = lamb
         content = plan.model_dump_json(indent=1)
         backend.write(PLAN_PATH, content)
         keep(PLAN_PATH, content)
-        return f"Saved to {PLAN_PATH}. Now delegate to the three specialists."
+        return f"Saved to {PLAN_PATH}. Now delegate to the specialists."
 
     return StructuredTool.from_function(
         save_plan,

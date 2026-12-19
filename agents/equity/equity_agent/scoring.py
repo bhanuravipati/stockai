@@ -97,6 +97,20 @@ def _yearly(first: float, last: float, years: int) -> float:
     return ((last / first) ** (1 / years) - 1) * 100
 
 
+def _name(driver: MacroDriver) -> frozenset[str]:
+    return frozenset(w.removesuffix("s") for w in re.findall(r"[a-z0-9]+", driver.name.lower()))
+
+
+def outside_drivers(macro: Sequence[MacroDriver], industry: Sequence[MacroDriver]) -> list[MacroDriver]:
+    """Both analysts' drivers, counting once a force that both name or that both read from the same place."""
+
+    def same(a: MacroDriver, b: MacroDriver) -> bool:
+        places = [{(c.file_path, c.section_id) for c in d.citations} for d in (a, b)]
+        return _name(a) == _name(b) or (a.direction == b.direction and bool(places[0] & places[1]))
+
+    return [*macro, *(d for d in industry if not any(same(d, m) for m in macro))]
+
+
 class Scorer:
     def __init__(
         self, manifest: Manifest, docs_root: Path, company_type: str, peers: Sequence[str],

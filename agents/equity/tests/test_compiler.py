@@ -152,3 +152,31 @@ def test_a_report_saved_before_the_score_still_loads(report):
     del wire["score"], wire["expectNext"]
     old = FinalEquityReport.from_wire(wire)
     assert old.score is None and old.expect_next == []
+
+
+def _industry(**over):
+    return FINDINGS["industry"](**findings("industry", MARGIN, **over))
+
+
+def _with(industry, macro_drivers=()):
+    base = FINDINGS["fundamentals"](**findings("fundamentals", MARGIN, metrics=[metric(255345.67, "INR Cr", "FY26", NET)]))
+    return {"fundamentals": base, "macro": FINDINGS["macro"](**findings("macro", MARGIN, drivers=list(macro_drivers))), "industry": industry}
+
+
+def test_industry_outlook_is_kept_apart_from_the_economy(report):
+    driver = {"name": "Demand", "direction": "tailwind", "transmission": "More loans.", "citations": [MARGIN]}
+    made, _ = report(kept=_with(_industry(demand=[claim("Margins fell.", NET)], drivers=[driver], gaps=["Market size."])))
+    assert made.industry_outlook.drivers[0].name == "Demand" and made.drivers == []
+    assert next(c for c in made.score.categories if c.id == "economy").score > 50  # it still counts there
+    assert "Market size." in made.industry_outlook.gaps and "Market size." not in made.not_covered
+    assert {(s.file_path, s.section_id) for s in made.sources} >= {(c.file_path, c.section_id) for c in made.industry_outlook.demand[0].citations}
+
+
+def test_an_outlook_with_nothing_verified_behind_it_is_left_out(report):
+    made, _ = report(kept=_with(_industry(claims=[], metrics=[metric(255345.67, "INR Cr", "FY26", NET)])))
+    assert made.industry_outlook is None
+
+
+def test_the_cycle_stage_needs_a_verified_reason(report):
+    made, _ = report(kept=_with(_industry(claims=[], competition=[claim("Margins fell.", MARGIN)])))
+    assert made.industry_outlook.cycle_stage == "not_clear"

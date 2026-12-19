@@ -5,8 +5,10 @@ from pydantic import Field, field_validator
 
 from .base import Strict
 
-Domain = Literal["fundamentals", "macro", "sentiment"]
-DOMAINS: tuple[Domain, ...] = ("fundamentals", "macro", "sentiment")
+Domain = Literal["fundamentals", "macro", "industry", "sentiment"]
+DOMAINS: tuple[Domain, ...] = ("fundamentals", "macro", "industry", "sentiment")
+INDUSTRY_TOPICS = ("demand", "regulation", "competition", "peer_trends")
+CLAIM_FIELDS = ("claims", "qa_pushback", *INDUSTRY_TOPICS)  # every field that holds a list of claims
 Confidence = Literal["high", "medium", "low"]
 Basis = Literal["consolidated", "standalone", "not_stated", "not_applicable"]
 
@@ -85,6 +87,23 @@ class MacroFindings(Findings):
     drivers: list[MacroDriver] = Field(default_factory=list)
 
 
+Outlook = Literal["positive", "neutral", "negative", "not_clear"]
+CycleStage = Literal["recovery", "expansion", "peak", "slowdown", "not_clear"]
+
+
+class IndustryFindings(Findings):
+    """`claims` holds the summary: where the industry stands, and why."""
+
+    domain: Literal["industry"] = "industry"
+    outlook: Outlook = Field(description="For the industry, not for this company")
+    cycle_stage: CycleStage = Field(description="not_clear unless a claim in claims or demand shows it")
+    demand: list[Claim] = Field(default_factory=list)
+    regulation: list[Claim] = Field(default_factory=list)
+    competition: list[Claim] = Field(default_factory=list)
+    peer_trends: list[Claim] = Field(default_factory=list)
+    drivers: list[MacroDriver] = Field(default_factory=list, description="Industry forces, and how each reaches this company")
+
+
 class GuidanceItem(Strict):
     statement: str
     period: str = Field(description="The period the guidance is about")
@@ -104,5 +123,6 @@ class SentimentFindings(Findings):
 FINDINGS: dict[str, type[Findings]] = {
     "fundamentals": FundamentalFindings,
     "macro": MacroFindings,
+    "industry": IndustryFindings,
     "sentiment": SentimentFindings,
 }

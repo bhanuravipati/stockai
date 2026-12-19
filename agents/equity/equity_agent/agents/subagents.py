@@ -1,4 +1,4 @@
-"""The three specialists: what each may read, which tools it has, and how it must finish."""
+"""The four specialists: what each may read, which tools it has, and how it must finish."""
 import re
 from collections.abc import Callable
 from pathlib import Path
@@ -17,15 +17,17 @@ from ..tools.reading import make_reading_tools
 from ..tools.save_tools import PLAN_PATH, Keep, Rounds, findings_path, save_findings_tool
 from .limits import Deadline, Limits, MarkUntrusted, NewRound, Progress, ReportProgress, WrapUp
 
-DOMAIN = {"fundamental-analyst": "fundamentals", "macro-analyst": "macro", "transcript-analyst": "sentiment"}
+DOMAIN = {"fundamental-analyst": "fundamentals", "macro-analyst": "macro", "industry-analyst": "industry", "transcript-analyst": "sentiment"}
 DESCRIPTION = {
     "fundamental-analyst": "Analyses financial statements, the metrics that matter in the sector, peers and valuation, with a calculator.",
-    "macro-analyst": "Analyses the economy, regulation, commodity prices and the industry cycle, and how they reach this company.",
+    "macro-analyst": "Analyses the whole economy: interest rates, inflation, the rupee, commodity prices and government policy, and how they reach this company.",
+    "industry-analyst": "Analyses the company's industry: demand and the cycle, its regulation, competition and how similar companies are doing.",
     "transcript-analyst": "Analyses what management says: earnings calls, guidance, presentations, tone and news.",
 }
 READING = {
     "fundamental-analyst": ("get_manifest_summary", "read_financial_table", "read_company_history", "search_filing_sections"),
     "macro-analyst": ("get_manifest_summary", "fetch_macro_indicators", "search_filing_sections"),
+    "industry-analyst": ("get_manifest_summary", "read_peer_comparison", "search_filing_sections"),
     "transcript-analyst": ("get_manifest_summary", "search_transcript_sections", "search_filing_sections"),
 }
 PROMPT = """You are the {role} on an equity research team, working on {company} ({exchange}: {symbol}). Today is {today}.

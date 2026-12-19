@@ -1,5 +1,6 @@
 import { ArrowDownRightIcon, ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
-import { Claims, Refs } from "@/components/research/refs";
+import { Points } from "@/components/research/points";
+import { Refs } from "@/components/research/refs";
 import type { IndustryOutlook } from "@/lib/equity/types";
 import { TONE, type Tone } from "./tone";
 
@@ -50,7 +51,7 @@ export function IndustrySection({ outlook, numbers }: { outlook: IndustryOutlook
             </ol>
           </div>
         </div>
-        <Claims items={outlook.summary} numbers={numbers} />
+        <Points items={outlook.summary} numbers={numbers} style="numbered" />
       </div>
 
       {topics.length > 0 && (
@@ -58,7 +59,7 @@ export function IndustrySection({ outlook, numbers }: { outlook: IndustryOutlook
           {topics.map((topic) => (
             <div key={topic.key} className="space-y-3 rounded-2xl border border-r-line bg-r-raised p-5 print:break-inside-avoid">
               <h3 className="font-semibold text-r-ink">{topic.label}</h3>
-              <Claims items={outlook[topic.key]} numbers={numbers} />
+              <Points items={outlook[topic.key]} numbers={numbers} style="numbered" />
             </div>
           ))}
         </div>

@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from pydantic import Field
 
 from ..schemas.base import Strict
-from ..schemas.findings import Citation, Claim, Findings, MetricRecord
+from ..schemas.findings import CLAIM_FIELDS, Citation, Claim, Findings, MetricRecord
 from ..schemas.score import ScoreWarning
 from .verifier import Verifier
 
@@ -29,7 +29,7 @@ class Evidence:
             whose = f", {m.entity}" if m.entity else ""
             basis = "" if m.basis == "not_applicable" else f", accounts {m.basis.replace('_', ' ')}"
             self._add(f"M{i}", f"{m.name}: {m.value:g} {m.unit}, {m.period}{basis}{whose}", [m.citation, *m.input_citations])
-        claims = [(d, c) for d, f in kept.items() for c in (*f.claims, *getattr(f, "qa_pushback", []))]
+        claims = [(d, c) for d, f in kept.items() for field in CLAIM_FIELDS for c in getattr(f, field, [])]
         for i, (domain, c) in enumerate(claims, 1):
             self._add(f"C{i}", f"({domain}) {c.text}", c.citations)
         for i, d in enumerate((d for f in kept.values() for d in getattr(f, "drivers", [])), 1):

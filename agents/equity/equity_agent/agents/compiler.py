@@ -12,11 +12,11 @@ from pydantic import Field, ValidationError
 
 from ..ingestion.manifest import Manifest, currency_note
 from ..schemas.base import Strict
-from ..schemas.findings import DOMAINS, REPORTED, Citation, Claim, Confidence, Findings, MacroDriver
+from ..schemas.findings import DOMAINS, INDUSTRY_TOPICS, REPORTED, Citation, Claim, Confidence, Findings, IndustryFindings, MacroDriver
 from ..schemas.plan import ResearchPlan
-from ..schemas.report import FinalEquityReport, ReportDraft, ReportSource, VerificationResult
+from ..schemas.report import FinalEquityReport, IndustryOutlook, ReportDraft, ReportSource, VerificationResult
 from ..schemas.score import Rating, ResearchScore
-from ..scoring import Scorer
+from ..scoring import Scorer, outside_drivers
 from .evidence import Evidence, Point
 from .judge import rate
 from .verifier import Verifier, not_covered
@@ -25,7 +25,7 @@ DISCLAIMER = (
     "Research information written by an AI system, not investment advice. It may be wrong or out of date. "
     "Check the sources, and speak to a SEBI-registered adviser before you invest."
 )
-AREA = {"fundamentals": "the financial statements", "macro": "the economy and the industry (macro)", "sentiment": "what management says"}
+AREA = {"fundamentals": "the financial statements", "macro": "the economy (macro)", "industry": "the industry", "sentiment": "what management says"}
 CHUNK = 3500  # the rubric reviewer cuts a longer message short
 
 WRITER = """You write the research report on {company} ({exchange}: {symbol}) for retail investors. Today is {today}.
@@ -180,6 +180,17 @@ def _verdict(score: ResearchScore) -> list[str]:
     ]
 
 
+def _industry_outlook(found: IndustryFindings | None, industry: str) -> IndustryOutlook | None:
+    """None when no verified claim stands behind the analyst's view."""
+    topics = {t: getattr(found, t, []) for t in INDUSTRY_TOPICS}
+    if found is None or not (found.claims or any(topics.values())):
+        return None
+    return IndustryOutlook(
+        industry=industry, outlook=found.outlook, cycle_stage=found.cycle_stage if found.claims or found.demand else "not_clear",
+        summary=found.claims, **topics, drivers=found.drivers, gaps=found.gaps,
+    )
+
+
 def score_findings(
     drivers: Sequence[MacroDriver], verification: VerificationResult, plan: ResearchPlan, manifest: Manifest, verifier: Verifier, ratings: dict[str, Rating]
 ) -> ResearchScore:
@@ -202,9 +213,10 @@ def compile_report(
     if verification.status == "failed":
         raise NotVerified("The fundamental analysis has no verified figure, so no report can be written.")
     evidence = Evidence(verified, verifier)
+    industry = _industry_outlook(verified.get("industry"), plan.classification.industry)
     missing_areas = [d for d in DOMAINS if d not in verified]
     # "No earnings-call transcript, so …" five times over tells the reader nothing new.
-    gaps = [g for f in verified.values() for g in f.gaps if not any(item.lower() in g.lower() for item in manifest.missing)]
+    gaps = [g for d, f in verified.items() if not (d == "industry" and industry) for g in f.gaps if not any(item.lower() in g.lower() for item in manifest.missing)]
     uncovered = list(dict.fromkeys([
         *notes,
         *([note] if (note := currency_note(manifest)) else []),
@@ -218,8 +230,8 @@ def compile_report(
         for c in verification.contradictions
     ]
     stances = [f"The {d} analyst's stance: {f.stance}, confidence {f.confidence}." for d, f in verified.items()]
-    drivers = [d for f in verified.values() for d in getattr(f, "drivers", [])]
-    score = score_findings(drivers, verification, plan, manifest, verifier, rate(evidence, model, callbacks))
+    drivers = {d: getattr(f, "drivers", []) for d, f in verified.items()}
+    score = score_findings(outside_drivers(drivers.get("macro", []), drivers.get("industry", [])), verification, plan, manifest, verifier, rate(evidence, model, callbacks))
     evidence.warn(score.warnings)
     context = [*stances, *clashes, "Not covered:", *uncovered[:25], *_verdict(score)]
     draft, verdicts = write_draft(evidence, context, manifest, model, callbacks)
@@ -238,7 +250,7 @@ def compile_report(
     report = FinalEquityReport(
         **dict(draft), score=score,
         symbol=manifest.symbol, company_name=manifest.company_name, exchange=manifest.exchange, as_of=manifest.as_of,
-        classification=plan.classification, metrics=metrics, drivers=drivers, guidance=guidance,
+        classification=plan.classification, metrics=metrics, drivers=drivers.get("macro", []), industry_outlook=industry, guidance=guidance,
         contradictions=verification.contradictions, not_covered=uncovered, sources=[],
         verification_status=verification.status, disclaimer=DISCLAIMER, model=model_name, usage={},
     )
@@ -250,6 +262,8 @@ def add_sources(report: FinalEquityReport, manifest: Manifest) -> FinalEquityRep
     cited = [c for field in POINTS for claim in getattr(report, field) for c in claim.citations]
     cited += [c for m in report.metrics for c in (m.citation, *m.input_citations)]
     cited += [c for item in (*report.drivers, *report.guidance) for c in item.citations]
+    if o := report.industry_outlook:
+        cited += [c for item in (*o.summary, *(c for t in INDUSTRY_TOPICS for c in getattr(o, t)), *o.drivers) for c in item.citations]
     if report.score:
         signals = [s for category in report.score.categories for s in category.signals]
         cited += [c for item in (*report.score.warnings, *signals) for c in item.citations]
@@ -302,6 +316,16 @@ def to_markdown(report: FinalEquityReport) -> str:
             out.append("| " + " | ".join(map(_cell, (name, f"{value} {m.unit}", m.period, m.basis.replace("_", " "), how, refs([m.citation, *m.input_citations])))) + " |")
     if report.drivers:
         out += ["", "## Outside drivers", *(f"- **{d.name}** ({d.direction}): {d.transmission}{refs(d.citations)}" for d in report.drivers)]
+    if o := report.industry_outlook:
+        out += ["", "## Industry outlook", f"{o.industry}: **{o.outlook.replace('_', ' ')}**. Stage of the cycle: {o.cycle_stage.replace('_', ' ')}. This is not a forecast."]
+        out += [f"- {c.text}{refs(c.citations)}" for c in o.summary]
+        for topic in INDUSTRY_TOPICS:
+            if claims := getattr(o, topic):
+                out += ["", f"### {topic.replace('_', ' ').capitalize()}", *points(claims)]
+        if o.drivers:
+            out += ["", "### What moves it", *(f"- **{d.name}** ({d.direction}): {d.transmission}{refs(d.citations)}" for d in o.drivers)]
+        if o.gaps:
+            out += ["", "### Not known", *(f"- {g}" for g in o.gaps)]
     if report.guidance:
         out += ["", "## What management expects", *(f"- {g.statement} ({g.speaker}, {g.quarter}; for {g.period}){refs(g.citations)}" for g in report.guidance)]
     if report.contradictions:

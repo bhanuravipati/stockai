@@ -9,6 +9,7 @@ FOLDERS: dict[str, tuple[str, ...]] = {
     "orchestrator": ALL_FOLDERS,
     "fundamental-analyst": ("statements", "ratios", "peers", "ownership", "history", "presentations", "annual_reports", "other"),
     "macro-analyst": ("macro", "news", "management"),
+    "industry-analyst": ("annual_reports", "presentations", "management", "transcripts", "news", "peers", "other"),
     "transcript-analyst": ("transcripts", "presentations", "management", "news", "other"),
 }
 

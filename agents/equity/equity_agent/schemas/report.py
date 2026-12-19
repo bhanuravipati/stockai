@@ -6,7 +6,7 @@ from pydantic import Field
 from pydantic.alias_generators import to_camel
 
 from .base import Strict
-from .findings import Claim, Confidence, Domain, GuidanceItem, MacroDriver, MetricRecord
+from .findings import Claim, Confidence, CycleStage, Domain, GuidanceItem, MacroDriver, MetricRecord, Outlook
 from .plan import SectorClassification
 from .score import ResearchScore
 
@@ -42,6 +42,21 @@ class ReportDraft(Strict):
     thesis_against: list[Claim]
     what_would_change: list[str]
     expect_next: list[Claim] = Field(default_factory=list)
+
+
+class IndustryOutlook(Strict):
+    """Where the company's industry stands. Shown beside the score; only its drivers count in it, under Economy."""
+
+    industry: str
+    outlook: Outlook
+    cycle_stage: CycleStage
+    summary: list[Claim]
+    demand: list[Claim]
+    regulation: list[Claim]
+    competition: list[Claim]
+    peer_trends: list[Claim]
+    drivers: list[MacroDriver]
+    gaps: list[str]
 
 
 class ReportSource(Strict):
@@ -80,6 +95,7 @@ class FinalEquityReport(ReportDraft):
     disclaimer: str
     model: str
     usage: dict[str, float]
+    industry_outlook: IndustryOutlook | None = None  # None in older reports, and when nothing about the industry was verified
     score: ResearchScore | None = None  # None in reports saved before there was one
 
     def to_wire(self) -> dict[str, Any]:

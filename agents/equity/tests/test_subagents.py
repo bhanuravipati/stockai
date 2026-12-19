@@ -15,7 +15,7 @@ ROOT = Path(__file__).parents[1]
 
 @pytest.fixture
 def run(ingested):
-    """run(scripts) → (final state, model). The lead delegates to all three unless told otherwise."""
+    """run(scripts) → (final state, model). The lead delegates to all four unless told otherwise."""
 
     def go(limits=Limits(), seconds=60, symbol="MUTHOOTFIN", orchestrator=None, then=(), check=lambda _: [], **roles):
         got = ingested(symbol)
@@ -45,7 +45,7 @@ def test_specialist_saves_findings_and_returns_pointer(run):
     state, _ = run()
     assert saved(state, "fundamentals")["domain"] == "fundamentals"
     replies = [m for m in results(state["messages"]) if m.name == "task"]
-    assert [json.loads(m.text)["output_path"] for m in replies] == [f"/workspace/findings/{d}.json" for d in ("fundamentals", "macro", "sentiment")]
+    assert [json.loads(m.text)["output_path"] for m in replies] == [f"/workspace/findings/{d}.json" for d in ("fundamentals", "macro", "industry", "sentiment")]
 
 
 def test_a_specialist_that_saved_nothing_is_reported(run):
@@ -114,7 +114,8 @@ def test_each_agent_has_only_its_own_tools(run):
     tools = {role: {t for offered in turns for t in offered} for role, turns in model.offered.items()}
     assert {"read_financial_table", "read_company_history", "compute_cagr"} <= tools["fundamentals"]
     assert "task" not in tools["fundamentals"] | tools["macro"] | tools["sentiment"]
-    for role in ("orchestrator", "macro", "sentiment"):
+    assert "read_peer_comparison" in tools["industry"] and "fetch_macro_indicators" not in tools["industry"]
+    for role in ("orchestrator", "macro", "industry", "sentiment"):
         assert not {t for t in tools[role] if t.startswith(("compute_", "read_financial", "read_company"))}
     assert not {"search_filing_sections", "save_findings"} & tools["orchestrator"]
 
@@ -184,7 +185,7 @@ def test_deadline_inside_a_specialist_ends_the_run(run):
 
 def test_skill_names_match_folders():
     found = sorted(SKILLS.rglob("SKILL.md"))
-    assert {f.parent.name for f in found} == {"orchestrator-banking", "orchestrator-general", "fundamental-analyst", "macro-analyst", "transcript-analyst"}
+    assert {f.parent.name for f in found} == {"orchestrator-banking", "orchestrator-general", "fundamental-analyst", "macro-analyst", "industry-analyst", "transcript-analyst"}
     for file in found:
         assert re.search(r"^name: (.+)$", file.read_text(encoding="utf8"), re.M).group(1) == file.parent.name
 

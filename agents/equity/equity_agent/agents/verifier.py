@@ -13,7 +13,7 @@ from pydantic import ValidationError
 from ..ingestion.manifest import Manifest, ManifestSection, conversions
 from ..ingestion.periods import find_periods, parse_period, same_period
 from ..schemas.base import Strict
-from ..schemas.findings import DOMAINS, FINDINGS, REPORTED, Citation, Findings, MetricRecord
+from ..schemas.findings import CLAIM_FIELDS, DOMAINS, FINDINGS, REPORTED, Citation, Findings, MetricRecord
 from ..schemas.report import Check, Contradiction, VerificationResult
 from ..tools.calc_tools import SOURCED, CalcEntry, CalcLedger
 from ..tools.save_tools import findings_path
@@ -301,7 +301,7 @@ class Verifier:
                 metrics.append(m)
         kept = {"metrics": metrics}
         for field, words in (
-            ("claims", lambda x: x.text), ("qa_pushback", lambda x: x.text),
+            *((field, lambda x: x.text) for field in CLAIM_FIELDS),
             ("drivers", lambda x: x.transmission), ("guidance", lambda x: x.statement),
         ):
             if not hasattr(found, field):
@@ -314,7 +314,7 @@ class Verifier:
                     kept[field].append(good)
         # These carry no citations, so one that states a figure must have it from something this specialist cited.
         cited = [c for m in found.metrics for c in (m.citation, *m.input_citations)]
-        cited += [c for field in ("claims", "qa_pushback", "drivers", "guidance") for item in getattr(found, field, []) for c in item.citations]
+        cited += [c for field in (*CLAIM_FIELDS, "drivers", "guidance") for item in getattr(found, field, []) for c in item.citations]
         for field in ("assumptions", "anomalies", "gaps"):
             kept[field] = [text for text in getattr(found, field) if self.sentence(text, cited, metrics, cites=False) is None]
         return found.model_copy(update=kept), checks
@@ -325,7 +325,7 @@ def _supported(found: list[Contradiction], kept: dict[str, Findings], verifier: 
     metrics = [m for f in kept.values() for m in f.metrics]
     cited = [c for m in metrics for c in (m.citation, *m.input_citations)]
     cited += [
-        c for f in kept.values() for field in ("claims", "qa_pushback", "drivers", "guidance")
+        c for f in kept.values() for field in (*CLAIM_FIELDS, "drivers", "guidance")
         for item in getattr(f, field, []) for c in item.citations
     ]
     good = []
@@ -339,7 +339,7 @@ def _supported(found: list[Contradiction], kept: dict[str, Findings], verifier: 
 
 
 def _has_content(found: Findings) -> bool:
-    return any(getattr(found, field, []) for field in ("metrics", "claims", "drivers", "guidance"))
+    return any(getattr(found, field, []) for field in ("metrics", *CLAIM_FIELDS, "drivers", "guidance"))
 
 
 def precheck(manifest: Manifest, docs_root: Path, ledger: CalcLedger) -> Callable[[Findings], list[str]]:
@@ -433,9 +433,9 @@ def not_covered(planned: list[str], kept: dict[str, Findings]) -> list[str]:
 
 # ---- the critic ----
 
-CRITIC = """You compare the verified findings of three analysts on one company: fundamentals, macro and sentiment (what management says).
+CRITIC = """You compare the verified findings of the analysts on one company: fundamentals, macro (the whole economy), industry and sentiment (what management says).
 
-List real contradictions between them: two statements that cannot both be true, or a stance that rests on an assumption another analyst's evidence undercuts. Look hardest at management's promises against the latest figures, and at valuation or growth assumptions against the macro outlook.
+List real contradictions between them: two statements that cannot both be true, or a stance that rests on an assumption another analyst's evidence undercuts. Look hardest at management's promises against the latest figures, and at valuation or growth assumptions against the outlook for the economy and the industry.
 
 Not contradictions: a positive point and a negative point about different things, figures for different periods or different accounts (standalone and consolidated), one analyst not mentioning something, a figure whose accounts are not stated beside one whose accounts are. Figures from the same page of the same source share one basis and one definition, so do not doubt that they compare. List at most five, the ones that matter most to an investor.
 

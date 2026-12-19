@@ -5,6 +5,7 @@ from equity_agent.ingestion.manifest import Manifest
 from equity_agent.ingestion.parser import Section
 from equity_agent.ingestion.tables import Table, TableRow
 from equity_agent.schemas.findings import MacroDriver
+from equity_agent.scoring import outside_drivers
 from equity_agent.schemas.score import Rating
 from equity_agent.scoring import WEIGHTS, Scorer
 from conftest import COMPANIES
@@ -220,3 +221,18 @@ def test_every_recorded_company_can_be_scored(ingested, symbol, company_type):
     assert [c.id for c in score.categories] == list(WEIGHTS) and (score.overall is None or 0 <= score.overall <= 100)
     assert all(got.manifest.has(c) for cat in score.categories for s in cat.signals for c in s.citations)
     assert all(cat.signals or cat.missing for cat in score.categories)
+
+
+def _driver(name, way, section):
+    return MacroDriver(name=name, direction=way, transmission="t", citations=[{"file_path": "/docs/macro/a.json", "section_id": section, "excerpt": "x"}])
+
+
+def test_a_driver_both_analysts_name_counts_once():
+    macro = [_driver("Gold prices", "tailwind", "gold"), _driver("Interest rates", "headwind", "bond")]
+    industry = [
+        _driver("Gold price", "tailwind", "other"),  # the same name
+        _driver("Cost of funds", "headwind", "bond"),  # the same evidence pointing the same way
+        _driver("New lending rules", "headwind", "rules"),
+    ]
+    assert [d.name for d in outside_drivers(macro, industry)] == ["Gold prices", "Interest rates", "New lending rules"]
+    assert outside_drivers([], industry) == industry
