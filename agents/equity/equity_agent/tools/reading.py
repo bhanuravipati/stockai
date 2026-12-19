@@ -33,6 +33,14 @@ def peer_symbols(manifest: Manifest) -> list[str]:
 def make_reading_tools(docs_root: Path, manifest: Manifest, folders: tuple[str, ...]) -> dict[str, BaseTool]:
     """Every reading tool, limited to the given folders. Each agent is handed only the ones it needs."""
 
+    pools: dict[tuple[str, ...], list] = {}
+
+    def pool(where: tuple[str, ...]) -> list:
+        """Read once per agent: a long annual report is hundreds of files."""
+        if where not in pools:
+            pools[where] = candidates(manifest, docs_root, where)
+        return pools[where]
+
     def readable(doc: ManifestDoc) -> bool:
         return folder_of(doc.sections[0].file_path) in folders
 
@@ -54,8 +62,8 @@ def make_reading_tools(docs_root: Path, manifest: Manifest, folders: tuple[str, 
             lines.append(f"No such rows: {', '.join(unknown)}. Rows here: {', '.join(r['id'] for r in body['rows'])}")
         return untrusted(path, "\n".join(lines))
 
-    def results(query: str, pool) -> str:
-        found = search(query, pool)
+    def results(query: str, sections: list) -> str:
+        found = search(query, sections)
         if not found:
             return f"Nothing matched '{query}'. Try other words, such as the full name of an abbreviation. If it is not there: {GAP}"
         out = []
@@ -131,7 +139,7 @@ def make_reading_tools(docs_root: Path, manifest: Manifest, folders: tuple[str, 
         if kind and kind not in texts:
             reason = "holds nothing for this company" if kind in folders else "is not a folder you can search" if kind not in ALL_FOLDERS else "is one you cannot read"
             return f"'{kind}' {reason}. Folders you can search: {', '.join(texts) or 'none'}."
-        return results(query, candidates(manifest, docs_root, (kind,) if kind else texts))
+        return results(query, pool((kind,) if kind else texts))
 
     @tool
     def search_transcript_sections(query: str, quarter: str | None = None) -> str:
@@ -144,8 +152,7 @@ def make_reading_tools(docs_root: Path, manifest: Manifest, folders: tuple[str, 
             )
         if quarter and quarter not in quarters:
             return f"No transcript for {quarter}. Transcripts: {', '.join(quarters)}."
-        pool = [c for c in candidates(manifest, docs_root, ("transcripts",)) if quarter in (None, c[0].period)]
-        return results(query, pool)
+        return results(query, [c for c in pool(("transcripts",)) if quarter in (None, c[0].period)])
 
     made = [
         get_manifest_summary, get_company_profile, get_sector_peers, read_financial_table, read_company_history,

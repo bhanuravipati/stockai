@@ -7,6 +7,8 @@ from ..ingestion.manifest import Manifest, ManifestDoc, ManifestSection
 from ..schemas.findings import Citation
 
 MAX_HITS = 5
+MAX_PER_DOCUMENT = 3  # while another document also has something
+SUBSIDIARY = 0.5  # a subsidiary's page counts half, unless the query names it
 WINDOW = 2400
 
 _COMMON = set("a an and are as at by for from in is it of on or that the to was were what which with how did does do".split())
@@ -48,10 +50,22 @@ def search(query: str, pool: list[Candidate]) -> list[Candidate]:
             for t in terms
             if counts[t]
         )
-        return total * (1.5 if len(terms) > 1 and phrase in " ".join(_words(pool[i][2])) else 1)
+        if len(terms) > 1 and phrase in " ".join(_words(pool[i][2])):
+            total *= 1.5
+        entity = pool[i][1].entity
+        # The last words of a name ("Finance Limited") are shared; the second is what tells group companies apart.
+        if entity and not set(_words(entity)[1:2]) & terms:
+            total *= SUBSIDIARY
+        return total
 
     ranked = sorted(((score(i), -i) for i in range(len(pool))), reverse=True)
-    return [pool[-i] for value, i in ranked[:MAX_HITS] if value > 0]
+    hits = [pool[-i] for value, i in ranked if value > 0]
+    taken: Counter = Counter()
+    first, rest = [], []
+    for hit in hits:
+        taken[id(hit[0])] += 1
+        (first if taken[id(hit[0])] <= MAX_PER_DOCUMENT else rest).append(hit)
+    return [*first, *rest][:MAX_HITS]
 
 
 def window(text: str, query: str) -> str:
