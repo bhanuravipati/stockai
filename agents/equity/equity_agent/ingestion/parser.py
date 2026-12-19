@@ -5,10 +5,11 @@ import re
 import statistics
 import zipfile
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Literal
+from typing import Literal, TypeVar
 
 import docx
 import pypdf
@@ -18,8 +19,10 @@ from .tables import Table, declares_unit, money_unit, parse_workbook, read_sheet
 
 __all__ = ["NoTextLayer", "ParsedDoc", "Section", "UnsupportedDocument", "parse_document", "parse_docx", "parse_pdf", "parse_text", "parse_workbook"]
 
+PARSER_VERSION = 2  # raise it when the output changes, so kept results are not reused
 MAX_CHARS = 12_000
 Basis = Literal["consolidated", "standalone"]
+T = TypeVar("T")
 
 
 class UnsupportedDocument(ValueError):
@@ -52,7 +55,19 @@ class ParsedDoc:
 # ---- company names ----
 
 _LEGAL = r"(?:Limited|LIMITED|Ltd\.?|LTD\.?|PLC|Plc|LLP)"
-_COMPANY = re.compile(rf"((?:[A-Z(][\w&.,'()\-]*\s+){{1,7}}?{_LEGAL})")
+_TOKEN = r"[A-Z(][\w&.,'()\-]*"
+_COMPANY = re.compile(rf"(?<!\w)({_TOKEN}\s+(?:(?:{_TOKEN}|&|and|of\s+India)\s+){{0,7}}?{_LEGAL})")
+
+
+def _unprefixed(name: str) -> str:
+    """A signature block reads "For Alpha Industries Limited"; the company is the rest."""
+    return re.sub(r"^(?:For|To|By|From|The|M/s\.?)\s+", "", name)
+
+
+def company_names(text: str) -> list[str]:
+    """Every company named in full, such as "Alpha Industries Limited", in reading order."""
+    lines = (re.sub(r"\s+", " ", line) for line in text.split("\n"))
+    return [_unprefixed(m.group(1)) for line in lines for m in _COMPANY.finditer(line)]
 
 
 def same_company(a: str, b: str) -> bool:
@@ -72,7 +87,7 @@ def _heading_company(line: str) -> str | None:
     rest = line[match.end() :].strip()
     if rest and not (rest.startswith("(") and declares_unit(rest)) and not re.fullmatch(r"[A-Z &]+", rest):
         return None
-    name = match.group(1)
+    name = _unprefixed(match.group(1))
     return name.title() if name.isupper() else name
 
 
@@ -299,10 +314,15 @@ def _sections(section_id: str, title: str, text: str, **about) -> list[Section]:
     ]
 
 
-def _read_pdf(data: bytes, company: str | None) -> ParsedDoc:
+def _open_pdf(data: bytes) -> pypdf.PdfReader:
     reader = pypdf.PdfReader(io.BytesIO(data))
     if reader.is_encrypted and not reader.decrypt(""):
         raise UnsupportedDocument("it is protected by a password")
+    return reader
+
+
+def _read_pdf(data: bytes, company: str | None) -> ParsedDoc:
+    reader = _open_pdf(data)
     leaves, slides = _leaves(reader)
     if sum(len(leaf.text.strip()) for leaf in leaves) < 15 * max(len(leaves), 1):
         raise NoTextLayer("it is a scan with no readable text")
@@ -312,7 +332,7 @@ def _read_pdf(data: bytes, company: str | None) -> ParsedDoc:
     chapters = [] if slides else _chapters(leaves)
 
     all_lines = [_lines(leaf.text) for leaf in leaves]
-    names = Counter(name for lines in all_lines for line in lines for name in _COMPANY.findall(line) if len(line) < 200)
+    names = Counter(name for lines in all_lines for line in lines if len(line) < 200 for name in company_names(line))
     owner = company or (names.most_common(1)[0][0] if names else None)
     seen = Counter(line for lines in all_lines for line in set(lines))
     running = {line for line, n in seen.items() if len(leaves) >= 4 and n > len(leaves) / 2 and not declares_unit(line)}
@@ -433,6 +453,16 @@ def parse_text(data: bytes) -> list[Section]:
 # ---- any file ----
 
 
+def _opening(data: bytes) -> str | None:
+    """The first pages of a PDF, without reading the rest of it. None for any other file."""
+    if data.lstrip()[:5] != b"%PDF-":
+        return None
+    text = "\n".join(page.extract_text() or "" for page in _open_pdf(data).pages[:3])
+    if not text.strip():
+        raise NoTextLayer("it is a scan with no readable text")
+    return text
+
+
 def _read(data: bytes, suffix: str, company: str | None) -> ParsedDoc:
     if data.lstrip()[:5] == b"%PDF-":
         return _read_pdf(data, company)
@@ -454,14 +484,34 @@ def _read(data: bytes, suffix: str, company: str | None) -> ParsedDoc:
     return ParsedDoc(sections=sections, cover="\n".join(f"{s.title}\n{s.text}" for s in sections[:3])[:8000])
 
 
-def parse_document(path: Path, company: str | None = None) -> ParsedDoc:
-    """Picks the parser from the file's content, not its name. Raises UnsupportedDocument, with the file named."""
+def _named(path: Path, work: Callable[[], T]) -> T:
+    """Any failure becomes UnsupportedDocument with the file named: a damaged file must not stop the run."""
     try:
-        parsed = _read(path.read_bytes(), path.suffix.lower(), company)
+        return work()
     except UnsupportedDocument as error:
         raise type(error)(f"{path.name}: {error}") from error
-    except Exception as error:  # a damaged file must not stop the run
+    except Exception as error:
         raise UnsupportedDocument(f"{path.name}: the file is damaged or not in a known format ({type(error).__name__})") from error
-    if not parsed.sections and not parsed.tables:
-        raise UnsupportedDocument(f"{path.name}: nothing readable was found in it")
-    return parsed
+
+
+def parse_document(path: Path, company: str | None = None) -> ParsedDoc:
+    """Picks the parser from the file's content, not its name."""
+
+    def work() -> ParsedDoc:
+        parsed = _read(path.read_bytes(), path.suffix.lower(), company)
+        if not parsed.sections and not parsed.tables:
+            raise UnsupportedDocument("nothing readable was found in it")
+        return parsed
+
+    return _named(path, work)
+
+
+def read_cover(path: Path) -> str:
+    """The opening text, quickly: enough to tell whose document it is, what it is and its date."""
+
+    def work() -> str:
+        data = path.read_bytes()
+        opening = _opening(data)
+        return _read(data, path.suffix.lower(), None).cover if opening is None else opening
+
+    return _named(path, work)

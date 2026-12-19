@@ -1,0 +1,1829 @@
+{
+ "company": {
+  "symbol": "MUTHOOTFIN",
+  "name": "Muthoot Finance Limited",
+  "exchange": "NSE",
+  "sector": "Financial Services",
+  "industry": "Credit Services",
+  "today": "2026-12-19"
+ },
+ "answers": {
+  "company_profile": [
+   {
+    "title": "Yahoo Finance: MUTHOOTFIN.NS company profile",
+    "url": "https://finance.yahoo.com/quote/MUTHOOTFIN.NS/profile/#company_profile",
+    "text": "Name: Muthoot Finance Limited\nSector: Financial Services\nIndustry: Credit Services\nBusiness: Muthoot Finance Limited, a non-banking financing company, provides gold loans in India. The company offers various loans, including personal, small business, home, corporate business, SME, and vehicle loans, as well as loans against property; insurance products, such as health, home, vehicle, life, travel, shop, bike, and group insurance; housing and micro finance; and mutual funds. It also provides PAN ",
+    "kind": "data",
+    "table": {
+     "unit": "INR",
+     "rows": [
+      {
+       "id": "price",
+       "label": "Share price",
+       "unit": "INR",
+       "values": {
+        "latest": 2465
+       }
+      },
+      {
+       "id": "marketCap",
+       "label": "Market capitalisation",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 98961.98144
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements balance annual": [
+   {
+    "title": "Yahoo Finance: MUTHOOTFIN.NS annual balance sheet",
+    "url": "https://finance.yahoo.com/quote/MUTHOOTFIN.NS/balance-sheet/#financial_statements-balance-annual",
+    "text": "Figures in ₹ Cr.\nPeriod | Total assets | Equity | Total debt | Cash | Receivables | Inventory\n2023-03-31 | ₹80,148.9 Cr | ₹21,665.8 Cr | ₹55,506.1 Cr | ₹8,073.8 Cr | — | —\n2024-03-31 | ₹96,469.9 Cr | ₹25,107.2 Cr | ₹67,741.8 Cr | ₹6,389 Cr | — | —\n2025-03-31 | ₹1.33 Lakh Cr | ₹29,366.6 Cr | ₹98,815.3 Cr | ₹8,485.7 Cr | — | —\n2026-03-31 | ₹1.96 Lakh Cr | ₹39,130.3 Cr | ₹1.51 Lakh Cr | ₹13,020.7 Cr | — | —",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "totalAssets",
+       "label": "Total assets",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 80148.92,
+        "2024-03-31": 96469.94,
+        "2025-03-31": 132859.591,
+        "2026-03-31": 195753.994
+       }
+      },
+      {
+       "id": "totalLiabilities",
+       "label": "Total liabilities",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 57996.116,
+        "2024-03-31": 70715.9,
+        "2025-03-31": 102866.413,
+        "2026-03-31": 155979.543
+       }
+      },
+      {
+       "id": "stockholdersEquity",
+       "label": "Stockholders equity",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 21665.752,
+        "2024-03-31": 25107.207,
+        "2025-03-31": 29366.627,
+        "2026-03-31": 39130.315
+       }
+      },
+      {
+       "id": "cashAndCashEquivalents",
+       "label": "Cash and cash equivalents",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 8073.789,
+        "2024-03-31": 6388.998,
+        "2025-03-31": 8485.659,
+        "2026-03-31": 13020.686
+       }
+      },
+      {
+       "id": "netPPE",
+       "label": "Net ppe",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 421.947,
+        "2024-03-31": 556.447,
+        "2025-03-31": 665.956,
+        "2026-03-31": 692.448
+       }
+      },
+      {
+       "id": "accountsPayable",
+       "label": "Accounts payable",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 87.843,
+        "2024-03-31": 143.94,
+        "2025-03-31": 137.126,
+        "2026-03-31": 144.569
+       }
+      },
+      {
+       "id": "totalDebt",
+       "label": "Total debt",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 55506.132,
+        "2024-03-31": 67741.838,
+        "2025-03-31": 98815.264,
+        "2026-03-31": 151035.822
+       }
+      },
+      {
+       "id": "retainedEarnings",
+       "label": "Retained earnings",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 10995.262,
+        "2024-03-31": 13508.967,
+        "2025-03-31": 16797.891,
+        "2026-03-31": 24229.238
+       }
+      },
+      {
+       "id": "commonStockEquity",
+       "label": "Common stock equity",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 21665.752,
+        "2024-03-31": 25107.207,
+        "2025-03-31": 29366.627,
+        "2026-03-31": 39130.315
+       }
+      },
+      {
+       "id": "netDebt",
+       "label": "Net debt",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 47416.786,
+        "2024-03-31": 61340.249,
+        "2025-03-31": 90315.495,
+        "2026-03-31": 137995.234
+       }
+      },
+      {
+       "id": "tangibleBookValue",
+       "label": "Tangible book value",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 21629.827,
+        "2024-03-31": 25071.011,
+        "2025-03-31": 29330.918,
+        "2026-03-31": 39095.85
+       }
+      },
+      {
+       "id": "investedCapital",
+       "label": "Invested capital",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 77156.327,
+        "2024-03-31": 92836.454,
+        "2025-03-31": 128167.781,
+        "2026-03-31": 190146.235
+       }
+      },
+      {
+       "id": "totalCapitalization",
+       "label": "Total capitalization",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 77156.327,
+        "2024-03-31": 92836.454,
+        "2025-03-31": 128167.781,
+        "2026-03-31": 190146.235
+       }
+      },
+      {
+       "id": "minorityInterest",
+       "label": "Minority interest",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 487.052,
+        "2024-03-31": 646.833,
+        "2025-03-31": 626.551,
+        "2026-03-31": 644.136
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements balance quarterly": [
+   {
+    "title": "Yahoo Finance: MUTHOOTFIN.NS quarterly balance sheet",
+    "url": "https://finance.yahoo.com/quote/MUTHOOTFIN.NS/balance-sheet/#financial_statements-balance-quarterly",
+    "text": "Figures in ₹ Cr.\nPeriod | Total assets | Equity | Total debt | Cash | Receivables | Inventory\n2025-09-30 | ₹1.61 Lakh Cr | ₹32,818.7 Cr | ₹1.23 Lakh Cr | ₹8,120.6 Cr | — | —\n2025-12-31 | ₹1.8 Lakh Cr | ₹35,623.6 Cr | ₹1.39 Lakh Cr | ₹10,805.3 Cr | — | —\n2026-06-30 | ₹2.09 Lakh Cr | ₹40,601.7 Cr | ₹1.62 Lakh Cr | ₹14,798.1 Cr | — | —\n2026-09-30 | ₹2.3 Lakh Cr | ₹43,926.4 Cr | ₹1.79 Lakh Cr | ₹14,787.9 Cr | — | —",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "totalAssets",
+       "label": "Total assets",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 160748.665,
+        "2025-12-31": 180234.089,
+        "2026-06-30": 209235.483,
+        "2026-09-30": 230050.946
+       }
+      },
+      {
+       "id": "totalLiabilities",
+       "label": "Total liabilities",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 127353.957,
+        "2025-12-31": 144015.696,
+        "2026-06-30": 167966.545,
+        "2026-09-30": 185423.334
+       }
+      },
+      {
+       "id": "stockholdersEquity",
+       "label": "Stockholders equity",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 32818.659,
+        "2025-12-31": 35623.557,
+        "2026-06-30": 40601.749,
+        "2026-09-30": 43926.447
+       }
+      },
+      {
+       "id": "cashAndCashEquivalents",
+       "label": "Cash and cash equivalents",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 8120.604,
+        "2025-12-31": 10805.346,
+        "2026-06-30": 14798.149,
+        "2026-09-30": 14787.943
+       }
+      },
+      {
+       "id": "netPPE",
+       "label": "Net ppe",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 633.596,
+        "2025-12-31": 626.096,
+        "2026-06-30": 703.885,
+        "2026-09-30": 708.318
+       }
+      },
+      {
+       "id": "accountsPayable",
+       "label": "Accounts payable",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 159.617,
+        "2025-12-31": 146.537,
+        "2026-06-30": 153.78,
+        "2026-09-30": 142.273
+       }
+      },
+      {
+       "id": "totalDebt",
+       "label": "Total debt",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 122704.656,
+        "2025-12-31": 139296.196,
+        "2026-06-30": 162418.221,
+        "2026-09-30": 179153.469
+       }
+      },
+      {
+       "id": "commonStockEquity",
+       "label": "Common stock equity",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 32818.659,
+        "2025-12-31": 35623.557,
+        "2026-06-30": 40601.749,
+        "2026-09-30": 43926.447
+       }
+      },
+      {
+       "id": "netDebt",
+       "label": "Net debt",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 114570.768,
+        "2025-12-31": 128476.476,
+        "2026-06-30": 147599.565,
+        "2026-09-30": 164344.17
+       }
+      },
+      {
+       "id": "tangibleBookValue",
+       "label": "Tangible book value",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 32783.191,
+        "2025-12-31": 35588.587,
+        "2026-06-30": 40567.809,
+        "2026-09-30": 43892.77
+       }
+      },
+      {
+       "id": "investedCapital",
+       "label": "Invested capital",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 155510.031,
+        "2025-12-31": 174905.379,
+        "2026-06-30": 202999.463,
+        "2026-09-30": 223058.56
+       }
+      },
+      {
+       "id": "totalCapitalization",
+       "label": "Total capitalization",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 155510.031,
+        "2025-12-31": 174905.379,
+        "2026-06-30": 202999.463,
+        "2026-09-30": 223058.56
+       }
+      },
+      {
+       "id": "minorityInterest",
+       "label": "Minority interest",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 576.049,
+        "2025-12-31": 594.836,
+        "2026-06-30": 667.189,
+        "2026-09-30": 701.165
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements cash_flow annual": [
+   {
+    "title": "Yahoo Finance: MUTHOOTFIN.NS annual cash flow",
+    "url": "https://finance.yahoo.com/quote/MUTHOOTFIN.NS/cash-flow/#financial_statements-cash_flow-annual",
+    "text": "Figures in ₹ Cr.\nPeriod | Operating cash flow | Capex | Free cash flow\n2022-03-31 | — | — | —\n2023-03-31 | ₹-2,804.1 Cr | ₹-141.1 Cr | ₹-2,945.2 Cr\n2024-03-31 | ₹-13,605.5 Cr | ₹-222.4 Cr | ₹-13,827.9 Cr\n2025-03-31 | ₹-26,524.9 Cr | ₹-217 Cr | ₹-26,741.9 Cr\n2026-03-31 | ₹-47,392.7 Cr | ₹-152.7 Cr | ₹-47,545.4 Cr",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "operatingCashFlow",
+       "label": "Operating cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -2804.067,
+        "2024-03-31": -13605.485,
+        "2025-03-31": -26524.89,
+        "2026-03-31": -47392.653
+       }
+      },
+      {
+       "id": "investingCashFlow",
+       "label": "Investing cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 180.967,
+        "2024-03-31": 45.359,
+        "2025-03-31": -1376.272,
+        "2026-03-31": 2457.785
+       }
+      },
+      {
+       "id": "financingCashFlow",
+       "label": "Financing cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 395.019,
+        "2024-03-31": 11809.061,
+        "2025-03-31": 30041.473,
+        "2026-03-31": 49319.563
+       }
+      },
+      {
+       "id": "freeCashFlow",
+       "label": "Free cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -2945.21,
+        "2024-03-31": -13827.909,
+        "2025-03-31": -26741.89,
+        "2026-03-31": -47545.387
+       }
+      },
+      {
+       "id": "capitalExpenditure",
+       "label": "Capital expenditure",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -141.143,
+        "2024-03-31": -222.424,
+        "2025-03-31": -217,
+        "2026-03-31": -152.734
+       }
+      },
+      {
+       "id": "endCashPosition",
+       "label": "End cash position",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 7831.136,
+        "2024-03-31": 6082.384,
+        "2025-03-31": 8224.313,
+        "2026-03-31": 12612.694
+       }
+      },
+      {
+       "id": "beginningCashPosition",
+       "label": "Beginning cash position",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 10060.247,
+        "2024-03-31": 7831.136,
+        "2025-03-31": 6082.384,
+        "2026-03-31": 8224.313
+       }
+      },
+      {
+       "id": "changesInCash",
+       "label": "Changes in cash",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -2228.081,
+        "2024-03-31": -1751.065,
+        "2025-03-31": 2140.311,
+        "2026-03-31": 4384.695
+       }
+      },
+      {
+       "id": "issuanceOfCapitalStock",
+       "label": "Issuance of capital stock",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 0.515,
+        "2024-03-31": 0.064,
+        "2025-03-31": 0.011,
+        "2026-03-31": 0.022
+       }
+      },
+      {
+       "id": "cashDividendsPaid",
+       "label": "Cash dividends paid",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -803.206,
+        "2024-03-31": -884.439,
+        "2025-03-31": -964.805,
+        "2026-03-31": -1044.136
+       }
+      },
+      {
+       "id": "depreciationAndAmortization",
+       "label": "Depreciation and amortization",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 78.161,
+        "2024-03-31": 92.106,
+        "2025-03-31": 115.987,
+        "2026-03-31": 137.312
+       }
+      },
+      {
+       "id": "stockBasedCompensation",
+       "label": "Stock based compensation",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": -0.198,
+        "2023-03-31": null,
+        "2024-03-31": null,
+        "2025-03-31": null,
+        "2026-03-31": null
+       }
+      },
+      {
+       "id": "changeInWorkingCapital",
+       "label": "Change in working capital",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -6179.713,
+        "2024-03-31": -17894.917,
+        "2025-03-31": -34025.061,
+        "2026-03-31": -59653.022
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements income annual": [
+   {
+    "title": "Yahoo Finance: MUTHOOTFIN.NS annual income statement",
+    "url": "https://finance.yahoo.com/quote/MUTHOOTFIN.NS/financials/#financial_statements-income-annual",
+    "text": "Figures in ₹ Cr.\nPeriod | Revenue | Operating profit | Net profit | Operating margin | Net margin | Revenue growth (YoY)\n2022-03-31 | — | — | — | — | — | —\n2023-03-31 | — | — | ₹3,612.3 Cr | — | — | —\n2024-03-31 | — | — | ₹4,324.3 Cr | — | — | —\n2025-03-31 | — | — | ₹5,332.9 Cr | — | — | —\n2026-03-31 | — | — | ₹10,590.3 Cr | — | — | —",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "operatingRevenue",
+       "label": "Net revenue (after interest cost)",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 7710.162,
+        "2024-03-31": 9656.404,
+        "2025-03-31": 12852.784,
+        "2026-03-31": 20264.932
+       }
+      },
+      {
+       "id": "netIncome",
+       "label": "Net income",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 3612.298,
+        "2024-03-31": 4324.288,
+        "2025-03-31": 5332.9,
+        "2026-03-31": 10590.337
+       }
+      },
+      {
+       "id": "operatingExpense",
+       "label": "Operating expense",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 2598.485,
+        "2024-03-31": 3183.763,
+        "2025-03-31": 4010.501,
+        "2026-03-31": 4933.823
+       }
+      },
+      {
+       "id": "sellingGeneralAndAdministration",
+       "label": "Selling general and administration",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 259.881,
+        "2024-03-31": 390.624,
+        "2025-03-31": 522.193,
+        "2026-03-31": 548.735
+       }
+      },
+      {
+       "id": "normalizedIncome",
+       "label": "Normalized income",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 3613.79116876,
+        "2024-03-31": 4326.90381124,
+        "2025-03-31": 5336.22220316,
+        "2026-03-31": 10596.6789454
+       }
+      },
+      {
+       "id": "interestIncome",
+       "label": "Interest income",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 11555.535,
+        "2024-03-31": 14545.701,
+        "2025-03-31": 19662.884,
+        "2026-03-31": 30370.917
+       }
+      },
+      {
+       "id": "interestExpense",
+       "label": "Interest expense",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 4209.178,
+        "2024-03-31": 5430.078,
+        "2025-03-31": 7412.302,
+        "2026-03-31": 10999.636
+       }
+      },
+      {
+       "id": "netInterestIncome",
+       "label": "Net interest income",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 7346.357,
+        "2024-03-31": 9115.623,
+        "2025-03-31": 12250.582,
+        "2026-03-31": 19371.281
+       }
+      },
+      {
+       "id": "taxProvision",
+       "label": "Tax provision",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 1253.014,
+        "2024-03-31": 1528.91,
+        "2025-03-31": 1913.645,
+        "2026-03-31": 3697.976
+       }
+      },
+      {
+       "id": "pretaxIncome",
+       "label": "Pretax income",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 4922.78,
+        "2024-03-31": 5996.504,
+        "2025-03-31": 7266.006,
+        "2026-03-31": 14304.843
+       }
+      },
+      {
+       "id": "taxRateForCalcs",
+       "label": "Tax rate for calcs",
+       "unit": "%",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 25.4534,
+        "2024-03-31": 25.4967,
+        "2025-03-31": 26.337,
+        "2026-03-31": 25.8512
+       }
+      },
+      {
+       "id": "totalUnusualItems",
+       "label": "Total unusual items",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -2.003,
+        "2024-03-31": -3.511,
+        "2025-03-31": -4.51,
+        "2026-03-31": -8.553
+       }
+      },
+      {
+       "id": "netIncomeCommonStockholders",
+       "label": "Net income common stockholders",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 3612.298,
+        "2024-03-31": 4324.288,
+        "2025-03-31": 5332.9,
+        "2026-03-31": 10590.337
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements income quarterly": [
+   {
+    "title": "Yahoo Finance: MUTHOOTFIN.NS quarterly income statement",
+    "url": "https://finance.yahoo.com/quote/MUTHOOTFIN.NS/financials/#financial_statements-income-quarterly",
+    "text": "Figures in ₹ Cr.\nPeriod | Revenue | Operating profit | Net profit | Operating margin | Net margin | Revenue growth (YoY)\n2025-09-30 | — | — | ₹2,420.6 Cr | — | — | —\n2025-12-31 | — | — | ₹2,804 Cr | — | — | —\n2026-06-30 | — | — | ₹2,799.1 Cr | — | — | —\n2026-09-30 | — | — | ₹3,246.5 Cr | — | — | —",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "operatingRevenue",
+       "label": "Net revenue (after interest cost)",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 4727.773,
+        "2025-12-31": 5320.494,
+        "2026-06-30": 5236.426,
+        "2026-09-30": 6294.196
+       }
+      },
+      {
+       "id": "netIncome",
+       "label": "Net income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 2420.634,
+        "2025-12-31": 2804.033,
+        "2026-06-30": 2799.068,
+        "2026-09-30": 3246.528
+       }
+      },
+      {
+       "id": "operatingExpense",
+       "label": "Operating expense",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 1221.79,
+        "2025-12-31": 1281.517,
+        "2026-06-30": 1317.97,
+        "2026-09-30": 1301.822
+       }
+      },
+      {
+       "id": "normalizedIncome",
+       "label": "Normalized income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 2420.634,
+        "2025-12-31": 2804.033,
+        "2026-06-30": 2799.068,
+        "2026-09-30": 3246.528
+       }
+      },
+      {
+       "id": "interestIncome",
+       "label": "Interest income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 7091.299,
+        "2025-12-31": 7982.942,
+        "2026-06-30": 8556.992,
+        "2026-09-30": 9855.764
+       }
+      },
+      {
+       "id": "interestExpense",
+       "label": "Interest expense",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 2571.224,
+        "2025-12-31": 2918.719,
+        "2026-06-30": 3458.39,
+        "2026-09-30": 3716.587
+       }
+      },
+      {
+       "id": "netInterestIncome",
+       "label": "Net interest income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 4520.075,
+        "2025-12-31": 5064.223,
+        "2026-06-30": 5098.602,
+        "2026-09-30": 6139.177
+       }
+      },
+      {
+       "id": "taxProvision",
+       "label": "Tax provision",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 832.541,
+        "2025-12-31": 998.979,
+        "2026-06-30": 972.289,
+        "2026-09-30": 1121.036
+       }
+      },
+      {
+       "id": "pretaxIncome",
+       "label": "Pretax income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 3244.2,
+        "2025-12-31": 3822.462,
+        "2026-06-30": 3797.129,
+        "2026-09-30": 4399.038
+       }
+      },
+      {
+       "id": "taxRateForCalcs",
+       "label": "Tax rate for calcs",
+       "unit": "%",
+       "values": {
+        "2025-09-30": 25.6624,
+        "2025-12-31": 26.1344,
+        "2026-06-30": 25.6059,
+        "2026-09-30": 25.4837
+       }
+      },
+      {
+       "id": "netIncomeCommonStockholders",
+       "label": "Net income common stockholders",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 2420.634,
+        "2025-12-31": 2804.033,
+        "2026-06-30": 2799.068,
+        "2026-09-30": 3246.528
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "key_ratios": [
+   {
+    "title": "Yahoo Finance: MUTHOOTFIN.NS key ratios",
+    "url": "https://finance.yahoo.com/quote/MUTHOOTFIN.NS/key-statistics/#key_ratios",
+    "text": "Valuation: P/E 8.1, P/B 2.3, PEG 0.3\nReturns: ROE 31.6%, ROA 6.3%\nMargins: operating 73.7%, net 54.1%\nGrowth (latest quarter, year on year): revenue +28.8%, earnings +34.1%\nDebt: debt-to-equity 4.01x, current ratio 110.3\nDividends: yield 1.2%, payout 9.9%\nAnalysts: mean target ₹2,922 (low ₹2,140, high ₹3,590), rating buy from 22 analysts",
+    "kind": "data",
+    "table": {
+     "unit": "x",
+     "rows": [
+      {
+       "id": "peRatio",
+       "label": "P/E",
+       "unit": "x",
+       "values": {
+        "latest": 8.112288
+       }
+      },
+      {
+       "id": "priceToBook",
+       "label": "P/B",
+       "unit": "x",
+       "values": {
+        "latest": 2.2527997
+       }
+      },
+      {
+       "id": "pegRatio",
+       "label": "PEG",
+       "unit": "x",
+       "values": {
+        "latest": 0.33
+       }
+      },
+      {
+       "id": "beta",
+       "label": "Beta",
+       "unit": "x",
+       "values": {
+        "latest": 0.545
+       }
+      },
+      {
+       "id": "roe",
+       "label": "Return on equity",
+       "unit": "%",
+       "values": {
+        "latest": 31.59
+       }
+      },
+      {
+       "id": "roa",
+       "label": "Return on assets",
+       "unit": "%",
+       "values": {
+        "latest": 6.307
+       }
+      },
+      {
+       "id": "operatingMargin",
+       "label": "Operating margin",
+       "unit": "%",
+       "values": {
+        "latest": 73.669
+       }
+      },
+      {
+       "id": "profitMargin",
+       "label": "Net margin",
+       "unit": "%",
+       "values": {
+        "latest": 54.133
+       }
+      },
+      {
+       "id": "revenueGrowth",
+       "label": "Revenue growth, latest quarter year on year",
+       "unit": "%",
+       "values": {
+        "latest": 28.8
+       }
+      },
+      {
+       "id": "earningsGrowth",
+       "label": "Earnings growth, latest quarter year on year",
+       "unit": "%",
+       "values": {
+        "latest": 34.1
+       }
+      },
+      {
+       "id": "debtToEquity",
+       "label": "Debt to equity",
+       "unit": "x",
+       "values": {
+        "latest": 4.01441
+       }
+      },
+      {
+       "id": "currentRatio",
+       "label": "Current ratio",
+       "unit": "x",
+       "values": {
+        "latest": 110.257
+       }
+      },
+      {
+       "id": "dividendYield",
+       "label": "Dividend yield",
+       "unit": "%",
+       "values": {
+        "latest": 1.2200001
+       }
+      },
+      {
+       "id": "payoutRatio",
+       "label": "Dividend payout",
+       "unit": "%",
+       "values": {
+        "latest": 9.87
+       }
+      },
+      {
+       "id": "targetMeanPrice",
+       "label": "Analysts' mean target price",
+       "unit": "INR",
+       "values": {
+        "latest": 2921.9546
+       }
+      },
+      {
+       "id": "targetLowPrice",
+       "label": "Analysts' lowest target price",
+       "unit": "INR",
+       "values": {
+        "latest": 2140
+       }
+      },
+      {
+       "id": "targetHighPrice",
+       "label": "Analysts' highest target price",
+       "unit": "INR",
+       "values": {
+        "latest": 3590
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "ownership": [
+   {
+    "title": "Yahoo Finance: MUTHOOTFIN.NS ownership",
+    "url": "https://finance.yahoo.com/quote/MUTHOOTFIN.NS/holders/#ownership",
+    "text": "Insiders hold 73.4% (for Indian companies Yahoo's insider figure is mostly the promoter group).\nInstitutions hold 17.7% across 200 institutions.\nYahoo has no pledge data; promoter pledges must come from exchange filings or news.",
+    "kind": "data",
+    "table": {
+     "unit": "%",
+     "rows": [
+      {
+       "id": "insidersPercentHeld",
+       "label": "Held by insiders, mostly the promoter group",
+       "unit": "%",
+       "values": {
+        "latest": 73.352
+       }
+      },
+      {
+       "id": "institutionsPercentHeld",
+       "label": "Held by institutions",
+       "unit": "%",
+       "values": {
+        "latest": 17.667
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "peer_comparison": [
+   {
+    "title": "Yahoo Finance: MUTHOOTFIN.NS peer comparison",
+    "url": "https://finance.yahoo.com/quote/MUTHOOTFIN.NS/community/#peer_comparison",
+    "text": "Company | Market Cap | P/E Ratio | P/B Ratio | ROE | Net Margin | Revenue Growth | Debt / Equity\nMuthoot Finance Limited (MUTHOOTFIN) (this company) | ₹98,961.98 Cr | 8.11 | 2.25 | +31.59% | +54.13% | +28.8% | 401.44\nBajaj Finance Limited (BAJFINANCE) | ₹6.9 Lakh Cr | 31.28 | 5.50 | +19.03% | +43.75% | +26.7% | 342.42\nShriram Finance Limited (SHRIRAMFIN) | ₹2.09 Lakh Cr | 14.53 | 1.88 | +14.75% | +51.9% | +37.9% | 146.07\nCholamandalam Investment and Finance Company Limited (CHOLAFIN) | ₹1.51 Lakh Cr | 24.12 | 4.35 | +20.58% | +41.02% | +32% | 671.80\nTata Capital Limited (TATACAP) | ₹1.45 Lakh Cr | 24.41 | 2.98 | +14.06% | +40.74% | +34.4% | 518.11\nPower Finance Corporation Limited (PFC) | ₹1.04 Lakh Cr | 3.90 | 0.71 | +18.65% | +49.22% | -1.8% | 531.39\nIndian Railway Finance Corporation Limited (IRFC) | ₹1 Lakh Cr | 13.60 | 1.65 | +12.63% | +97.06% | +10.1% | 715.06\nDebt / Equity is a pe",
+    "kind": "data",
+    "table": {
+     "unit": "x",
+     "rows": [
+      {
+       "id": "MUTHOOTFIN.marketCap",
+       "label": "Muthoot Finance Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 98961.98144
+       }
+      },
+      {
+       "id": "MUTHOOTFIN.peRatio",
+       "label": "Muthoot Finance Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 8.112288
+       }
+      },
+      {
+       "id": "MUTHOOTFIN.priceToBook",
+       "label": "Muthoot Finance Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 2.2527997
+       }
+      },
+      {
+       "id": "MUTHOOTFIN.roe",
+       "label": "Muthoot Finance Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 31.59
+       }
+      },
+      {
+       "id": "MUTHOOTFIN.netMargin",
+       "label": "Muthoot Finance Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 54.133
+       }
+      },
+      {
+       "id": "MUTHOOTFIN.revenueGrowth",
+       "label": "Muthoot Finance Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 28.8
+       }
+      },
+      {
+       "id": "MUTHOOTFIN.debtToEquity",
+       "label": "Muthoot Finance Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 4.01441
+       }
+      },
+      {
+       "id": "MUTHOOTFIN.evToEbitda",
+       "label": "Muthoot Finance Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "BAJFINANCE.marketCap",
+       "label": "Bajaj Finance Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 689579.85833
+       }
+      },
+      {
+       "id": "BAJFINANCE.peRatio",
+       "label": "Bajaj Finance Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 31.282347
+       }
+      },
+      {
+       "id": "BAJFINANCE.priceToBook",
+       "label": "Bajaj Finance Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 5.4962263
+       }
+      },
+      {
+       "id": "BAJFINANCE.roe",
+       "label": "Bajaj Finance Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 19.026
+       }
+      },
+      {
+       "id": "BAJFINANCE.netMargin",
+       "label": "Bajaj Finance Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 43.75
+       }
+      },
+      {
+       "id": "BAJFINANCE.revenueGrowth",
+       "label": "Bajaj Finance Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 26.7
+       }
+      },
+      {
+       "id": "BAJFINANCE.debtToEquity",
+       "label": "Bajaj Finance Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 3.42416
+       }
+      },
+      {
+       "id": "BAJFINANCE.evToEbitda",
+       "label": "Bajaj Finance Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "SHRIRAMFIN.marketCap",
+       "label": "Shriram Finance Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 209196.417024
+       }
+      },
+      {
+       "id": "SHRIRAMFIN.peRatio",
+       "label": "Shriram Finance Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 14.526144
+       }
+      },
+      {
+       "id": "SHRIRAMFIN.priceToBook",
+       "label": "Shriram Finance Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 1.8766717
+       }
+      },
+      {
+       "id": "SHRIRAMFIN.roe",
+       "label": "Shriram Finance Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 14.75
+       }
+      },
+      {
+       "id": "SHRIRAMFIN.netMargin",
+       "label": "Shriram Finance Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 51.901
+       }
+      },
+      {
+       "id": "SHRIRAMFIN.revenueGrowth",
+       "label": "Shriram Finance Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 37.9
+       }
+      },
+      {
+       "id": "SHRIRAMFIN.debtToEquity",
+       "label": "Shriram Finance Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 1.46073
+       }
+      },
+      {
+       "id": "SHRIRAMFIN.evToEbitda",
+       "label": "Shriram Finance Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "CHOLAFIN.marketCap",
+       "label": "Cholamandalam Investment and Finance Company Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 151029.730509
+       }
+      },
+      {
+       "id": "CHOLAFIN.peRatio",
+       "label": "Cholamandalam Investment and Finance Company Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 24.124416
+       }
+      },
+      {
+       "id": "CHOLAFIN.priceToBook",
+       "label": "Cholamandalam Investment and Finance Company Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 4.3542995
+       }
+      },
+      {
+       "id": "CHOLAFIN.roe",
+       "label": "Cholamandalam Investment and Finance Company Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 20.577
+       }
+      },
+      {
+       "id": "CHOLAFIN.netMargin",
+       "label": "Cholamandalam Investment and Finance Company Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 41.018
+       }
+      },
+      {
+       "id": "CHOLAFIN.revenueGrowth",
+       "label": "Cholamandalam Investment and Finance Company Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 32
+       }
+      },
+      {
+       "id": "CHOLAFIN.debtToEquity",
+       "label": "Cholamandalam Investment and Finance Company Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 6.71801
+       }
+      },
+      {
+       "id": "CHOLAFIN.evToEbitda",
+       "label": "Cholamandalam Investment and Finance Company Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "TATACAP.marketCap",
+       "label": "Tata Capital Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 144822.317875
+       }
+      },
+      {
+       "id": "TATACAP.peRatio",
+       "label": "Tata Capital Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 24.410093
+       }
+      },
+      {
+       "id": "TATACAP.priceToBook",
+       "label": "Tata Capital Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 2.9767118
+       }
+      },
+      {
+       "id": "TATACAP.roe",
+       "label": "Tata Capital Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 14.064
+       }
+      },
+      {
+       "id": "TATACAP.netMargin",
+       "label": "Tata Capital Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 40.737998
+       }
+      },
+      {
+       "id": "TATACAP.revenueGrowth",
+       "label": "Tata Capital Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 34.4
+       }
+      },
+      {
+       "id": "TATACAP.debtToEquity",
+       "label": "Tata Capital Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 5.18106
+       }
+      },
+      {
+       "id": "TATACAP.evToEbitda",
+       "label": "Tata Capital Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "PFC.marketCap",
+       "label": "Power Finance Corporation Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 104052.201882
+       }
+      },
+      {
+       "id": "PFC.peRatio",
+       "label": "Power Finance Corporation Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 3.900297
+       }
+      },
+      {
+       "id": "PFC.priceToBook",
+       "label": "Power Finance Corporation Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 0.70844537
+       }
+      },
+      {
+       "id": "PFC.roe",
+       "label": "Power Finance Corporation Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 18.652001
+       }
+      },
+      {
+       "id": "PFC.netMargin",
+       "label": "Power Finance Corporation Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 49.222
+       }
+      },
+      {
+       "id": "PFC.revenueGrowth",
+       "label": "Power Finance Corporation Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": -1.8
+       }
+      },
+      {
+       "id": "PFC.debtToEquity",
+       "label": "Power Finance Corporation Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 5.31392
+       }
+      },
+      {
+       "id": "PFC.evToEbitda",
+       "label": "Power Finance Corporation Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "IRFC.marketCap",
+       "label": "Indian Railway Finance Corporation Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 100235.43767
+       }
+      },
+      {
+       "id": "IRFC.peRatio",
+       "label": "Indian Railway Finance Corporation Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 13.599291
+       }
+      },
+      {
+       "id": "IRFC.priceToBook",
+       "label": "Indian Railway Finance Corporation Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 1.6532665
+       }
+      },
+      {
+       "id": "IRFC.roe",
+       "label": "Indian Railway Finance Corporation Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 12.627
+       }
+      },
+      {
+       "id": "IRFC.netMargin",
+       "label": "Indian Railway Finance Corporation Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 97.064
+       }
+      },
+      {
+       "id": "IRFC.revenueGrowth",
+       "label": "Indian Railway Finance Corporation Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 10.1
+       }
+      },
+      {
+       "id": "IRFC.debtToEquity",
+       "label": "Indian Railway Finance Corporation Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 7.15064
+       }
+      },
+      {
+       "id": "IRFC.evToEbitda",
+       "label": "Indian Railway Finance Corporation Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": null
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "price_performance": [
+   {
+    "title": "Yahoo Finance: MUTHOOTFIN.NS price performance",
+    "url": "https://finance.yahoo.com/quote/MUTHOOTFIN.NS/history/#price_performance",
+    "text": "Last close ₹2,464.40 on 2026-12-17.\nReturns: 1M: -10.4%, 6M: -22.6%, 1Y: -34.6%, 3Y: +66.7%, 5Y: +69.5%\n52-week range ₹2,373.00 to ₹4,091.70; -39.8% from the 52-week high.",
+    "kind": "data",
+    "table": {
+     "unit": "%",
+     "rows": [
+      {
+       "id": "lastClose",
+       "label": "Last close on 2026-12-17",
+       "unit": "INR",
+       "values": {
+        "latest": 2464.4
+       }
+      },
+      {
+       "id": "high52w",
+       "label": "52-week high",
+       "unit": "INR",
+       "values": {
+        "latest": 4091.7
+       }
+      },
+      {
+       "id": "low52w",
+       "label": "52-week low",
+       "unit": "INR",
+       "values": {
+        "latest": 2373
+       }
+      },
+      {
+       "id": "return1M",
+       "label": "Share price return over 1M",
+       "unit": "%",
+       "values": {
+        "latest": -10.3528555838
+       }
+      },
+      {
+       "id": "return6M",
+       "label": "Share price return over 6M",
+       "unit": "%",
+       "values": {
+        "latest": -22.5615887381
+       }
+      },
+      {
+       "id": "return1Y",
+       "label": "Share price return over 1Y",
+       "unit": "%",
+       "values": {
+        "latest": -34.5705562193
+       }
+      },
+      {
+       "id": "return3Y",
+       "label": "Share price return over 3Y",
+       "unit": "%",
+       "values": {
+        "latest": 66.6711754362
+       }
+      },
+      {
+       "id": "return5Y",
+       "label": "Share price return over 5Y",
+       "unit": "%",
+       "values": {
+        "latest": 69.4968877884
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "market_series": [
+   {
+    "title": "Yahoo Finance: market indicators",
+    "url": "https://finance.yahoo.com/markets/",
+    "text": "Rupees per US dollar: 92.31 INR on 2026-12-19; 3 months -3.6 %; 1 year +2.3 %\nBrent crude oil: 88.23 USD per barrel on 2026-12-18; 3 months -15.1 %; 1 year +47.5 %\nNIFTY 50: 25728.55 index points on 2026-12-18; 3 months +10.2 %; 1 year -0.3 %\nNIFTY Bank: 63909.60 index points on 2026-12-18; 3 months +13.4 %; 1 year +8.5 %\nIndia VIX: 13.39 index points on 2026-12-18; 3 months +17.6 %; 1 year +37.9 %\nUS 10-year government bond yield: 4.98 % on 2026-12-18; 3 months -0.0 percentage points; 1 year +0.9 percentage points\nGold: 3675.10 USD per ounce on 2026-12-18; 3 months -16.9 %; 1 year -15.8 %\nSilver: 43.10 USD per ounce on 2026-12-18; 3 months -35.2 %; 1 year -33.3 %\nCopper: 5.47 USD per pound on 2026-12-18; 3 months -17.4 %; 1 year +1.9 %\nAluminium: 2817.25 USD per tonne on 2026-12-18; 3 months -18.3 %; 1 year -0.2 %\nUS natural gas: 3.57 USD per mmBtu on 2026-12-18; 3 months +22.6 %; 1 yea",
+    "kind": "data",
+    "table": {
+     "unit": "index points",
+     "rows": [
+      {
+       "id": "usd_inr",
+       "label": "Rupees per US dollar on 2026-12-19",
+       "unit": "INR",
+       "values": {
+        "latest": 92.3099975586
+       }
+      },
+      {
+       "id": "usd_inr_3m_change",
+       "label": "Rupees per US dollar: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -3.64220613028
+       }
+      },
+      {
+       "id": "usd_inr_1y_change",
+       "label": "Rupees per US dollar: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 2.27597479224
+       }
+      },
+      {
+       "id": "brent",
+       "label": "Brent crude oil on 2026-12-18",
+       "unit": "USD per barrel",
+       "values": {
+        "latest": 88.2300033569
+       }
+      },
+      {
+       "id": "brent_3m_change",
+       "label": "Brent crude oil: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -15.0572821566
+       }
+      },
+      {
+       "id": "brent_1y_change",
+       "label": "Brent crude oil: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 47.4924837965
+       }
+      },
+      {
+       "id": "nifty_50",
+       "label": "NIFTY 50 on 2026-12-18",
+       "unit": "index points",
+       "values": {
+        "latest": 25728.5507813
+       }
+      },
+      {
+       "id": "nifty_50_3m_change",
+       "label": "NIFTY 50: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 10.203501828
+       }
+      },
+      {
+       "id": "nifty_50_1y_change",
+       "label": "NIFTY 50: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -0.337006174058
+       }
+      },
+      {
+       "id": "nifty_bank",
+       "label": "NIFTY Bank on 2026-12-18",
+       "unit": "index points",
+       "values": {
+        "latest": 63909.6015625
+       }
+      },
+      {
+       "id": "nifty_bank_3m_change",
+       "label": "NIFTY Bank: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 13.3979358084
+       }
+      },
+      {
+       "id": "nifty_bank_1y_change",
+       "label": "NIFTY Bank: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 8.48159589542
+       }
+      },
+      {
+       "id": "india_vix",
+       "label": "India VIX on 2026-12-18",
+       "unit": "index points",
+       "values": {
+        "latest": 13.3900003433
+       }
+      },
+      {
+       "id": "india_vix_3m_change",
+       "label": "India VIX: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 17.5592619817
+       }
+      },
+      {
+       "id": "india_vix_1y_change",
+       "label": "India VIX: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 37.8990761145
+       }
+      },
+      {
+       "id": "us_10y_yield",
+       "label": "US 10-year government bond yield on 2026-12-18",
+       "unit": "%",
+       "values": {
+        "latest": 4.97900009155
+       }
+      },
+      {
+       "id": "us_10y_yield_3m_change",
+       "label": "US 10-year government bond yield: change over 3 months",
+       "unit": "percentage points",
+       "values": {
+        "latest": -0.0190000534058
+       }
+      },
+      {
+       "id": "us_10y_yield_1y_change",
+       "label": "US 10-year government bond yield: change over 1 year",
+       "unit": "percentage points",
+       "values": {
+        "latest": 0.862999916077
+       }
+      },
+      {
+       "id": "gold",
+       "label": "Gold on 2026-12-18",
+       "unit": "USD per ounce",
+       "values": {
+        "latest": 3675.10009766
+       }
+      },
+      {
+       "id": "gold_3m_change",
+       "label": "Gold: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -16.9450116666
+       }
+      },
+      {
+       "id": "gold_1y_change",
+       "label": "Gold: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -15.7956215453
+       }
+      },
+      {
+       "id": "silver",
+       "label": "Silver on 2026-12-18",
+       "unit": "USD per ounce",
+       "values": {
+        "latest": 43.1049995422
+       }
+      },
+      {
+       "id": "silver_3m_change",
+       "label": "Silver: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -35.2349905338
+       }
+      },
+      {
+       "id": "silver_1y_change",
+       "label": "Silver: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -33.2657331746
+       }
+      },
+      {
+       "id": "copper",
+       "label": "Copper on 2026-12-18",
+       "unit": "USD per pound",
+       "values": {
+        "latest": 5.46649980545
+       }
+      },
+      {
+       "id": "copper_3m_change",
+       "label": "Copper: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -17.3620560152
+       }
+      },
+      {
+       "id": "copper_1y_change",
+       "label": "Copper: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 1.86341016455
+       }
+      },
+      {
+       "id": "aluminium",
+       "label": "Aluminium on 2026-12-18",
+       "unit": "USD per tonne",
+       "values": {
+        "latest": 2817.25
+       }
+      },
+      {
+       "id": "aluminium_3m_change",
+       "label": "Aluminium: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -18.2635816349
+       }
+      },
+      {
+       "id": "aluminium_1y_change",
+       "label": "Aluminium: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -0.230190349712
+       }
+      },
+      {
+       "id": "natural_gas",
+       "label": "US natural gas on 2026-12-18",
+       "unit": "USD per mmBtu",
+       "values": {
+        "latest": 3.57100009918
+       }
+      },
+      {
+       "id": "natural_gas_3m_change",
+       "label": "US natural gas: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 22.6305004015
+       }
+      },
+      {
+       "id": "natural_gas_1y_change",
+       "label": "US natural gas: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -8.62333402882
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

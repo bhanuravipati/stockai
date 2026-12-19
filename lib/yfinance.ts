@@ -155,6 +155,27 @@ export async function getQuote(symbol: string, exchange?: string): Promise<Stock
   }
 }
 
+interface RawBar {
+  date: Date;
+  open: number | null;
+  high: number | null;
+  low: number | null;
+  close: number | null;
+  volume?: number | null;
+}
+
+/** Daily bars, oldest first. Yahoo sometimes leaves the newest day's close blank; only that day is dropped. */
+export function completeBars(bars: RawBar[]): StockHistory[] {
+  const round = (n: number) => Math.round(n * 100) / 100;
+  return bars
+    .flatMap(({ date, open, high, low, close, volume }) =>
+      open == null || high == null || low == null || close == null
+        ? []
+        : [{ date: new Date(date).toISOString().split("T")[0], open: round(open), high: round(high), low: round(low), close: round(close), volume: volume ?? undefined }]
+    )
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
 /**
  * Fetch historical price data (OHLCV) for the last year.
  */
@@ -170,8 +191,9 @@ export async function getPriceHistory(
     const startDate = new Date();
     startDate.setDate(endDate.getDate() - days);
 
+    // Not historical(): it throws the whole series away when a single day has a blank.
     const result = await withRetry(() =>
-      yahooFinance.historical(
+      yahooFinance.chart(
         ticker,
         {
           period1: startDate,
@@ -182,16 +204,7 @@ export async function getPriceHistory(
       )
     );
 
-    return (result || [])
-      .map((bar) => ({
-        date: new Date(bar.date).toISOString().split("T")[0],
-        open: Math.round(bar.open * 100) / 100,
-        high: Math.round(bar.high * 100) / 100,
-        low: Math.round(bar.low * 100) / 100,
-        close: Math.round(bar.close * 100) / 100,
-        volume: bar.volume,
-      }))
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    return completeBars(result?.quotes ?? []);
   } catch (error) {
     console.error(`Error fetching price history for ${symbol}:`, error);
     return [];

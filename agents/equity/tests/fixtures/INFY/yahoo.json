@@ -1,0 +1,2571 @@
+{
+ "company": {
+  "symbol": "INFY",
+  "name": "Infosys Limited",
+  "exchange": "NSE",
+  "sector": "Technology",
+  "industry": "Information Technology Services",
+  "today": "2026-12-19"
+ },
+ "answers": {
+  "company_news": [
+   {
+    "title": "Yahoo news for INFY.NS: Asian Equities Traded in the US as American Depositary Receipts Decline in Wednesday Trading",
+    "url": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-160639460.html",
+    "text": "Asian Equities Traded in the US as American Depositary Receipts Decline in Wednesday Trading\n2026-12-16 — MT Newswires",
+    "kind": "page"
+   },
+   {
+    "title": "Yahoo news for INFY.NS: Australia System Integration Market Forecast to Grow from $9.95 Billion (2025) to $19.20 Billion by 2035, Profiling Accenture, Infosys, NEC Australia & 6 Other Key Players",
+    "url": "https://finance.yahoo.com/technology/articles/australia-system-integration-market-forecast-172900179.html",
+    "text": "Australia System Integration Market Forecast to Grow from $9.95 Billion (2025) to $19.20 Billion by 2035, Profiling Accenture, Infosys, NEC Australia & 6 Other Key Players\n2026-12-15 — GlobeNewswire",
+    "kind": "page"
+   },
+   {
+    "title": "Yahoo news for INFY.NS: Indian IT Stocks Gaining Attention as AI Trade Crowding Starts to Crack",
+    "url": "https://finance.yahoo.com/technology/ai/articles/indian-stocks-gaining-attention-ai-020656534.html",
+    "text": "Indian IT Stocks Gaining Attention as AI Trade Crowding Starts to Crack\n2026-12-14 — Simply Wall St.",
+    "kind": "page"
+   }
+  ],
+  "company_profile": [
+   {
+    "title": "Yahoo Finance: INFY.NS company profile",
+    "url": "https://finance.yahoo.com/quote/INFY.NS/profile/#company_profile",
+    "text": "Name: Infosys Limited\nSector: Technology\nIndustry: Information Technology Services\nBusiness: Infosys Limited provides consulting, technology, outsourcing, and digital services worldwide. The company offers insight services, such as applied and generative AI, sustainability services, and Infosys Topaz, an AI-first set of services, solutions, and platforms; blockchain, Internet of Things, and engineering services; cybersecurity and quality engineering services; and enterprise agile DevOps, API eco",
+    "kind": "data",
+    "table": {
+     "unit": "INR",
+     "rows": [
+      {
+       "id": "price",
+       "label": "Share price",
+       "unit": "INR",
+       "values": {
+        "latest": 1098.9
+       }
+      },
+      {
+       "id": "marketCap",
+       "label": "Market capitalisation",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 445127.0656
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements balance annual": [
+   {
+    "title": "Yahoo Finance: INFY.NS annual balance sheet",
+    "url": "https://finance.yahoo.com/quote/INFY.NS/balance-sheet/#financial_statements-balance-annual",
+    "text": "Figures in ₹ Cr, converted from USD at 92.31.\nPeriod | Total assets | Equity | Total debt | Cash | Receivables | Inventory\n2022-03-31 | — | — | — | — | — | —\n2023-03-31 | ₹1.41 Lakh Cr | ₹84,666.7 Cr | ₹9,323.3 Cr | ₹13,671.1 Cr | ₹28,560.7 Cr | —\n2024-03-31 | ₹1.53 Lakh Cr | ₹97,470.1 Cr | ₹9,249.5 Cr | ₹16,366.6 Cr | ₹33,416.2 Cr | —\n2025-03-31 | ₹1.61 Lakh Cr | ₹1.03 Lakh Cr | ₹8,880.2 Cr | ₹26,409.9 Cr | ₹33,647 Cr | —\n2026-03-31 | ₹1.52 Lakh Cr | ₹90,334.6 Cr | ₹8,926.4 Cr | ₹21,609.8 Cr | ₹34,293.2 Cr | —",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "totalAssets",
+       "label": "Total assets",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 141345.072,
+        "2024-03-31": 152523.813,
+        "2025-03-31": 160794.789,
+        "2026-03-31": 151813.026
+       }
+      },
+      {
+       "id": "totalLiabilities",
+       "label": "Total liabilities",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 56198.328,
+        "2024-03-31": 54629.058,
+        "2025-03-31": 56899.884,
+        "2026-03-31": 60979.986
+       }
+      },
+      {
+       "id": "stockholdersEquity",
+       "label": "Stockholders equity",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 84666.732,
+        "2024-03-31": 97470.129,
+        "2025-03-31": 103433.355,
+        "2026-03-31": 90334.566
+       }
+      },
+      {
+       "id": "currentAssets",
+       "label": "Current assets",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 79626.606,
+        "2024-03-31": 98974.782,
+        "2025-03-31": 104854.929,
+        "2026-03-31": 100728.672
+       }
+      },
+      {
+       "id": "cashAndCashEquivalents",
+       "label": "Cash and cash equivalents",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 13671.111,
+        "2024-03-31": 16366.563,
+        "2025-03-31": 26409.891,
+        "2026-03-31": 21609.771
+       }
+      },
+      {
+       "id": "accountsReceivable",
+       "label": "Accounts receivable",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 28560.714,
+        "2024-03-31": 33416.22,
+        "2025-03-31": 33646.995,
+        "2026-03-31": 34293.165
+       }
+      },
+      {
+       "id": "netPPE",
+       "label": "Net ppe",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 23225.196,
+        "2024-03-31": 21443.613,
+        "2025-03-31": 20631.285,
+        "2026-03-31": 18988.167
+       }
+      },
+      {
+       "id": "totalNonCurrentAssets",
+       "label": "Total non current assets",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 61718.466,
+        "2024-03-31": 53549.031,
+        "2025-03-31": 55939.86,
+        "2026-03-31": 51084.354
+       }
+      },
+      {
+       "id": "currentLiabilities",
+       "label": "Current liabilities",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 44022.639,
+        "2024-03-31": 42933.381,
+        "2025-03-31": 46265.772,
+        "2026-03-31": 50918.196
+       }
+      },
+      {
+       "id": "accountsPayable",
+       "label": "Accounts payable",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 4338.57,
+        "2024-03-31": 4375.494,
+        "2025-03-31": 4495.497,
+        "2026-03-31": 4615.5
+       }
+      },
+      {
+       "id": "totalDebt",
+       "label": "Total debt",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 9323.31,
+        "2024-03-31": 9249.462,
+        "2025-03-31": 8880.222,
+        "2026-03-31": 8926.377
+       }
+      },
+      {
+       "id": "totalNonCurrentLiabilities",
+       "label": "Total non current liabilities",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 12175.689,
+        "2024-03-31": 11695.677,
+        "2025-03-31": 10634.112,
+        "2026-03-31": 10061.79
+       }
+      },
+      {
+       "id": "retainedEarnings",
+       "label": "Retained earnings",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 105242.631,
+        "2024-03-31": 115913.667,
+        "2025-03-31": 127073.946,
+        "2026-03-31": 124240.029
+       }
+      },
+      {
+       "id": "commonStockEquity",
+       "label": "Common stock equity",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 84666.732,
+        "2024-03-31": 97470.129,
+        "2025-03-31": 103433.355,
+        "2026-03-31": 90334.566
+       }
+      },
+      {
+       "id": "workingCapital",
+       "label": "Working capital",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 35603.967,
+        "2024-03-31": 56041.401,
+        "2025-03-31": 58589.157,
+        "2026-03-31": 49810.476
+       }
+      },
+      {
+       "id": "tangibleBookValue",
+       "label": "Tangible book value",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 74558.787,
+        "2024-03-31": 87851.427,
+        "2025-03-31": 89540.7,
+        "2026-03-31": 75786.51
+       }
+      },
+      {
+       "id": "investedCapital",
+       "label": "Invested capital",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 84666.732,
+        "2024-03-31": 97470.129,
+        "2025-03-31": 103433.355,
+        "2026-03-31": 90334.566
+       }
+      },
+      {
+       "id": "totalCapitalization",
+       "label": "Total capitalization",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 84666.732,
+        "2024-03-31": 97470.129,
+        "2025-03-31": 103433.355,
+        "2026-03-31": 90334.566
+       }
+      },
+      {
+       "id": "minorityInterest",
+       "label": "Minority interest",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 480.012,
+        "2024-03-31": 424.626,
+        "2025-03-31": 461.55,
+        "2026-03-31": 498.474
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements balance quarterly": [
+   {
+    "title": "Yahoo Finance: INFY.NS quarterly balance sheet",
+    "url": "https://finance.yahoo.com/quote/INFY.NS/balance-sheet/#financial_statements-balance-quarterly",
+    "text": "Figures in ₹ Cr, converted from USD at 92.31.\nPeriod | Total assets | Equity | Total debt | Cash | Receivables | Inventory\n2025-06-30 | — | — | — | — | — | —\n2025-09-30 | ₹1.67 Lakh Cr | ₹1.07 Lakh Cr | ₹9,101.8 Cr | ₹32,668.5 Cr | ₹35,317.8 Cr | —\n2025-12-31 | ₹1.47 Lakh Cr | ₹85,229.8 Cr | ₹9,027.9 Cr | ₹20,455.9 Cr | ₹37,108.6 Cr | —\n2026-06-30 | ₹1.51 Lakh Cr | ₹88,793 Cr | ₹8,520.2 Cr | ₹21,111.3 Cr | ₹32,945.4 Cr | —\n2026-09-30 | ₹1.57 Lakh Cr | ₹95,383.9 Cr | ₹4,763.2 Cr | ₹23,456 Cr | ₹33,545.5 Cr | —",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "totalAssets",
+       "label": "Total assets",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 166748.784,
+        "2025-12-31": 147262.143,
+        "2026-06-30": 151009.929,
+        "2026-09-30": 157480.86
+       }
+      },
+      {
+       "id": "totalLiabilities",
+       "label": "Total liabilities",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 58866.087,
+        "2025-12-31": 61533.846,
+        "2026-06-30": 61709.235,
+        "2026-09-30": 61580.001
+       }
+      },
+      {
+       "id": "stockholdersEquity",
+       "label": "Stockholders equity",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 107393.454,
+        "2025-12-31": 85229.823,
+        "2026-06-30": 88792.989,
+        "2026-09-30": 95383.923
+       }
+      },
+      {
+       "id": "currentAssets",
+       "label": "Current assets",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 109968.903,
+        "2025-12-31": 92910.015,
+        "2026-06-30": 96048.555,
+        "2026-09-30": 101864.085
+       }
+      },
+      {
+       "id": "cashAndCashEquivalents",
+       "label": "Cash and cash equivalents",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 32668.509,
+        "2025-12-31": 20455.896,
+        "2026-06-30": 21111.297,
+        "2026-09-30": 23455.971
+       }
+      },
+      {
+       "id": "accountsReceivable",
+       "label": "Accounts receivable",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 35317.806,
+        "2025-12-31": 37108.62,
+        "2026-06-30": 32945.439,
+        "2026-09-30": 33545.454
+       }
+      },
+      {
+       "id": "netPPE",
+       "label": "Net ppe",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 20049.732,
+        "2025-12-31": 19643.568,
+        "2026-06-30": 19071.246,
+        "2026-09-30": 19098.939
+       }
+      },
+      {
+       "id": "totalNonCurrentAssets",
+       "label": "Total non current assets",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 56779.881,
+        "2025-12-31": 54352.128,
+        "2026-06-30": 54961.374,
+        "2026-09-30": 55616.775
+       }
+      },
+      {
+       "id": "currentLiabilities",
+       "label": "Current liabilities",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 48222.744,
+        "2025-12-31": 51278.205,
+        "2026-06-30": 51582.828,
+        "2026-09-30": 51601.29
+       }
+      },
+      {
+       "id": "accountsPayable",
+       "label": "Accounts payable",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 3987.792,
+        "2025-12-31": 4957.047,
+        "2026-06-30": 4273.953,
+        "2026-09-30": 4329.339
+       }
+      },
+      {
+       "id": "totalDebt",
+       "label": "Total debt",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 9101.766,
+        "2025-12-31": 9027.918,
+        "2026-06-30": 8520.213,
+        "2026-09-30": 4763.196
+       }
+      },
+      {
+       "id": "totalNonCurrentLiabilities",
+       "label": "Total non current liabilities",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 10643.343,
+        "2025-12-31": 10255.641,
+        "2026-06-30": 10126.407,
+        "2026-09-30": 9978.711
+       }
+      },
+      {
+       "id": "retainedEarnings",
+       "label": "Retained earnings",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 135363.384,
+        "2025-12-31": 115212.111,
+        "2026-06-30": 124064.64,
+        "2026-09-30": 132160.227
+       }
+      },
+      {
+       "id": "commonStockEquity",
+       "label": "Common stock equity",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 107393.454,
+        "2025-12-31": 85229.823,
+        "2026-06-30": 88792.989,
+        "2026-09-30": 95383.923
+       }
+      },
+      {
+       "id": "workingCapital",
+       "label": "Working capital",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 61746.159,
+        "2025-12-31": 41631.81,
+        "2026-06-30": 44465.727,
+        "2026-09-30": 50262.795
+       }
+      },
+      {
+       "id": "tangibleBookValue",
+       "label": "Tangible book value",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 92143.842,
+        "2025-12-31": 70127.907,
+        "2026-06-30": 69943.287,
+        "2026-09-30": 76801.92
+       }
+      },
+      {
+       "id": "investedCapital",
+       "label": "Invested capital",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 107393.454,
+        "2025-12-31": 85229.823,
+        "2026-06-30": 88792.989,
+        "2026-09-30": 95383.923
+       }
+      },
+      {
+       "id": "totalCapitalization",
+       "label": "Total capitalization",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 107393.454,
+        "2025-12-31": 85229.823,
+        "2026-06-30": 88792.989,
+        "2026-09-30": 95383.923
+       }
+      },
+      {
+       "id": "minorityInterest",
+       "label": "Minority interest",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 489.243,
+        "2025-12-31": 498.474,
+        "2026-06-30": 507.705,
+        "2026-09-30": 516.936
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements cash_flow annual": [
+   {
+    "title": "Yahoo Finance: INFY.NS annual cash flow",
+    "url": "https://finance.yahoo.com/quote/INFY.NS/cash-flow/#financial_statements-cash_flow-annual",
+    "text": "Figures in ₹ Cr, converted from USD at 92.31.\nPeriod | Operating cash flow | Capex | Free cash flow\n2022-03-31 | — | — | —\n2023-03-31 | ₹26,336 Cr | ₹-2,944.7 Cr | ₹23,391.4 Cr\n2024-03-31 | ₹29,059.2 Cr | ₹-2,455.4 Cr | ₹26,603.7 Cr\n2025-03-31 | ₹40,164.1 Cr | ₹-2,427.8 Cr | ₹37,736.3 Cr\n2026-03-31 | ₹37,284 Cr | ₹-2,824.7 Cr | ₹34,459.3 Cr",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "operatingCashFlow",
+       "label": "Operating cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 26336.043,
+        "2024-03-31": 29059.188,
+        "2025-03-31": 40164.081,
+        "2026-03-31": 37284.009
+       }
+      },
+      {
+       "id": "investingCashFlow",
+       "label": "Investing cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -2012.358,
+        "2024-03-31": -6535.548,
+        "2025-03-31": -3332.391,
+        "2026-03-31": 92.31
+       }
+      },
+      {
+       "id": "financingCashFlow",
+       "label": "Financing cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -30351.528,
+        "2024-03-31": -19532.796,
+        "2025-03-31": -26539.125,
+        "2026-03-31": -41401.035
+       }
+      },
+      {
+       "id": "freeCashFlow",
+       "label": "Free cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 23391.354,
+        "2024-03-31": 26603.742,
+        "2025-03-31": 37736.328,
+        "2026-03-31": 34459.323
+       }
+      },
+      {
+       "id": "capitalExpenditure",
+       "label": "Capital expenditure",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -2944.689,
+        "2024-03-31": -2455.446,
+        "2025-03-31": -2427.753,
+        "2026-03-31": -2824.686
+       }
+      },
+      {
+       "id": "endCashPosition",
+       "label": "End cash position",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 13671.111,
+        "2024-03-31": 16366.563,
+        "2025-03-31": 26409.891,
+        "2026-03-31": 21609.771
+       }
+      },
+      {
+       "id": "beginningCashPosition",
+       "label": "Beginning cash position",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 21277.455,
+        "2024-03-31": 13671.111,
+        "2025-03-31": 16366.563,
+        "2026-03-31": 26409.891
+       }
+      },
+      {
+       "id": "changesInCash",
+       "label": "Changes in cash",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -6027.843,
+        "2024-03-31": 2990.844,
+        "2025-03-31": 10292.565,
+        "2026-03-31": -4024.716
+       }
+      },
+      {
+       "id": "repurchaseOfCapitalStock",
+       "label": "Repurchase of capital stock",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -12904.938,
+        "2024-03-31": null,
+        "2025-03-31": null,
+        "2026-03-31": -18517.386
+       }
+      },
+      {
+       "id": "cashDividendsPaid",
+       "label": "Cash dividends paid",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -15665.007,
+        "2024-03-31": -16403.487,
+        "2025-03-31": -22302.096,
+        "2026-03-31": -19689.723
+       }
+      },
+      {
+       "id": "repaymentOfDebt",
+       "label": "Repayment of debt",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -1393.881,
+        "2024-03-31": -2261.595,
+        "2025-03-31": -3655.476,
+        "2026-03-31": -2935.458
+       }
+      },
+      {
+       "id": "depreciationAndAmortization",
+       "label": "Depreciation and amortization",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 4837.044,
+        "2024-03-31": 5215.515,
+        "2025-03-31": 5252.439,
+        "2026-03-31": 5095.512
+       }
+      },
+      {
+       "id": "stockBasedCompensation",
+       "label": "Stock based compensation",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 590.784,
+        "2024-03-31": 729.249,
+        "2025-03-31": 876.945,
+        "2026-03-31": 996.948
+       }
+      },
+      {
+       "id": "changeInWorkingCapital",
+       "label": "Change in working capital",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -7421.724,
+        "2024-03-31": -5750.913,
+        "2025-03-31": -646.17,
+        "2026-03-31": -2390.829
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements cash_flow quarterly": [
+   {
+    "title": "Yahoo Finance: INFY.NS quarterly cash flow",
+    "url": "https://finance.yahoo.com/quote/INFY.NS/cash-flow/#financial_statements-cash_flow-quarterly",
+    "text": "Figures in ₹ Cr, converted from USD at 92.31.\nPeriod | Operating cash flow | Capex | Free cash flow\n2025-09-30 | ₹10,680.3 Cr | ₹-516.9 Cr | ₹10,163.3 Cr\n2025-12-31 | ₹8,880.2 Cr | ₹-433.9 Cr | ₹8,446.4 Cr\n2026-06-30 | ₹9,563.3 Cr | ₹-747.7 Cr | ₹8,815.6 Cr\n2026-09-30 | ₹9,360.2 Cr | ₹-793.9 Cr | ₹8,566.4 Cr",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "operatingCashFlow",
+       "label": "Operating cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 10680.267,
+        "2025-12-31": 8880.222,
+        "2026-06-30": 9563.316,
+        "2026-09-30": 9360.234
+       }
+      },
+      {
+       "id": "investingCashFlow",
+       "label": "Investing cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": -5815.53,
+        "2025-12-31": 8012.508,
+        "2026-06-30": 1458.498,
+        "2026-09-30": -5926.302
+       }
+      },
+      {
+       "id": "financingCashFlow",
+       "label": "Financing cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": -858.483,
+        "2025-12-31": -29096.112,
+        "2026-06-30": -11612.598,
+        "2026-09-30": -867.714
+       }
+      },
+      {
+       "id": "freeCashFlow",
+       "label": "Free cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 10163.331,
+        "2025-12-31": 8446.365,
+        "2026-06-30": 8815.605,
+        "2026-09-30": 8566.368
+       }
+      },
+      {
+       "id": "capitalExpenditure",
+       "label": "Capital expenditure",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": -516.936,
+        "2025-12-31": -433.857,
+        "2026-06-30": -747.711,
+        "2026-09-30": -793.866
+       }
+      },
+      {
+       "id": "endCashPosition",
+       "label": "End cash position",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 33093.135,
+        "2025-12-31": 20455.896,
+        "2026-06-30": 21111.297,
+        "2026-09-30": 23455.971
+       }
+      },
+      {
+       "id": "beginningCashPosition",
+       "label": "Beginning cash position",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 29557.662,
+        "2025-12-31": 33093.135,
+        "2026-06-30": 21609.771,
+        "2026-09-30": 21111.297
+       }
+      },
+      {
+       "id": "changesInCash",
+       "label": "Changes in cash",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 4006.254,
+        "2025-12-31": -12203.382,
+        "2026-06-30": -590.784,
+        "2026-09-30": 2566.218
+       }
+      },
+      {
+       "id": "cashDividendsPaid",
+       "label": "Cash dividends paid",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": -9.231,
+        "2025-12-31": -9877.17,
+        "2026-06-30": -9877.17,
+        "2026-09-30": null
+       }
+      },
+      {
+       "id": "repaymentOfDebt",
+       "label": "Repayment of debt",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": -710.787,
+        "2025-12-31": -664.632,
+        "2026-06-30": -1698.504,
+        "2026-09-30": -849.252
+       }
+      },
+      {
+       "id": "depreciationAndAmortization",
+       "label": "Depreciation and amortization",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 1246.185,
+        "2025-12-31": 1200.03,
+        "2026-06-30": 1209.261,
+        "2026-09-30": 1310.802
+       }
+      },
+      {
+       "id": "stockBasedCompensation",
+       "label": "Stock based compensation",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": 240.006,
+        "2025-12-31": 240.006,
+        "2026-06-30": 221.544,
+        "2026-09-30": 221.544
+       }
+      },
+      {
+       "id": "changeInWorkingCapital",
+       "label": "Change in working capital",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": -941.562,
+        "2025-12-31": 932.331,
+        "2026-06-30": -618.477,
+        "2026-09-30": -415.395
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements income annual": [
+   {
+    "title": "Yahoo Finance: INFY.NS annual income statement",
+    "url": "https://finance.yahoo.com/quote/INFY.NS/financials/#financial_statements-income-annual",
+    "text": "Figures in ₹ Cr, converted from USD at 92.31.\nPeriod | Revenue | Operating profit | Net profit | Operating margin | Net margin | Revenue growth (YoY)\n2022-03-31 | — | — | — | — | — | —\n2023-03-31 | ₹1.68 Lakh Cr | ₹35,308.6 Cr | ₹27,517.6 Cr | 21.0% | 16.4% | —\n2024-03-31 | ₹1.71 Lakh Cr | ₹35,530.1 Cr | ₹29,234.6 Cr | 20.7% | 17.1% | +1.9%\n2025-03-31 | ₹1.78 Lakh Cr | ₹37,634.8 Cr | ₹29,151.5 Cr | 21.1% | 16.4% | +3.9%\n2026-03-31 | ₹1.86 Lakh Cr | ₹37,745.6 Cr | ₹30,582.3 Cr | 20.3% | 16.4% | +4.6%",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "revenue",
+       "label": "Revenue",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 168114.972,
+        "2024-03-31": 171345.822,
+        "2025-03-31": 177945.987,
+        "2026-03-31": 186078.498
+       }
+      },
+      {
+       "id": "operatingRevenue",
+       "label": "Operating revenue",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 168114.972,
+        "2024-03-31": 171345.822,
+        "2025-03-31": 177945.987,
+        "2026-03-31": 186078.498
+       }
+      },
+      {
+       "id": "grossProfit",
+       "label": "Gross profit",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 50798.193,
+        "2024-03-31": 51573.597,
+        "2025-03-31": 54204.432,
+        "2026-03-31": 56115.249
+       }
+      },
+      {
+       "id": "operatingIncome",
+       "label": "Operating income",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 35308.575,
+        "2024-03-31": 35530.119,
+        "2025-03-31": 37634.787,
+        "2026-03-31": 37745.559
+       }
+      },
+      {
+       "id": "netIncome",
+       "label": "Net income",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 27517.611,
+        "2024-03-31": 29234.577,
+        "2025-03-31": 29151.498,
+        "2026-03-31": 30582.303
+       }
+      },
+      {
+       "id": "costOfRevenue",
+       "label": "Cost of revenue",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 117316.779,
+        "2024-03-31": 119772.225,
+        "2025-03-31": 123741.555,
+        "2026-03-31": 129963.249
+       }
+      },
+      {
+       "id": "operatingExpense",
+       "label": "Operating expense",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 15489.618,
+        "2024-03-31": 16043.478,
+        "2025-03-31": 16569.645,
+        "2026-03-31": 18369.69
+       }
+      },
+      {
+       "id": "sellingGeneralAndAdministration",
+       "label": "Selling general and administration",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 15489.618,
+        "2024-03-31": 14566.518,
+        "2025-03-31": 15055.761,
+        "2026-03-31": 16855.806
+       }
+      },
+      {
+       "id": "ebit",
+       "label": "Ebit",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 38400.96,
+        "2024-03-31": 40634.862,
+        "2025-03-31": 41502.576,
+        "2026-03-31": 42028.743
+       }
+      },
+      {
+       "id": "normalizedEbitda",
+       "label": "Normalized ebitda",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 42601.065,
+        "2024-03-31": 45462.675,
+        "2025-03-31": 46210.386,
+        "2026-03-31": 46238.079
+       }
+      },
+      {
+       "id": "normalizedIncome",
+       "label": "Normalized income",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 27057.0075971,
+        "2024-03-31": 28951.873908,
+        "2025-03-31": 28764.2443688,
+        "2026-03-31": 29930.077464
+       }
+      },
+      {
+       "id": "interestIncome",
+       "label": "Interest income",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 2086.206,
+        "2024-03-31": 4495.497,
+        "2025-03-31": 3184.695,
+        "2026-03-31": 3240.081
+       }
+      },
+      {
+       "id": "interestExpense",
+       "label": "Interest expense",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 323.085,
+        "2024-03-31": 516.936,
+        "2025-03-31": 452.319,
+        "2026-03-31": 433.857
+       }
+      },
+      {
+       "id": "netInterestIncome",
+       "label": "Net interest income",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 1763.121,
+        "2024-03-31": 3978.561,
+        "2025-03-31": 2732.376,
+        "2026-03-31": 2806.224
+       }
+      },
+      {
+       "id": "taxProvision",
+       "label": "Tax provision",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 10541.802,
+        "2024-03-31": 10864.887,
+        "2025-03-31": 11861.835,
+        "2026-03-31": 10984.89
+       }
+      },
+      {
+       "id": "pretaxIncome",
+       "label": "Pretax income",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 38077.875,
+        "2024-03-31": 40117.926,
+        "2025-03-31": 41050.257,
+        "2026-03-31": 41594.886
+       }
+      },
+      {
+       "id": "taxRateForCalcs",
+       "label": "Tax rate for calcs",
+       "unit": "%",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 27.6848,
+        "2024-03-31": 27.0824,
+        "2025-03-31": 28.8959,
+        "2026-03-31": 26.4
+       }
+      },
+      {
+       "id": "totalUnusualItems",
+       "label": "Total unusual items",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 636.939,
+        "2024-03-31": 387.702,
+        "2025-03-31": 544.629,
+        "2026-03-31": 886.176
+       }
+      },
+      {
+       "id": "totalExpenses",
+       "label": "Total expenses",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 132806.397,
+        "2024-03-31": 135815.703,
+        "2025-03-31": 140311.2,
+        "2026-03-31": 148332.939
+       }
+      },
+      {
+       "id": "netIncomeCommonStockholders",
+       "label": "Net income common stockholders",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 27517.611,
+        "2024-03-31": 29234.577,
+        "2025-03-31": 29151.498,
+        "2026-03-31": 30582.303
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements income quarterly": [
+   {
+    "title": "Yahoo Finance: INFY.NS quarterly income statement",
+    "url": "https://finance.yahoo.com/quote/INFY.NS/financials/#financial_statements-income-quarterly",
+    "text": "Figures in ₹ Cr, converted from USD at 92.31.\nPeriod | Revenue | Operating profit | Net profit | Operating margin | Net margin | Revenue growth (YoY)\n2025-06-30 | — | — | — | — | — | —\n2025-09-30 | ₹46,856.6 Cr | ₹9,831 Cr | ₹7,744.8 Cr | 21.0% | 16.5% | —\n2025-12-31 | ₹47,068.9 Cr | ₹8,649.4 Cr | ₹6,895.6 Cr | 18.4% | 14.6% | —\n2026-06-30 | ₹46,911.9 Cr | ₹9,895.6 Cr | ₹7,560.2 Cr | 21.1% | 16.1% | —\n2026-09-30 | ₹47,493.5 Cr | ₹9,960.2 Cr | ₹7,541.7 Cr | 21.0% | 15.9% | +1.4%",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "revenue",
+       "label": "Revenue",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 46856.556,
+        "2025-12-31": 47068.869,
+        "2026-06-30": 46911.942,
+        "2026-09-30": 47493.495
+       }
+      },
+      {
+       "id": "operatingRevenue",
+       "label": "Operating revenue",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 46856.556,
+        "2025-12-31": 47068.869,
+        "2026-06-30": 46911.942,
+        "2026-09-30": 47493.495
+       }
+      },
+      {
+       "id": "grossProfit",
+       "label": "Gross profit",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 14400.36,
+        "2025-12-31": 13283.409,
+        "2026-06-30": 14769.6,
+        "2026-09-30": 14751.138
+       }
+      },
+      {
+       "id": "operatingIncome",
+       "label": "Operating income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 9831.015,
+        "2025-12-31": 8649.447,
+        "2026-06-30": 9895.632,
+        "2026-09-30": 9960.249
+       }
+      },
+      {
+       "id": "netIncome",
+       "label": "Net income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 7744.809,
+        "2025-12-31": 6895.557,
+        "2026-06-30": 7560.189,
+        "2026-09-30": 7541.727
+       }
+      },
+      {
+       "id": "costOfRevenue",
+       "label": "Cost of revenue",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 32456.196,
+        "2025-12-31": 33785.46,
+        "2026-06-30": 32142.342,
+        "2026-09-30": 32742.357
+       }
+      },
+      {
+       "id": "operatingExpense",
+       "label": "Operating expense",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 4569.345,
+        "2025-12-31": 4633.962,
+        "2026-06-30": 4873.968,
+        "2026-09-30": 4790.889
+       }
+      },
+      {
+       "id": "sellingGeneralAndAdministration",
+       "label": "Selling general and administration",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 4190.874,
+        "2025-12-31": 4200.105,
+        "2026-06-30": 4504.728,
+        "2026-09-30": 4329.339
+       }
+      },
+      {
+       "id": "ebit",
+       "label": "Ebit",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 10864.887,
+        "2025-12-31": 9655.626,
+        "2026-06-30": 10855.656,
+        "2026-09-30": 10781.808
+       }
+      },
+      {
+       "id": "normalizedEbitda",
+       "label": "Normalized ebitda",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 11871.066,
+        "2025-12-31": 10578.726,
+        "2026-06-30": 11834.142,
+        "2026-09-30": 10634.112
+       }
+      },
+      {
+       "id": "normalizedIncome",
+       "label": "Normalized income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 7571.75746352,
+        "2025-12-31": 6695.41821739,
+        "2026-06-30": 7397.47575838,
+        "2026-09-30": 7437.08770588
+       }
+      },
+      {
+       "id": "interestIncome",
+       "label": "Interest income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 775.404,
+        "2025-12-31": 618.477,
+        "2026-06-30": 627.708,
+        "2026-09-30": 609.246
+       }
+      },
+      {
+       "id": "interestExpense",
+       "label": "Interest expense",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 110.772,
+        "2025-12-31": 101.541,
+        "2026-06-30": 120.003,
+        "2026-09-30": 110.772
+       }
+      },
+      {
+       "id": "netInterestIncome",
+       "label": "Net interest income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 664.632,
+        "2025-12-31": 516.936,
+        "2026-06-30": 507.705,
+        "2026-09-30": 498.474
+       }
+      },
+      {
+       "id": "taxProvision",
+       "label": "Tax provision",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 3000.075,
+        "2025-12-31": 2649.297,
+        "2026-06-30": 3166.233,
+        "2026-09-30": 3110.847
+       }
+      },
+      {
+       "id": "pretaxIncome",
+       "label": "Pretax income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 10754.115,
+        "2025-12-31": 9554.085,
+        "2026-06-30": 10735.653,
+        "2026-09-30": 10671.036
+       }
+      },
+      {
+       "id": "taxRateForCalcs",
+       "label": "Tax rate for calcs",
+       "unit": "%",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 27.897,
+        "2025-12-31": 27.7295,
+        "2026-06-30": 29.4927,
+        "2026-09-30": 29.1522
+       }
+      },
+      {
+       "id": "totalUnusualItems",
+       "label": "Total unusual items",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": 184.62,
+        "2025-09-30": 240.006,
+        "2025-12-31": 276.93,
+        "2026-06-30": 230.775,
+        "2026-09-30": 147.696
+       }
+      },
+      {
+       "id": "totalExpenses",
+       "label": "Total expenses",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 37025.541,
+        "2025-12-31": 38419.422,
+        "2026-06-30": 37016.31,
+        "2026-09-30": 37533.246
+       }
+      },
+      {
+       "id": "netIncomeCommonStockholders",
+       "label": "Net income common stockholders",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-09-30": 7744.809,
+        "2025-12-31": 6895.557,
+        "2026-06-30": 7560.189,
+        "2026-09-30": 7541.727
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "key_ratios": [
+   {
+    "title": "Yahoo Finance: INFY.NS key ratios",
+    "url": "https://finance.yahoo.com/quote/INFY.NS/key-statistics/#key_ratios",
+    "text": "Valuation: P/E 14.6, P/B 4.6, PEG 3.8\nReturns: ROE 30.0%, ROA 16.1%\nMargins: operating 22.3%, net 16.2%\nGrowth (latest quarter, year on year): revenue +1.4%, earnings 0.0%\nDebt: debt-to-equity 0.09x, current ratio 2.0\nDividends: yield 4.8%, payout 67.8%\nAnalysts: mean target ₹1,194 (low ₹950, high ₹1,627), rating buy from 41 analysts",
+    "kind": "data",
+    "table": {
+     "unit": "x",
+     "rows": [
+      {
+       "id": "peRatio",
+       "label": "P/E",
+       "unit": "x",
+       "values": {
+        "latest": 14.582006
+       }
+      },
+      {
+       "id": "priceToBook",
+       "label": "P/B",
+       "unit": "x",
+       "values": {
+        "latest": 4.567478
+       }
+      },
+      {
+       "id": "pegRatio",
+       "label": "PEG",
+       "unit": "x",
+       "values": {
+        "latest": 3.77
+       }
+      },
+      {
+       "id": "beta",
+       "label": "Beta",
+       "unit": "x",
+       "values": {
+        "latest": 0.02
+       }
+      },
+      {
+       "id": "roe",
+       "label": "Return on equity",
+       "unit": "%",
+       "values": {
+        "latest": 29.951
+       }
+      },
+      {
+       "id": "roa",
+       "label": "Return on assets",
+       "unit": "%",
+       "values": {
+        "latest": 16.146
+       }
+      },
+      {
+       "id": "operatingMargin",
+       "label": "Operating margin",
+       "unit": "%",
+       "values": {
+        "latest": 22.275999
+       }
+      },
+      {
+       "id": "profitMargin",
+       "label": "Net margin",
+       "unit": "%",
+       "values": {
+        "latest": 16.217
+       }
+      },
+      {
+       "id": "revenueGrowth",
+       "label": "Revenue growth, latest quarter year on year",
+       "unit": "%",
+       "values": {
+        "latest": 1.4
+       }
+      },
+      {
+       "id": "earningsGrowth",
+       "label": "Earnings growth, latest quarter year on year",
+       "unit": "%",
+       "values": {
+        "latest": 0
+       }
+      },
+      {
+       "id": "debtToEquity",
+       "label": "Debt to equity",
+       "unit": "x",
+       "values": {
+        "latest": 0.08567
+       }
+      },
+      {
+       "id": "currentRatio",
+       "label": "Current ratio",
+       "unit": "x",
+       "values": {
+        "latest": 1.974
+       }
+      },
+      {
+       "id": "dividendYield",
+       "label": "Dividend yield",
+       "unit": "%",
+       "values": {
+        "latest": 4.75
+       }
+      },
+      {
+       "id": "payoutRatio",
+       "label": "Dividend payout",
+       "unit": "%",
+       "values": {
+        "latest": 67.78
+       }
+      },
+      {
+       "id": "targetMeanPrice",
+       "label": "Analysts' mean target price",
+       "unit": "INR",
+       "values": {
+        "latest": 1193.8536
+       }
+      },
+      {
+       "id": "targetLowPrice",
+       "label": "Analysts' lowest target price",
+       "unit": "INR",
+       "values": {
+        "latest": 950
+       }
+      },
+      {
+       "id": "targetHighPrice",
+       "label": "Analysts' highest target price",
+       "unit": "INR",
+       "values": {
+        "latest": 1627
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "ownership": [
+   {
+    "title": "Yahoo Finance: INFY.NS ownership",
+    "url": "https://finance.yahoo.com/quote/INFY.NS/holders/#ownership",
+    "text": "Insiders hold 16.1% (for Indian companies Yahoo's insider figure is mostly the promoter group).\nInstitutions hold 52.2% across 352 institutions.\nYahoo has no pledge data; promoter pledges must come from exchange filings or news.",
+    "kind": "data",
+    "table": {
+     "unit": "%",
+     "rows": [
+      {
+       "id": "insidersPercentHeld",
+       "label": "Held by insiders, mostly the promoter group",
+       "unit": "%",
+       "values": {
+        "latest": 16.137
+       }
+      },
+      {
+       "id": "institutionsPercentHeld",
+       "label": "Held by institutions",
+       "unit": "%",
+       "values": {
+        "latest": 52.201
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "peer_comparison": [
+   {
+    "title": "Yahoo Finance: INFY.NS peer comparison",
+    "url": "https://finance.yahoo.com/quote/INFY.NS/community/#peer_comparison",
+    "text": "Company | Market Cap | P/E Ratio | P/B Ratio | ROE | Net Margin | Revenue Growth | Debt / Equity\nInfosys Limited (INFY) (this company) | ₹4.45 Lakh Cr | 14.58 | 4.57 | +29.95% | +16.22% | +1.4% | 8.57\nTata Consultancy Services Limited (TCS) | ₹9.19 Lakh Cr | 17.49 | 7.72 | +45.57% | +18.22% | +11.2% | 9.83\nHCL Technologies Limited (HCLTECH) | ₹3.91 Lakh Cr | 21.21 | 5.23 | +24.65% | +13.25% | +2.2% | 7.91\nWipro Limited (WIPRO) | ₹1.85 Lakh Cr | 14.67 | 2.33 | +15.94% | +13.58% | +9.1% | 27.75\nTech Mahindra Limited (TECHM) | ₹1.79 Lakh Cr | 29.94 | 5.74 | +19.19% | +9.01% | +15.6% | 7.25\nLTM Limited (LTM) | ₹1.23 Lakh Cr | 23.62 | 4.77 | +21.04% | +11.49% | +13.6% | 9.19\nPersistent Systems Limited (PERSISTENT) | ₹1.06 Lakh Cr | 54.19 | 11.81 | +22.92% | +10.73% | +30.3% | 6.70\nCoforge Limited (COFORGE) | ₹1.03 Lakh Cr | 44.30 | 4.62 | +13.35% | +9.66% | +54.8% | 26.74\nL&T Technology Servi",
+    "kind": "data",
+    "table": {
+     "unit": "x",
+     "rows": [
+      {
+       "id": "INFY.marketCap",
+       "label": "Infosys Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 445127.0656
+       }
+      },
+      {
+       "id": "INFY.peRatio",
+       "label": "Infosys Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 14.582006
+       }
+      },
+      {
+       "id": "INFY.priceToBook",
+       "label": "Infosys Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 4.567478
+       }
+      },
+      {
+       "id": "INFY.roe",
+       "label": "Infosys Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 29.951
+       }
+      },
+      {
+       "id": "INFY.netMargin",
+       "label": "Infosys Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 16.217
+       }
+      },
+      {
+       "id": "INFY.revenueGrowth",
+       "label": "Infosys Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 1.4
+       }
+      },
+      {
+       "id": "INFY.debtToEquity",
+       "label": "Infosys Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 0.08567
+       }
+      },
+      {
+       "id": "INFY.evToEbitda",
+       "label": "Infosys Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": 908.108
+       }
+      },
+      {
+       "id": "TCS.marketCap",
+       "label": "Tata Consultancy Services Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 918994.236211
+       }
+      },
+      {
+       "id": "TCS.peRatio",
+       "label": "Tata Consultancy Services Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 17.4895
+       }
+      },
+      {
+       "id": "TCS.priceToBook",
+       "label": "Tata Consultancy Services Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 7.723557
+       }
+      },
+      {
+       "id": "TCS.roe",
+       "label": "Tata Consultancy Services Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 45.573002
+       }
+      },
+      {
+       "id": "TCS.netMargin",
+       "label": "Tata Consultancy Services Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 18.22
+       }
+      },
+      {
+       "id": "TCS.revenueGrowth",
+       "label": "Tata Consultancy Services Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 11.2
+       }
+      },
+      {
+       "id": "TCS.debtToEquity",
+       "label": "Tata Consultancy Services Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 0.0983
+       }
+      },
+      {
+       "id": "TCS.evToEbitda",
+       "label": "Tata Consultancy Services Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": 12.092
+       }
+      },
+      {
+       "id": "HCLTECH.marketCap",
+       "label": "HCL Technologies Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 391405.109248
+       }
+      },
+      {
+       "id": "HCLTECH.peRatio",
+       "label": "HCL Technologies Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 21.210032
+       }
+      },
+      {
+       "id": "HCLTECH.priceToBook",
+       "label": "HCL Technologies Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 5.2259707
+       }
+      },
+      {
+       "id": "HCLTECH.roe",
+       "label": "HCL Technologies Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 24.648
+       }
+      },
+      {
+       "id": "HCLTECH.netMargin",
+       "label": "HCL Technologies Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 13.247
+       }
+      },
+      {
+       "id": "HCLTECH.revenueGrowth",
+       "label": "HCL Technologies Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 2.2
+       }
+      },
+      {
+       "id": "HCLTECH.debtToEquity",
+       "label": "HCL Technologies Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 0.07905
+       }
+      },
+      {
+       "id": "HCLTECH.evToEbitda",
+       "label": "HCL Technologies Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": 1397.23
+       }
+      },
+      {
+       "id": "WIPRO.marketCap",
+       "label": "Wipro Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 184827.432141
+       }
+      },
+      {
+       "id": "WIPRO.peRatio",
+       "label": "Wipro Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 14.673999
+       }
+      },
+      {
+       "id": "WIPRO.priceToBook",
+       "label": "Wipro Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 2.3251183
+       }
+      },
+      {
+       "id": "WIPRO.roe",
+       "label": "Wipro Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 15.939
+       }
+      },
+      {
+       "id": "WIPRO.netMargin",
+       "label": "Wipro Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 13.578
+       }
+      },
+      {
+       "id": "WIPRO.revenueGrowth",
+       "label": "Wipro Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 9.1
+       }
+      },
+      {
+       "id": "WIPRO.debtToEquity",
+       "label": "Wipro Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 0.27753
+       }
+      },
+      {
+       "id": "WIPRO.evToEbitda",
+       "label": "Wipro Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": 9.125
+       }
+      },
+      {
+       "id": "TECHM.marketCap",
+       "label": "Tech Mahindra Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 179388.573286
+       }
+      },
+      {
+       "id": "TECHM.peRatio",
+       "label": "Tech Mahindra Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 29.94079
+       }
+      },
+      {
+       "id": "TECHM.priceToBook",
+       "label": "Tech Mahindra Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 5.737695
+       }
+      },
+      {
+       "id": "TECHM.roe",
+       "label": "Tech Mahindra Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 19.186
+       }
+      },
+      {
+       "id": "TECHM.netMargin",
+       "label": "Tech Mahindra Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 9.0059996
+       }
+      },
+      {
+       "id": "TECHM.revenueGrowth",
+       "label": "Tech Mahindra Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 15.6
+       }
+      },
+      {
+       "id": "TECHM.debtToEquity",
+       "label": "Tech Mahindra Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 0.07249
+       }
+      },
+      {
+       "id": "TECHM.evToEbitda",
+       "label": "Tech Mahindra Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": 16.611
+       }
+      },
+      {
+       "id": "LTM.marketCap",
+       "label": "LTM Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 123378.322637
+       }
+      },
+      {
+       "id": "LTM.peRatio",
+       "label": "LTM Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 23.620369
+       }
+      },
+      {
+       "id": "LTM.priceToBook",
+       "label": "LTM Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 4.768147
+       }
+      },
+      {
+       "id": "LTM.roe",
+       "label": "LTM Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 21.041
+       }
+      },
+      {
+       "id": "LTM.netMargin",
+       "label": "LTM Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 11.491
+       }
+      },
+      {
+       "id": "LTM.revenueGrowth",
+       "label": "LTM Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 13.6
+       }
+      },
+      {
+       "id": "LTM.debtToEquity",
+       "label": "LTM Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 0.09186
+       }
+      },
+      {
+       "id": "LTM.evToEbitda",
+       "label": "LTM Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": 14.539
+       }
+      },
+      {
+       "id": "PERSISTENT.marketCap",
+       "label": "Persistent Systems Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 105816.712806
+       }
+      },
+      {
+       "id": "PERSISTENT.peRatio",
+       "label": "Persistent Systems Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 54.189144
+       }
+      },
+      {
+       "id": "PERSISTENT.priceToBook",
+       "label": "Persistent Systems Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 11.807227
+       }
+      },
+      {
+       "id": "PERSISTENT.roe",
+       "label": "Persistent Systems Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 22.918
+       }
+      },
+      {
+       "id": "PERSISTENT.netMargin",
+       "label": "Persistent Systems Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 10.7329994
+       }
+      },
+      {
+       "id": "PERSISTENT.revenueGrowth",
+       "label": "Persistent Systems Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 30.3
+       }
+      },
+      {
+       "id": "PERSISTENT.debtToEquity",
+       "label": "Persistent Systems Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 0.06696
+       }
+      },
+      {
+       "id": "PERSISTENT.evToEbitda",
+       "label": "Persistent Systems Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": 36.619
+       }
+      },
+      {
+       "id": "COFORGE.marketCap",
+       "label": "Coforge Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 103283.726746
+       }
+      },
+      {
+       "id": "COFORGE.peRatio",
+       "label": "Coforge Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 44.296577
+       }
+      },
+      {
+       "id": "COFORGE.priceToBook",
+       "label": "Coforge Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 4.617784
+       }
+      },
+      {
+       "id": "COFORGE.roe",
+       "label": "Coforge Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 13.347
+       }
+      },
+      {
+       "id": "COFORGE.netMargin",
+       "label": "Coforge Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 9.661999
+       }
+      },
+      {
+       "id": "COFORGE.revenueGrowth",
+       "label": "Coforge Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 54.8
+       }
+      },
+      {
+       "id": "COFORGE.debtToEquity",
+       "label": "Coforge Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 0.2674
+       }
+      },
+      {
+       "id": "COFORGE.evToEbitda",
+       "label": "Coforge Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": 27.864
+       }
+      },
+      {
+       "id": "LTTS.marketCap",
+       "label": "L&T Technology Services Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 48013.082624
+       }
+      },
+      {
+       "id": "LTTS.peRatio",
+       "label": "L&T Technology Services Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 35.494553
+       }
+      },
+      {
+       "id": "LTTS.priceToBook",
+       "label": "L&T Technology Services Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 6.78022
+       }
+      },
+      {
+       "id": "LTTS.roe",
+       "label": "L&T Technology Services Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 20.207001
+       }
+      },
+      {
+       "id": "LTTS.netMargin",
+       "label": "L&T Technology Services Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 13.242
+       }
+      },
+      {
+       "id": "LTTS.revenueGrowth",
+       "label": "L&T Technology Services Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 2
+       }
+      },
+      {
+       "id": "LTTS.debtToEquity",
+       "label": "L&T Technology Services Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 0.07863
+       }
+      },
+      {
+       "id": "LTTS.evToEbitda",
+       "label": "L&T Technology Services Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": 22.757
+       }
+      },
+      {
+       "id": "MPHASIS.marketCap",
+       "label": "Mphasis Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 45742.4896
+       }
+      },
+      {
+       "id": "MPHASIS.peRatio",
+       "label": "Mphasis Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 23.0516
+       }
+      },
+      {
+       "id": "MPHASIS.priceToBook",
+       "label": "Mphasis Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 4.23467
+       }
+      },
+      {
+       "id": "MPHASIS.roe",
+       "label": "Mphasis Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 19.613001
+       }
+      },
+      {
+       "id": "MPHASIS.netMargin",
+       "label": "Mphasis Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 11.635
+       }
+      },
+      {
+       "id": "MPHASIS.revenueGrowth",
+       "label": "Mphasis Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 17.4
+       }
+      },
+      {
+       "id": "MPHASIS.debtToEquity",
+       "label": "Mphasis Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 0.29582
+       }
+      },
+      {
+       "id": "MPHASIS.evToEbitda",
+       "label": "Mphasis Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": 15.891
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "price_performance": [
+   {
+    "title": "Yahoo Finance: INFY.NS price performance",
+    "url": "https://finance.yahoo.com/quote/INFY.NS/history/#price_performance",
+    "text": "Last close ₹1,098.90 on 2026-12-18.\nReturns: 1M: -0.9%, 6M: +4.5%, 1Y: -32.5%, 3Y: -29.5%, 5Y: -39.6%\n52-week range ₹985.30 to ₹1,689.80; -35.0% from the 52-week high.",
+    "kind": "data",
+    "table": {
+     "unit": "%",
+     "rows": [
+      {
+       "id": "lastClose",
+       "label": "Last close on 2026-12-18",
+       "unit": "INR",
+       "values": {
+        "latest": 1098.9
+       }
+      },
+      {
+       "id": "high52w",
+       "label": "52-week high",
+       "unit": "INR",
+       "values": {
+        "latest": 1689.8
+       }
+      },
+      {
+       "id": "low52w",
+       "label": "52-week low",
+       "unit": "INR",
+       "values": {
+        "latest": 985.3
+       }
+      },
+      {
+       "id": "return1M",
+       "label": "Share price return over 1M",
+       "unit": "%",
+       "values": {
+        "latest": -0.892857142857
+       }
+      },
+      {
+       "id": "return6M",
+       "label": "Share price return over 6M",
+       "unit": "%",
+       "values": {
+        "latest": 4.5177858094
+       }
+      },
+      {
+       "id": "return1Y",
+       "label": "Share price return over 1Y",
+       "unit": "%",
+       "values": {
+        "latest": -32.4502089993
+       }
+      },
+      {
+       "id": "return3Y",
+       "label": "Share price return over 3Y",
+       "unit": "%",
+       "values": {
+        "latest": -29.48084451
+       }
+      },
+      {
+       "id": "return5Y",
+       "label": "Share price return over 5Y",
+       "unit": "%",
+       "values": {
+        "latest": -39.6490649971
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "market_series": [
+   {
+    "title": "Yahoo Finance: market indicators",
+    "url": "https://finance.yahoo.com/markets/",
+    "text": "Rupees per US dollar: 92.31 INR on 2026-12-19; 3 months -3.6 %; 1 year +2.3 %\nBrent crude oil: 88.23 USD per barrel on 2026-12-18; 3 months -15.1 %; 1 year +47.5 %\nNIFTY 50: 25728.55 index points on 2026-12-18; 3 months +10.2 %; 1 year -0.3 %\nNIFTY Bank: 63909.60 index points on 2026-12-18; 3 months +13.4 %; 1 year +8.5 %\nIndia VIX: 13.39 index points on 2026-12-18; 3 months +17.6 %; 1 year +37.9 %\nUS 10-year government bond yield: 4.98 % on 2026-12-18; 3 months -0.0 percentage points; 1 year +0.9 percentage points\nGold: 3675.10 USD per ounce on 2026-12-18; 3 months -16.9 %; 1 year -15.8 %\nSilver: 43.10 USD per ounce on 2026-12-18; 3 months -35.2 %; 1 year -33.3 %\nCopper: 5.47 USD per pound on 2026-12-18; 3 months -17.4 %; 1 year +1.9 %\nAluminium: 2817.25 USD per tonne on 2026-12-18; 3 months -18.3 %; 1 year -0.2 %\nUS natural gas: 3.57 USD per mmBtu on 2026-12-18; 3 months +22.6 %; 1 yea",
+    "kind": "data",
+    "table": {
+     "unit": "index points",
+     "rows": [
+      {
+       "id": "usd_inr",
+       "label": "Rupees per US dollar on 2026-12-19",
+       "unit": "INR",
+       "values": {
+        "latest": 92.3099975586
+       }
+      },
+      {
+       "id": "usd_inr_3m_change",
+       "label": "Rupees per US dollar: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -3.64220613028
+       }
+      },
+      {
+       "id": "usd_inr_1y_change",
+       "label": "Rupees per US dollar: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 2.27597479224
+       }
+      },
+      {
+       "id": "brent",
+       "label": "Brent crude oil on 2026-12-18",
+       "unit": "USD per barrel",
+       "values": {
+        "latest": 88.2300033569
+       }
+      },
+      {
+       "id": "brent_3m_change",
+       "label": "Brent crude oil: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -15.0572821566
+       }
+      },
+      {
+       "id": "brent_1y_change",
+       "label": "Brent crude oil: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 47.4924837965
+       }
+      },
+      {
+       "id": "nifty_50",
+       "label": "NIFTY 50 on 2026-12-18",
+       "unit": "index points",
+       "values": {
+        "latest": 25728.5507813
+       }
+      },
+      {
+       "id": "nifty_50_3m_change",
+       "label": "NIFTY 50: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 10.203501828
+       }
+      },
+      {
+       "id": "nifty_50_1y_change",
+       "label": "NIFTY 50: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -0.337006174058
+       }
+      },
+      {
+       "id": "nifty_bank",
+       "label": "NIFTY Bank on 2026-12-18",
+       "unit": "index points",
+       "values": {
+        "latest": 63909.6015625
+       }
+      },
+      {
+       "id": "nifty_bank_3m_change",
+       "label": "NIFTY Bank: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 13.3979358084
+       }
+      },
+      {
+       "id": "nifty_bank_1y_change",
+       "label": "NIFTY Bank: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 8.48159589542
+       }
+      },
+      {
+       "id": "india_vix",
+       "label": "India VIX on 2026-12-18",
+       "unit": "index points",
+       "values": {
+        "latest": 13.3900003433
+       }
+      },
+      {
+       "id": "india_vix_3m_change",
+       "label": "India VIX: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 17.5592619817
+       }
+      },
+      {
+       "id": "india_vix_1y_change",
+       "label": "India VIX: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 37.8990761145
+       }
+      },
+      {
+       "id": "us_10y_yield",
+       "label": "US 10-year government bond yield on 2026-12-18",
+       "unit": "%",
+       "values": {
+        "latest": 4.97900009155
+       }
+      },
+      {
+       "id": "us_10y_yield_3m_change",
+       "label": "US 10-year government bond yield: change over 3 months",
+       "unit": "percentage points",
+       "values": {
+        "latest": -0.0190000534058
+       }
+      },
+      {
+       "id": "us_10y_yield_1y_change",
+       "label": "US 10-year government bond yield: change over 1 year",
+       "unit": "percentage points",
+       "values": {
+        "latest": 0.862999916077
+       }
+      },
+      {
+       "id": "gold",
+       "label": "Gold on 2026-12-18",
+       "unit": "USD per ounce",
+       "values": {
+        "latest": 3675.10009766
+       }
+      },
+      {
+       "id": "gold_3m_change",
+       "label": "Gold: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -16.9450116666
+       }
+      },
+      {
+       "id": "gold_1y_change",
+       "label": "Gold: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -15.7956215453
+       }
+      },
+      {
+       "id": "silver",
+       "label": "Silver on 2026-12-18",
+       "unit": "USD per ounce",
+       "values": {
+        "latest": 43.1049995422
+       }
+      },
+      {
+       "id": "silver_3m_change",
+       "label": "Silver: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -35.2349905338
+       }
+      },
+      {
+       "id": "silver_1y_change",
+       "label": "Silver: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -33.2657331746
+       }
+      },
+      {
+       "id": "copper",
+       "label": "Copper on 2026-12-18",
+       "unit": "USD per pound",
+       "values": {
+        "latest": 5.46649980545
+       }
+      },
+      {
+       "id": "copper_3m_change",
+       "label": "Copper: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -17.3620560152
+       }
+      },
+      {
+       "id": "copper_1y_change",
+       "label": "Copper: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 1.86341016455
+       }
+      },
+      {
+       "id": "aluminium",
+       "label": "Aluminium on 2026-12-18",
+       "unit": "USD per tonne",
+       "values": {
+        "latest": 2817.25
+       }
+      },
+      {
+       "id": "aluminium_3m_change",
+       "label": "Aluminium: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -18.2635816349
+       }
+      },
+      {
+       "id": "aluminium_1y_change",
+       "label": "Aluminium: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -0.230190349712
+       }
+      },
+      {
+       "id": "natural_gas",
+       "label": "US natural gas on 2026-12-18",
+       "unit": "USD per mmBtu",
+       "values": {
+        "latest": 3.57100009918
+       }
+      },
+      {
+       "id": "natural_gas_3m_change",
+       "label": "US natural gas: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 22.6305004015
+       }
+      },
+      {
+       "id": "natural_gas_1y_change",
+       "label": "US natural gas: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -8.62333402882
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

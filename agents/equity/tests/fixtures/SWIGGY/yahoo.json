@@ -1,0 +1,1894 @@
+{
+ "company": {
+  "symbol": "SWIGGY",
+  "name": "Swiggy Limited",
+  "exchange": "NSE",
+  "sector": "Consumer Cyclical",
+  "industry": "Internet Retail",
+  "today": "2026-12-19"
+ },
+ "answers": {
+  "company_news": [
+   {
+    "title": "Yahoo news for SWIGGY.NS: Swiggy Ltd (NSE:SWIGGY) (Q1 2027) Earnings Call Highlights: Quick Commerce Hits Contribution ...",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/swiggy-ltd-nse-swiggy-q1-202534866.html",
+    "text": "Swiggy Ltd (NSE:SWIGGY) (Q1 2027) Earnings Call Highlights: Quick Commerce Hits Contribution ...\n2026-11-24 — GuruFocus.com",
+    "kind": "page"
+   },
+   {
+    "title": "Yahoo news for SWIGGY.NS: Swiggy Ltd (NSE:SWIGGY) (Q2 2027) Earnings Call Highlights: Instamart Returns to Double-Digit ...",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/swiggy-ltd-nse-swiggy-q2-190444076.html",
+    "text": "Swiggy Ltd (NSE:SWIGGY) (Q2 2027) Earnings Call Highlights: Instamart Returns to Double-Digit ...\n2026-10-22 — GuruFocus.com",
+    "kind": "page"
+   }
+  ],
+  "company_profile": [
+   {
+    "title": "Yahoo Finance: SWIGGY.NS company profile",
+    "url": "https://finance.yahoo.com/quote/SWIGGY.NS/profile/#company_profile",
+    "text": "Name: Swiggy Limited\nSector: Consumer Cyclical\nIndustry: Internet Retail\nBusiness: Swiggy Limited, together with its subsidiary, operates a convenience platform for accessing food and everyday essentials in India. It operates through Food Delivery, Out of Home Consumption, Quick-Commerce, Supply Chain and Distribution, and Platform Innovations segments. The company operates Swiggy, a platform that enables customers to browse, select, order, and pay for food, groceries, and household essentials, ",
+    "kind": "data",
+    "table": {
+     "unit": "INR",
+     "rows": [
+      {
+       "id": "price",
+       "label": "Share price",
+       "unit": "INR",
+       "values": {
+        "latest": 213
+       }
+      },
+      {
+       "id": "marketCap",
+       "label": "Market capitalisation",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 55866.7333632
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements balance annual": [
+   {
+    "title": "Yahoo Finance: SWIGGY.NS annual balance sheet",
+    "url": "https://finance.yahoo.com/quote/SWIGGY.NS/balance-sheet/#financial_statements-balance-annual",
+    "text": "Figures in ₹ Cr.\nPeriod | Total assets | Equity | Total debt | Cash | Receivables | Inventory\n2022-03-31 | — | — | — | — | — | —\n2023-03-31 | ₹11,280.6 Cr | ₹9,056.6 Cr | ₹599.6 Cr | ₹832.5 Cr | ₹1,062.3 Cr | ₹10.6 Cr\n2024-03-31 | ₹10,529.4 Cr | ₹7,791.5 Cr | ₹864.2 Cr | ₹887.1 Cr | ₹963.9 Cr | ₹48.7 Cr\n2025-03-31 | ₹15,205 Cr | ₹10,220 Cr | ₹1,702 Cr | ₹1,231 Cr | ₹2,463 Cr | ₹55 Cr\n2026-03-31 | ₹25,237 Cr | ₹18,314 Cr | ₹2,551 Cr | ₹2,747 Cr | ₹4,048 Cr | ₹76 Cr",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "totalAssets",
+       "label": "Total assets",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 11280.645,
+        "2024-03-31": 10529.421,
+        "2025-03-31": 15205,
+        "2026-03-31": 25237
+       }
+      },
+      {
+       "id": "totalLiabilities",
+       "label": "Total liabilities",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 2224.033,
+        "2024-03-31": 2737.96,
+        "2025-03-31": 4985,
+        "2026-03-31": 6923
+       }
+      },
+      {
+       "id": "stockholdersEquity",
+       "label": "Stockholders equity",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 9056.612,
+        "2024-03-31": 7791.461,
+        "2025-03-31": 10220,
+        "2026-03-31": 18314
+       }
+      },
+      {
+       "id": "currentAssets",
+       "label": "Current assets",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 7822.697,
+        "2024-03-31": 6736.628,
+        "2025-03-31": 9106,
+        "2026-03-31": 16327
+       }
+      },
+      {
+       "id": "cashAndCashEquivalents",
+       "label": "Cash and cash equivalents",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 832.521,
+        "2024-03-31": 887.051,
+        "2025-03-31": 1231,
+        "2026-03-31": 2747
+       }
+      },
+      {
+       "id": "inventory",
+       "label": "Inventory",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 10.641,
+        "2024-03-31": 48.69,
+        "2025-03-31": 55,
+        "2026-03-31": 76
+       }
+      },
+      {
+       "id": "accountsReceivable",
+       "label": "Accounts receivable",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 1062.349,
+        "2024-03-31": 963.85,
+        "2025-03-31": 2463,
+        "2026-03-31": 4048
+       }
+      },
+      {
+       "id": "netPPE",
+       "label": "Net ppe",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 867.613,
+        "2024-03-31": 1048.451,
+        "2025-03-31": 2708,
+        "2026-03-31": 3683
+       }
+      },
+      {
+       "id": "totalNonCurrentAssets",
+       "label": "Total non current assets",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 3457.948,
+        "2024-03-31": 3792.793,
+        "2025-03-31": 6099,
+        "2026-03-31": 8910
+       }
+      },
+      {
+       "id": "currentLiabilities",
+       "label": "Current liabilities",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 1703.525,
+        "2024-03-31": 2106.802,
+        "2025-03-31": 3587,
+        "2026-03-31": 4877
+       }
+      },
+      {
+       "id": "accountsPayable",
+       "label": "Accounts payable",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 873.174,
+        "2024-03-31": 880.898,
+        "2025-03-31": 1818,
+        "2026-03-31": 2310
+       }
+      },
+      {
+       "id": "longTermDebt",
+       "label": "Long term debt",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": null,
+        "2024-03-31": 95.977,
+        "2025-03-31": null,
+        "2026-03-31": null
+       }
+      },
+      {
+       "id": "totalDebt",
+       "label": "Total debt",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 599.6,
+        "2024-03-31": 864.19,
+        "2025-03-31": 1702,
+        "2026-03-31": 2551
+       }
+      },
+      {
+       "id": "totalNonCurrentLiabilities",
+       "label": "Total non current liabilities",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 520.508,
+        "2024-03-31": 631.158,
+        "2025-03-31": 1398,
+        "2026-03-31": 2046
+       }
+      },
+      {
+       "id": "retainedEarnings",
+       "label": "Retained earnings",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -27074.328,
+        "2024-03-31": -29424.571,
+        "2025-03-31": -32540,
+        "2026-03-31": -36694
+       }
+      },
+      {
+       "id": "commonStockEquity",
+       "label": "Common stock equity",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -6505.93,
+        "2024-03-31": -7781.803,
+        "2025-03-31": 10220,
+        "2026-03-31": 18314
+       }
+      },
+      {
+       "id": "workingCapital",
+       "label": "Working capital",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 6119.172,
+        "2024-03-31": 4629.826,
+        "2025-03-31": 5519,
+        "2026-03-31": 11450
+       }
+      },
+      {
+       "id": "tangibleBookValue",
+       "label": "Tangible book value",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -7151.442,
+        "2024-03-31": -8782.581,
+        "2025-03-31": 9273,
+        "2026-03-31": 17404
+       }
+      },
+      {
+       "id": "investedCapital",
+       "label": "Invested capital",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -6505.93,
+        "2024-03-31": -7570.617,
+        "2025-03-31": 10248,
+        "2026-03-31": 18414
+       }
+      },
+      {
+       "id": "totalCapitalization",
+       "label": "Total capitalization",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 9056.612,
+        "2024-03-31": 7887.438,
+        "2025-03-31": 10220,
+        "2026-03-31": 18314
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements balance quarterly": [
+   {
+    "title": "Yahoo Finance: SWIGGY.NS quarterly balance sheet",
+    "url": "https://finance.yahoo.com/quote/SWIGGY.NS/balance-sheet/#financial_statements-balance-quarterly",
+    "text": "Figures in ₹ Cr.\nPeriod | Total assets | Equity | Total debt | Cash | Receivables | Inventory\n2025-09-30 | — | — | — | — | — | —\n2026-09-30 | ₹25,438 Cr | ₹16,970 Cr | ₹2,514 Cr | ₹2,736 Cr | ₹5,124 Cr | ₹228 Cr",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "totalAssets",
+       "label": "Total assets",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 25438
+       }
+      },
+      {
+       "id": "totalLiabilities",
+       "label": "Total liabilities",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 8468
+       }
+      },
+      {
+       "id": "stockholdersEquity",
+       "label": "Stockholders equity",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 16970
+       }
+      },
+      {
+       "id": "currentAssets",
+       "label": "Current assets",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 17633
+       }
+      },
+      {
+       "id": "cashAndCashEquivalents",
+       "label": "Cash and cash equivalents",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 2736
+       }
+      },
+      {
+       "id": "inventory",
+       "label": "Inventory",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 228
+       }
+      },
+      {
+       "id": "accountsReceivable",
+       "label": "Accounts receivable",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 5124
+       }
+      },
+      {
+       "id": "netPPE",
+       "label": "Net ppe",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 3683
+       }
+      },
+      {
+       "id": "totalNonCurrentAssets",
+       "label": "Total non current assets",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 7805
+       }
+      },
+      {
+       "id": "currentLiabilities",
+       "label": "Current liabilities",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 6412
+       }
+      },
+      {
+       "id": "accountsPayable",
+       "label": "Accounts payable",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 3558
+       }
+      },
+      {
+       "id": "totalDebt",
+       "label": "Total debt",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 2514
+       }
+      },
+      {
+       "id": "totalNonCurrentLiabilities",
+       "label": "Total non current liabilities",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 2056
+       }
+      },
+      {
+       "id": "commonStockEquity",
+       "label": "Common stock equity",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 16970
+       }
+      },
+      {
+       "id": "workingCapital",
+       "label": "Working capital",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 11221
+       }
+      },
+      {
+       "id": "tangibleBookValue",
+       "label": "Tangible book value",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 16479
+       }
+      },
+      {
+       "id": "investedCapital",
+       "label": "Invested capital",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 16970
+       }
+      },
+      {
+       "id": "totalCapitalization",
+       "label": "Total capitalization",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 16970
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements cash_flow annual": [
+   {
+    "title": "Yahoo Finance: SWIGGY.NS annual cash flow",
+    "url": "https://finance.yahoo.com/quote/SWIGGY.NS/cash-flow/#financial_statements-cash_flow-annual",
+    "text": "Figures in ₹ Cr.\nPeriod | Operating cash flow | Capex | Free cash flow\n2022-03-31 | — | — | —\n2023-03-31 | ₹-4,059.9 Cr | ₹-168.3 Cr | ₹-4,228.2 Cr\n2024-03-31 | ₹-1,312.7 Cr | ₹-351.7 Cr | ₹-1,664.4 Cr\n2025-03-31 | ₹-2,169 Cr | ₹-750 Cr | ₹-2,919 Cr\n2026-03-31 | ₹-2,898 Cr | ₹-919 Cr | ₹-3,817 Cr",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "operatingCashFlow",
+       "label": "Operating cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -4059.909,
+        "2024-03-31": -1312.735,
+        "2025-03-31": -2169,
+        "2026-03-31": -2898
+       }
+      },
+      {
+       "id": "investingCashFlow",
+       "label": "Investing cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 3967.847,
+        "2024-03-31": 1458.458,
+        "2025-03-31": -1372,
+        "2026-03-31": -4983
+       }
+      },
+      {
+       "id": "financingCashFlow",
+       "label": "Financing cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -171.548,
+        "2024-03-31": -122.795,
+        "2025-03-31": 3903,
+        "2026-03-31": 9397
+       }
+      },
+      {
+       "id": "freeCashFlow",
+       "label": "Free cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -4228.208,
+        "2024-03-31": -1664.449,
+        "2025-03-31": -2919,
+        "2026-03-31": -3817
+       }
+      },
+      {
+       "id": "capitalExpenditure",
+       "label": "Capital expenditure",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -168.299,
+        "2024-03-31": -351.714,
+        "2025-03-31": -750,
+        "2026-03-31": -919
+       }
+      },
+      {
+       "id": "endCashPosition",
+       "label": "End cash position",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 832.521,
+        "2024-03-31": 869.109,
+        "2025-03-31": 1231,
+        "2026-03-31": 2747
+       }
+      },
+      {
+       "id": "beginningCashPosition",
+       "label": "Beginning cash position",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 1096.131,
+        "2024-03-31": 832.521,
+        "2025-03-31": 869,
+        "2026-03-31": 1231
+       }
+      },
+      {
+       "id": "changesInCash",
+       "label": "Changes in cash",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -263.61,
+        "2024-03-31": 22.928,
+        "2025-03-31": 362,
+        "2026-03-31": 1516
+       }
+      },
+      {
+       "id": "issuanceOfCapitalStock",
+       "label": "Issuance of capital stock",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": null,
+        "2024-03-31": null,
+        "2025-03-31": 4504,
+        "2026-03-31": 10005
+       }
+      },
+      {
+       "id": "repaymentOfDebt",
+       "label": "Repayment of debt",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": null,
+        "2024-03-31": -290.082,
+        "2025-03-31": -357,
+        "2026-03-31": -418
+       }
+      },
+      {
+       "id": "issuanceOfDebt",
+       "label": "Issuance of debt",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": null,
+        "2024-03-31": 397.697,
+        "2025-03-31": 193,
+        "2026-03-31": 490
+       }
+      },
+      {
+       "id": "depreciationAndAmortization",
+       "label": "Depreciation and amortization",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 285.786,
+        "2024-03-31": 420.585,
+        "2025-03-31": 612,
+        "2026-03-31": 1217
+       }
+      },
+      {
+       "id": "stockBasedCompensation",
+       "label": "Stock based compensation",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 337.352,
+        "2024-03-31": 596.262,
+        "2025-03-31": 1173,
+        "2026-03-31": 966
+       }
+      },
+      {
+       "id": "changeInWorkingCapital",
+       "label": "Change in working capital",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -113.873,
+        "2024-03-31": 198.813,
+        "2025-03-31": -622,
+        "2026-03-31": -670
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements income annual": [
+   {
+    "title": "Yahoo Finance: SWIGGY.NS annual income statement",
+    "url": "https://finance.yahoo.com/quote/SWIGGY.NS/financials/#financial_statements-income-annual",
+    "text": "Figures in ₹ Cr.\nPeriod | Revenue | Operating profit | Net profit | Operating margin | Net margin | Revenue growth (YoY)\n2022-03-31 | — | — | — | — | — | —\n2023-03-31 | ₹8,138.5 Cr | ₹-4,526.9 Cr | ₹-4,179.3 Cr | -55.6% | -51.4% | —\n2024-03-31 | ₹11,072.6 Cr | ₹-2,601.5 Cr | ₹-2,350.2 Cr | -23.5% | -21.2% | +36.1%\n2025-03-31 | ₹15,046 Cr | ₹-3,392 Cr | ₹-3,117 Cr | -22.5% | -20.7% | +35.9%\n2026-03-31 | ₹22,828 Cr | ₹-4,414 Cr | ₹-4,154 Cr | -19.3% | -18.2% | +51.7%",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "revenue",
+       "label": "Revenue",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 8138.498,
+        "2024-03-31": 11072.639,
+        "2025-03-31": 15046,
+        "2026-03-31": 22828
+       }
+      },
+      {
+       "id": "operatingRevenue",
+       "label": "Operating revenue",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 8138.498,
+        "2024-03-31": 11072.639,
+        "2025-03-31": 15046,
+        "2026-03-31": 22828
+       }
+      },
+      {
+       "id": "grossProfit",
+       "label": "Gross profit",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 4307.356,
+        "2024-03-31": 6124.906,
+        "2025-03-31": 8608,
+        "2026-03-31": 12162
+       }
+      },
+      {
+       "id": "operatingIncome",
+       "label": "Operating income",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -4526.891,
+        "2024-03-31": -2601.461,
+        "2025-03-31": -3392,
+        "2026-03-31": -4414
+       }
+      },
+      {
+       "id": "netIncome",
+       "label": "Net income",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -4179.305,
+        "2024-03-31": -2350.243,
+        "2025-03-31": -3117,
+        "2026-03-31": -4154
+       }
+      },
+      {
+       "id": "costOfRevenue",
+       "label": "Cost of revenue",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 3831.142,
+        "2024-03-31": 4947.733,
+        "2025-03-31": 6438,
+        "2026-03-31": 10666
+       }
+      },
+      {
+       "id": "operatingExpense",
+       "label": "Operating expense",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 8834.247,
+        "2024-03-31": 8726.367,
+        "2025-03-31": 12000,
+        "2026-03-31": 16576
+       }
+      },
+      {
+       "id": "sellingGeneralAndAdministration",
+       "label": "Selling general and administration",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 2666.471,
+        "2024-03-31": 2010.473,
+        "2025-03-31": 2844,
+        "2026-03-31": 4347
+       }
+      },
+      {
+       "id": "ebit",
+       "label": "Ebit",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -4121.296,
+        "2024-03-31": -2278.84,
+        "2025-03-31": -3016,
+        "2026-03-31": -3954
+       }
+      },
+      {
+       "id": "normalizedEbitda",
+       "label": "Normalized ebitda",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -3892.845,
+        "2024-03-31": -1837.565,
+        "2025-03-31": -2414,
+        "2026-03-31": -2774
+       }
+      },
+      {
+       "id": "normalizedIncome",
+       "label": "Normalized income",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -4236.64,
+        "2024-03-31": -2293.905,
+        "2025-03-31": -3127,
+        "2026-03-31": -4191
+       }
+      },
+      {
+       "id": "interestIncome",
+       "label": "Interest income",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 126.909,
+        "2024-03-31": 120.963,
+        "2025-03-31": 221,
+        "2026-03-31": 354
+       }
+      },
+      {
+       "id": "interestExpense",
+       "label": "Interest expense",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 58.009,
+        "2024-03-31": 71.403,
+        "2025-03-31": 101,
+        "2026-03-31": 200
+       }
+      },
+      {
+       "id": "netInterestIncome",
+       "label": "Net interest income",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 68.717,
+        "2024-03-31": 49.56,
+        "2025-03-31": 120,
+        "2026-03-31": 154
+       }
+      },
+      {
+       "id": "pretaxIncome",
+       "label": "Pretax income",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -4179.305,
+        "2024-03-31": -2350.243,
+        "2025-03-31": -3117,
+        "2026-03-31": -4154
+       }
+      },
+      {
+       "id": "totalUnusualItems",
+       "label": "Total unusual items",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 57.335,
+        "2024-03-31": -20.69,
+        "2025-03-31": 10,
+        "2026-03-31": 37
+       }
+      },
+      {
+       "id": "totalExpenses",
+       "label": "Total expenses",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 12665.389,
+        "2024-03-31": 13674.1,
+        "2025-03-31": 18438,
+        "2026-03-31": 27242
+       }
+      },
+      {
+       "id": "netIncomeCommonStockholders",
+       "label": "Net income common stockholders",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -4179.305,
+        "2024-03-31": -2350.243,
+        "2025-03-31": -3117,
+        "2026-03-31": -4154
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements income quarterly": [
+   {
+    "title": "Yahoo Finance: SWIGGY.NS quarterly income statement",
+    "url": "https://finance.yahoo.com/quote/SWIGGY.NS/financials/#financial_statements-income-quarterly",
+    "text": "Figures in ₹ Cr.\nPeriod | Revenue | Operating profit | Net profit | Operating margin | Net margin | Revenue growth (YoY)\n2025-06-30 | ₹4,961 Cr | ₹-1,242 Cr | ₹-1,197 Cr | -25.0% | -24.1% | —\n2025-12-31 | ₹6,148 Cr | ₹-1,095 Cr | ₹-1,065 Cr | -17.8% | -17.3% | —\n2026-06-30 | ₹6,812 Cr | ₹-948 Cr | ₹-791 Cr | -13.9% | -11.6% | +37.3%\n2026-09-30 | ₹7,571 Cr | ₹-1,078 Cr | ₹-922 Cr | -14.2% | -12.2% | —",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "revenue",
+       "label": "Revenue",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": 4961,
+        "2025-12-31": 6148,
+        "2026-06-30": 6812,
+        "2026-09-30": 7571
+       }
+      },
+      {
+       "id": "operatingRevenue",
+       "label": "Operating revenue",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": 4961,
+        "2025-12-31": 6148,
+        "2026-06-30": 6812,
+        "2026-09-30": 7571
+       }
+      },
+      {
+       "id": "grossProfit",
+       "label": "Gross profit",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": 2897,
+        "2025-12-31": 3402,
+        "2026-06-30": 3837,
+        "2026-09-30": 4128
+       }
+      },
+      {
+       "id": "operatingIncome",
+       "label": "Operating income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": -1242,
+        "2025-12-31": -1095,
+        "2026-06-30": -948,
+        "2026-09-30": -1078
+       }
+      },
+      {
+       "id": "netIncome",
+       "label": "Net income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": -1197,
+        "2025-12-31": -1065,
+        "2026-06-30": -791,
+        "2026-09-30": -922
+       }
+      },
+      {
+       "id": "costOfRevenue",
+       "label": "Cost of revenue",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": 2064,
+        "2025-12-31": 2746,
+        "2026-06-30": 2975,
+        "2026-09-30": 3443
+       }
+      },
+      {
+       "id": "operatingExpense",
+       "label": "Operating expense",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": 4139,
+        "2025-12-31": 4497,
+        "2026-06-30": 4785,
+        "2026-09-30": 5206
+       }
+      },
+      {
+       "id": "sellingGeneralAndAdministration",
+       "label": "Selling general and administration",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": 1036,
+        "2025-12-31": 1108,
+        "2026-06-30": 1160,
+        "2026-09-30": 1298
+       }
+      },
+      {
+       "id": "ebit",
+       "label": "Ebit",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": -1156,
+        "2025-12-31": -1010,
+        "2026-06-30": -738,
+        "2026-09-30": -868
+       }
+      },
+      {
+       "id": "normalizedEbitda",
+       "label": "Normalized ebitda",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": -868,
+        "2025-12-31": -687,
+        "2026-06-30": -440,
+        "2026-09-30": -560
+       }
+      },
+      {
+       "id": "normalizedIncome",
+       "label": "Normalized income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": -1197,
+        "2025-12-31": -1055,
+        "2026-06-30": -791,
+        "2026-09-30": -922
+       }
+      },
+      {
+       "id": "interestExpense",
+       "label": "Interest expense",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": 41,
+        "2025-12-31": 55,
+        "2026-06-30": 53,
+        "2026-09-30": 54
+       }
+      },
+      {
+       "id": "netInterestIncome",
+       "label": "Net interest income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": -41,
+        "2025-12-31": -55,
+        "2026-06-30": -53,
+        "2026-09-30": -54
+       }
+      },
+      {
+       "id": "pretaxIncome",
+       "label": "Pretax income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": -1197,
+        "2025-12-31": -1065,
+        "2026-06-30": -791,
+        "2026-09-30": -922
+       }
+      },
+      {
+       "id": "totalUnusualItems",
+       "label": "Total unusual items",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": null,
+        "2025-12-31": -10,
+        "2026-06-30": null,
+        "2026-09-30": null
+       }
+      },
+      {
+       "id": "totalExpenses",
+       "label": "Total expenses",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": 6203,
+        "2025-12-31": 7243,
+        "2026-06-30": 7760,
+        "2026-09-30": 8649
+       }
+      },
+      {
+       "id": "netIncomeCommonStockholders",
+       "label": "Net income common stockholders",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": -1197,
+        "2025-12-31": -1065,
+        "2026-06-30": -791,
+        "2026-09-30": -922
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "key_ratios": [
+   {
+    "title": "Yahoo Finance: SWIGGY.NS key ratios",
+    "url": "https://finance.yahoo.com/quote/SWIGGY.NS/key-statistics/#key_ratios",
+    "text": "Valuation: P/E —, P/B 3.4, PEG —\nReturns: ROE -26.7%, ROA -12.5%\nMargins: operating -15.4%, net -13.3%\nGrowth (latest quarter, year on year): revenue +36.1%, earnings —\nDebt: debt-to-equity 0.15x, current ratio 2.8\nDividends: yield 0.0%, payout —\nAnalysts: mean target ₹303 (low ₹215, high ₹435), rating buy from 27 analysts",
+    "kind": "data",
+    "table": {
+     "unit": "x",
+     "rows": [
+      {
+       "id": "peRatio",
+       "label": "P/E",
+       "unit": "x",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "priceToBook",
+       "label": "P/B",
+       "unit": "x",
+       "values": {
+        "latest": 3.3543835
+       }
+      },
+      {
+       "id": "pegRatio",
+       "label": "PEG",
+       "unit": "x",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "beta",
+       "label": "Beta",
+       "unit": "x",
+       "values": {
+        "latest": 0.584
+       }
+      },
+      {
+       "id": "roe",
+       "label": "Return on equity",
+       "unit": "%",
+       "values": {
+        "latest": -26.734
+       }
+      },
+      {
+       "id": "roa",
+       "label": "Return on assets",
+       "unit": "%",
+       "values": {
+        "latest": -12.533
+       }
+      },
+      {
+       "id": "operatingMargin",
+       "label": "Operating margin",
+       "unit": "%",
+       "values": {
+        "latest": -15.359999
+       }
+      },
+      {
+       "id": "profitMargin",
+       "label": "Net margin",
+       "unit": "%",
+       "values": {
+        "latest": -13.294
+       }
+      },
+      {
+       "id": "revenueGrowth",
+       "label": "Revenue growth, latest quarter year on year",
+       "unit": "%",
+       "values": {
+        "latest": 36.1
+       }
+      },
+      {
+       "id": "earningsGrowth",
+       "label": "Earnings growth, latest quarter year on year",
+       "unit": "%",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "debtToEquity",
+       "label": "Debt to equity",
+       "unit": "x",
+       "values": {
+        "latest": 0.14814
+       }
+      },
+      {
+       "id": "currentRatio",
+       "label": "Current ratio",
+       "unit": "x",
+       "values": {
+        "latest": 2.75
+       }
+      },
+      {
+       "id": "dividendYield",
+       "label": "Dividend yield",
+       "unit": "%",
+       "values": {
+        "latest": 0
+       }
+      },
+      {
+       "id": "payoutRatio",
+       "label": "Dividend payout",
+       "unit": "%",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "targetMeanPrice",
+       "label": "Analysts' mean target price",
+       "unit": "INR",
+       "values": {
+        "latest": 302.85184
+       }
+      },
+      {
+       "id": "targetLowPrice",
+       "label": "Analysts' lowest target price",
+       "unit": "INR",
+       "values": {
+        "latest": 215
+       }
+      },
+      {
+       "id": "targetHighPrice",
+       "label": "Analysts' highest target price",
+       "unit": "INR",
+       "values": {
+        "latest": 435
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "ownership": [
+   {
+    "title": "Yahoo Finance: SWIGGY.NS ownership",
+    "url": "https://finance.yahoo.com/quote/SWIGGY.NS/holders/#ownership",
+    "text": "Insiders hold 44.4% (for Indian companies Yahoo's insider figure is mostly the promoter group).\nInstitutions hold 41.4% across 140 institutions.\nYahoo has no pledge data; promoter pledges must come from exchange filings or news.",
+    "kind": "data",
+    "table": {
+     "unit": "%",
+     "rows": [
+      {
+       "id": "insidersPercentHeld",
+       "label": "Held by insiders, mostly the promoter group",
+       "unit": "%",
+       "values": {
+        "latest": 44.381002
+       }
+      },
+      {
+       "id": "institutionsPercentHeld",
+       "label": "Held by institutions",
+       "unit": "%",
+       "values": {
+        "latest": 41.419
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "peer_comparison": [
+   {
+    "title": "Yahoo Finance: SWIGGY.NS peer comparison",
+    "url": "https://finance.yahoo.com/quote/SWIGGY.NS/community/#peer_comparison",
+    "text": "Company | Market Cap | P/E Ratio | P/B Ratio | ROE | Net Margin | Revenue Growth | Debt / Equity\nSwiggy Limited (SWIGGY) (this company) | ₹55,866.73 Cr | — | 3.35 | -26.73% | -13.29% | +36.1% | 14.81\nEternal Limited (ETERNAL) | ₹3.78 Lakh Cr | 774.06 | 11.71 | +1.59% | +0.63% | +77.6% | 18.41\nMeesho Limited (MEESHO) | ₹1.25 Lakh Cr | — | 30.33 | -36.48% | -6.19% | +34.4% | 1.16\nFSN E-Commerce Ventures Limited (NYKAA) | ₹1.1 Lakh Cr | 343.75 | 67.00 | +20.77% | +2.85% | +28.1% | 89.47\nDebt / Equity is a percent as Yahoo reports it (100 means debt equals equity).",
+    "kind": "data",
+    "table": {
+     "unit": "x",
+     "rows": [
+      {
+       "id": "SWIGGY.marketCap",
+       "label": "Swiggy Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 55866.7333632
+       }
+      },
+      {
+       "id": "SWIGGY.peRatio",
+       "label": "Swiggy Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "SWIGGY.priceToBook",
+       "label": "Swiggy Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 3.3543835
+       }
+      },
+      {
+       "id": "SWIGGY.roe",
+       "label": "Swiggy Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": -26.734
+       }
+      },
+      {
+       "id": "SWIGGY.netMargin",
+       "label": "Swiggy Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": -13.294
+       }
+      },
+      {
+       "id": "SWIGGY.revenueGrowth",
+       "label": "Swiggy Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 36.1
+       }
+      },
+      {
+       "id": "SWIGGY.debtToEquity",
+       "label": "Swiggy Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 0.14814
+       }
+      },
+      {
+       "id": "SWIGGY.evToEbitda",
+       "label": "Swiggy Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": -15.416
+       }
+      },
+      {
+       "id": "ETERNAL.marketCap",
+       "label": "Eternal Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 377954.081178
+       }
+      },
+      {
+       "id": "ETERNAL.peRatio",
+       "label": "Eternal Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 774.05664
+       }
+      },
+      {
+       "id": "ETERNAL.priceToBook",
+       "label": "Eternal Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 11.712059
+       }
+      },
+      {
+       "id": "ETERNAL.roe",
+       "label": "Eternal Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 1.588
+       }
+      },
+      {
+       "id": "ETERNAL.netMargin",
+       "label": "Eternal Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 0.632
+       }
+      },
+      {
+       "id": "ETERNAL.revenueGrowth",
+       "label": "Eternal Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 77.6
+       }
+      },
+      {
+       "id": "ETERNAL.debtToEquity",
+       "label": "Eternal Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 0.18412
+       }
+      },
+      {
+       "id": "ETERNAL.evToEbitda",
+       "label": "Eternal Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": 270.063
+       }
+      },
+      {
+       "id": "MEESHO.marketCap",
+       "label": "Meesho Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 124923.006157
+       }
+      },
+      {
+       "id": "MEESHO.peRatio",
+       "label": "Meesho Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "MEESHO.priceToBook",
+       "label": "Meesho Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 30.32501
+       }
+      },
+      {
+       "id": "MEESHO.roe",
+       "label": "Meesho Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": -36.481
+       }
+      },
+      {
+       "id": "MEESHO.netMargin",
+       "label": "Meesho Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": -6.1929997
+       }
+      },
+      {
+       "id": "MEESHO.revenueGrowth",
+       "label": "Meesho Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 34.4
+       }
+      },
+      {
+       "id": "MEESHO.debtToEquity",
+       "label": "Meesho Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 0.01161
+       }
+      },
+      {
+       "id": "MEESHO.evToEbitda",
+       "label": "Meesho Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": -98.001
+       }
+      },
+      {
+       "id": "NYKAA.marketCap",
+       "label": "FSN E-Commerce Ventures Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 110325.818982
+       }
+      },
+      {
+       "id": "NYKAA.peRatio",
+       "label": "FSN E-Commerce Ventures Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 343.75
+       }
+      },
+      {
+       "id": "NYKAA.priceToBook",
+       "label": "FSN E-Commerce Ventures Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 67.003136
+       }
+      },
+      {
+       "id": "NYKAA.roe",
+       "label": "FSN E-Commerce Ventures Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 20.768
+       }
+      },
+      {
+       "id": "NYKAA.netMargin",
+       "label": "FSN E-Commerce Ventures Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 2.852
+       }
+      },
+      {
+       "id": "NYKAA.revenueGrowth",
+       "label": "FSN E-Commerce Ventures Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 28.1
+       }
+      },
+      {
+       "id": "NYKAA.debtToEquity",
+       "label": "FSN E-Commerce Ventures Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 0.89469
+       }
+      },
+      {
+       "id": "NYKAA.evToEbitda",
+       "label": "FSN E-Commerce Ventures Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": 153.912
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "price_performance": [
+   {
+    "title": "Yahoo Finance: SWIGGY.NS price performance",
+    "url": "https://finance.yahoo.com/quote/SWIGGY.NS/history/#price_performance",
+    "text": "Last close ₹213.00 on 2026-12-18.\nReturns: 1M: +18.0%, 6M: -16.2%, 1Y: -48.1%, 3Y: —, 5Y: —\n52-week range ₹174.70 to ₹412.20; -48.3% from the 52-week high.",
+    "kind": "data",
+    "table": {
+     "unit": "%",
+     "rows": [
+      {
+       "id": "lastClose",
+       "label": "Last close on 2026-12-18",
+       "unit": "INR",
+       "values": {
+        "latest": 213
+       }
+      },
+      {
+       "id": "high52w",
+       "label": "52-week high",
+       "unit": "INR",
+       "values": {
+        "latest": 412.2
+       }
+      },
+      {
+       "id": "low52w",
+       "label": "52-week low",
+       "unit": "INR",
+       "values": {
+        "latest": 174.7
+       }
+      },
+      {
+       "id": "return1M",
+       "label": "Share price return over 1M",
+       "unit": "%",
+       "values": {
+        "latest": 18.0120782315
+       }
+      },
+      {
+       "id": "return6M",
+       "label": "Share price return over 6M",
+       "unit": "%",
+       "values": {
+        "latest": -16.1582365676
+       }
+      },
+      {
+       "id": "return1Y",
+       "label": "Share price return over 1Y",
+       "unit": "%",
+       "values": {
+        "latest": -48.1373265157
+       }
+      },
+      {
+       "id": "return3Y",
+       "label": "Share price return over 3Y",
+       "unit": "%",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "return5Y",
+       "label": "Share price return over 5Y",
+       "unit": "%",
+       "values": {
+        "latest": null
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "market_series": [
+   {
+    "title": "Yahoo Finance: market indicators",
+    "url": "https://finance.yahoo.com/markets/",
+    "text": "Rupees per US dollar: 92.31 INR on 2026-12-19; 3 months -3.6 %; 1 year +2.3 %\nBrent crude oil: 88.23 USD per barrel on 2026-12-18; 3 months -15.1 %; 1 year +47.5 %\nNIFTY 50: 25728.55 index points on 2026-12-18; 3 months +10.2 %; 1 year -0.3 %\nNIFTY Bank: 63909.60 index points on 2026-12-18; 3 months +13.4 %; 1 year +8.5 %\nIndia VIX: 13.39 index points on 2026-12-18; 3 months +17.6 %; 1 year +37.9 %\nUS 10-year government bond yield: 4.98 % on 2026-12-18; 3 months -0.0 percentage points; 1 year +0.9 percentage points\nGold: 3675.10 USD per ounce on 2026-12-18; 3 months -16.9 %; 1 year -15.8 %\nSilver: 43.10 USD per ounce on 2026-12-18; 3 months -35.2 %; 1 year -33.3 %\nCopper: 5.47 USD per pound on 2026-12-18; 3 months -17.4 %; 1 year +1.9 %\nAluminium: 2817.25 USD per tonne on 2026-12-18; 3 months -18.3 %; 1 year -0.2 %\nUS natural gas: 3.57 USD per mmBtu on 2026-12-18; 3 months +22.6 %; 1 yea",
+    "kind": "data",
+    "table": {
+     "unit": "index points",
+     "rows": [
+      {
+       "id": "usd_inr",
+       "label": "Rupees per US dollar on 2026-12-19",
+       "unit": "INR",
+       "values": {
+        "latest": 92.3099975586
+       }
+      },
+      {
+       "id": "usd_inr_3m_change",
+       "label": "Rupees per US dollar: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -3.64220613028
+       }
+      },
+      {
+       "id": "usd_inr_1y_change",
+       "label": "Rupees per US dollar: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 2.27597479224
+       }
+      },
+      {
+       "id": "brent",
+       "label": "Brent crude oil on 2026-12-18",
+       "unit": "USD per barrel",
+       "values": {
+        "latest": 88.2300033569
+       }
+      },
+      {
+       "id": "brent_3m_change",
+       "label": "Brent crude oil: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -15.0572821566
+       }
+      },
+      {
+       "id": "brent_1y_change",
+       "label": "Brent crude oil: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 47.4924837965
+       }
+      },
+      {
+       "id": "nifty_50",
+       "label": "NIFTY 50 on 2026-12-18",
+       "unit": "index points",
+       "values": {
+        "latest": 25728.5507813
+       }
+      },
+      {
+       "id": "nifty_50_3m_change",
+       "label": "NIFTY 50: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 10.203501828
+       }
+      },
+      {
+       "id": "nifty_50_1y_change",
+       "label": "NIFTY 50: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -0.337006174058
+       }
+      },
+      {
+       "id": "nifty_bank",
+       "label": "NIFTY Bank on 2026-12-18",
+       "unit": "index points",
+       "values": {
+        "latest": 63909.6015625
+       }
+      },
+      {
+       "id": "nifty_bank_3m_change",
+       "label": "NIFTY Bank: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 13.3979358084
+       }
+      },
+      {
+       "id": "nifty_bank_1y_change",
+       "label": "NIFTY Bank: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 8.48159589542
+       }
+      },
+      {
+       "id": "india_vix",
+       "label": "India VIX on 2026-12-18",
+       "unit": "index points",
+       "values": {
+        "latest": 13.3900003433
+       }
+      },
+      {
+       "id": "india_vix_3m_change",
+       "label": "India VIX: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 17.5592619817
+       }
+      },
+      {
+       "id": "india_vix_1y_change",
+       "label": "India VIX: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 37.8990761145
+       }
+      },
+      {
+       "id": "us_10y_yield",
+       "label": "US 10-year government bond yield on 2026-12-18",
+       "unit": "%",
+       "values": {
+        "latest": 4.97900009155
+       }
+      },
+      {
+       "id": "us_10y_yield_3m_change",
+       "label": "US 10-year government bond yield: change over 3 months",
+       "unit": "percentage points",
+       "values": {
+        "latest": -0.0190000534058
+       }
+      },
+      {
+       "id": "us_10y_yield_1y_change",
+       "label": "US 10-year government bond yield: change over 1 year",
+       "unit": "percentage points",
+       "values": {
+        "latest": 0.862999916077
+       }
+      },
+      {
+       "id": "gold",
+       "label": "Gold on 2026-12-18",
+       "unit": "USD per ounce",
+       "values": {
+        "latest": 3675.10009766
+       }
+      },
+      {
+       "id": "gold_3m_change",
+       "label": "Gold: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -16.9450116666
+       }
+      },
+      {
+       "id": "gold_1y_change",
+       "label": "Gold: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -15.7956215453
+       }
+      },
+      {
+       "id": "silver",
+       "label": "Silver on 2026-12-18",
+       "unit": "USD per ounce",
+       "values": {
+        "latest": 43.1049995422
+       }
+      },
+      {
+       "id": "silver_3m_change",
+       "label": "Silver: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -35.2349905338
+       }
+      },
+      {
+       "id": "silver_1y_change",
+       "label": "Silver: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -33.2657331746
+       }
+      },
+      {
+       "id": "copper",
+       "label": "Copper on 2026-12-18",
+       "unit": "USD per pound",
+       "values": {
+        "latest": 5.46649980545
+       }
+      },
+      {
+       "id": "copper_3m_change",
+       "label": "Copper: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -17.3620560152
+       }
+      },
+      {
+       "id": "copper_1y_change",
+       "label": "Copper: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 1.86341016455
+       }
+      },
+      {
+       "id": "aluminium",
+       "label": "Aluminium on 2026-12-18",
+       "unit": "USD per tonne",
+       "values": {
+        "latest": 2817.25
+       }
+      },
+      {
+       "id": "aluminium_3m_change",
+       "label": "Aluminium: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -18.2635816349
+       }
+      },
+      {
+       "id": "aluminium_1y_change",
+       "label": "Aluminium: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -0.230190349712
+       }
+      },
+      {
+       "id": "natural_gas",
+       "label": "US natural gas on 2026-12-18",
+       "unit": "USD per mmBtu",
+       "values": {
+        "latest": 3.57100009918
+       }
+      },
+      {
+       "id": "natural_gas_3m_change",
+       "label": "US natural gas: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 22.6305004015
+       }
+      },
+      {
+       "id": "natural_gas_1y_change",
+       "label": "US natural gas: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -8.62333402882
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

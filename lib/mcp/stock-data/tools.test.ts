@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fillRevenue } from "@/lib/yfinance";
+import { completeBars, fillRevenue } from "@/lib/yfinance";
 import {
   companyNews,
   companyProfile,
@@ -348,6 +348,13 @@ test("a missing value is null, not zero", async () => {
   );
   assert.equal(row("ebitda").values["2026-03-31"], null);
   assert.equal(row("netIncome").values["2026-03-31"], 0);
+});
+
+test("a day without a closing price is dropped, not the whole history", () => {
+  const bar = { date: new Date("2026-12-17T03:45:00Z"), open: 1.004, high: 2, low: 1, close: 1.5, volume: 10 };
+  assert.deepEqual(completeBars([bar, { ...bar, date: new Date("2026-12-18T03:45:00Z"), close: null }]), [
+    { date: "2026-12-17", open: 1, high: 2, low: 1, close: 1.5, volume: 10 },
+  ]);
 });
 
 test("revenue falls back to operatingRevenue", () => {

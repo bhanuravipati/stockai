@@ -1,0 +1,1448 @@
+{
+ "company": {
+  "symbol": "LICI",
+  "name": "Life Insurance Corporation of India",
+  "exchange": "NSE",
+  "sector": "Financial Services",
+  "industry": "Insurance - Life",
+  "today": "2026-12-19"
+ },
+ "answers": {
+  "company_news": [
+   {
+    "title": "Yahoo news for LICI.NS: Life Insurance Corporation of India (BOM:543526) (Q2 2027) Earnings Call Highlights: VNB Margin ...",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/life-insurance-corporation-india-bom-032142256.html",
+    "text": "Life Insurance Corporation of India (BOM:543526) (Q2 2027) Earnings Call Highlights: VNB Margin ...\n2026-11-07 — GuruFocus.com",
+    "kind": "page"
+   }
+  ],
+  "company_profile": [
+   {
+    "title": "Yahoo Finance: LICI.NS company profile",
+    "url": "https://finance.yahoo.com/quote/LICI.NS/profile/#company_profile",
+    "text": "Name: Life Insurance Corporation of India\nSector: Financial Services\nIndustry: Insurance - Life\nBusiness: Life Insurance Corporation of India provides life insurance products in India, Fiji, Mauritius, and the United Kingdom. The company offers insurance plans, including endowment, whole life, term insurance, money back, and term assurance plans, as well as riders comprising accidental death and disability benefit, critical illness benefit, and premium waiver benefit riders. It also provides pen",
+    "kind": "data",
+    "table": {
+     "unit": "INR",
+     "rows": [
+      {
+       "id": "price",
+       "label": "Share price",
+       "unit": "INR",
+       "values": {
+        "latest": 414.6
+       }
+      },
+      {
+       "id": "marketCap",
+       "label": "Market capitalisation",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 262234.413466
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements balance annual": [
+   {
+    "title": "Yahoo Finance: LICI.NS annual balance sheet",
+    "url": "https://finance.yahoo.com/quote/LICI.NS/balance-sheet/#financial_statements-balance-annual",
+    "text": "Figures in ₹ Cr.\nPeriod | Total assets | Equity | Total debt | Cash | Receivables | Inventory\n2022-03-31 | — | — | ₹1.3 Cr | — | — | —\n2023-03-31 | ₹45.78 Lakh Cr | ₹46,232.9 Cr | — | ₹30,902.3 Cr | ₹15,274.7 Cr | ₹63.4 Cr\n2024-03-31 | ₹53.16 Lakh Cr | ₹82,746.9 Cr | — | ₹36,165.3 Cr | ₹15,239.2 Cr | ₹57.6 Cr\n2025-03-31 | ₹56.61 Lakh Cr | ₹1.27 Lakh Cr | — | ₹54,453.6 Cr | ₹11,997.9 Cr | ₹55.7 Cr\n2026-03-31 | ₹59.49 Lakh Cr | ₹1.77 Lakh Cr | — | ₹63,345.1 Cr | ₹12,141.2 Cr | ₹52.1 Cr",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "totalAssets",
+       "label": "Total assets",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 4578491.36,
+        "2024-03-31": 5316047.42,
+        "2025-03-31": 5660568.46,
+        "2026-03-31": 5948556.4
+       }
+      },
+      {
+       "id": "totalLiabilities",
+       "label": "Total liabilities",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 4532141.39,
+        "2024-03-31": 5233147.82,
+        "2025-03-31": 5533064.8,
+        "2026-03-31": 5771675.79
+       }
+      },
+      {
+       "id": "stockholdersEquity",
+       "label": "Stockholders equity",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 46232.87,
+        "2024-03-31": 82746.87,
+        "2025-03-31": 127226.39,
+        "2026-03-31": 176605.34
+       }
+      },
+      {
+       "id": "cashAndCashEquivalents",
+       "label": "Cash and cash equivalents",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 30902.33,
+        "2024-03-31": 36165.31,
+        "2025-03-31": 54453.63,
+        "2026-03-31": 63345.12
+       }
+      },
+      {
+       "id": "inventory",
+       "label": "Inventory",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 63.4,
+        "2024-03-31": 57.55,
+        "2025-03-31": 55.73,
+        "2026-03-31": 52.1
+       }
+      },
+      {
+       "id": "accountsReceivable",
+       "label": "Accounts receivable",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 15274.69,
+        "2024-03-31": 15239.23,
+        "2025-03-31": 11997.91,
+        "2026-03-31": 12141.16
+       }
+      },
+      {
+       "id": "netPPE",
+       "label": "Net ppe",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 3821.33,
+        "2024-03-31": 4063.65,
+        "2025-03-31": 4213.79,
+        "2026-03-31": 4462.51
+       }
+      },
+      {
+       "id": "accountsPayable",
+       "label": "Accounts payable",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 942.75,
+        "2024-03-31": 1144.1,
+        "2025-03-31": 1454.02,
+        "2026-03-31": 2394.37
+       }
+      },
+      {
+       "id": "longTermDebt",
+       "label": "Long term debt",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": 1.2885,
+        "2023-03-31": null,
+        "2024-03-31": null,
+        "2025-03-31": null,
+        "2026-03-31": null
+       }
+      },
+      {
+       "id": "totalDebt",
+       "label": "Total debt",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": 1.2885,
+        "2023-03-31": null,
+        "2024-03-31": null,
+        "2025-03-31": null,
+        "2026-03-31": null
+       }
+      },
+      {
+       "id": "retainedEarnings",
+       "label": "Retained earnings",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 39217.53,
+        "2024-03-31": 75701.83,
+        "2025-03-31": 120216.51,
+        "2026-03-31": 170003.11
+       }
+      },
+      {
+       "id": "commonStockEquity",
+       "label": "Common stock equity",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 46232.87,
+        "2024-03-31": 82746.87,
+        "2025-03-31": 127226.39,
+        "2026-03-31": 176605.34
+       }
+      },
+      {
+       "id": "tangibleBookValue",
+       "label": "Tangible book value",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 46217.47,
+        "2024-03-31": 82735.75,
+        "2025-03-31": 126957,
+        "2026-03-31": 176311.19
+       }
+      },
+      {
+       "id": "investedCapital",
+       "label": "Invested capital",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 46232.87,
+        "2024-03-31": 82746.87,
+        "2025-03-31": 127226.39,
+        "2026-03-31": 176605.34
+       }
+      },
+      {
+       "id": "totalCapitalization",
+       "label": "Total capitalization",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 46232.87,
+        "2024-03-31": 82746.87,
+        "2025-03-31": 127226.39,
+        "2026-03-31": 176605.34
+       }
+      },
+      {
+       "id": "minorityInterest",
+       "label": "Minority interest",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 117.1,
+        "2024-03-31": 152.73,
+        "2025-03-31": 277.27,
+        "2026-03-31": 275.27
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements balance quarterly": [
+   {
+    "title": "Yahoo Finance: LICI.NS quarterly balance sheet",
+    "url": "https://finance.yahoo.com/quote/LICI.NS/balance-sheet/#financial_statements-balance-quarterly",
+    "text": "Figures in ₹ Cr.\nPeriod | Total assets | Equity | Total debt | Cash | Receivables | Inventory\n2025-09-30 | — | — | — | — | — | —\n2026-09-30 | ₹61.75 Lakh Cr | ₹1.9 Lakh Cr | — | ₹64,901.3 Cr | — | —",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "totalAssets",
+       "label": "Total assets",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 6175019.41
+       }
+      },
+      {
+       "id": "totalLiabilities",
+       "label": "Total liabilities",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 5984996.72
+       }
+      },
+      {
+       "id": "stockholdersEquity",
+       "label": "Stockholders equity",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 189742.55
+       }
+      },
+      {
+       "id": "cashAndCashEquivalents",
+       "label": "Cash and cash equivalents",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 64901.28
+       }
+      },
+      {
+       "id": "netPPE",
+       "label": "Net ppe",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 4441.26
+       }
+      },
+      {
+       "id": "commonStockEquity",
+       "label": "Common stock equity",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 189742.55
+       }
+      },
+      {
+       "id": "tangibleBookValue",
+       "label": "Tangible book value",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 189742.55
+       }
+      },
+      {
+       "id": "investedCapital",
+       "label": "Invested capital",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 189742.55
+       }
+      },
+      {
+       "id": "totalCapitalization",
+       "label": "Total capitalization",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 189742.55
+       }
+      },
+      {
+       "id": "minorityInterest",
+       "label": "Minority interest",
+       "unit": "INR Cr",
+       "values": {
+        "2025-09-30": null,
+        "2026-09-30": 280.14
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements cash_flow annual": [
+   {
+    "title": "Yahoo Finance: LICI.NS annual cash flow",
+    "url": "https://finance.yahoo.com/quote/LICI.NS/cash-flow/#financial_statements-cash_flow-annual",
+    "text": "Figures in ₹ Cr.\nPeriod | Operating cash flow | Capex | Free cash flow\n2022-03-31 | — | — | —\n2023-03-31 | — | ₹-886.5 Cr | ₹53,632 Cr\n2024-03-31 | — | ₹-767.8 Cr | ₹25,780.2 Cr\n2025-03-31 | — | ₹-776.7 Cr | ₹-10,497.3 Cr\n2026-03-31 | — | ₹-1,115.8 Cr | ₹-27,327.3 Cr",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "investingCashFlow",
+       "label": "Investing cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -54471.53,
+        "2024-03-31": -25826.31,
+        "2025-03-31": 40999.23,
+        "2026-03-31": 34707.94
+       }
+      },
+      {
+       "id": "financingCashFlow",
+       "label": "Financing cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -948.59,
+        "2024-03-31": -4427.2,
+        "2025-03-31": -3794.28,
+        "2026-03-31": -7625.55
+       }
+      },
+      {
+       "id": "freeCashFlow",
+       "label": "Free cash flow",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 53632.04,
+        "2024-03-31": 25780.17,
+        "2025-03-31": -10497.3,
+        "2026-03-31": -27327.26
+       }
+      },
+      {
+       "id": "capitalExpenditure",
+       "label": "Capital expenditure",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -886.47,
+        "2024-03-31": -767.77,
+        "2025-03-31": -776.73,
+        "2026-03-31": -1115.78
+       }
+      },
+      {
+       "id": "endCashPosition",
+       "label": "End cash position",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 45588.14,
+        "2024-03-31": 42013.83,
+        "2025-03-31": 69906.48,
+        "2026-03-31": 72762.1
+       }
+      },
+      {
+       "id": "beginningCashPosition",
+       "label": "Beginning cash position",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": 44866.05,
+        "2024-03-31": 45588.14,
+        "2025-03-31": 42013.83,
+        "2026-03-31": 69906.48
+       }
+      },
+      {
+       "id": "changesInCash",
+       "label": "Changes in cash",
+       "unit": "INR Cr",
+       "values": {
+        "2022-03-31": null,
+        "2023-03-31": -901.61,
+        "2024-03-31": -3705.57,
+        "2025-03-31": 27484.38,
+        "2026-03-31": 870.91
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements income annual": [
+   {
+    "title": "Yahoo Finance: LICI.NS annual income statement",
+    "url": "https://finance.yahoo.com/quote/LICI.NS/financials/#financial_statements-income-annual",
+    "text": "Figures in ₹ Cr.\nPeriod | Revenue | Operating profit | Net profit | Operating margin | Net margin | Revenue growth (YoY)\n2023-03-31 | — | — | ₹35,996.7 Cr | — | — | —\n2024-03-31 | — | — | ₹40,915.9 Cr | — | — | —\n2025-03-31 | — | — | ₹48,320.3 Cr | — | — | —\n2026-03-31 | — | — | ₹57,453.2 Cr | — | — | —",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "operatingRevenue",
+       "label": "Net revenue (after interest cost)",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 785217.08,
+        "2024-03-31": 849030.87,
+        "2025-03-31": 891125.26,
+        "2026-03-31": 968824.68
+       }
+      },
+      {
+       "id": "netIncome",
+       "label": "Net income",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 35996.65,
+        "2024-03-31": 40915.85,
+        "2025-03-31": 48320.33,
+        "2026-03-31": 57453.15
+       }
+      },
+      {
+       "id": "sellingGeneralAndAdministration",
+       "label": "Selling general and administration",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 781.6,
+        "2024-03-31": 613.52,
+        "2025-03-31": 693.09,
+        "2026-03-31": 839.41
+       }
+      },
+      {
+       "id": "ebit",
+       "label": "Ebit",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 36158.37,
+        "2024-03-31": 41184.48,
+        "2025-03-31": 48493.26,
+        "2026-03-31": 57657.19
+       }
+      },
+      {
+       "id": "normalizedIncome",
+       "label": "Normalized income",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 35996.65,
+        "2024-03-31": 40915.85,
+        "2025-03-31": 48320.33,
+        "2026-03-31": 57453.15
+       }
+      },
+      {
+       "id": "interestIncome",
+       "label": "Interest income",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 276117.66,
+        "2024-03-31": 301273.11,
+        "2025-03-31": 322975.34,
+        "2026-03-31": 341122.13
+       }
+      },
+      {
+       "id": "interestExpense",
+       "label": "Interest expense",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 77.43,
+        "2024-03-31": 127.88,
+        "2025-03-31": 142.65,
+        "2026-03-31": 133.31
+       }
+      },
+      {
+       "id": "netInterestIncome",
+       "label": "Net interest income",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": -77.43,
+        "2024-03-31": -127.88,
+        "2025-03-31": -142.65,
+        "2026-03-31": -133.31
+       }
+      },
+      {
+       "id": "taxProvision",
+       "label": "Tax provision",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 84.29,
+        "2024-03-31": 140.75,
+        "2025-03-31": 30.28,
+        "2026-03-31": 70.73
+       }
+      },
+      {
+       "id": "pretaxIncome",
+       "label": "Pretax income",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 36080.94,
+        "2024-03-31": 41056.6,
+        "2025-03-31": 48350.61,
+        "2026-03-31": 57523.88
+       }
+      },
+      {
+       "id": "taxRateForCalcs",
+       "label": "Tax rate for calcs",
+       "unit": "%",
+       "values": {
+        "2023-03-31": 0.2336,
+        "2024-03-31": 0.3428,
+        "2025-03-31": 0.0626,
+        "2026-03-31": 0.123
+       }
+      },
+      {
+       "id": "totalExpenses",
+       "label": "Total expenses",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 745304.24,
+        "2024-03-31": 807974.27,
+        "2025-03-31": 842774.65,
+        "2026-03-31": 911300.8
+       }
+      },
+      {
+       "id": "netIncomeCommonStockholders",
+       "label": "Net income common stockholders",
+       "unit": "INR Cr",
+       "values": {
+        "2023-03-31": 35996.65,
+        "2024-03-31": 40915.85,
+        "2025-03-31": 48320.33,
+        "2026-03-31": 57453.15
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "financial_statements income quarterly": [
+   {
+    "title": "Yahoo Finance: LICI.NS quarterly income statement",
+    "url": "https://finance.yahoo.com/quote/LICI.NS/financials/#financial_statements-income-quarterly",
+    "text": "Figures in ₹ Cr.\nPeriod | Revenue | Operating profit | Net profit | Operating margin | Net margin | Revenue growth (YoY)\n2025-06-30 | — | — | ₹10,957.1 Cr | — | — | —\n2025-12-31 | — | — | ₹12,930.4 Cr | — | — | —\n2026-06-30 | — | — | ₹13,584.3 Cr | — | — | —\n2026-09-30 | — | — | ₹12,114.8 Cr | — | — | —",
+    "kind": "data",
+    "table": {
+     "unit": "INR Cr",
+     "rows": [
+      {
+       "id": "operatingRevenue",
+       "label": "Net revenue (after interest cost)",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": 225032.79,
+        "2025-12-31": 236202.56,
+        "2026-06-30": 239866.81,
+        "2026-09-30": 265491.07
+       }
+      },
+      {
+       "id": "netIncome",
+       "label": "Net income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": 10957.05,
+        "2025-12-31": 12930.44,
+        "2026-06-30": 13584.25,
+        "2026-09-30": 12114.78
+       }
+      },
+      {
+       "id": "normalizedIncome",
+       "label": "Normalized income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": 10957.05,
+        "2025-12-31": 12930.44,
+        "2026-06-30": 13584.25,
+        "2026-09-30": 12114.78
+       }
+      },
+      {
+       "id": "taxProvision",
+       "label": "Tax provision",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": 28.7,
+        "2025-12-31": -50.7,
+        "2026-06-30": 102.14,
+        "2026-09-30": 59.78
+       }
+      },
+      {
+       "id": "pretaxIncome",
+       "label": "Pretax income",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": 10985.77,
+        "2025-12-31": 12879.74,
+        "2026-06-30": 13686.39,
+        "2026-09-30": 12174.56
+       }
+      },
+      {
+       "id": "taxRateForCalcs",
+       "label": "Tax rate for calcs",
+       "unit": "%",
+       "values": {
+        "2025-06-30": 0.2612,
+        "2025-12-31": 30,
+        "2026-06-30": 0.7463,
+        "2026-09-30": 0.491
+       }
+      },
+      {
+       "id": "totalExpenses",
+       "label": "Total expenses",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": 214056.72,
+        "2025-12-31": 223322.82,
+        "2026-06-30": 227297.07,
+        "2026-09-30": 253316.58
+       }
+      },
+      {
+       "id": "netIncomeCommonStockholders",
+       "label": "Net income common stockholders",
+       "unit": "INR Cr",
+       "values": {
+        "2025-06-30": 10957.05,
+        "2025-12-31": 12930.44,
+        "2026-06-30": 13584.25,
+        "2026-09-30": 12114.78
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "key_ratios": [
+   {
+    "title": "Yahoo Finance: LICI.NS key ratios",
+    "url": "https://finance.yahoo.com/quote/LICI.NS/key-statistics/#key_ratios",
+    "text": "Valuation: P/E 8.4, P/B 3.1, PEG 0.1\nReturns: ROE 40.6%, ROA 0.7%\nMargins: operating 6.7%, net 6.6%\nGrowth (latest quarter, year on year): revenue +9.8%, earnings +758.3%\nDebt: debt-to-equity —, current ratio 6.6\nDividends: yield 2.4%, payout 20.4%\nAnalysts: mean target ₹522 (low ₹388, high ₹690), rating strong_buy from 23 analysts",
+    "kind": "data",
+    "table": {
+     "unit": "x",
+     "rows": [
+      {
+       "id": "peRatio",
+       "label": "P/E",
+       "unit": "x",
+       "values": {
+        "latest": 8.445712
+       }
+      },
+      {
+       "id": "priceToBook",
+       "label": "P/B",
+       "unit": "x",
+       "values": {
+        "latest": 3.1082723
+       }
+      },
+      {
+       "id": "pegRatio",
+       "label": "PEG",
+       "unit": "x",
+       "values": {
+        "latest": 0.1
+       }
+      },
+      {
+       "id": "beta",
+       "label": "Beta",
+       "unit": "x",
+       "values": {
+        "latest": 0.517
+       }
+      },
+      {
+       "id": "roe",
+       "label": "Return on equity",
+       "unit": "%",
+       "values": {
+        "latest": 40.567002
+       }
+      },
+      {
+       "id": "roa",
+       "label": "Return on assets",
+       "unit": "%",
+       "values": {
+        "latest": 0.709
+       }
+      },
+      {
+       "id": "operatingMargin",
+       "label": "Operating margin",
+       "unit": "%",
+       "values": {
+        "latest": 6.723
+       }
+      },
+      {
+       "id": "profitMargin",
+       "label": "Net margin",
+       "unit": "%",
+       "values": {
+        "latest": 6.603
+       }
+      },
+      {
+       "id": "revenueGrowth",
+       "label": "Revenue growth, latest quarter year on year",
+       "unit": "%",
+       "values": {
+        "latest": 9.8
+       }
+      },
+      {
+       "id": "earningsGrowth",
+       "label": "Earnings growth, latest quarter year on year",
+       "unit": "%",
+       "values": {
+        "latest": 758.3
+       }
+      },
+      {
+       "id": "debtToEquity",
+       "label": "Debt to equity",
+       "unit": "x",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "currentRatio",
+       "label": "Current ratio",
+       "unit": "x",
+       "values": {
+        "latest": 6.601
+       }
+      },
+      {
+       "id": "dividendYield",
+       "label": "Dividend yield",
+       "unit": "%",
+       "values": {
+        "latest": 2.42
+       }
+      },
+      {
+       "id": "payoutRatio",
+       "label": "Dividend payout",
+       "unit": "%",
+       "values": {
+        "latest": 20.37
+       }
+      },
+      {
+       "id": "targetMeanPrice",
+       "label": "Analysts' mean target price",
+       "unit": "INR",
+       "values": {
+        "latest": 522.26086
+       }
+      },
+      {
+       "id": "targetLowPrice",
+       "label": "Analysts' lowest target price",
+       "unit": "INR",
+       "values": {
+        "latest": 388
+       }
+      },
+      {
+       "id": "targetHighPrice",
+       "label": "Analysts' highest target price",
+       "unit": "INR",
+       "values": {
+        "latest": 690
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "ownership": [
+   {
+    "title": "Yahoo Finance: LICI.NS ownership",
+    "url": "https://finance.yahoo.com/quote/LICI.NS/holders/#ownership",
+    "text": "Insiders hold 90.0% (for Indian companies Yahoo's insider figure is mostly the promoter group).\nInstitutions hold 5.7% across 94 institutions.\nYahoo has no pledge data; promoter pledges must come from exchange filings or news.",
+    "kind": "data",
+    "table": {
+     "unit": "%",
+     "rows": [
+      {
+       "id": "insidersPercentHeld",
+       "label": "Held by insiders, mostly the promoter group",
+       "unit": "%",
+       "values": {
+        "latest": 89.999
+       }
+      },
+      {
+       "id": "institutionsPercentHeld",
+       "label": "Held by institutions",
+       "unit": "%",
+       "values": {
+        "latest": 5.704
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "peer_comparison": [
+   {
+    "title": "Yahoo Finance: LICI.NS peer comparison",
+    "url": "https://finance.yahoo.com/quote/LICI.NS/community/#peer_comparison",
+    "text": "Company | Market Cap | P/E Ratio | P/B Ratio | ROE | Net Margin | Revenue Growth | Debt / Equity\nLife Insurance Corporation of India (LICI) (this company) | ₹2.62 Lakh Cr | 8.45 | 3.11 | +40.57% | +6.6% | +9.8% | —\nSBI Life Insurance Company Limited (SBILIFE) | ₹1.82 Lakh Cr | 68.39 | 8.85 | +13.68% | +2.16% | +5.9% | —\nHDFC Life Insurance Company Limited (HDFCLIFE) | ₹1.3 Lakh Cr | 63.01 | 6.83 | +11.26% | +1.9% | +18.5% | 15.92\nDebt / Equity is a percent as Yahoo reports it (100 means debt equals equity).",
+    "kind": "data",
+    "table": {
+     "unit": "x",
+     "rows": [
+      {
+       "id": "LICI.marketCap",
+       "label": "Life Insurance Corporation of India: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 262234.413466
+       }
+      },
+      {
+       "id": "LICI.peRatio",
+       "label": "Life Insurance Corporation of India: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 8.445712
+       }
+      },
+      {
+       "id": "LICI.priceToBook",
+       "label": "Life Insurance Corporation of India: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 3.1082723
+       }
+      },
+      {
+       "id": "LICI.roe",
+       "label": "Life Insurance Corporation of India: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 40.567002
+       }
+      },
+      {
+       "id": "LICI.netMargin",
+       "label": "Life Insurance Corporation of India: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 6.603
+       }
+      },
+      {
+       "id": "LICI.revenueGrowth",
+       "label": "Life Insurance Corporation of India: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 9.8
+       }
+      },
+      {
+       "id": "LICI.debtToEquity",
+       "label": "Life Insurance Corporation of India: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "LICI.evToEbitda",
+       "label": "Life Insurance Corporation of India: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": 7.567
+       }
+      },
+      {
+       "id": "SBILIFE.marketCap",
+       "label": "SBI Life Insurance Company Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 181595.99616
+       }
+      },
+      {
+       "id": "SBILIFE.peRatio",
+       "label": "SBI Life Insurance Company Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 68.3938
+       }
+      },
+      {
+       "id": "SBILIFE.priceToBook",
+       "label": "SBI Life Insurance Company Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 8.846922
+       }
+      },
+      {
+       "id": "SBILIFE.roe",
+       "label": "SBI Life Insurance Company Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 13.676
+       }
+      },
+      {
+       "id": "SBILIFE.netMargin",
+       "label": "SBI Life Insurance Company Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 2.16
+       }
+      },
+      {
+       "id": "SBILIFE.revenueGrowth",
+       "label": "SBI Life Insurance Company Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 5.9
+       }
+      },
+      {
+       "id": "SBILIFE.debtToEquity",
+       "label": "SBI Life Insurance Company Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "SBILIFE.evToEbitda",
+       "label": "SBI Life Insurance Company Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": 59.583
+       }
+      },
+      {
+       "id": "HDFCLIFE.marketCap",
+       "label": "HDFC Life Insurance Company Limited: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 129623.864115
+       }
+      },
+      {
+       "id": "HDFCLIFE.peRatio",
+       "label": "HDFC Life Insurance Company Limited: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 63.009502
+       }
+      },
+      {
+       "id": "HDFCLIFE.priceToBook",
+       "label": "HDFC Life Insurance Company Limited: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": 6.8323126
+       }
+      },
+      {
+       "id": "HDFCLIFE.roe",
+       "label": "HDFC Life Insurance Company Limited: ROE",
+       "unit": "%",
+       "values": {
+        "latest": 11.256
+       }
+      },
+      {
+       "id": "HDFCLIFE.netMargin",
+       "label": "HDFC Life Insurance Company Limited: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": 1.895
+       }
+      },
+      {
+       "id": "HDFCLIFE.revenueGrowth",
+       "label": "HDFC Life Insurance Company Limited: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": 18.5
+       }
+      },
+      {
+       "id": "HDFCLIFE.debtToEquity",
+       "label": "HDFC Life Insurance Company Limited: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": 0.15919
+       }
+      },
+      {
+       "id": "HDFCLIFE.evToEbitda",
+       "label": "HDFC Life Insurance Company Limited: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": 53.256
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "price_performance": [
+   {
+    "title": "Yahoo Finance: LICI.NS price performance",
+    "url": "https://finance.yahoo.com/quote/LICI.NS/history/#price_performance",
+    "text": "Last close ₹413.90 on 2026-12-17.\nReturns: 1M: +4.1%, 6M: -3.7%, 1Y: -2.0%, 3Y: +3.3%, 5Y: —\n52-week range ₹362.83 to ₹450.92; -8.2% from the 52-week high.",
+    "kind": "data",
+    "table": {
+     "unit": "%",
+     "rows": [
+      {
+       "id": "lastClose",
+       "label": "Last close on 2026-12-17",
+       "unit": "INR",
+       "values": {
+        "latest": 413.9
+       }
+      },
+      {
+       "id": "high52w",
+       "label": "52-week high",
+       "unit": "INR",
+       "values": {
+        "latest": 450.92
+       }
+      },
+      {
+       "id": "low52w",
+       "label": "52-week low",
+       "unit": "INR",
+       "values": {
+        "latest": 362.83
+       }
+      },
+      {
+       "id": "return1M",
+       "label": "Share price return over 1M",
+       "unit": "%",
+       "values": {
+        "latest": 4.07342217752
+       }
+      },
+      {
+       "id": "return6M",
+       "label": "Share price return over 6M",
+       "unit": "%",
+       "values": {
+        "latest": -3.74418604651
+       }
+      },
+      {
+       "id": "return1Y",
+       "label": "Share price return over 1Y",
+       "unit": "%",
+       "values": {
+        "latest": -1.9821441258
+       }
+      },
+      {
+       "id": "return3Y",
+       "label": "Share price return over 3Y",
+       "unit": "%",
+       "values": {
+        "latest": 3.260733977
+       }
+      },
+      {
+       "id": "return5Y",
+       "label": "Share price return over 5Y",
+       "unit": "%",
+       "values": {
+        "latest": null
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "market_series": [
+   {
+    "title": "Yahoo Finance: market indicators",
+    "url": "https://finance.yahoo.com/markets/",
+    "text": "Rupees per US dollar: 92.31 INR on 2026-12-19; 3 months -3.6 %; 1 year +2.3 %\nBrent crude oil: 88.23 USD per barrel on 2026-12-18; 3 months -15.1 %; 1 year +47.5 %\nNIFTY 50: 25728.55 index points on 2026-12-18; 3 months +10.2 %; 1 year -0.3 %\nNIFTY Bank: 63909.60 index points on 2026-12-18; 3 months +13.4 %; 1 year +8.5 %\nIndia VIX: 13.39 index points on 2026-12-18; 3 months +17.6 %; 1 year +37.9 %\nUS 10-year government bond yield: 4.98 % on 2026-12-18; 3 months -0.0 percentage points; 1 year +0.9 percentage points\nGold: 3675.10 USD per ounce on 2026-12-18; 3 months -16.9 %; 1 year -15.8 %\nSilver: 43.10 USD per ounce on 2026-12-18; 3 months -35.2 %; 1 year -33.3 %\nCopper: 5.47 USD per pound on 2026-12-18; 3 months -17.4 %; 1 year +1.9 %\nAluminium: 2817.25 USD per tonne on 2026-12-18; 3 months -18.3 %; 1 year -0.2 %\nUS natural gas: 3.57 USD per mmBtu on 2026-12-18; 3 months +22.6 %; 1 yea",
+    "kind": "data",
+    "table": {
+     "unit": "index points",
+     "rows": [
+      {
+       "id": "usd_inr",
+       "label": "Rupees per US dollar on 2026-12-19",
+       "unit": "INR",
+       "values": {
+        "latest": 92.3099975586
+       }
+      },
+      {
+       "id": "usd_inr_3m_change",
+       "label": "Rupees per US dollar: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -3.64220613028
+       }
+      },
+      {
+       "id": "usd_inr_1y_change",
+       "label": "Rupees per US dollar: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 2.27597479224
+       }
+      },
+      {
+       "id": "brent",
+       "label": "Brent crude oil on 2026-12-18",
+       "unit": "USD per barrel",
+       "values": {
+        "latest": 88.2300033569
+       }
+      },
+      {
+       "id": "brent_3m_change",
+       "label": "Brent crude oil: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -15.0572821566
+       }
+      },
+      {
+       "id": "brent_1y_change",
+       "label": "Brent crude oil: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 47.4924837965
+       }
+      },
+      {
+       "id": "nifty_50",
+       "label": "NIFTY 50 on 2026-12-18",
+       "unit": "index points",
+       "values": {
+        "latest": 25728.5507813
+       }
+      },
+      {
+       "id": "nifty_50_3m_change",
+       "label": "NIFTY 50: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 10.203501828
+       }
+      },
+      {
+       "id": "nifty_50_1y_change",
+       "label": "NIFTY 50: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -0.337006174058
+       }
+      },
+      {
+       "id": "nifty_bank",
+       "label": "NIFTY Bank on 2026-12-18",
+       "unit": "index points",
+       "values": {
+        "latest": 63909.6015625
+       }
+      },
+      {
+       "id": "nifty_bank_3m_change",
+       "label": "NIFTY Bank: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 13.3979358084
+       }
+      },
+      {
+       "id": "nifty_bank_1y_change",
+       "label": "NIFTY Bank: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 8.48159589542
+       }
+      },
+      {
+       "id": "india_vix",
+       "label": "India VIX on 2026-12-18",
+       "unit": "index points",
+       "values": {
+        "latest": 13.3900003433
+       }
+      },
+      {
+       "id": "india_vix_3m_change",
+       "label": "India VIX: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 17.5592619817
+       }
+      },
+      {
+       "id": "india_vix_1y_change",
+       "label": "India VIX: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 37.8990761145
+       }
+      },
+      {
+       "id": "us_10y_yield",
+       "label": "US 10-year government bond yield on 2026-12-18",
+       "unit": "%",
+       "values": {
+        "latest": 4.97900009155
+       }
+      },
+      {
+       "id": "us_10y_yield_3m_change",
+       "label": "US 10-year government bond yield: change over 3 months",
+       "unit": "percentage points",
+       "values": {
+        "latest": -0.0190000534058
+       }
+      },
+      {
+       "id": "us_10y_yield_1y_change",
+       "label": "US 10-year government bond yield: change over 1 year",
+       "unit": "percentage points",
+       "values": {
+        "latest": 0.862999916077
+       }
+      },
+      {
+       "id": "gold",
+       "label": "Gold on 2026-12-18",
+       "unit": "USD per ounce",
+       "values": {
+        "latest": 3675.10009766
+       }
+      },
+      {
+       "id": "gold_3m_change",
+       "label": "Gold: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -16.9450116666
+       }
+      },
+      {
+       "id": "gold_1y_change",
+       "label": "Gold: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -15.7956215453
+       }
+      },
+      {
+       "id": "silver",
+       "label": "Silver on 2026-12-18",
+       "unit": "USD per ounce",
+       "values": {
+        "latest": 43.1049995422
+       }
+      },
+      {
+       "id": "silver_3m_change",
+       "label": "Silver: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -35.2349905338
+       }
+      },
+      {
+       "id": "silver_1y_change",
+       "label": "Silver: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -33.2657331746
+       }
+      },
+      {
+       "id": "copper",
+       "label": "Copper on 2026-12-18",
+       "unit": "USD per pound",
+       "values": {
+        "latest": 5.46649980545
+       }
+      },
+      {
+       "id": "copper_3m_change",
+       "label": "Copper: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -17.3620560152
+       }
+      },
+      {
+       "id": "copper_1y_change",
+       "label": "Copper: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 1.86341016455
+       }
+      },
+      {
+       "id": "aluminium",
+       "label": "Aluminium on 2026-12-18",
+       "unit": "USD per tonne",
+       "values": {
+        "latest": 2817.25
+       }
+      },
+      {
+       "id": "aluminium_3m_change",
+       "label": "Aluminium: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -18.2635816349
+       }
+      },
+      {
+       "id": "aluminium_1y_change",
+       "label": "Aluminium: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -0.230190349712
+       }
+      },
+      {
+       "id": "natural_gas",
+       "label": "US natural gas on 2026-12-18",
+       "unit": "USD per mmBtu",
+       "values": {
+        "latest": 3.57100009918
+       }
+      },
+      {
+       "id": "natural_gas_3m_change",
+       "label": "US natural gas: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 22.6305004015
+       }
+      },
+      {
+       "id": "natural_gas_1y_change",
+       "label": "US natural gas: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -8.62333402882
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
+}
