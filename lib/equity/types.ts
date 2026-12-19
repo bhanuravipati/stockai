@@ -6,7 +6,7 @@ const citation = z.object({ filePath: z.string(), sectionId: z.string(), excerpt
 const citations = z.array(citation).min(1);
 const claim = z.object({ text: z.string(), citations }).strict();
 const confidence = z.enum(["high", "medium", "low"]);
-const domain = z.enum(["fundamentals", "macro", "sentiment"]);
+const domain = z.enum(["fundamentals", "macro", "industry", "sentiment"]);
 
 const metric = z
   .object({

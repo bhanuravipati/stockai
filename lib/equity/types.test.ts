@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseEquityReport } from "./types";
+import { readFileSync } from "node:fs";
+import { EquityReportSchema, parseEquityReport } from "./types";
 
 const cite = { filePath: "/docs/a.md", sectionId: "s1", excerpt: "x" };
 const claim = { text: "t", citations: [cite] };
@@ -53,4 +54,39 @@ test("an industry claim without a source, or an unknown outlook, is rejected", (
   const uncited = { ...outlook, demand: [{ text: "t", citations: [] }] };
   assert.throws(() => parseEquityReport({ ...base, industryOutlook: uncited }), /industryOutlook/);
   assert.throws(() => parseEquityReport({ ...base, industryOutlook: { ...outlook, outlook: "buy" } }), /industryOutlook/);
+});
+
+test("a conflict between the industry and management is accepted", () => {
+  const clash = { between: ["industry", "sentiment"], description: "d", resolved: false, resolution: "r" };
+  assert.deepEqual(parseEquityReport({ ...base, contradictions: [clash] }).contradictions[0].between, ["industry", "sentiment"]);
+});
+
+test("every fixed list of values matches the agent's own", () => {
+  // A value the agent can send and this schema refuses would throw away a paid run.
+  const python = ["findings", "plan", "report", "score"].map((f) => readFileSync(`agents/equity/equity_agent/schemas/${f}.py`, "utf8")).join("\n");
+  const agent = (name: string) => {
+    const found = [...python.matchAll(new RegExp(`^\\s*${name}\\s*[:=]\\s*(?:list\\[)?Literal\\[([^\\]]+)\\]`, "gm"))].at(-1);
+    assert.ok(found, `${name} is not in the agent's schemas`);
+    return [...found[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort();
+  };
+  const r = EquityReportSchema.shape;
+  const outlook = r.industryOutlook.unwrap().unwrap().shape;
+  const score = r.score.unwrap().unwrap().shape;
+  const category = score.categories.element.shape;
+  const ours: Record<string, readonly string[]> = {
+    Domain: r.contradictions.element.shape.between.element.options,
+    Confidence: r.confidence.options,
+    Basis: r.metrics.element.shape.basis.options,
+    Outlook: outlook.outlook.options,
+    CycleStage: outlook.cycleStage.options,
+    direction: r.drivers.element.shape.direction.options,
+    company_type: r.classification.shape.companyType.options,
+    CategoryId: category.id.options,
+    by: category.signals.unwrap().element.shape.by.unwrap().options,
+    band: score.band.options,
+    evidence: score.evidence.options,
+    verification_status: r.verificationStatus.options,
+  };
+  for (const [name, values] of Object.entries(ours)) assert.deepEqual([...values].sort(), agent(name), name);
+  assert.deepEqual([...r.stance.options].sort(), ["bearish", "bullish", "neutral"]);
 });
