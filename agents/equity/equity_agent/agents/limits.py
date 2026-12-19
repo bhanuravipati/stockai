@@ -9,7 +9,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.errors import GraphBubbleUp
 from sentiment_agent.tools import untrusted
 
-from ..tools.save_tools import PLAN_PATH, findings_path
+from ..tools.save_tools import CORRECT, PLAN_PATH, findings_path
 
 Progress = Callable[[str, str], None]
 REFUSED = "Refused: "
@@ -64,10 +64,11 @@ class WrapUp(AgentMiddleware):
         self.at, self.save_tool = at, save_tool
 
     def wrap_model_call(self, request, handler):
-        if request.state.get("run_model_call_count", 0) < self.at:
+        used = request.state.get("run_model_call_count", 0)
+        if used < self.at:
             return handler(request)
         tools = [t for t in request.tools if getattr(t, "name", None) == self.save_tool]
-        return handler(request.override(tools=tools, messages=[HumanMessage(self._brief(request.messages))]))
+        return handler(request.override(tools=tools, messages=[HumanMessage(self._brief(request.messages, may_correct=used <= self.at + 1))]))
 
     def wrap_tool_call(self, request, handler):
         call = request.tool_call
@@ -77,7 +78,7 @@ class WrapUp(AgentMiddleware):
             )
         return handler(request)
 
-    def _brief(self, messages) -> str:
+    def _brief(self, messages, may_correct: bool) -> str:
         task = next((m.text for m in messages if isinstance(m, HumanMessage)), "")
         replies = [m for m in messages if isinstance(m, ToolMessage)]
         read = [m.text for m in replies if m.name != self.save_tool and not m.text.startswith((REFUSED, "Error"))]
@@ -86,7 +87,9 @@ class WrapUp(AgentMiddleware):
         outcome = next((m.text for m in reversed(replies) if m.name == self.save_tool), None)
         if outcome:
             parts.append(f"You last called {self.save_tool} with:\n{json.dumps(saves[-1], ensure_ascii=False)}\nIt answered: {outcome}")
-        if outcome and outcome.startswith("Saved"):
+        if outcome and outcome.startswith("Saved") and CORRECT in outcome and may_correct:
+            parts.append(f"Call {self.save_tool} once more with your complete findings. Leave out or correct what it listed.")
+        elif outcome and outcome.startswith("Saved"):
             parts.append("Your findings are saved. Return the SubAgentPointer now.")
         else:
             parts.append(f"Call {self.save_tool} now with your complete findings. List in gaps whatever you did not get to.")

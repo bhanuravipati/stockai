@@ -9,7 +9,7 @@ from ..schemas.findings import Citation
 MAX_HITS = 5
 MAX_PER_DOCUMENT = 3  # while another document also has something
 SUBSIDIARY = 0.5  # a subsidiary's page counts half, unless the query names it
-WINDOW = 2400
+WINDOW = 3200
 
 _COMMON = set("a an and are as at by for from in is it of on or that the to was were what which with how did does do".split())
 

@@ -1,0 +1,137 @@
+"""One research run: documents, specialists, verification, report. Everything it makes is kept in the run's own folder."""
+import json
+import threading
+import time
+from collections.abc import Callable
+from dataclasses import asdict
+from datetime import datetime
+from pathlib import Path
+
+from langchain_core.callbacks import UsageMetadataCallbackHandler
+
+from .agents.compiler import compile_report, to_markdown
+from .agents.limits import Limits, Progress
+from .agents.orchestrator import SKILLS, build_equity_research_agent
+from .agents.verifier import Verifier, build_critic, precheck, verify
+from .ingestion.cache import FetchCache
+from .ingestion.ingest import ingest
+from .ingestion.manifest import Manifest
+from .ingestion.yahoo import CompanyRef
+from .schemas.plan import ResearchPlan
+from .schemas.report import FinalEquityReport
+from .tools.calc_tools import CalcLedger
+from .tools.save_tools import PLAN_PATH, findings_path
+
+
+class WrongDocuments(ValueError):
+    """The documents given belong to another company."""
+
+
+class Workspace:
+    """Keeps what the agents save on disk as they save it, so a run that stops early loses nothing."""
+
+    def __init__(self, folder: Path) -> None:
+        self.folder, self.files, self._lock = folder, {}, threading.Lock()
+
+    def keep(self, path: str, content: str) -> None:
+        with self._lock:
+            self.files[path] = content
+            file = self.folder / path.removeprefix("/")
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(content, encoding="utf8")
+
+
+def _usage(handler: UsageMetadataCallbackHandler, seconds: float) -> dict[str, float]:
+    counts = list(handler.usage_metadata.values())
+    return {
+        "input_tokens": sum(u.get("input_tokens", 0) for u in counts),
+        "cached_input_tokens": sum((u.get("input_token_details") or {}).get("cache_read", 0) or 0 for u in counts),
+        "output_tokens": sum(u.get("output_tokens", 0) for u in counts),
+        "seconds": round(seconds, 1),
+    }
+
+
+def _new_folder(runs: Path, symbol: str) -> Path:
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    for n in range(100):
+        folder = Path(runs) / symbol / (stamp if n == 0 else f"{stamp}-{n}")
+        try:
+            folder.mkdir(parents=True)
+            return folder
+        except FileExistsError:
+            continue
+    raise RuntimeError("could not create a folder for this run")
+
+
+def run_pipeline(
+    company: CompanyRef,
+    model,
+    server,
+    runs: Path,
+    limits: Limits = Limits(),
+    progress: Progress = lambda step, state: None,
+    *,
+    docs: Path | None = None,
+    documents: Path | None = None,
+    cache: FetchCache | None = None,
+    model_name: str = "",
+) -> FinalEquityReport:
+    """`docs` is an already ingested folder to reuse. Otherwise `documents` holds the user's files, `server` gives the data."""
+    started = time.monotonic()
+    if docs is not None:
+        manifest = Manifest.load(docs)
+        if (manifest.symbol, manifest.exchange) != (company.symbol, company.exchange):
+            raise WrongDocuments(f"these documents are about {manifest.exchange}: {manifest.symbol}, not {company.exchange}: {company.symbol}")
+    folder = _new_folder(runs, company.symbol)
+
+    progress("documents", "working")
+    if docs is None:
+        docs = folder / "docs"
+        manifest = ingest(company, documents, docs, server, cache)
+    progress("documents", "done")
+
+    ledger, usage, workspace = CalcLedger(), UsageMetadataCallbackHandler(), Workspace(folder)
+    planned = threading.Event()
+
+    def keep(path: str, content: str) -> None:
+        workspace.keep(path, content)
+        if path == PLAN_PATH and not planned.is_set():
+            planned.set()
+            progress("plan", "done")
+
+    notes: list[str] = []
+    progress("plan", "working")
+    try:
+        agent = build_equity_research_agent(
+            model, docs, SKILLS, manifest, ledger, limits, started + limits.run_seconds, progress, precheck(manifest, docs, ledger), keep
+        )
+        task = f"Research {manifest.company_name} ({manifest.exchange}: {manifest.symbol})."
+        agent.invoke({"messages": [{"role": "user", "content": task}]}, {"callbacks": [usage]})
+    except Exception as error:
+        # With the plan and the fundamentals saved there is enough for a partial report, and it is already paid for.
+        if not {PLAN_PATH, findings_path("fundamentals")} <= set(workspace.files):
+            raise
+        notes.append(f"The research stopped early ({type(error).__name__}), so some questions were not followed up.")
+    finally:
+        (folder / "ledger.json").write_text(json.dumps([asdict(e) for e in ledger.entries], indent=1), encoding="utf8")
+
+    if PLAN_PATH not in workspace.files:
+        raise RuntimeError("The research ended without a plan.")
+    plan = ResearchPlan.model_validate_json(workspace.files[PLAN_PATH])
+
+    progress("verify", "working")
+    result, verified = verify(workspace.files, manifest, docs, ledger, build_critic(model, [usage]))
+    if notes and result.status == "verified":
+        result.status = "partial"
+    verification = folder / "verification.json"
+    verification.write_text(result.model_dump_json(indent=1), encoding="utf8")
+    progress("verify", "done")
+
+    progress("report", "working")
+    report = compile_report(verified, result, plan, manifest, model, Verifier(manifest, docs, ledger), notes, model_name, [usage])
+    report = report.model_copy(update={"usage": _usage(usage, time.monotonic() - started)})
+    verification.write_text(result.model_dump_json(indent=1), encoding="utf8")  # now with the reviewer's verdicts
+    (folder / "report.json").write_text(json.dumps(report.to_wire(), ensure_ascii=False, indent=1), encoding="utf8")
+    (folder / "report.md").write_text(to_markdown(report), encoding="utf8")
+    progress("report", "done")
+    return report

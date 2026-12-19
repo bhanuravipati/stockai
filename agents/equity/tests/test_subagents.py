@@ -17,10 +17,10 @@ ROOT = Path(__file__).parents[1]
 def run(ingested):
     """run(scripts) → (final state, model). The lead delegates to all three unless told otherwise."""
 
-    def go(limits=Limits(), seconds=60, symbol="MUTHOOTFIN", orchestrator=None, then=(), **roles):
+    def go(limits=Limits(), seconds=60, symbol="MUTHOOTFIN", orchestrator=None, then=(), check=lambda _: [], **roles):
         got = ingested(symbol)
         model = ScriptedModel(scripts={"orchestrator": orchestrator or lead(symbol, then=then), **specialists(**roles)})
-        agent = build_equity_research_agent(model, got.docs, SKILLS, got.manifest, CalcLedger(), limits, time.monotonic() + seconds, lambda step, state: None)
+        agent = build_equity_research_agent(model, got.docs, SKILLS, got.manifest, CalcLedger(), limits, time.monotonic() + seconds, lambda step, state: None, check)
         return agent.invoke({"messages": [{"role": "user", "content": "Research it."}]}), model
 
     return go
@@ -67,6 +67,14 @@ def test_specialists_read_only_their_own_folders(run):
     assert "netIncome" in mine and "permission denied" in other
     mine, other = answers(model, "macro")
     assert "usd_inr" in mine and "permission denied" in other
+
+
+def test_every_agent_is_told_which_folders_exist_for_whom(run):
+    _, model = run()
+    macro, lead_prompt = (model.seen[r][0][0].text for r in ("macro", "orchestrator"))
+    assert "You can open: macro, news, management." in macro
+    assert "macro-analyst can open: macro, news, management." in lead_prompt
+    assert "transcript-analyst can open: transcripts, presentations" in lead_prompt
 
 
 def test_orchestrator_cannot_read_a_filing(run):
@@ -136,6 +144,15 @@ def test_a_late_save_still_ends_in_a_pointer(run):
         return pointer("macro") if "Your findings are saved" in messages[-1].text else calls(("save_findings", findings("macro", CITE)))
     state, _ = run(limits=Limits(max_steps=6, wrap_up_at=3), macro=late)
     assert saved(state, "macro")
+
+
+def test_a_late_save_can_be_corrected_once(run):
+    def play(messages, turn):
+        return calls(("get_manifest_summary", {})) if turn < 12 else calls(("save_findings", findings("macro", CITE)))
+    _, model = run(macro=play, check=lambda found: ["wrong figure"] if found.domain == "macro" else [])
+    asked = [model.seen["macro"][turn][-1].text for turn in (13, 14)]
+    assert "wrong figure" in asked[0] and "correct" in asked[0].rsplit("\n\n", 1)[1]
+    assert "Return the SubAgentPointer now" in asked[1]
 
 
 def test_step_limit_in_one_agent_keeps_the_other(run):

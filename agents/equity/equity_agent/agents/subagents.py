@@ -14,7 +14,7 @@ from ..schemas.findings import Findings, SubAgentPointer
 from ..tools.access import FOLDERS
 from ..tools.calc_tools import CalcLedger, calc_tools
 from ..tools.reading import make_reading_tools
-from ..tools.save_tools import PLAN_PATH, findings_path, save_findings_tool
+from ..tools.save_tools import PLAN_PATH, Keep, findings_path, save_findings_tool
 from .limits import Deadline, Limits, MarkUntrusted, Progress, ReportProgress, WrapUp
 
 DOMAIN = {"fundamental-analyst": "fundamentals", "macro-analyst": "macro", "transcript-analyst": "sentiment"}
@@ -31,6 +31,16 @@ READING = {
 PROMPT = """You are the {role} on an equity research team, working on {company} ({exchange}: {symbol}). Today is {today}.
 
 {skill}
+
+## What every analyst must know
+
+- Under /docs you have these folders and no others. You can open: {folders}. The rest belongs to other analysts. Never try to open it, and never mention it in `gaps`: a gap is something the company's documents and data do not say.
+- A table row reads `label | Q2 FY27: 11.93 | Q2 FY26: 12.66`. Take each figure's period from the name beside it, never from its place in the row. Where a page says its headings are unclear, state no period for its figures.
+- `file_path` is the path alone, such as `/docs/news/a.md`; the section goes in `section_id`.
+- `excerpt` is one short piece copied exactly, without joining pieces from different lines. If a claim needs two places, give two citations.
+- Every figure in a claim must be in a section that claim cites, or be one of your own saved metrics, with the same period. Do not write a growth rate or ratio you did not save as a metric.
+- `basis` is what the page itself says. If the page does not say whether its accounts are standalone or consolidated, use `not_stated`. Do not guess.
+- Keep each claim to one or two short sentences. If one figure in it is wrong, the whole claim is removed.
 
 Limits: you have {steps} steps, and one step can make several tool calls at once, so batch them. After step {wrap_up} you can only save."""
 
@@ -68,13 +78,14 @@ def build_subagents(
     deadline: float,
     progress: Progress,
     check: Callable[[Findings], list[str]] = lambda _: [],
+    keep: Keep = lambda path, content: None,
 ) -> list[SubAgent]:
     def tools(agent: str) -> list[BaseTool]:
         reading = make_reading_tools(docs_root, manifest, FOLDERS[agent])
         mine = [reading[name] for name in READING[agent]]
         if agent == "fundamental-analyst":
             mine += calc_tools(ledger)
-        return [*mine, save_findings_tool(DOMAIN[agent], backend, check)]
+        return [*mine, save_findings_tool(DOMAIN[agent], backend, check, keep)]
 
     return [
         {
@@ -87,6 +98,7 @@ def build_subagents(
                 symbol=manifest.symbol,
                 today=manifest.as_of,
                 skill=skill_text(skills_root, agent),
+                folders=", ".join(FOLDERS[agent]),
                 steps=limits.max_steps,
                 wrap_up=limits.wrap_up_at,
             ),

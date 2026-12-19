@@ -18,7 +18,7 @@ tags: [macro, regulation, industry, equities]
 - `direction` is the effect on this company, not on the economy: a weaker rupee can help an exporter and hurt an importer.
 - Every driver and claim needs a citation to a section or row you opened. `excerpt` is copied from it exactly.
 - A figure read from a source uses `formula_used: "reported"` with the source's own unit. The indicators already include 3-month and 1-year changes: use those. You have no calculator, so do not work out any figure.
-- For a figure that is not from company accounts, `basis` is `not_applicable`. For one that is, say `consolidated` or `standalone`.
+- For a figure that is not from company accounts, `basis` is `not_applicable`. For one that is, say `consolidated`, `standalone` or `not_stated`, as the page does.
 - Economic growth, inflation, the policy rate and industry data are in your sources only if a document gives them. Say which document, and its date. Do not recall them from memory; list what is missing in `gaps`.
 - Management's view of its own industry is a view. Attribute it.
 - Never estimate. Leave the company's financial analysis to the fundamental analyst.

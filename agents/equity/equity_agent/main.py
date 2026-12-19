@@ -1,15 +1,49 @@
-"""Command line. `python -m equity_agent ingest SYMBOL --out DIR` gathers a company's documents; it uses no model."""
+"""Command line.
+
+`python -m equity_agent` reads a CompanyRef as JSON on stdin and writes the report as JSON on stdout. It calls a paid model.
+`python -m equity_agent ingest SYMBOL --out DIR` only gathers a company's documents; it uses no model.
+"""
 import argparse
+import json
+import os
 import sys
+from contextlib import nullcontext, redirect_stdout
 from datetime import date
 from pathlib import Path
 
+from pydantic import ValidationError
 from sentiment_agent.data_tools import DataServerUnavailable
 
 from .ingestion.cache import FetchCache
 from .ingestion.ingest import ingest
-from .ingestion.yahoo import IngestError, resolve_company
+from .ingestion.yahoo import CompanyRef, IngestError, resolve_company
+from .pipeline import run_pipeline
+from .agents.limits import Limits
 from .server import AGENT_HOME, documents_folder, stock_data_server
+
+RUNS = AGENT_HOME / "runs"
+
+
+class SetupError(RuntimeError):
+    """Something the person running this must set."""
+
+
+def load_model():
+    name = _model_name()
+    if not name:
+        raise SetupError("EQUITY_MODEL is not set. Set it to provider:model in .env.")
+    from langchain.chat_models import init_chat_model
+
+    return init_chat_model(name, max_retries=3, timeout=180, max_tokens=16_000)
+
+
+def _model_name() -> str:
+    return (os.environ.get("EQUITY_MODEL") or os.environ.get("SENTIMENT_MODEL") or "").strip()
+
+
+def report_progress(step: str, state: str) -> None:
+    """One line on stderr per change; the web app reads these."""
+    print("PROGRESS " + json.dumps({"step": step, "state": state}), file=sys.stderr, flush=True)
 
 
 def _ingest(args: argparse.Namespace) -> int:
@@ -23,9 +57,33 @@ def _ingest(args: argparse.Namespace) -> int:
     return 0
 
 
+def _research(args: argparse.Namespace) -> int:
+    company = CompanyRef.model_validate_json(sys.stdin.buffer.read().decode("utf-8"))
+    out = sys.stdout
+    with redirect_stdout(sys.stderr):  # whatever a library prints must not end up in the JSON
+        model = load_model()
+        with nullcontext() if args.docs else stock_data_server() as server:
+            report = run_pipeline(
+                company, model, server, RUNS, Limits(), report_progress, docs=Path(args.docs) if args.docs else None,
+                documents=documents_folder(), cache=FetchCache(AGENT_HOME / "cache"), model_name=_model_name(),
+            )
+    out.write(json.dumps(report.to_wire(), ensure_ascii=False))
+    out.flush()
+    return 0
+
+
+def _in_one_line(error: Exception) -> str:
+    if isinstance(error, ValidationError):
+        first = error.errors()[0]
+        return f"the company given is not valid: {'.'.join(str(p) for p in first['loc'])}: {first['msg']}"
+    return " ".join(str(error).split()) or type(error).__name__
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="equity_agent")
-    commands = parser.add_subparsers(dest="command", required=True)
+    parser.add_argument("--docs", help="reuse a folder made by ingest")
+    parser.set_defaults(run=_research)
+    commands = parser.add_subparsers(dest="command")
     ingest_command = commands.add_parser("ingest", help="gather a company's documents; no model is used")
     ingest_command.add_argument("symbol")
     ingest_command.add_argument("--exchange", choices=["NSE", "BSE"], default="NSE")
@@ -38,4 +96,9 @@ def main(argv: list[str] | None = None) -> int:
         return args.run(args)
     except (IngestError, DataServerUnavailable) as error:
         print(f"error: {error}", file=sys.stderr)
+        return 1
+    except Exception as error:
+        if args.run is not _research:
+            raise
+        print(f"Research failed: {_in_one_line(error)}", file=sys.stderr)
         return 1

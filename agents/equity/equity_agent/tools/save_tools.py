@@ -9,6 +9,8 @@ from ..schemas.plan import ResearchPlan
 
 PLAN_PATH = "/workspace/plan.json"
 MAX_PROBLEMS = 15
+CORRECT = "will be removed as unverified unless you correct them and save again"
+Keep = Callable[[str, str], None]  # also told of everything saved, so it outlives a run that stops early
 
 
 def findings_path(domain: str) -> str:
@@ -21,17 +23,21 @@ def _reason(error: ValidationError) -> str:
     return "Error: nothing was saved. Correct this and save again:\n" + "\n".join(problems[:MAX_PROBLEMS])
 
 
-def save_findings_tool(domain: str, backend, check: Callable[[Findings], list[str]] = lambda _: []) -> BaseTool:
+def save_findings_tool(
+    domain: str, backend, check: Callable[[Findings], list[str]] = lambda _: [], keep: Keep = lambda path, content: None
+) -> BaseTool:
     """`check` lists figures and citations that would fail verification, while the agent can still correct them."""
     schema = FINDINGS[domain]
 
     def save_findings(**fields) -> str:
         findings = schema(**fields)
-        backend.write(findings_path(domain), findings.model_dump_json(indent=1))
+        content = findings.model_dump_json(indent=1)
+        backend.write(findings_path(domain), content)
+        keep(findings_path(domain), content)
         saved = f"Saved to {findings_path(domain)}."
         if problems := check(findings):
             listed = "\n".join(f"- {p}" for p in problems[:MAX_PROBLEMS])
-            return f"{saved} These will be removed as unverified unless you correct them and save again:\n{listed}"
+            return f"{saved} These {CORRECT}:\n{listed}"
         return f"{saved} Now return the SubAgentPointer."
 
     return StructuredTool.from_function(
@@ -42,14 +48,16 @@ def save_findings_tool(domain: str, backend, check: Callable[[Findings], list[st
     )
 
 
-def save_plan_tool(backend, symbol: str, peers: Sequence[str]) -> BaseTool:
+def save_plan_tool(backend, symbol: str, peers: Sequence[str], keep: Keep = lambda path, content: None) -> BaseTool:
     def save_plan(**fields) -> str:
         plan = ResearchPlan(**fields)
         if plan.symbol != symbol:
             return f"Error: this research is about {symbol}, not {plan.symbol}."
         if unknown := [p for p in plan.peers if p not in peers]:
             return f"Error: {', '.join(unknown)} did not come from get_sector_peers. Choose from: {', '.join(peers) or 'none; leave peers empty'}."
-        backend.write(PLAN_PATH, plan.model_dump_json(indent=1))
+        content = plan.model_dump_json(indent=1)
+        backend.write(PLAN_PATH, content)
+        keep(PLAN_PATH, content)
         return f"Saved to {PLAN_PATH}. Now delegate to the three specialists."
 
     return StructuredTool.from_function(

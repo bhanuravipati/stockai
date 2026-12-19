@@ -6,6 +6,7 @@ from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
 ROLES = {"fundamental analyst": "fundamentals", "macro analyst": "macro", "transcript analyst": "sentiment"}
+OTHERS = {"You compare the verified findings": "critic", "You write the research report": "writer", "You are a grader": "grader"}
 
 
 def calls(*pairs):
@@ -42,7 +43,8 @@ class ScriptedModel(BaseChatModel):
 
     def _generate(self, messages, stop=None, run_manager=None, offered_tools=(), **kwargs):
         system = messages[0].text
-        role = next((r for words, r in ROLES.items() if f"You are the {words}" in system), "orchestrator")
+        role = next((r for words, r in ROLES.items() if f"You are the {words}" in system), None)
+        role = role or next((r for words, r in OTHERS.items() if words in system), "orchestrator")
         with self._lock:
             turn = len(self.seen.setdefault(role, []))
             self.seen[role].append(messages)
@@ -110,3 +112,40 @@ def lead(symbol, peers=(), then=()):
     """Plans, delegates to all three, then plays `then`, then finishes."""
     steps = [plan(symbol, peers), task("fundamentals", "macro", "sentiment"), *then]
     return lambda messages, turn: steps[turn] if turn < len(steps) else "done"
+
+
+def written(*points, stance="neutral", confidence="medium", against=(), change=("Bad loans falling for two quarters.",)):
+    """A save_report call. Each point is (text, ids it uses)."""
+    def made(items):
+        return [{"text": text, "uses": list(uses)} for text, uses in items]
+    return calls(("save_report", {
+        "stance": stance, "confidence": confidence, "executive_summary": made(points),
+        "thesis_for": made(points[:1]), "thesis_against": made(against or points[:1]), "what_would_change": list(change),
+    }))
+
+
+def writer(*drafts):
+    """Saves each draft in turn, saying "done" after each."""
+    def play(messages, turn):
+        last = messages[-1]
+        if isinstance(last, ToolMessage) and last.text.startswith("Saved."):
+            return "done"
+        return drafts[min(sum(isinstance(m, AIMessage) and bool(m.tool_calls) for m in messages), len(drafts) - 1)]
+    return play
+
+
+def grade(*gaps):
+    """One verdict per review: a gap asks for a revision, None accepts."""
+    def play(messages, turn):
+        gap = gaps[min(turn, len(gaps) - 1)]
+        criterion = {"name": "Both sides", "passed": gap is None, **({"gap": gap} if gap else {})}
+        return calls(("GraderResponse", {"result": "needs_revision" if gap else "satisfied", "explanation": gap or "Good.", "criteria": [criterion]}))
+    return play
+
+
+def finishers(**replaced):
+    """The critic, writer and grader of a run where nothing goes wrong."""
+    return {
+        "critic": lambda messages, turn: calls(("Contradictions", {"items": []})),
+        "writer": writer(written(("The picture is steady.", ["C1"]))), "grader": grade(None), **replaced,
+    }
