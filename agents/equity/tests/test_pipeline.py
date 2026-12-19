@@ -164,3 +164,10 @@ def test_converted_currency_is_explained_to_the_reader(run):
     made, *_ = run("INFY")
     assert any("converted from USD" in line and "own rupee accounts" in line for line in made.not_covered)
     assert not any("converted" in line for line in run("LICI")[0].not_covered)
+
+
+def test_a_report_can_be_rebuilt_without_repeating_the_research(run, ingested, tmp_path):
+    first, _, folder = run()
+    model = ScriptedModel(scripts=finishers())  # no orchestrator or analyst: asking for one would fail
+    made = run_pipeline(ingested("MUTHOOTFIN").company, model, None, tmp_path / "again", docs=ingested("MUTHOOTFIN").docs, findings=folder)
+    assert [m.value for m in made.metrics] == [m.value for m in first.metrics] and set(model.seen) <= {"critic", "writer", "grader"}

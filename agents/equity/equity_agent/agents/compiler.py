@@ -121,7 +121,7 @@ class Evidence:
 
     def loose(self, text: str) -> str | None:
         """What is wrong with a sentence that names no evidence: a figure found nowhere in it."""
-        return self.named(text) or self.verifier.sentence(text, [c for cited in self.citations.values() for c in cited], list(self.metrics.values()))
+        return self.named(text) or self.verifier.sentence(text, [c for cited in self.citations.values() for c in cited], list(self.metrics.values()), cites=False)
 
 
 def _check(draft: Draft, evidence: Evidence) -> tuple[ReportDraft, list[str]]:

@@ -21,6 +21,7 @@ from .figures import CRORES, TOLERANCE, Figure, cited_figures, claimed_figures, 
 
 _ACCOUNTS = re.compile(r"\b(standalone|consolidated)\b", re.IGNORECASE)
 _RUPEE_GROWTH = re.compile(r"\bin rupee terms\b|\brupee[- ](?:denominated )?(?:revenue |sales |profit )?(?:growth|grew|rose)\b", re.IGNORECASE)
+_PAID_OUT = re.compile(r"\b(?:paid|payments?|dividends?|buybacks?|repurchases?|repayments?|repaid|capex|capital expenditure|outflow|spent)\b", re.IGNORECASE)
 Critic = Callable[[dict[str, Findings]], list[Contradiction]]
 
 
@@ -117,6 +118,39 @@ class Verifier:
 
     # ---- one metric ----
 
+    def repaired(self, m: MetricRecord) -> MetricRecord:
+        """Puts right the slips that have one certain answer: a missing input citation, a unit, a currency's name."""
+        entry = self.ledger.find(m.formula_used)
+        if entry is None:
+            return m
+        update: dict = {}
+        citations = [m.citation, *m.input_citations]
+        held = self._cited([c for c in citations if self.manifest.has(c)])
+        found = [self._in_statements(v, m, citations) for v in entry.inputs if not any(holds_input(v, f) for f in held)]
+        if extra := [c for c in found if c]:
+            update["input_citations"] = [*m.input_citations, *extra]
+        if entry.op == "difference" and m.unit in ("%", "same as the inputs"):
+            units = {e.unit for v in entry.inputs for e in self.ledger.entries if e is not entry and e.result == v}
+            units |= {f.unit for v in entry.inputs for f in held if holds_input(v, f)} if not units else set()
+            if len(units) == 1 and (unit := units.pop()):
+                update["unit"] = "percentage points" if unit == "%" else unit
+        if self.currencies and entry.unit == "%" and m.citation.file_path.startswith("/docs/statements/"):
+            update["name"] = re.sub(r"\b(?:rupees?|INR)\b", self.currencies[0][0], m.name, flags=re.IGNORECASE)
+        return m.model_copy(update=update) if update else m
+
+    def _in_statements(self, value: float, m: MetricRecord, citations: list[Citation]) -> Citation | None:
+        """The statement row holding exactly this figure. Only for figures precise enough not to match by chance."""
+        if len(re.sub(r"\D", "", f"{value:.12g}").lstrip("0")) < 5:
+            return None
+        near = {c.file_path for c in citations}
+        docs = sorted((d for d in self.manifest.docs if d.kind == "statement"), key=lambda d: d.sections[0].file_path not in near)
+        for section in (s for d in docs for s in d.sections if s.basis in (None, m.basis)):
+            row = self.manifest.row(Citation(file_path=section.file_path, section_id=section.section_id, excerpt=""), self.docs_root)
+            for column, held in row.values.items():
+                if held is not None and abs(abs(held) - abs(value)) < 1e-9:
+                    return Citation(file_path=section.file_path, section_id=section.section_id, excerpt=f"{column}: {held}")
+        return None
+
     def _accounts(self, m: MetricRecord, sections: list[tuple[ManifestSection, Citation]]) -> str | None:
         known = {s.basis for s, _ in sections if s.basis}
         if len(known) > 1:
@@ -154,12 +188,16 @@ class Verifier:
         held = self._cited([m.citation])
         wanted = Figure(m.value, 9, m.unit if m.unit in (*CRORES, "%", "x") else None)
         matching = [f for f in held if same_figure(wanted, f, rounding=False)]
+        if not matching and _PAID_OUT.search(m.name):  # cash flow statements show money paid out as negative
+            matching = [f for f in held if f.value < 0 < m.value and same_figure(replace(wanted, value=-m.value), f, rounding=False)]
         if not matching:
             near = [f for f in held if holds_input(m.value, f)]
             if not near:
                 return f"{m.value:g} is not in {m.citation.section_id}"
             if near[0].unit is None:
                 return f"the page gives no unit for {m.value:g}"
+            if near[0].unit == m.unit:
+                return f"the source gives {near[0].value:g}, not {m.value:g}"
             return f"the source gives {m.value:g} in {near[0].unit}, not {m.unit}"
         if not any(f.named for f in matching):
             return f"the file does not say what {m.value:g} measures, so it cannot be reported"
@@ -204,8 +242,11 @@ class Verifier:
 
     # ---- sentences ----
 
-    def sentence(self, text: str, citations: Sequence[Citation], metrics: Sequence[MetricRecord]) -> str | None:
-        """What is wrong with the figures in a sentence, given what it cites and the metrics already verified."""
+    def sentence(self, text: str, citations: Sequence[Citation], metrics: Sequence[MetricRecord], *, cites: bool = True) -> str | None:
+        """What is wrong with the figures in a sentence, given what it cites and the metrics already verified.
+
+        `cites` is False for a sentence with no citations of its own, checked against everything its author cited.
+        """
         if self.currencies and re.search(r"\d\s*%", text) and _RUPEE_GROWTH.search(text):
             return f"the statements are converted from {self.currencies[0][0]} at one rate, so this is growth in {self.currencies[0][0]}, not in rupees"
         held = self._cited([*citations, *self._same_tables(citations)])
@@ -220,7 +261,7 @@ class Verifier:
             shown = text[f.start : f.end].strip()
             if not matching:
                 return f"{shown} is not in the sources it cites"
-            if not any(h.named for h in matching):
+            if not any(h.named for h in matching) or not (cites or all(h.named for h in matching)):
                 return f"the file does not say what {shown} measures, so it cannot be used"
             period = stated_period(text, f, self.year_end)
             if period and all(h.period and not same_period(h.period, period) for h in matching):
@@ -253,7 +294,7 @@ class Verifier:
             checks.append(Check(name=name, domain=found.domain, target=target[:160], passed=wrong is None, detail=wrong or ""))
 
         metrics = []
-        for m in found.metrics:
+        for m in map(self.repaired, found.metrics):
             wrong = self.metric(m)
             note("math", f"{m.name} = {m.value:g} {m.unit}, {m.period}", wrong)
             if wrong is None:
@@ -275,7 +316,7 @@ class Verifier:
         cited = [c for m in found.metrics for c in (m.citation, *m.input_citations)]
         cited += [c for field in ("claims", "qa_pushback", "drivers", "guidance") for item in getattr(found, field, []) for c in item.citations]
         for field in ("assumptions", "anomalies", "gaps"):
-            kept[field] = [text for text in getattr(found, field) if self.sentence(text, cited, metrics) is None]
+            kept[field] = [text for text in getattr(found, field) if self.sentence(text, cited, metrics, cites=False) is None]
         return found.model_copy(update=kept), checks
 
 
@@ -289,7 +330,7 @@ def _supported(found: list[Contradiction], kept: dict[str, Findings], verifier: 
     ]
     good = []
     for item in found:
-        wrong = verifier.sentence(item.description, cited, metrics) or verifier.sentence(item.resolution, cited, metrics)
+        wrong = verifier.sentence(item.description, cited, metrics, cites=False) or verifier.sentence(item.resolution, cited, metrics, cites=False)
         domain = item.between[0] if item.between else next(iter(kept))
         checks.append(Check(name="consistency", domain=domain, target=item.description[:160], passed=wrong is None, detail=wrong or ""))
         if wrong is None:

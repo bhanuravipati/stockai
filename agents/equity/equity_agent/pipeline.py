@@ -19,7 +19,7 @@ from .ingestion.manifest import Manifest, currency_note
 from .ingestion.yahoo import CompanyRef
 from .schemas.plan import ResearchPlan
 from .schemas.report import FinalEquityReport
-from .tools.calc_tools import CalcLedger
+from .tools.calc_tools import CalcEntry, CalcLedger
 from .tools.save_tools import PLAN_PATH, findings_path
 
 
@@ -63,6 +63,23 @@ def _new_folder(runs: Path, symbol: str) -> Path:
     raise RuntimeError("could not create a folder for this run")
 
 
+def _research(model, docs, manifest, ledger, limits, started, progress, keep, usage, workspace, notes, folder) -> None:
+    """Runs the lead and the specialists. What they find goes to `keep`."""
+    try:
+        agent = build_equity_research_agent(
+            model, docs, SKILLS, manifest, ledger, limits, started + limits.run_seconds, progress, precheck(manifest, docs, ledger), keep
+        )
+        task = f"Research {manifest.company_name} ({manifest.exchange}: {manifest.symbol})."
+        agent.invoke({"messages": [{"role": "user", "content": task}]}, {"callbacks": [usage]})
+    except Exception as error:
+        # With the plan and the fundamentals saved there is enough for a partial report, and it is already paid for.
+        if not {PLAN_PATH, findings_path("fundamentals")} <= set(workspace.files):
+            raise
+        notes.append(f"The research stopped early ({type(error).__name__}), so some questions were not followed up.")
+    finally:
+        (folder / "ledger.json").write_text(json.dumps([asdict(e) for e in ledger.entries], indent=1), encoding="utf8")
+
+
 def run_pipeline(
     company: CompanyRef,
     model,
@@ -74,9 +91,13 @@ def run_pipeline(
     docs: Path | None = None,
     documents: Path | None = None,
     cache: FetchCache | None = None,
+    findings: Path | None = None,
     model_name: str = "",
 ) -> FinalEquityReport:
-    """`docs` is an already ingested folder to reuse. Otherwise `documents` holds the user's files, `server` gives the data."""
+    """`docs` is an already ingested folder to reuse. Otherwise `documents` holds the user's files, `server` gives the data.
+
+    `findings` is the folder of an earlier run: its research is checked and written up again, without paying for it twice.
+    """
     started = time.monotonic()
     if docs is not None:
         manifest = Manifest.load(docs)
@@ -101,19 +122,14 @@ def run_pipeline(
 
     notes: list[str] = []
     progress("plan", "working")
-    try:
-        agent = build_equity_research_agent(
-            model, docs, SKILLS, manifest, ledger, limits, started + limits.run_seconds, progress, precheck(manifest, docs, ledger), keep
-        )
-        task = f"Research {manifest.company_name} ({manifest.exchange}: {manifest.symbol})."
-        agent.invoke({"messages": [{"role": "user", "content": task}]}, {"callbacks": [usage]})
-    except Exception as error:
-        # With the plan and the fundamentals saved there is enough for a partial report, and it is already paid for.
-        if not {PLAN_PATH, findings_path("fundamentals")} <= set(workspace.files):
-            raise
-        notes.append(f"The research stopped early ({type(error).__name__}), so some questions were not followed up.")
-    finally:
+    if findings is not None:
+        for entry in json.loads((Path(findings) / "ledger.json").read_text(encoding="utf8")):
+            ledger.add(CalcEntry(**entry))
+        for file in sorted((Path(findings) / "workspace").rglob("*.json")):
+            keep(f"/{file.relative_to(findings).as_posix()}", file.read_text(encoding="utf8"))
         (folder / "ledger.json").write_text(json.dumps([asdict(e) for e in ledger.entries], indent=1), encoding="utf8")
+    else:
+        _research(model, docs, manifest, ledger, limits, started, progress, keep, usage, workspace, notes, folder)
 
     if PLAN_PATH not in workspace.files:
         raise RuntimeError("The research ended without a plan.")

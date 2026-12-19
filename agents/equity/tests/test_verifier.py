@@ -189,7 +189,6 @@ def test_formula_not_in_ledger_fails(world):
 def test_ratio_inputs_from_two_files_pass(world):
     made = calculate(world, "ratio", numerator=255345.67, denominator=1200000)
     assert reported(world, made["value"], "%", "FY26", NET, made["formula"], input_citations=[EQUITY])[0] == ""
-    assert "1200000" in reported(world, made["value"], "%", "FY26", NET, made["formula"])[0]  # nothing cites the second input
     assert reported(world, made["value"] + 1, "%", "FY26", NET, made["formula"], input_citations=[EQUITY])[0]
 
 
@@ -407,3 +406,46 @@ def test_growth_in_dollars_is_not_called_rupee_growth(world, tmp_path):
         return failed(there, metrics=[growth], claims=[claim(text, cite(INCOME, "revenue", "110"))])[0]
     assert "USD" in wrong("Revenue growth was 10% in rupee terms.") and "USD" in wrong("Rupee revenue growth of 10% was the best in years.")
     assert wrong("Revenue grew 10% in dollars.") == ""
+
+
+# ---- slips that code can put right ----
+
+def test_an_uncited_input_is_looked_up_in_the_statements(world):
+    made = calculate(world, "ratio", numerator=255345.67, denominator=1200000)
+    why, kept = failed(world, metrics=[metric(made["value"], "%", "FY26", NET, made["formula"])])
+    assert why == "" and [c.section_id for c in kept.metrics[0].input_citations] == ["equity"]
+    guess = calculate(world, "ratio", numerator=255345.67, denominator=1234567)
+    assert "1234567" in failed(world, metrics=[metric(guess["value"], "%", "FY26", NET, guess["formula"])])[0]
+
+
+def test_a_change_between_percentages_is_in_points(world):
+    one, two = (calculate(world, "ratio", numerator=255345.67, denominator=d) for d in (1200000, 1000000))
+    gap = calculate(world, "difference", a=one["value"], b=two["value"])
+    why, kept = failed(world, metrics=[metric(gap["value"], "same as the inputs", "FY26", NET, gap["formula"])])
+    assert why == "" and kept.metrics[0].unit == "percentage points"
+
+
+def test_money_paid_out_may_lose_its_minus_sign(world, tmp_path):
+    manifest, _, ledger = world
+    folder = DocsFolder(tmp_path / "more")
+    rows = [TableRow(id="paid", label="Dividends paid", unit="INR Cr", values={"2026-03-31": -500.0})]
+    folder.add_table("statements/annual_cash_flow.json", "statement", "Cash", Table(unit="INR Cr", rows=rows), "yahoo", basis="consolidated")
+    there = manifest.model_copy(update={"docs": folder.docs}), tmp_path / "more", ledger
+    paid = metric(500, "INR Cr", "FY26", cite("/docs/statements/annual_cash_flow.json", "paid", "-500"))
+    assert failed(there, metrics=[paid | {"name": "Dividends paid"}])[0] == ""
+    assert "-500" in failed(there, metrics=[paid | {"name": "Net profit"}])[0]
+
+
+def test_growth_named_after_the_rupee_gets_its_real_currency(world, tmp_path):
+    there = other(world, tmp_path, "x", note="converted from USD at 92.31, today's rate for every period")
+    made = calculate(there, "yoy_change", current=110, previous=100)
+    growth = metric(made["value"], "%", "FY26", cite(INCOME, "revenue", "110"), made["formula"]) | {"name": "Revenue growth (rupee, y/y)"}
+    assert failed(there, metrics=[growth])[1].metrics[0].name == "Revenue growth (USD, y/y)"
+
+
+def test_a_side_note_cannot_use_an_unnamed_chart_value(world, tmp_path):
+    """It has no citation, so the same number elsewhere on the page must not vouch for it."""
+    there = other(world, tmp_path, f"{UNNAMED} | Mar-26: 51% | Sep-26: 46%\nBank loans | Sep-26: 46%\nCapital ratio | Sep-26: 19%")
+    page = cite("p1", "p1", "19%")
+    found = files(metrics=[metric(19, "%", "Sep-26", page, basis="not_stated")], claims=[claim("Capital is 19%.", page)], anomalies=["The safety margin fell to 46%.", "Capital is 19%."])
+    assert run(there, found)[1]["fundamentals"].anomalies == ["Capital is 19%."]

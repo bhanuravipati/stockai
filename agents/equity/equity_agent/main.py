@@ -59,6 +59,8 @@ def _ingest(args: argparse.Namespace) -> int:
 
 def _research(args: argparse.Namespace) -> int:
     company = CompanyRef.model_validate_json(sys.stdin.buffer.read().decode("utf-8"))
+    if args.findings and not args.docs:
+        args.docs = str(Path(args.findings) / "docs")
     out = sys.stdout
     with redirect_stdout(sys.stderr):  # whatever a library prints must not end up in the JSON
         model = load_model()
@@ -66,6 +68,7 @@ def _research(args: argparse.Namespace) -> int:
             report = run_pipeline(
                 company, model, server, RUNS, Limits(), report_progress, docs=Path(args.docs) if args.docs else None,
                 documents=documents_folder(), cache=FetchCache(AGENT_HOME / "cache"), model_name=_model_name(),
+                findings=Path(args.findings) if args.findings else None,
             )
     out.write(json.dumps(report.to_wire(), ensure_ascii=False))
     out.flush()
@@ -82,6 +85,7 @@ def _in_one_line(error: Exception) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="equity_agent")
     parser.add_argument("--docs", help="reuse a folder made by ingest")
+    parser.add_argument("--findings", help="write up an earlier run's research again, given its folder; needs --docs or uses that run's own")
     parser.set_defaults(run=_research)
     commands = parser.add_subparsers(dest="command")
     ingest_command = commands.add_parser("ingest", help="gather a company's documents; no model is used")
