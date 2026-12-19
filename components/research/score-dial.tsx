@@ -1,45 +1,34 @@
-import { cn } from "@/lib/utils";
-import { bandLabel, bandTone, type Band } from "@/lib/equity/view";
+import { bandLabel, type Band } from "@/lib/equity/view";
+import { TONE, toneOfBand } from "./tone";
 
-const TEXT = { gain: "text-gain", neutral: "text-amber-500", loss: "text-loss", muted: "text-muted-foreground" } as const;
-const CX = 100;
-const CY = 100;
-const R = 80;
+const SWEEP = 75; // 270 degrees of a circle, as a share of pathLength 100
 
-const point = (value: number, radius: number) => {
-  const angle = ((value / 100) * 180 - 90) * (Math.PI / 180);
-  return [CX + radius * Math.sin(angle), CY - radius * Math.cos(angle)];
-};
-const arc = (from: number, to: number) => {
-  const [x1, y1] = point(from, R);
-  const [x2, y2] = point(to, R);
-  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${R} ${R} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
-};
-
-/** A half-circle from 0 to 100 banded at 45 and 65. With no total there is no needle and no number. */
+/** A three-quarter ring that fills to the score, with the number in the middle. No total means an empty ring and a dash. */
 export function ScoreDial({ score, band }: { score: number | null; band: Band }) {
-  const tone = TEXT[bandTone(band)];
-  const label = score === null ? "No score" : `Research score ${score} out of 100, ${bandLabel(band)}`;
+  const tone = TONE[toneOfBand(band)];
+  const filled = score === null ? 0 : (score / 100) * SWEEP;
   return (
-    <div className="w-full max-w-64">
-      <svg viewBox="0 0 200 118" className="block w-full" role="img" aria-label={label}>
-        <path d={arc(0.8, 44.2)} className="fill-none stroke-loss/70" strokeWidth={16} />
-        <path d={arc(45.8, 64.2)} className="fill-none stroke-amber-500/70" strokeWidth={16} />
-        <path d={arc(65.8, 99.2)} className="fill-none stroke-gain/70" strokeWidth={16} />
+    <div className="relative mx-auto aspect-square w-full max-w-72">
+      <div
+        className="absolute inset-6 rounded-full opacity-30 blur-3xl print:hidden"
+        style={{ background: tone.var }}
+        aria-hidden
+      />
+      <svg viewBox="0 0 120 120" className="relative size-full -rotate-[225deg]" role="img" aria-label={score === null ? "No score" : `Research score ${score} out of 100, ${bandLabel(band)}`}>
+        <circle cx="60" cy="60" r="50" fill="none" pathLength="100" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${SWEEP} 100`} className="stroke-r-line" />
         {score !== null && (
-          <line
-            x1={CX} y1={CY} x2={point(score, R - 22)[0]} y2={point(score, R - 22)[1]}
-            className="stroke-foreground" strokeWidth={3} strokeLinecap="round"
+          <circle
+            cx="60" cy="60" r="50" fill="none" pathLength="100" strokeWidth="9" strokeLinecap="round"
+            strokeDasharray={`${Math.max(filled, 0.5)} 100`} style={{ stroke: tone.var }}
           />
         )}
-        <circle cx={CX} cy={CY} r={5} className="fill-foreground" />
-        <text x={CX - R} y={118} textAnchor="middle" className="fill-muted-foreground text-[9px]">0</text>
-        <text x={CX + R} y={118} textAnchor="middle" className="fill-muted-foreground text-[9px]">100</text>
       </svg>
-      <p className={cn("-mt-1 text-center text-5xl font-bold tabular-nums", tone)}>
-        {score ?? "—"}
-        {score !== null && <span className="text-lg font-medium text-muted-foreground"> / 100</span>}
-      </p>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <span className={`font-display text-7xl leading-none font-semibold tabular-nums tracking-tight ${score === null ? "text-r-soft" : tone.text}`}>
+          {score ?? "—"}
+        </span>
+        <span className="mt-1 text-xs font-medium tracking-[0.18em] text-r-soft uppercase">out of 100</span>
+      </div>
     </div>
   );
 }

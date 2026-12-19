@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { CompanyPicker } from "@/components/sentiment/company-picker";
+import { fraunces } from "@/components/research/fonts";
 import { baseSymbol } from "@/lib/equity/symbol";
 import { ResearchView } from "@/components/research/research-view";
 
@@ -13,21 +14,22 @@ export function ResearchTool() {
   const pick = (next: string) => router.replace(`/research?symbol=${encodeURIComponent(baseSymbol(next))}`, { scroll: false });
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 md:px-6">
-      <header className="space-y-1 print:hidden">
-        <h1 className="text-2xl font-bold tracking-tight">Research</h1>
-        <p className="text-sm text-muted-foreground">
-          Choose a company, add its PDFs if you have them, and start. A cited report and a score out of 100 are made from its documents and Yahoo Finance, and can be saved as a PDF.
+    <div className={`research ${fraunces.variable} mx-auto max-w-6xl space-y-8 px-4 py-10 md:px-6`}>
+      <header className="space-y-3 print:hidden">
+        <p className="text-xs font-semibold tracking-[0.2em] text-r-accent uppercase">Nebulion Research</p>
+        <h1 className="font-display text-4xl leading-tight font-semibold tracking-tight text-r-ink md:text-5xl">
+          Is it a strong company
+          <br className="hidden sm:block" /> at a good price?
+        </h1>
+        <p className="max-w-2xl text-[15px] leading-relaxed text-r-soft">
+          Choose a company, add its PDFs if you have them, and start. You get a cited report and a score out of 100, built from the documents and Yahoo
+          Finance, that you can save as a PDF.
         </p>
+        <div className="pt-1">
+          <CompanyPicker onPick={pick} />
+        </div>
       </header>
-      <div className="print:hidden">
-        <CompanyPicker onPick={pick} />
-      </div>
-      {symbol ? (
-        <ResearchView key={symbol} symbol={symbol} />
-      ) : (
-        <p className="text-sm text-muted-foreground print:hidden">No company chosen yet.</p>
-      )}
+      {symbol ? <ResearchView key={symbol} symbol={symbol} /> : null}
     </div>
   );
 }

@@ -48,16 +48,16 @@ export function DocumentsPanel({ symbol }: { symbol: string }) {
   if (!docs.data?.canUpload) return null;
 
   return (
-    <section className="glass space-y-3 rounded-2xl border p-4 print:hidden" aria-label="Documents for the research">
+    <section className="space-y-4 rounded-2xl border border-r-line bg-r-raised p-5 print:hidden" aria-label="Documents for the research">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-semibold">Documents (optional)</h2>
-          <p className="text-xs text-muted-foreground">
+          <h2 className="font-display text-lg font-semibold text-r-ink">Documents <span className="font-sans text-xs font-normal text-r-soft">optional</span></h2>
+          <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-r-soft">
             Add this company&apos;s annual report, investor presentation or earnings-call transcript as PDFs. The research reads them along with Yahoo
             Finance. Only add documents about this company.
           </p>
         </div>
-        <Button size="sm" variant="outline" disabled={busy} onClick={() => input.current?.click()}>
+        <Button size="lg" variant="outline" className="h-9 gap-2 rounded-full border-r-line px-4" disabled={busy} onClick={() => input.current?.click()}>
           <UploadIcon className="size-4" aria-hidden /> {busy ? "Working…" : "Add PDFs"}
         </Button>
         <input
@@ -72,17 +72,17 @@ export function DocumentsPanel({ symbol }: { symbol: string }) {
       </div>
       {problem && <p className="text-sm text-red-500">{problem}</p>}
       {docs.data.files.length > 0 ? (
-        <ul className="divide-y rounded-lg border text-sm">
+        <ul className="divide-y divide-r-line rounded-xl border border-r-line bg-r-surface text-sm">
           {docs.data.files.map((file) => (
             <li key={file.name} className="flex items-center gap-2 px-3 py-2">
-              <FileTextIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <FileTextIcon className="size-4 shrink-0 text-r-accent" aria-hidden />
               <span className="min-w-0 flex-1 truncate">{file.name}</span>
-              <span className="text-xs text-muted-foreground tabular-nums">{megabytes(file.size)}</span>
+              <span className="font-mono text-xs text-r-soft tabular-nums">{megabytes(file.size)}</span>
               <button
                 type="button"
                 disabled={busy}
                 aria-label={`Remove ${file.name}`}
-                className="rounded p-1 text-muted-foreground hover:text-foreground"
+                className="rounded-full p-1 text-r-soft hover:bg-r-line hover:text-r-ink"
                 onClick={() => send({ method: "DELETE" }, `${url}?name=${encodeURIComponent(file.name)}`)}
               >
                 <XIcon className="size-4" aria-hidden />
@@ -91,7 +91,7 @@ export function DocumentsPanel({ symbol }: { symbol: string }) {
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">No documents added. Without them the research uses Yahoo Finance data only.</p>
+        <p className="rounded-xl border border-dashed border-r-line px-4 py-5 text-center text-sm text-r-soft">No documents added. Without them the research uses Yahoo Finance data only.</p>
       )}
     </section>
   );
