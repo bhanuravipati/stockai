@@ -20,6 +20,12 @@ _TABLES = {
     "ownership": "/docs/ownership/ownership.json",
 }
 PROFILE, MACRO = "/docs/ratios/company_profile.json", "/docs/macro/market_series.json"
+# What to look for on each side of an industry, in words any industry's documents use.
+INDUSTRY_PAGES = {
+    "Overview": "industry overview outlook structure developments", "Demand": "market size demand growth",
+    "Regulation": "regulation regulatory policy guidelines", "Competition": "competition competitors market share",
+}
+PAGES_PER_TOPIC = 2
 GAP = "List it in gaps; do not estimate it."
 
 
@@ -66,6 +72,9 @@ def make_reading_tools(docs_root: Path, manifest: Manifest, folders: tuple[str, 
         found = search(query, sections)
         if not found:
             return f"Nothing matched '{query}'. Try other words, such as the full name of an abbreviation. If it is not there: {GAP}"
+        return shown(query, found)
+
+    def shown(query: str, found: list) -> str:
         out = []
         for doc, section, text in found:
             about = [
@@ -147,6 +156,18 @@ def make_reading_tools(docs_root: Path, manifest: Manifest, folders: tuple[str, 
         return results(query, pool((kind,) if kind else texts))
 
     @tool
+    def read_industry_pages(business: str) -> str:
+        """The pages that say most about the industry: overview, demand, regulation and competition, in one call.
+        `business` is what the industry sells in its own words, two or three of them, such as 'cement' or 'two wheelers'."""
+        sections, taken, out = pool(folders), set(), []
+        for topic, words in INDUSTRY_PAGES.items():
+            query = f"{business} {words}"
+            fresh = search(query, [c for c in sections if id(c) not in taken])[:PAGES_PER_TOPIC]
+            taken |= {id(hit) for hit in fresh}
+            out += [f"## {topic}", shown(query, fresh) if fresh else f"Nothing found. {GAP}"]
+        return "\n".join(out)
+
+    @tool
     def search_transcript_sections(query: str, quarter: str | None = None) -> str:
         """The best matching parts of the earnings-call transcripts, by keyword. `quarter` is like 'Q2 FY27'."""
         quarters = [d.period for d in manifest.docs if d.kind == "transcript"]
@@ -161,6 +182,6 @@ def make_reading_tools(docs_root: Path, manifest: Manifest, folders: tuple[str, 
 
     made = [
         get_manifest_summary, get_company_profile, get_sector_peers, read_financial_table, read_peer_comparison, read_company_history,
-        fetch_macro_indicators, search_filing_sections, search_transcript_sections,
+        fetch_macro_indicators, search_filing_sections, read_industry_pages, search_transcript_sections,
     ]
     return {t.name: t for t in made}

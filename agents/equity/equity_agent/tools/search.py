@@ -23,12 +23,17 @@ Candidate = tuple[ManifestDoc, ManifestSection, str]
 
 
 def candidates(manifest: Manifest, docs_root, folders: tuple[str, ...]) -> list[Candidate]:
-    found = []
+    """Each page once: management's own sections of an annual report are filed in two folders."""
+    found, seen = [], set()
     for doc in manifest.docs:
         for section in doc.sections:
             if section.file_path.endswith(".md") and section.file_path.removeprefix("/docs/").split("/", 1)[0] in folders:
                 cite = Citation(file_path=section.file_path, section_id=section.section_id, excerpt="")
-                found.append((doc, section, manifest.text(cite, docs_root)))
+                text = manifest.text(cite, docs_root)
+                page = (section.page, re.sub(r"^Source: .*$", "", text, count=1, flags=re.M))
+                if page not in seen:
+                    seen.add(page)
+                    found.append((doc, section, text))
     return found
 
 

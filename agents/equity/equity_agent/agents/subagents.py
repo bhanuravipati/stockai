@@ -27,7 +27,7 @@ DESCRIPTION = {
 READING = {
     "fundamental-analyst": ("get_manifest_summary", "read_financial_table", "read_company_history", "search_filing_sections"),
     "macro-analyst": ("get_manifest_summary", "fetch_macro_indicators", "search_filing_sections"),
-    "industry-analyst": ("get_manifest_summary", "read_peer_comparison", "search_filing_sections"),
+    "industry-analyst": ("get_manifest_summary", "read_industry_pages", "read_peer_comparison", "search_filing_sections"),
     "transcript-analyst": ("get_manifest_summary", "search_transcript_sections", "search_filing_sections"),
 }
 PROMPT = """You are the {role} on an equity research team, working on {company} ({exchange}: {symbol}). Today is {today}.

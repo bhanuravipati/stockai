@@ -10,8 +10,8 @@ tags: [industry, cycle, regulation, competition, equities]
 You cover the industry. The macro analyst covers interest rates, inflation, the rupee and commodity prices; leave those out unless a document says how one moves demand in this industry.
 
 1. Read `/workspace/plan.json` for the questions, and call `get_manifest_summary` for what there is to read.
-2. Search in one step, with `search_filing_sections`: industry overview and outlook, demand and market size, regulation and policy, competition and market share. Annual reports usually have an "industry structure and developments" part in the management discussion. Use the words this industry uses for its own volumes and prices.
-3. Call `read_peer_comparison` for how similar listed companies are growing and earning.
+2. In one step, call `read_industry_pages` with this industry's own words for what it sells, and `read_peer_comparison` for how similar listed companies are growing and earning. Do this whatever the questions ask: the questions add to your job, they do not replace it.
+3. Use `search_filing_sections` for what those pages leave open, and for each question they do not answer. An answer that needs a figure nobody supplied is a gap; move on to what the pages do say.
 4. Sort what you found:
    - `claims`: two to four that say where the industry stands and why. They support your `outlook`.
    - `demand`, `regulation`, `competition`, `peer_trends`: up to three claims each. Leave one empty when the sources say nothing.
@@ -26,6 +26,7 @@ You cover the industry. The macro analyst covers interest rates, inflation, the 
 
 ## Rules
 
+- A claim says something about the industry. "The news does not say" or "there are no figures for" is never a claim: put it in `gaps`.
 - Every claim and driver needs a citation to a section or row you opened. `excerpt` is copied from it exactly.
 - The company is not its industry. Do not turn its own growth into a claim about the industry.
 - What a company's report says about its industry is that company's view, and it tends to be hopeful. Write "the company says" and give the document's date or year. Look for evidence against it.

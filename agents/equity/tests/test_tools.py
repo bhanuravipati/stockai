@@ -184,3 +184,22 @@ def test_the_industry_analyst_reads_industry_pages_and_peers_only(alpha):
     assert "4,200" in tools["search_filing_sections"].invoke({"query": "order book"})
     assert "BETA.NS" in tools["read_peer_comparison"].invoke({})
     assert "not available" in tools["read_financial_table"].invoke({"statement": "income"})
+
+
+def test_a_page_filed_in_two_folders_is_found_once(alpha):
+    out = alpha()("industry-analyst")["search_filing_sections"].invoke({"query": "order inflow exports"})
+    assert out.count("Order inflow was strong in exports.") == 1
+
+
+def test_industry_pages_come_together_and_once_each(ingested):
+    got = ingested("MUTHOOTFIN")
+    out = make_reading_tools(got.docs, got.manifest, FOLDERS["industry-analyst"])["read_industry_pages"].invoke({"business": "gold loan"})
+    pages = [line for line in out.split("\n") if line.startswith("file_path: ")]
+    assert len(pages) == len(set(pages)) > 1 and "gold" in out.lower()
+    assert all(f"## {topic}" in out for topic in ("Overview", "Demand", "Regulation", "Competition"))
+
+
+def test_no_industry_pages_is_said_plainly(ingested):
+    got = ingested("SWIGGY")
+    tool = make_reading_tools(got.docs, got.manifest, ("peers",))["read_industry_pages"]
+    assert "gaps" in tool.invoke({"business": "food delivery"})

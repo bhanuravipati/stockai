@@ -114,7 +114,7 @@ def test_each_agent_has_only_its_own_tools(run):
     tools = {role: {t for offered in turns for t in offered} for role, turns in model.offered.items()}
     assert {"read_financial_table", "read_company_history", "compute_cagr"} <= tools["fundamentals"]
     assert "task" not in tools["fundamentals"] | tools["macro"] | tools["sentiment"]
-    assert "read_peer_comparison" in tools["industry"] and "fetch_macro_indicators" not in tools["industry"]
+    assert {"read_peer_comparison", "read_industry_pages"} <= tools["industry"] and "fetch_macro_indicators" not in tools["industry"]
     for role in ("orchestrator", "macro", "industry", "sentiment"):
         assert not {t for t in tools[role] if t.startswith(("compute_", "read_financial", "read_company"))}
     assert not {"search_filing_sections", "save_findings"} & tools["orchestrator"]
