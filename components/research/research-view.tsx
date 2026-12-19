@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import useSWR from "swr";
 import { Loader2Icon, CheckIcon, CircleIcon, XIcon, DownloadIcon } from "lucide-react";
+import { DocumentsPanel } from "@/components/research/documents-panel";
 import { ReportView, type ScoreHistoryRow } from "@/components/research/report-view";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -51,8 +52,7 @@ function Steps({ steps }: { steps: Partial<Record<ResearchStep, StepState>> }) {
   );
 }
 
-/** `autoStart` begins a run as soon as it is known that the company has no report and running is allowed. */
-export function ResearchView({ symbol, autoStart = false }: { symbol: string; autoStart?: boolean }) {
+export function ResearchView({ symbol }: { symbol: string }) {
   const base = `/api/companies/${encodeURIComponent(symbol)}/research`;
   const saved = useSWR<Saved>(base, fetcher);
   const run = useSWR<RunStatus>(`${base}/run`, fetcher, { refreshInterval: (s) => (s?.job?.state === "running" ? 2000 : 0) });
@@ -64,15 +64,6 @@ export function ResearchView({ symbol, autoStart = false }: { symbol: string; au
   useEffect(() => {
     if (job?.state === "done") reload();
   }, [job?.state, reload]);
-
-  const tried = useRef(false);
-  useEffect(() => {
-    if (!autoStart || tried.current || !saved.data || !run.data) return;
-    if (saved.data.report || !run.data.canRun || run.data.job) return;
-    tried.current = true;
-    void start();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoStart, saved.data, run.data]);
 
   async function start() {
     setStarting(true);
@@ -98,7 +89,7 @@ export function ResearchView({ symbol, autoStart = false }: { symbol: string; au
       <div className="flex flex-wrap items-center gap-3 print:hidden">
         {run.data?.canRun && !running && job?.state !== "failed" && (
           <Button size="sm" disabled={starting} onClick={start}>
-            {data?.report ? "Research again" : "Research this company"} (uses AI credit)
+            {data?.report ? "Research again" : "Start research"} (uses AI credit)
           </Button>
         )}
         {data?.report && (
@@ -108,6 +99,7 @@ export function ResearchView({ symbol, autoStart = false }: { symbol: string; au
         )}
       </div>
       {problem && <p className="text-sm text-red-500">{problem}</p>}
+      {!running && run.data?.canRun && <DocumentsPanel symbol={symbol} />}
 
       {running && job && (
         <div className="space-y-2">
