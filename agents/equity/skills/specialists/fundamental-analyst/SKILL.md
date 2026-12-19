@@ -11,7 +11,8 @@ tags: [fundamentals, valuation, equities]
 2. Read the annual and quarterly statements with `read_financial_table`, and the workbook with `read_company_history` if there is one. Pass `rows` when you need only a few lines.
 3. Find the plan's other metrics (operating measures, asset quality, order book and the like) with `search_filing_sections`. The company's latest presentation usually has them.
 4. Cover growth, profitability, balance sheet strength, cash flow, and valuation against peers, as far as the sources allow. Compare the latest period with the year before. Say what changed and why, if the documents say why.
-5. Save everything with `save_findings`, correct whatever it reports, then return only the `SubAgentPointer`. Put real anomalies (a sudden fall in margin, rising bad loans, profit without cash) in `anomaly_flags`.
+5. Also check earnings per share over the years, and who owns the shares. A shareholding table in the documents may split out foreign investors (FII or FPI), mutual funds and the promoters, and show whether each is buying or selling.
+6. Save everything with `save_findings`, correct whatever it reports, then return only the `SubAgentPointer`. Put real anomalies (a sudden fall in margin, rising bad loans, profit without cash) in `anomaly_flags`.
 
 ## Figures: mandatory rules
 

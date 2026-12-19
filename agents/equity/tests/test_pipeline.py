@@ -170,4 +170,17 @@ def test_a_report_can_be_rebuilt_without_repeating_the_research(run, ingested, t
     first, _, folder = run()
     model = ScriptedModel(scripts=finishers())  # no orchestrator or analyst: asking for one would fail
     made = run_pipeline(ingested("MUTHOOTFIN").company, model, None, tmp_path / "again", docs=ingested("MUTHOOTFIN").docs, findings=folder)
-    assert [m.value for m in made.metrics] == [m.value for m in first.metrics] and set(model.seen) <= {"critic", "writer", "grader"}
+    assert [m.value for m in made.metrics] == [m.value for m in first.metrics] and set(model.seen) <= {"critic", "judge", "writer", "grader"}
+
+
+def test_a_saved_report_is_scored_without_a_model(run, ingested, monkeypatch, capsys):
+    made, _, folder = run("INFY")
+    saved = json.loads((folder / "report.json").read_text(encoding="utf8"))
+    del saved["score"]
+    (folder / "report.json").write_text(json.dumps(saved), encoding="utf8")
+    monkeypatch.setattr(cli, "load_model", lambda: pytest.fail("a model was loaded"))
+    assert cli.main(["score", str(folder), "--docs", str(ingested("INFY").docs)]) == 0
+    scored = json.loads(capsys.readouterr().out)
+    assert scored["score"]["overall"] == made.score.overall and scored["symbol"] == "INFY"
+    assert scored["stance"] == made.stance
+    assert "score" not in json.loads((folder / "report.json").read_text(encoding="utf8"))  # the saved run is left as it was

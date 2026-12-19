@@ -295,6 +295,11 @@ def test_unfound_kpi_is_not_covered(world):
     assert not_covered(planned, kept) == ["CASA ratio", "Capital adequacy (CRAR / Tier 1)"]
 
 
+def test_the_same_metric_in_other_words_is_covered(world):
+    _, kept = run(world, files(metrics=[{**metric(255345.67, "INR Cr", "FY26", NET), "name": n} for n in ("Free cash flow to net income FY26", "Auction recovery as % of collateral", "Price to book (Yahoo)", "Cash returned as % of FCF")]))
+    assert not_covered(["Free cash flow against net profit", "Auctions and repossessions", "Price-to-book versus peers", "Cash returned to shareholders", "Credit cost"], kept) == ["Credit cost"]
+
+
 def test_a_file_path_with_the_section_stuck_on_is_tidied():
     assert Citation(file_path="/docs/a/p1.md#p1", section_id="p1", excerpt="x").file_path == "/docs/a/p1.md"
 

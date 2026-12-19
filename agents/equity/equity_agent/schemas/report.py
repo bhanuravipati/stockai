@@ -8,6 +8,7 @@ from pydantic.alias_generators import to_camel
 from .base import Strict
 from .findings import Claim, Confidence, Domain, GuidanceItem, MacroDriver, MetricRecord
 from .plan import SectorClassification
+from .score import ResearchScore
 
 
 class Check(Strict):
@@ -40,6 +41,7 @@ class ReportDraft(Strict):
     thesis_for: list[Claim]
     thesis_against: list[Claim]
     what_would_change: list[str]
+    expect_next: list[Claim] = Field(default_factory=list)
 
 
 class ReportSource(Strict):
@@ -78,6 +80,7 @@ class FinalEquityReport(ReportDraft):
     disclaimer: str
     model: str
     usage: dict[str, float]
+    score: ResearchScore | None = None  # None in reports saved before there was one
 
     def to_wire(self) -> dict[str, Any]:
         return _rename(self.model_dump(mode="json"), to_camel)

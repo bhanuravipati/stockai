@@ -14,7 +14,11 @@ tags: [sentiment, guidance, earnings-calls, equities]
    - set `tone_shift` to `unknown`
    - say in `gaps` that there is no transcript
 4. Record each forward-looking statement as `guidance`: what was said, the period it is about, who said it, and when. Where an earlier document gave a target for a period now past, check whether it was met.
-5. Save everything with `save_findings`, correct whatever it reports, then return only the `SubAgentPointer`. Flag guidance that conflicts with another statement in the documents.
+5. Also look for these, and save what you find as claims, with citations:
+   - **Track record:** what management promised earlier and whether it happened, and problems it admits or leaves out.
+   - **Order book and expansion:** orders in hand, new capacity, branches, launches or markets, with amounts and dates.
+   - **Products and services:** what the company sells, who depends on it, whether demand or market share is growing, and what sets it apart. Plain facts count; adjectives do not.
+6. Save everything with `save_findings`, correct whatever it reports, then return only the `SubAgentPointer`. Flag guidance that conflicts with another statement in the documents.
 
 ## Rules
 

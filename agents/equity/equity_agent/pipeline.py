@@ -9,7 +9,7 @@ from pathlib import Path
 
 from langchain_core.callbacks import UsageMetadataCallbackHandler
 
-from .agents.compiler import compile_report, to_markdown
+from .agents.compiler import STANCE, add_sources, compile_report, score_findings, to_markdown
 from .agents.limits import Limits, Progress
 from .agents.orchestrator import SKILLS, build_equity_research_agent
 from .agents.verifier import Verifier, build_critic, precheck, verify
@@ -18,7 +18,8 @@ from .ingestion.ingest import ingest
 from .ingestion.manifest import Manifest, currency_note
 from .ingestion.yahoo import CompanyRef
 from .schemas.plan import ResearchPlan
-from .schemas.report import FinalEquityReport
+from .schemas.score import Rating
+from .schemas.report import FinalEquityReport, VerificationResult
 from .tools.calc_tools import CalcEntry, CalcLedger
 from .tools.save_tools import PLAN_PATH, findings_path
 
@@ -151,3 +152,25 @@ def run_pipeline(
     (folder / "report.md").write_text(to_markdown(report), encoding="utf8")
     progress("report", "done")
     return report
+
+
+def _ratings(report: FinalEquityReport) -> dict[str, Rating]:
+    topics = {"management": "management", "products": "products", "growth": "outlook"}
+    return {
+        topics[c.id]: Rating(rating=s.points // 25 + 1, reason=s.compared_with, citations=s.citations)
+        for c in (report.score.categories if report.score else []) for s in c.signals if s.by == "ai"
+    }
+
+
+def score_saved(folder: Path, docs: Path) -> FinalEquityReport:
+    """A saved run's report with a fresh score. No model is used, so ratings already in it are kept and none are added."""
+    folder = Path(folder)
+    report = FinalEquityReport.from_wire(json.loads((folder / "report.json").read_text(encoding="utf8")))
+    manifest = Manifest.load(docs)
+    if (manifest.symbol, manifest.exchange) != (report.symbol, report.exchange):
+        raise WrongDocuments(f"these documents are about {manifest.exchange}: {manifest.symbol}, not {report.exchange}: {report.symbol}")
+    plan = ResearchPlan.model_validate_json((folder / "workspace" / "plan.json").read_text(encoding="utf8"))
+    result = VerificationResult.model_validate_json((folder / "verification.json").read_text(encoding="utf8"))
+    score = score_findings(report.drivers, result, plan, manifest, Verifier(manifest, docs, CalcLedger()), _ratings(report))
+    stance = STANCE.get(score.band, report.stance)
+    return add_sources(report.model_copy(update={"score": score, "stance": stance}), manifest)

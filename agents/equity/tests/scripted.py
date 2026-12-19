@@ -6,7 +6,7 @@ from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
 ROLES = {"fundamental analyst": "fundamentals", "macro analyst": "macro", "transcript analyst": "sentiment"}
-OTHERS = {"You compare the verified findings": "critic", "You write the research report": "writer", "You are a grader": "grader"}
+OTHERS = {"You compare the verified findings": "critic", "You write the research report": "writer", "You are a grader": "grader", "You rate what no figure measures": "judge"}
 
 
 def calls(*pairs):
@@ -114,13 +114,13 @@ def lead(symbol, peers=(), then=()):
     return lambda messages, turn: steps[turn] if turn < len(steps) else "done"
 
 
-def written(*points, stance="neutral", confidence="medium", against=(), change=("Bad loans falling for two quarters.",)):
+def written(*points, stance="neutral", confidence="medium", against=(), change=("Bad loans falling for two quarters.",), expect=()):
     """A save_report call. Each point is (text, ids it uses)."""
     def made(items):
         return [{"text": text, "uses": list(uses)} for text, uses in items]
     return calls(("save_report", {
         "stance": stance, "confidence": confidence, "executive_summary": made(points),
-        "thesis_for": made(points[:1]), "thesis_against": made(against or points[:1]), "what_would_change": list(change),
+        "thesis_for": made(points[:1]), "thesis_against": made(against or points[:1]), "what_would_change": list(change), "expect_next": made(expect),
     }))
 
 
@@ -147,5 +147,6 @@ def finishers(**replaced):
     """The critic, writer and grader of a run where nothing goes wrong."""
     return {
         "critic": lambda messages, turn: calls(("Contradictions", {"items": []})),
-        "writer": writer(written(("The picture is steady.", ["C1"]))), "grader": grade(None), **replaced,
+        "writer": writer(written(("The picture is steady.", ["C1"]))), "grader": grade(None),
+        "judge": lambda messages, turn: "done", **replaced,
     }

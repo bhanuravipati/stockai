@@ -12,9 +12,13 @@ from pydantic import Field, ValidationError
 
 from ..ingestion.manifest import Manifest, currency_note
 from ..schemas.base import Strict
-from ..schemas.findings import DOMAINS, REPORTED, Citation, Claim, Confidence, Findings, MetricRecord
+from ..schemas.findings import DOMAINS, REPORTED, Citation, Claim, Confidence, Findings, MacroDriver
 from ..schemas.plan import ResearchPlan
 from ..schemas.report import FinalEquityReport, ReportDraft, ReportSource, VerificationResult
+from ..schemas.score import Rating, ResearchScore
+from ..scoring import Scorer
+from .evidence import Evidence, Point
+from .judge import rate
 from .verifier import Verifier, not_covered
 
 DISCLAIMER = (
@@ -26,10 +30,11 @@ CHUNK = 3500  # the rubric reviewer cuts a longer message short
 
 WRITER = """You write the research report on {company} ({exchange}: {symbol}) for retail investors. Today is {today}.
 
-You get a list of verified evidence, each item with an id: M for metrics, C for an analyst's claims, D for outside drivers, G for management's guidance. Write only from it.
+You get a list of verified evidence, each item with an id: M for metrics, C for an analyst's claims, D for outside drivers, G for management's guidance, W for serious warnings. Write only from it.
 
 - executive_summary: 4 to 6 points. What the company does well or badly now, what changed in the latest quarter, and what matters most next.
 - thesis_for and thesis_against: 3 to 5 points each, the strongest on each side. Give the other side fairly even when your stance is clear.
+- expect_next: 2 to 4 points on what the evidence says to expect over the coming quarters: what management plans, and pressures or support already visible. Say whose expectation it is. Make no forecast of your own, and never predict the share price.
 - what_would_change: 2 to 4 events an investor could watch for that would change the stance.
 - Every point lists in `uses` the ids of the evidence it rests on. A point may use a figure only if an item it lists has that figure, for the same period. Do no arithmetic.
 - Call a figure standalone or consolidated only if its evidence says so. If it says "accounts not stated", do not guess, and do not treat it as being on a different basis from another figure.
@@ -40,6 +45,9 @@ You get a list of verified evidence, each item with an id: M for metrics, C for 
 - Keep each figure's own name. EBIT margin, operating margin and net margin are different measures: never put one beside another as if it were the same measure in another period.
 - Never mention evidence ids, planning notes or how the research was done.
 - Write for someone who is new to investing: short sentences, and explain a term such as "net interest margin" in a few words the first time.
+- Every serious warning must be in the summary and in thesis_against.
+- Say that a rule or condition got tighter, looser, better or worse only if the evidence says so.
+- The evidence ends with the verdict of a score that code worked out. Use the stance it names, and do not argue against it. Do not mention the score.
 - confidence is low when an area is missing or the evidence is thin or in conflict.
 
 Call save_report. If it lists problems, correct them and save again. Then reply with the single word done.
@@ -57,71 +65,19 @@ class NotVerified(RuntimeError):
     """The findings did not pass verification, so there is nothing to report."""
 
 
-class Point(Strict):
-    text: str
-    uses: list[str] = Field(min_length=1, description="Ids of the evidence this rests on, such as M3 or C1")
-
-
 class Draft(Strict):
     stance: Literal["bullish", "neutral", "bearish"]
     confidence: Confidence
     executive_summary: list[Point] = Field(min_length=1)
     thesis_for: list[Point]
     thesis_against: list[Point]
+    expect_next: list[Point] = Field(default_factory=list)
     what_would_change: list[str]
 
 
-POINTS = ("executive_summary", "thesis_for", "thesis_against")
-
-
-class Evidence:
-    """The verified findings as a numbered list, so the writer names an id instead of retyping a citation."""
-
-    def __init__(self, kept: dict[str, Findings], verifier: Verifier) -> None:
-        self.verifier = verifier
-        self.metrics: dict[str, MetricRecord] = {}
-        self.citations: dict[str, list[Citation]] = {}
-        self.lines: list[str] = []
-        metrics = [(d, m) for d, f in kept.items() for m in f.metrics]
-        for i, (domain, m) in enumerate(metrics, 1):
-            self.metrics[f"M{i}"] = m
-            whose = f", {m.entity}" if m.entity else ""
-            basis = "" if m.basis == "not_applicable" else f", accounts {m.basis.replace('_', ' ')}"
-            self._add(f"M{i}", f"{m.name}: {m.value:g} {m.unit}, {m.period}{basis}{whose}", [m.citation, *m.input_citations])
-        claims = [(d, c) for d, f in kept.items() for c in (*f.claims, *getattr(f, "qa_pushback", []))]
-        for i, (domain, c) in enumerate(claims, 1):
-            self._add(f"C{i}", f"({domain}) {c.text}", c.citations)
-        for i, d in enumerate((d for f in kept.values() for d in getattr(f, "drivers", [])), 1):
-            self._add(f"D{i}", f"{d.name}, a {d.direction}: {d.transmission}", d.citations)
-        for i, g in enumerate((g for f in kept.values() for g in getattr(f, "guidance", [])), 1):
-            self._add(f"G{i}", f"{g.speaker}, {g.quarter}, about {g.period}: {g.statement}", g.citations)
-
-    def _add(self, name: str, line: str, citations: list[Citation]) -> None:
-        self.citations[name] = citations
-        places = []
-        for c in citations:
-            doc, section = self.verifier.manifest.find(c.file_path, c.section_id)
-            places.append(doc.title + (f", page {section.page}" if section.page else ""))
-        self.lines.append(f"{name}. {line} (from {'; '.join(dict.fromkeys(places))})")
-
-    def claim(self, point: Point) -> tuple[Claim | None, str | None]:
-        if wrong := self.named(point.text):
-            return None, wrong
-        uses = [u for u in dict.fromkeys(u.strip() for u in point.uses) if u in self.citations]
-        if not uses:
-            return None, "its ids are not in the evidence"
-        cited = list({(c.file_path, c.section_id, c.excerpt): c for u in uses for c in self.citations[u]}.values())
-        if wrong := self.verifier.sentence(point.text, cited, [self.metrics[u] for u in uses if u in self.metrics]):
-            return None, wrong
-        return Claim(text=point.text, citations=cited), None
-
-    def named(self, text: str) -> str | None:
-        ids = [w for w in re.findall(r"\b[A-Z]\d+\b", text) if w in self.citations]
-        return f"the reader does not know what {ids[0]} is; put ids in uses only" if ids else None
-
-    def loose(self, text: str) -> str | None:
-        """What is wrong with a sentence that names no evidence: a figure found nowhere in it."""
-        return self.named(text) or self.verifier.sentence(text, [c for cited in self.citations.values() for c in cited], list(self.metrics.values()), cites=False)
+POINTS = ("executive_summary", "thesis_for", "thesis_against", "expect_next")
+STANCE = {"closer_look": "bullish", "mixed": "neutral", "be_careful": "bearish"}
+BAND = {"closer_look": "Worth a closer look", "mixed": "Mixed", "be_careful": "Be careful", "not_enough_data": "Not enough data"}
 
 
 def _check(draft: Draft, evidence: Evidence) -> tuple[ReportDraft, list[str]]:
@@ -213,6 +169,24 @@ def _plain(kept: dict[str, Findings], evidence: Evidence) -> ReportDraft:
     return ReportDraft(stance="neutral", confidence="low", executive_summary=claims, thesis_for=[], thesis_against=[], what_would_change=[])
 
 
+def _verdict(score: ResearchScore) -> list[str]:
+    """What the writer must know of the score. Without a total, the stance is the writer's own."""
+    if score.overall is None:
+        return []
+    scored = sorted((c for c in score.categories if c.score is not None), key=lambda c: -c.score)
+    return [
+        f"The score's verdict: {BAND[score.band]}, so use stance {STANCE[score.band]}. "
+        f"Strongest: {', '.join(c.label for c in scored[:3])}. Weakest: {', '.join(c.label for c in scored[:-4:-1])}.",
+    ]
+
+
+def score_findings(
+    drivers: Sequence[MacroDriver], verification: VerificationResult, plan: ResearchPlan, manifest: Manifest, verifier: Verifier, ratings: dict[str, Rating]
+) -> ResearchScore:
+    scorer = Scorer(manifest, verifier.docs_root, plan.classification.company_type, plan.peers, drivers, ratings)
+    return scorer.score(verification.status == "verified")
+
+
 def compile_report(
     verified: dict[str, Findings],
     verification: VerificationResult,
@@ -235,8 +209,8 @@ def compile_report(
         *notes,
         *([note] if (note := currency_note(manifest)) else []),
         *(f"No verified findings on {AREA[d]}." for d in missing_areas),
-        *(f"Not among the documents: {item}." for item in manifest.missing),
-        *(f"Planned, but no verified figure was found: {m}." for m in not_covered(plan.metrics, verified)),
+        *([f"Not among the documents: {', '.join(manifest.missing)}."] if manifest.missing else []),
+        *([f"Looked for, but no checked figure was found: {', '.join(unfound)}."] if (unfound := not_covered(plan.metrics, verified)) else []),
         *gaps,
     ]))
     clashes = [
@@ -244,7 +218,10 @@ def compile_report(
         for c in verification.contradictions
     ]
     stances = [f"The {d} analyst's stance: {f.stance}, confidence {f.confidence}." for d, f in verified.items()]
-    context = [*stances, *clashes, "Not covered:", *uncovered[:25]]
+    drivers = [d for f in verified.values() for d in getattr(f, "drivers", [])]
+    score = score_findings(drivers, verification, plan, manifest, verifier, rate(evidence, model, callbacks))
+    evidence.warn(score.warnings)
+    context = [*stances, *clashes, "Not covered:", *uncovered[:25], *_verdict(score)]
     draft, verdicts = write_draft(evidence, context, manifest, model, callbacks)
     verification.rubric = [dict(v) for v in verdicts]
     if draft is None:
@@ -253,19 +230,30 @@ def compile_report(
     if draft.confidence == "high" and unsettled:
         draft = draft.model_copy(update={"confidence": "medium"})
 
+    if score.overall is not None:
+        draft = draft.model_copy(update={"stance": STANCE[score.band]})
+
     metrics = list(evidence.metrics.values())
-    drivers = [d for f in verified.values() for d in getattr(f, "drivers", [])]
     guidance = [g for f in verified.values() for g in getattr(f, "guidance", [])]
-    cited = [c for field in POINTS for claim in getattr(draft, field) for c in claim.citations]
-    cited += [c for m in metrics for c in (m.citation, *m.input_citations)]
-    cited += [c for item in (*drivers, *guidance) for c in item.citations]
-    return FinalEquityReport(
-        **dict(draft),
+    report = FinalEquityReport(
+        **dict(draft), score=score,
         symbol=manifest.symbol, company_name=manifest.company_name, exchange=manifest.exchange, as_of=manifest.as_of,
         classification=plan.classification, metrics=metrics, drivers=drivers, guidance=guidance,
-        contradictions=verification.contradictions, not_covered=uncovered, sources=_sources(cited, manifest),
+        contradictions=verification.contradictions, not_covered=uncovered, sources=[],
         verification_status=verification.status, disclaimer=DISCLAIMER, model=model_name, usage={},
     )
+    return add_sources(report, manifest)
+
+
+def add_sources(report: FinalEquityReport, manifest: Manifest) -> FinalEquityReport:
+    """Lists every place the report cites, in the order a reader meets them."""
+    cited = [c for field in POINTS for claim in getattr(report, field) for c in claim.citations]
+    cited += [c for m in report.metrics for c in (m.citation, *m.input_citations)]
+    cited += [c for item in (*report.drivers, *report.guidance) for c in item.citations]
+    if report.score:
+        signals = [s for category in report.score.categories for s in category.signals]
+        cited += [c for item in (*report.score.warnings, *signals) for c in item.citations]
+    return report.model_copy(update={"sources": _sources(cited, manifest)})
 
 
 def _sources(cited: list[Citation], manifest: Manifest) -> list[ReportSource]:
@@ -297,6 +285,13 @@ def to_markdown(report: FinalEquityReport) -> str:
     out = [f"# {report.company_name} ({report.exchange}: {report.symbol})", "", f"As of {report.as_of}. **{report.stance.title()}**, {report.confidence} confidence."]
     if report.verification_status == "partial":
         out += ["", "> Partly verified: some findings failed the checks and were left out, or an area is missing or disputed. See the end."]
+    if s := report.score:
+        out += ["", "## Score", f"**{BAND[s.band]}**" + (f": {s.overall} out of 100" if s.overall is not None else "") + f". Evidence: {s.evidence}; {s.coverage}% of the score could be worked out."]
+        out += [f"- Warning: {w.text}{refs(w.citations)}" for w in s.warnings] + [f"- {n}" for n in s.notes]
+        out += ["", "| Category | Weight | Score | Why |", "|---|---|---|---|"]
+        for c in s.categories:
+            why = "; ".join(f"{x.label}: {x.value} ({x.compared_with})" for x in c.signals) or f"No data: {', '.join(c.missing)}"
+            out.append(f"| {c.label} | {c.weight} | {'not scored' if c.score is None else c.score} | {_cell(why)} |")
     out += ["", "## Summary", *points(report.executive_summary), "", "## Reasons for", *points(report.thesis_for), "", "## Reasons against", *points(report.thesis_against)]
     if report.metrics:
         out += ["", "## Key figures", "| Metric | Value | Period | Accounts | How | Source |", "|---|---|---|---|---|---|"]
@@ -312,6 +307,8 @@ def to_markdown(report: FinalEquityReport) -> str:
     if report.contradictions:
         out += ["", "## Where the evidence disagrees"]
         out += [f"- {c.description} {'Settled' if c.resolved else 'Not settled'}: {c.resolution}" for c in report.contradictions]
+    if report.expect_next:
+        out += ["", "## What to expect next", *points(report.expect_next)]
     if report.what_would_change:
         out += ["", "## What would change this view", *(f"- {t}" for t in report.what_would_change)]
     if report.not_covered:

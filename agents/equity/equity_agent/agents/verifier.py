@@ -389,14 +389,19 @@ def verify(
 
 # ---- planned metrics that were not found ----
 
-_GENERIC = {"ratio", "the", "of", "on", "and", "to", "in", "a", "for", "vs", "against", "versus", "with", "total", "trend", "latest"}
+_GENERIC = {"ratio", "the", "of", "on", "and", "to", "in", "a", "for", "vs", "against", "versus", "with", "total", "trend", "latest", "as", "peers", "shareholders"}
+_SAME = {"income": "profit", "earnings": "profit", "sales": "revenue"}
 
 
 _ROMAN = {"i": "1", "ii": "2", "iii": "3"}
 
 
 def _terms(text: str) -> list[str]:
-    return [_ROMAN.get(w, w) for w in re.findall(r"[a-z0-9&]+", re.sub(r"(?<=\b\w)/(?=\w\b)", "", text.lower())) if w not in _GENERIC]
+    def plain(word: str) -> str:
+        word = word[:-1] if len(word) > 4 and word.endswith("s") and word[-2] not in "su" and word not in _SAME else word
+        return _SAME.get(word, word)
+
+    return [plain(_ROMAN.get(w, w)) for w in re.findall(r"[a-z0-9&]+", re.sub(r"(?<=\b\w)/(?=\w\b)", "", text.lower())) if w not in _GENERIC]
 
 
 def _names(metric: str, name: str) -> bool:

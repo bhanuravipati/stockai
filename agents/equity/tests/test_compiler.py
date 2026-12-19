@@ -94,7 +94,7 @@ def test_a_formula_survives_the_markdown_table(report):
 def test_markdown_lists_every_source(report):
     made, _ = report(writer=writer(written(("Margin fell.", ["C1"]), ("Profit rose.", ["M1"]))))
     text = to_markdown(made)
-    assert {s.section_id for s in made.sources} == {"p2", "netIncome"}
+    assert {s.section_id for s in made.sources} >= {"p2", "netIncome"}  # and what the score rests on
     assert all(s.file_path in text and s.title in text for s in made.sources) and DISCLAIMER in text
     assert FinalEquityReport.from_wire(made.to_wire()) == made
 
@@ -120,3 +120,35 @@ def test_evidence_says_where_each_item_is_from(report):
     _, model = report()
     assert "M1. M: 255346 INR Cr, FY26, accounts consolidated (from statements/annual_income.json)" in model.seen["writer"][0][-1].text
     assert "(from Deck, page 2)" in model.seen["writer"][0][-1].text
+
+
+# ---- the score and what to expect ----
+
+def test_what_to_expect_is_checked_like_any_other_point(report):
+    draft = written(("Margin fell.", ["C1"]), expect=[("Pressure on margin is already visible.", ["C1"]), ("Margin will reach 14.2%.", ["C1"])])
+    made, _ = report(writer=writer(draft, draft))
+    assert [c.text for c in made.expect_next] == ["Pressure on margin is already visible."]
+    assert "What to expect next" in to_markdown(made)
+
+
+def test_the_report_carries_a_score_and_names_what_it_lacks(report):
+    made, _ = report()
+    assert made.score.overall is None and made.score.band == "not_enough_data" and len(made.score.categories) == 9
+    assert "Score" in to_markdown(made) and FinalEquityReport.from_wire(made.to_wire()) == made
+
+
+def test_the_stance_follows_the_score(report, monkeypatch):
+    from equity_agent import scoring
+    real = scoring.Scorer.score
+    for band, stance in (("be_careful", "bearish"), ("closer_look", "bullish"), ("mixed", "neutral")):
+        monkeypatch.setattr(scoring.Scorer, "score", lambda self, verified, band=band: real(self, verified).model_copy(update={"band": band, "overall": 50}))
+        made, model = report(writer=writer(written(("Margin fell.", ["C1"]), stance="neutral")))
+        assert made.stance == stance
+        assert f"stance {stance}" in model.seen["writer"][0][-1].text
+
+
+def test_a_report_saved_before_the_score_still_loads(report):
+    wire = report()[0].to_wire()
+    del wire["score"], wire["expectNext"]
+    old = FinalEquityReport.from_wire(wire)
+    assert old.score is None and old.expect_next == []

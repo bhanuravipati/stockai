@@ -2,6 +2,7 @@
 
 `python -m equity_agent` reads a CompanyRef as JSON on stdin and writes the report as JSON on stdout. It calls a paid model.
 `python -m equity_agent ingest SYMBOL --out DIR` only gathers a company's documents; it uses no model.
+`python -m equity_agent score RUN_DIR [--docs DIR]` prints a saved report with its score worked out again; it uses no model.
 """
 import argparse
 import json
@@ -17,7 +18,7 @@ from sentiment_agent.data_tools import DataServerUnavailable
 from .ingestion.cache import FetchCache
 from .ingestion.ingest import ingest
 from .ingestion.yahoo import CompanyRef, IngestError, resolve_company
-from .pipeline import run_pipeline
+from .pipeline import run_pipeline, score_saved
 from .agents.limits import Limits
 from .server import AGENT_HOME, documents_folder, stock_data_server
 
@@ -75,6 +76,12 @@ def _research(args: argparse.Namespace) -> int:
     return 0
 
 
+def _score(args: argparse.Namespace) -> int:
+    report = score_saved(Path(args.run_dir), Path(args.docs or Path(args.run_dir) / "docs"))
+    print(json.dumps(report.to_wire(), ensure_ascii=False))
+    return 0
+
+
 def _in_one_line(error: Exception) -> str:
     if isinstance(error, ValidationError):
         first = error.errors()[0]
@@ -93,6 +100,10 @@ def main(argv: list[str] | None = None) -> int:
     ingest_command.add_argument("--exchange", choices=["NSE", "BSE"], default="NSE")
     ingest_command.add_argument("--out", required=True)
     ingest_command.set_defaults(run=_ingest)
+    score_command = commands.add_parser("score", help="work out a saved report's score again; no model is used")
+    score_command.add_argument("run_dir")
+    score_command.add_argument("--docs", default=argparse.SUPPRESS, help="the documents that run used, if its folder has none")
+    score_command.set_defaults(run=_score)
     args = parser.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
