@@ -23,7 +23,7 @@ export function TabNav({ symbol }: { symbol: string }) {
   const base = `/company/${symbol}`;
 
   return (
-    <nav className="sticky top-16 z-30 border-b border-border/60 bg-background/80 backdrop-blur supports-backdrop-filter:bg-background/60">
+    <nav className="sticky top-16 z-30 print:hidden border-b border-border/60 bg-background/80 backdrop-blur supports-backdrop-filter:bg-background/60">
       <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 md:px-6">
         {TABS.map((tab) => {
           const href = tab.segment ? `${base}/${tab.segment}` : base;

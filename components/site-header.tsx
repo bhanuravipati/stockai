@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronDownIcon, Gauge, GitCompareArrows, GraduationCap, LayoutGrid, LineChart, ScanSearch, type LucideIcon } from "lucide-react";
+import { ChevronDownIcon, FileSearch, Gauge, GitCompareArrows, GraduationCap, LayoutGrid, LineChart, ScanSearch, type LucideIcon } from "lucide-react";
 import { HeaderSearch } from "@/components/search/header-search";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -55,6 +55,14 @@ const TOOLS: ToolEntry[] = [
     badge: "New",
   },
   {
+    href: "/research",
+    icon: FileSearch,
+    title: "Research",
+    description: "A cited report and score out of 100 for any company",
+    accent: "bg-chart-2/10 text-chart-2",
+    badge: "New",
+  },
+  {
     href: "/learn",
     icon: GraduationCap,
     title: "Learn",
@@ -66,7 +74,7 @@ const TOOLS: ToolEntry[] = [
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur supports-backdrop-filter:bg-background/60">
+    <header className="sticky top-0 z-40 print:hidden border-b border-border/60 bg-background/80 backdrop-blur supports-backdrop-filter:bg-background/60">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold tracking-tight">
           <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">

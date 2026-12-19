@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
-import { Loader2Icon, CheckIcon, CircleIcon, XIcon, PrinterIcon } from "lucide-react";
+import { Loader2Icon, CheckIcon, CircleIcon, XIcon, DownloadIcon } from "lucide-react";
 import { ReportView, type ScoreHistoryRow } from "@/components/research/report-view";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,6 +24,14 @@ interface Saved {
   history: ScoreHistoryRow[];
 }
 
+/** Opens the browser's print dialog, named so that "Save as PDF" suggests a good file name. */
+function downloadPdf(report: EquityReport) {
+  const before = document.title;
+  document.title = `${report.symbol}-research-${report.asOf}`;
+  window.addEventListener("afterprint", () => (document.title = before), { once: true });
+  window.print();
+}
+
 const ICON = { waiting: CircleIcon, working: Loader2Icon, done: CheckIcon, failed: XIcon } as const;
 
 function Steps({ steps }: { steps: Partial<Record<ResearchStep, StepState>> }) {
@@ -43,7 +51,8 @@ function Steps({ steps }: { steps: Partial<Record<ResearchStep, StepState>> }) {
   );
 }
 
-export function ResearchView({ symbol }: { symbol: string }) {
+/** `autoStart` begins a run as soon as it is known that the company has no report and running is allowed. */
+export function ResearchView({ symbol, autoStart = false }: { symbol: string; autoStart?: boolean }) {
   const base = `/api/companies/${encodeURIComponent(symbol)}/research`;
   const saved = useSWR<Saved>(base, fetcher);
   const run = useSWR<RunStatus>(`${base}/run`, fetcher, { refreshInterval: (s) => (s?.job?.state === "running" ? 2000 : 0) });
@@ -55,6 +64,15 @@ export function ResearchView({ symbol }: { symbol: string }) {
   useEffect(() => {
     if (job?.state === "done") reload();
   }, [job?.state, reload]);
+
+  const tried = useRef(false);
+  useEffect(() => {
+    if (!autoStart || tried.current || !saved.data || !run.data) return;
+    if (saved.data.report || !run.data.canRun || run.data.job) return;
+    tried.current = true;
+    void start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStart, saved.data, run.data]);
 
   async function start() {
     setStarting(true);
@@ -84,8 +102,8 @@ export function ResearchView({ symbol }: { symbol: string }) {
           </Button>
         )}
         {data?.report && (
-          <Button size="sm" variant="outline" onClick={() => window.print()}>
-            <PrinterIcon className="size-4" aria-hidden /> Print or save as PDF
+          <Button size="sm" variant="outline" onClick={() => downloadPdf(data.report!)}>
+            <DownloadIcon className="size-4" aria-hidden /> Download PDF
           </Button>
         )}
       </div>

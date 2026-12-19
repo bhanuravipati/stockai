@@ -1,0 +1,31 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { CompanyPicker } from "@/components/sentiment/company-picker";
+import { ResearchView } from "@/components/research/research-view";
+
+/** Choose a company; research starts at once if there is no report for it yet. The URL holds the choice. */
+export function ResearchTool() {
+  const router = useRouter();
+  const symbol = useSearchParams().get("symbol")?.toUpperCase() ?? null;
+  const pick = (next: string) => router.replace(`/research?symbol=${encodeURIComponent(next)}`, { scroll: false });
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 md:px-6">
+      <header className="space-y-1 print:hidden">
+        <h1 className="text-2xl font-bold tracking-tight">Research</h1>
+        <p className="text-sm text-muted-foreground">
+          Choose a company. A cited report and a score out of 100 are made from its documents and Yahoo Finance, and can be saved as a PDF.
+        </p>
+      </header>
+      <div className="print:hidden">
+        <CompanyPicker onPick={pick} />
+      </div>
+      {symbol ? (
+        <ResearchView key={symbol} symbol={symbol} autoStart />
+      ) : (
+        <p className="text-sm text-muted-foreground print:hidden">No company chosen yet.</p>
+      )}
+    </div>
+  );
+}
