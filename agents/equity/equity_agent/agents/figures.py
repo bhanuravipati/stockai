@@ -31,6 +31,7 @@ class Figure:
     start: int = 0
     end: int = 0
     period: Period | None = None
+    accounts: frozenset[str] | None = None  # whose accounts the source says these are; None when that does not apply
     assumed: bool = False  # the unit is the page's, not written beside the figure
 
 
@@ -79,6 +80,10 @@ def stated_period(text: str, figure: Figure, year_end: int) -> Period | None:
     periods = find_periods(text, year_end)
     after = next(((s, p) for s, _, p in periods if s >= figure.end), None)
     if after and _THEN_PERIOD.match(text[figure.end : after[0]]):
+        more = next((s for s, _, _ in periods if s > after[0]), None)
+        end = next(e for s, e, _ in periods if s == after[0])
+        if more and re.fullmatch(r"\s*(?:to|-|–|vs\.?|and|versus|against)\s*", text[end:more], re.IGNORECASE):
+            return None  # "(Mar-25 to Mar-26)" covers both figures
         return after[1]
     masked = _blank(text, ((s, e) for s, e, _ in periods))
     start = max((m.end() for m in _BREAK.finditer(masked, 0, figure.start)), default=0)

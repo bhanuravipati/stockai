@@ -177,6 +177,7 @@ def calculate(world, op, **inputs):
     return json.loads(out)
 
 
+MARGIN = cite("p2", "p2", "Net Interest Margin")
 EQUITY = cite(BALANCE, "equity", "1200000")
 
 
@@ -325,3 +326,40 @@ def test_a_claim_may_use_other_rows_of_a_table_it_cites(world):
 def test_stage_three_and_stage_iii_are_the_same(world):
     _, kept = run(world, files(metrics=[{**metric(255345.67, "INR Cr", "FY26", NET), "name": "Stage III % of loan assets"}]))
     assert not_covered(["GNPA and NNPA (Stage 3)"], kept) == []
+
+
+# ---- whose accounts, said in words ----
+
+def test_a_metric_name_cannot_smuggle_in_the_accounts(world):
+    named = metric(11.93, "%", "Q2 FY27", MARGIN, basis="not_stated") | {"name": "Margin (consolidated)"}
+    assert "consolidated" in failed(world, metrics=[named])[0]
+
+
+@pytest.mark.parametrize("text, citations, fine", [
+    ("Consolidated margin fell to 11.93%.", ["margin"], False),  # the page does not say
+    ("Margin fell to 11.93%.", ["margin"], True),
+    ("Consolidated profit was ₹29,766 Mn.", ["profit"], False),  # the page says standalone
+    ("Standalone profit was ₹29,766 Mn.", ["profit"], True),
+    ("Consolidated profit was ₹255,345.67 Cr. Margin fell to 11.93%.", ["net", "margin"], True),
+    ("Margin fell to 11.93%, and standalone profit was ₹29,766 Mn.", ["margin", "profit"], True),
+    ("Standalone profit was ₹29,766 Mn and margin 11.93% (consolidated).", ["margin", "profit"], False),
+    ("Standalone profit was ₹29,766 Mn against consolidated profit of ₹255,345.67 Cr.", ["profit", "net"], True),
+])
+def test_a_claim_cannot_guess_the_accounts(world, text, citations, fine):
+    from_name = {"margin": MARGIN, "profit": cite("p1", "p1", "29,766"), "net": NET}
+    assert (stated(world, text, *(from_name[c] for c in citations)) == "") is fine
+
+
+def test_a_contradiction_built_on_a_guess_is_dropped(world):
+    found = {**files(metrics=[metric(255345.67, "INR Cr", "FY26", NET)], claims=[claim("Margin fell to 11.93%.", MARGIN)]),
+             **files("macro", claims=[claim("Margin fell.", MARGIN)])}
+    def clash(text):
+        return Contradiction(between=["fundamentals", "macro"], description=text, resolved=False, resolution="Next quarter.")
+    good = clash("Margin fell to 11.93% but growth is promised.")
+    result, _ = run(world, found, lambda kept: [good, clash("Consolidated margin is 11.93%, on another basis."), clash("Margin is 14.2%.")])
+    assert result.contradictions == [good]
+    assert sum(c.name == "consistency" and not c.passed for c in result.checks) == 2
+
+
+def test_a_range_of_periods_is_not_one_figures_period(world):
+    assert stated(world, "Margin moved from 12.66% to 11.93% (Q2 FY26 to Q2 FY27).") == ""

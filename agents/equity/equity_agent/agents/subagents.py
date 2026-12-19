@@ -39,7 +39,8 @@ PROMPT = """You are the {role} on an equity research team, working on {company} 
 - `file_path` is the path alone, such as `/docs/news/a.md`; the section goes in `section_id`.
 - `excerpt` is one short piece copied exactly, without joining pieces from different lines. If a claim needs two places, give two citations.
 - Every figure in a claim must be in a section that claim cites, or be one of your own saved metrics, with the same period. Do not write a growth rate or ratio you did not save as a metric.
-- `basis` is what the page itself says. If the page does not say whether its accounts are standalone or consolidated, use `not_stated`. Do not guess.
+- `basis` is what the page itself says. If the page does not say whether its accounts are standalone or consolidated, use `not_stated`. Do not guess, in `basis` or in words: do not write standalone or consolidated in a name or claim unless the page says it.
+- The reader sees `gaps`. List at most six, each one short sentence an investor would understand about a fact that matters and is not known. No file names, tools, field names or remarks about your own work.
 - Keep each claim to one or two short sentences. If one figure in it is wrong, the whole claim is removed.
 
 Limits: you have {steps} steps, and one step can make several tool calls at once, so batch them. After step {wrap_up} you can only save."""

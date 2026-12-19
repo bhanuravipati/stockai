@@ -32,8 +32,9 @@ You get a list of verified evidence, each item with an id: M for metrics, C for 
 - thesis_for and thesis_against: 3 to 5 points each, the strongest on each side. Give the other side fairly even when your stance is clear.
 - what_would_change: 2 to 4 events an investor could watch for that would change the stance.
 - Every point lists in `uses` the ids of the evidence it rests on. A point may use a figure only if an item it lists has that figure, for the same period. Do no arithmetic.
-- Say which accounts (standalone or consolidated) a figure comes from when both appear.
+- Call a figure standalone or consolidated only if its evidence says so. If it says "accounts not stated", do not guess, and do not treat it as being on a different basis from another figure.
 - If the evidence lists contradictions, state each one that matters, and do not pick a side the evidence does not settle.
+- Never compare a figure in one set of accounts with one in the other as if it were a change.
 - A sharp worsening in the latest quarter must be in the summary, even in a positive report.
 - Write for someone who is new to investing: short sentences, and explain a term such as "net interest margin" in a few words the first time.
 - confidence is low when an area is missing or the evidence is thin or in conflict.
