@@ -270,6 +270,8 @@ export async function keyRatios(deps: StockDataDeps, { symbol, exchange }: Compa
         latest("targetMeanPrice", "Analysts' mean target price", "INR", r.targetMeanPrice),
         latest("targetLowPrice", "Analysts' lowest target price", "INR", r.targetLowPrice),
         latest("targetHighPrice", "Analysts' highest target price", "INR", r.targetHighPrice),
+        latest("recommendationMean", "Analysts' average rating, 1 strong buy to 5 sell", "rating", r.recommendationMean),
+        latest("analystCount", "Analysts covering the company", "analysts", r.numberOfAnalystOpinions),
       ],
     };
     return answer(dataSource(ticker, "key-statistics", "key_ratios", "key ratios", lines.join("\n"), table));

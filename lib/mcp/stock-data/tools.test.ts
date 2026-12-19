@@ -47,7 +47,7 @@ function deps(over: Partial<StockDataDeps> = {}, calls: unknown[][] = []): Stock
       { date: "2026-03-31", periodType: "annual", operatingCashFlow: 300e7, capitalExpenditure: -50e7, freeCashFlow: 250e7 },
     ]),
     getFinancialRatios: spy("ratios", {
-      peRatio: 20, priceToBook: 4, roe: 0.22, debtToEquity: 150, targetMeanPrice: 140, numberOfAnalystOpinions: 12,
+      peRatio: 20, priceToBook: 4, roe: 0.22, debtToEquity: 150, targetMeanPrice: 140, numberOfAnalystOpinions: 12, recommendationMean: 1.8,
       dividendYield: 0.015, operatingMargin: 0.25, profitMargin: 0.2, financialCurrency: "INR",
     }),
     getFxRateToInr: async (c?: string | null) => (!c || c === "INR" ? 1 : 85),
@@ -429,4 +429,11 @@ test("the company profile gives the name, sector and price", async () => {
   assert.equal(row("price").values.latest, 120.5);
   assert.equal(row("marketCap").values.latest, 5000);
   assert.match(out.text, /Name: Aaa Limited\nSector: Energy\nIndustry: Oil/);
+});
+
+test("key ratios: the analysts' average rating and how many there are", async () => {
+  const out = await keyRatios(deps(), { symbol: "TCS", exchange: "NSE" });
+  const value = (id: string) => out.sources[0].table?.rows.find((r) => r.id === id)?.values.latest;
+  assert.equal(value("recommendationMean"), 1.8);
+  assert.equal(value("analystCount"), 12);
 });
