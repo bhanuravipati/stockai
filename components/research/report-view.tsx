@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
-import { AlertTriangleIcon, ArrowUpRightIcon, CompassIcon, ShieldAlertIcon, TrendingUpIcon } from "lucide-react";
+import { AlertTriangleIcon, ArrowUpRightIcon, ShieldAlertIcon, TrendingUpIcon } from "lucide-react";
 import { CategoryCard } from "@/components/research/category-card";
-import { Claims, Refs } from "@/components/research/refs";
+import { Plan, Points } from "@/components/research/points";
+import { Refs } from "@/components/research/refs";
 import { IndustrySection } from "@/components/research/industry-section";
 import { ScoreDial } from "@/components/research/score-dial";
 import { TONE, toneOfBand, toneOfScore } from "@/components/research/tone";
@@ -185,7 +186,7 @@ export function ReportView({ report, createdAt, history }: { report: EquityRepor
       {report.executiveSummary.length > 0 && (
         <Section n={next()} title="In short">
           <div className="rounded-2xl border border-r-line bg-r-surface p-6">
-            <Claims items={report.executiveSummary} numbers={numbers} />
+            <Points items={report.executiveSummary} numbers={numbers} style="numbered" />
           </div>
         </Section>
       )}
@@ -210,13 +211,13 @@ export function ReportView({ report, createdAt, history }: { report: EquityRepor
             <h3 className="flex items-center gap-2 text-sm font-semibold tracking-wider text-r-good uppercase">
               <TrendingUpIcon className="size-4" aria-hidden /> Look at
             </h3>
-            <Claims items={report.thesisFor} numbers={numbers} />
+            <Points items={report.thesisFor} numbers={numbers} style="good" />
           </div>
           <div className="space-y-4 rounded-2xl border border-r-line border-t-4 border-t-r-bad bg-r-raised p-6">
             <h3 className="flex items-center gap-2 text-sm font-semibold tracking-wider text-r-bad uppercase">
               <AlertTriangleIcon className="size-4" aria-hidden /> Be careful about
             </h3>
-            <Claims items={report.thesisAgainst} numbers={numbers} />
+            <Points items={report.thesisAgainst} numbers={numbers} style="bad" />
           </div>
         </div>
       </Section>
@@ -229,17 +230,11 @@ export function ReportView({ report, createdAt, history }: { report: EquityRepor
 
       <Section n={next()} title="What to expect next" note="Plans and pressures already visible. Not a price forecast.">
         <div className="space-y-5">
-          {report.expectNext.length > 0 ? <Claims items={report.expectNext} numbers={numbers} /> : report.guidance.length === 0 && <p className="text-sm text-r-soft">No stated plans were found in the documents.</p>}
+          {report.expectNext.length > 0 ? <Points items={report.expectNext} numbers={numbers} style="timeline" /> : report.guidance.length === 0 && <p className="text-sm text-r-soft">No stated plans were found in the documents.</p>}
           {report.guidance.length > 0 && (
-            <ul className="space-y-2.5">
+            <ul className="relative space-y-6 before:absolute before:top-3 before:bottom-3 before:left-[5px] before:w-px before:bg-r-line">
               {report.guidance.map((g, i) => (
-                <li key={i} className="flex gap-3 text-[15px] leading-relaxed text-r-ink">
-                  <CompassIcon className="mt-1 size-4 shrink-0 text-r-accent" aria-hidden />
-                  <span>
-                    {g.statement}
-                    <span className="block text-[11px] text-r-soft">{g.speaker} · {g.quarter} · about {g.period}</span>
-                  </span>
-                </li>
+                <Plan key={i} statement={g.statement} period={g.period} speaker={g.speaker} quarter={g.quarter} />
               ))}
             </ul>
           )}
