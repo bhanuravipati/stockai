@@ -27,3 +27,19 @@ test("only real PDFs under the size and count limits are accepted", () => {
   assert.match(checkUpload({ name: "a.pdf", bytes: pdf, size: MAX_BYTES + 1 }, 0)!, /too large/);
   assert.match(checkUpload({ name: "a.pdf", bytes: pdf }, MAX_FILES)!, /at most/i);
 });
+
+test("a company's folder is passed to the agent only when it holds a PDF", async () => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { uploadedFolder } = await import("./documents");
+  const root = await mkdtemp(path.join(tmpdir(), "docs-"));
+  try {
+    assert.equal(await uploadedFolder(root, "ALPHA"), undefined);
+    await mkdir(path.join(root, "ALPHA"));
+    assert.equal(await uploadedFolder(root, "ALPHA"), undefined);
+    await writeFile(path.join(root, "ALPHA", "a.pdf"), pdf);
+    assert.equal(await uploadedFolder(root, "ALPHA"), path.join(root, "ALPHA"));
+  } finally {
+    await rm(root, { recursive: true });
+  }
+});

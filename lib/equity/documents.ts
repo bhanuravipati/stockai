@@ -1,4 +1,5 @@
 /** Rules for the PDFs a person adds for one company. The research agent reads whatever is in that company's folder. */
+import { readdir } from "node:fs/promises";
 import path from "node:path";
 
 export const MAX_FILES = 10;
@@ -28,4 +29,11 @@ export function checkUpload(file: { name: string; bytes: Buffer; size?: number }
   if (file.bytes.subarray(0, 5).toString("latin1") !== "%PDF-") return `${file.name} is not a PDF.`;
   if (already >= MAX_FILES) return `At most ${MAX_FILES} documents can be kept for one company.`;
   return null;
+}
+
+/** The folder to give the agent for this company: only when the person has added a PDF for it. */
+export async function uploadedFolder(root: string, symbol: string): Promise<string | undefined> {
+  const folder = companyFolder(root, symbol);
+  const names = await readdir(folder).catch(() => [] as string[]);
+  return names.some((n) => /\.pdf$/i.test(n)) ? folder : undefined;
 }

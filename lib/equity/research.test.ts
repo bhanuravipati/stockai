@@ -59,3 +59,10 @@ test("only known steps count as progress", () => {
   assert.equal(parseStep('PROGRESS {"step": "company", "state": "done"}'), null);
   assert.equal(parseStep("PROGRESS {oops"), null);
 });
+
+test("the documents folder is handed to the agent", async () => {
+  let sent = "";
+  const run = async (stdin: string) => ((sent = stdin), { code: 0, stdout: JSON.stringify(sample()), stderr: "" });
+  await runEquityResearch({ ...input, docsDir: "C:/docs/ALPHA" }, { run });
+  assert.equal(JSON.parse(sent).docsDir, "C:/docs/ALPHA");
+});

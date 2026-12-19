@@ -16,6 +16,8 @@ export interface ResearchInput {
   sector: string | null;
   industry: string | null;
   today: string;
+  /** The folder of the person's own PDFs for this company, inside the documents folder. Omitted when there are none. */
+  docsDir?: string;
 }
 
 const runAgent = agentRunner("equity", "equity_agent", 30);

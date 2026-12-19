@@ -1,3 +1,4 @@
+import { documentsRoot, uploadedFolder } from "@/lib/equity/documents";
 import { baseSymbol } from "@/lib/equity/symbol";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
@@ -33,7 +34,8 @@ export async function POST(request: NextRequest, { params }: Context) {
     if (!company) return NextResponse.json({ error: `Unknown company ${symbol}` }, { status: 404 });
 
     const started = researchJobs.start(symbol, async (onProgress) => {
-      const input = { symbol, name: company.name, exchange: company.exchange, sector: company.sector, industry: null, today: todayInIndia() };
+      const docsDir = await uploadedFolder(documentsRoot(), symbol);
+      const input = { symbol, name: company.name, exchange: company.exchange, sector: company.sector, industry: null, today: todayInIndia(), docsDir };
       await saveReport(company.id, await runEquityResearch(input, { onProgress }));
     });
     if ("busy" in started) {
