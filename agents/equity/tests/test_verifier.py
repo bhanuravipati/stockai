@@ -6,6 +6,7 @@ from equity_agent.agents.verifier import not_covered, precheck, verify
 from equity_agent.ingestion.docs_folder import DocsFolder
 from equity_agent.ingestion.manifest import Manifest
 from equity_agent.ingestion.parser import Section
+from equity_agent.ingestion.periods import UNNAMED
 from equity_agent.ingestion.tables import Table, TableRow
 from equity_agent.schemas.findings import Citation, FundamentalFindings
 from equity_agent.schemas.report import Contradiction
@@ -371,3 +372,38 @@ def test_a_planned_metric_is_found_under_its_abbreviation(world):
     ]))
     planned = ["Return on equity", "Free cash flow against net income", "Operating cash flow", "Return on capital employed"]
     assert not_covered(planned, kept) == ["Operating cash flow", "Return on capital employed"]
+
+
+def other(world, tmp_path, text, note="", unit=None):
+    """The same world with one page, and statements carrying a note."""
+    manifest, _, ledger = world
+    folder = DocsFolder(tmp_path / "more")
+    folder.add_text("presentations/q2", "presentation", "Deck", "Q2 FY27", "d.pdf", [Section("p1", "R", text, 1, unit)])
+    folder.add_table("statements/annual_income.json", "statement", "Income", Table(unit="INR Cr", rows=[TableRow(id="revenue", label="Revenue", unit="INR Cr", values={"2025-03-31": 100.0, "2026-03-31": 110.0})]), "yahoo", basis="consolidated", note=note)
+    return manifest.model_copy(update={"docs": folder.docs}), tmp_path / "more", ledger
+
+
+def test_a_chart_value_without_a_name_cannot_be_reported(world, tmp_path):
+    there = other(world, tmp_path, f"{UNNAMED} | Mar-26: 51% | Sep-26: 46%\nCapital ratio | Mar-26: 20% | Sep-26: 19%")
+    page = cite("p1", "p1", "46%")
+    assert "does not say what" in failed(there, metrics=[metric(46, "%", "Sep-26", page, basis="not_stated")])[0]
+    assert "does not say what" in failed(there, claims=[claim("The safety margin is 46%.", page)])[0]
+    assert failed(there, metrics=[metric(19, "%", "Sep-26", cite("p1", "p1", "19%"), basis="not_stated")])[0] == ""
+
+
+def test_a_rows_own_unit_wins_over_the_pages(world, tmp_path):
+    there = other(world, tmp_path, "Gold Price/gm (₹) | Mar-26: 13,441 | Sep-26: 13,547\nGold held (Tonnes) | Sep-26: 204\nLoans (₹ in Mn) | Sep-26: 500", unit="INR Bn")
+    def wrong(value, unit):
+        return failed(there, metrics=[metric(value, unit, "Sep-26", cite("p1", "p1", "Sep-26"), basis="not_stated")])[0]
+    assert wrong(13547, "INR") == "" and wrong(204, "tonnes") == "" and wrong(500, "INR Mn") == ""
+    assert wrong(13547, "INR Bn") and wrong(204, "INR Bn")
+
+
+def test_growth_in_dollars_is_not_called_rupee_growth(world, tmp_path):
+    there = other(world, tmp_path, "x", note="converted from USD at 92.31, today's rate for every period")
+    made = calculate(there, "yoy_change", current=110, previous=100)
+    growth = metric(made["value"], "%", "FY26", cite(INCOME, "revenue", "110"), made["formula"])
+    def wrong(text):
+        return failed(there, metrics=[growth], claims=[claim(text, cite(INCOME, "revenue", "110"))])[0]
+    assert "USD" in wrong("Revenue growth was 10% in rupee terms.") and "USD" in wrong("Rupee revenue growth of 10% was the best in years.")
+    assert wrong("Revenue grew 10% in dollars.") == ""

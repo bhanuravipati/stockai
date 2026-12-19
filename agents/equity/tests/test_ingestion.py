@@ -299,3 +299,13 @@ def test_a_failed_yahoo_call_is_listed_and_tried_again(run):
     assert any("ownership" in r.what for r in run(server=server).rejected)
     answers["ownership"] = alpha_answers()["ownership"]
     assert not any("ownership" in r.what for r in run(server=server).rejected)
+
+
+def test_a_valuation_that_mixes_currencies_is_left_out(ingested):
+    """Yahoo divides a rupee enterprise value by dollar EBITDA for companies that report in dollars."""
+    got = ingested("INFY")
+    import json as _json
+    rows = {r["id"]: r["values"]["latest"] for p in (got.docs / "peers").glob("*.json") for r in _json.loads(p.read_text(encoding="utf8"))["rows"]}
+    multiples = {k: v for k, v in rows.items() if k.endswith(".evToEbitda")}
+    assert multiples["INFY.evToEbitda"] is None and any(multiples.values())
+    assert any("EV/EBITDA" in r.what and "INFY" in r.what for r in got.manifest.rejected)

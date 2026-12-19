@@ -1,5 +1,6 @@
 """The table of contents of a run's /docs folder: the only things a citation may name."""
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -14,6 +15,21 @@ DocKind = Literal[
     "presentation", "annual_report", "management", "transcript", "other",
 ]
 SUMMARY_CHARS_PER_DOC = 900
+
+
+def conversions(manifest: "Manifest") -> list[tuple[str, str]]:
+    """(currency, rate) for a company whose statements Yahoo gives in another currency."""
+    found = (re.match(r"converted from (\w+) at ([\d.]+)", d.note) for d in manifest.docs if d.kind == "statement")
+    return sorted({m.groups() for m in found if m})
+
+
+def currency_note(manifest: "Manifest") -> str:
+    """What everyone who reads those figures must know; empty for a company that reports in rupees."""
+    return " ".join(
+        f"The company's statements on Yahoo Finance are in {currency}. Rupee amounts from them are converted from {currency} at today's rate of {rate} "
+        f"for every period, so they differ from the company's own rupee accounts, and growth rates are growth in {currency}."
+        for currency, rate in conversions(manifest)
+    )
 
 
 class ManifestSection(BaseModel):

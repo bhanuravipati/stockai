@@ -6,7 +6,7 @@ import pytest
 
 from conftest import COMPANIES
 from equity_agent.tools.reading import peer_symbols
-from scripted import calls, lead, plan, results, specialist, task
+from scripted import CITE, calls, findings, lead, plan, results, specialist, task
 from test_subagents import run, saved  # noqa: F401  (run is a fixture)
 
 
@@ -93,3 +93,30 @@ def test_unknown_sector_still_gets_a_plan(run):
     state, model = run(symbol="EMBASSY", orchestrator=lambda m, t: [calls(("get_company_profile", {})), plan("EMBASSY")][t] if t < 2 else "done")
     assert "not given" in results(state["messages"])[0].text
     assert "/workspace/plan.json" in state["files"]
+
+
+def test_a_followup_adds_to_the_earlier_findings(run):
+    """A specialist asked one narrow question saves only its answer; its first round must survive."""
+    first, second = findings("macro", CITE, gaps=["No rate data."]), findings("macro", CITE, gaps=["No gold data."])
+    second["claims"] = [{"text": "The answer", "citations": [CITE]}]
+    done = specialist("macro")
+    def play(messages, turn):
+        return {0: calls(("save_findings", first)), 2: calls(("save_findings", second))}.get(turn) or done(messages, turn)
+    state, _ = run(macro=play, then=[task("macro")])
+    kept = json.loads(state["files"]["/workspace/findings/macro.json"]["content"])
+    assert [c["text"] for c in kept["claims"]] == ["The answer", "A macro claim"] and kept["gaps"] == ["No gold data.", "No rate data."]
+
+
+def test_saving_again_in_one_round_replaces(run):
+    wrong = findings("macro", CITE)
+    wrong["claims"][0]["text"] = "Wrong"
+    done = specialist("macro")
+    state, _ = run(macro=lambda m, t: calls(("save_findings", wrong)) if t == 0 else calls(("save_findings", findings("macro", CITE))) if t == 1 else done(m, t))
+    assert [c["text"] for c in json.loads(state["files"]["/workspace/findings/macro.json"]["content"])["claims"]] == ["A macro claim"]
+
+
+def test_analysts_are_told_about_converted_currency(run):
+    _, model = run(symbol="INFY")
+    assert all("converted from USD" in model.seen[r][0][0].text for r in ("fundamentals", "macro", "sentiment"))
+    _, model = run(symbol="LICI")
+    assert "converted from" not in model.seen["fundamentals"][0][0].text

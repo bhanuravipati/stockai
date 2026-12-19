@@ -93,6 +93,17 @@ def _fetch(server: Server, cache: FetchCache, company: CompanyRef, tool: str, **
     return json.loads(cache.get_or_fetch(ticker, company.today, "-".join([tool, *args.values()]), ask))
 
 
+MAX_EV_TO_EBITDA = 200
+
+
+def _drop_mixed_currencies(table: Table, rejected: list[Rejected]) -> None:
+    """Yahoo divides a rupee enterprise value by dollar EBITDA for some companies, giving multiples near 1,000."""
+    for row in table.rows:
+        if row.id.endswith("evToEbitda") and any(abs(v or 0) > MAX_EV_TO_EBITDA for v in row.values.values()):
+            row.values = dict.fromkeys(row.values)
+            rejected.append(Rejected(what=f"EV/EBITDA of {row.id.split('.')[0]}", reason="Yahoo's figure mixes two currencies or has almost no EBITDA behind it."))
+
+
 def add_yahoo(
     docs: DocsFolder, company: CompanyRef, server: Server, cache: FetchCache, rejected: list[Rejected]
 ) -> dict[str, Table]:
@@ -107,6 +118,7 @@ def add_yahoo(
             rejected.append(Rejected(what=f"Yahoo Finance {what}", reason=str(error)))
             return
         tables[path] = Table.model_validate(source["table"])
+        _drop_mixed_currencies(tables[path], rejected)
         converted = re.search(r"converted from \w+ at \d+(?:\.\d+)?", source["text"])
         note = f"{converted.group()}, today's rate for every period" if converted else ""
         docs.add_table(path, kind, source["title"], tables[path], source["url"], text=source["text"], note=note, basis=basis)

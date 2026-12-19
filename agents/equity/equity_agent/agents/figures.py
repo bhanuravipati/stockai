@@ -1,10 +1,10 @@
 """Finding the figures in a text or a cited section, with their unit and period, and telling when two are the same."""
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from ..ingestion.manifest import Manifest
-from ..ingestion.periods import Period, find_periods, parse_period
+from ..ingestion.periods import UNNAMED, Period, find_periods, parse_period
 from ..schemas.findings import Citation
 
 TOLERANCE = 0.001
@@ -32,6 +32,7 @@ class Figure:
     end: int = 0
     period: Period | None = None
     accounts: frozenset[str] | None = None  # whose accounts the source says these are; None when that does not apply
+    named: bool = True  # False for a chart value the file puts no name to
     assumed: bool = False  # the unit is the page's, not written beside the figure
 
 
@@ -115,6 +116,16 @@ def _table_period(file_path: str, column: str, year_end: int) -> Period | None:
 _LABELLED = re.compile(r"^(?P<column>[^:|]{2,40}): (?P<value>\S+)$")
 
 
+def _label_unit(label: str) -> str | None:
+    """The unit a row's own name gives, as in "Gold price (₹)" or "Gold held (Tonnes)", which beats the page's."""
+    for inside in reversed(re.findall(r"\(([^()]*)\)", label)):
+        if money := re.fullmatch(rf"\s*(?:₹|Rs\.?|INR)\s*(?:in\s+)?(?P<scale>{_UNIT})?\s*", inside, re.IGNORECASE):
+            return next((u for words, u in _SCALES if money["scale"] and re.fullmatch(words, money["scale"], re.IGNORECASE)), "INR")
+        if re.fullmatch(r"\s*(?:in\s+)?(?:tonnes?|tons?|kgs?|grams?|gms?|nos?\.?|numbers?|units?|days|months|years|times)\s*", inside, re.IGNORECASE):
+            return "count"
+    return None
+
+
 def cited_figures(citation: Citation, manifest: Manifest, docs_root: Path, year_end: int) -> list[Figure]:
     """Every figure in the section a citation names, with the unit and period the source gives it."""
     if row := manifest.row(citation, docs_root):
@@ -126,14 +137,19 @@ def cited_figures(citation: Citation, manifest: Manifest, docs_root: Path, year_
     page_unit = found[1].unit if found else None
     out: list[Figure] = []
     for line in manifest.text(citation, docs_root).split("\n"):
+        if line.startswith(UNNAMED):
+            out += [replace(f, unit=f.unit or page_unit, assumed=f.unit is None, named=False) for f in figures(line[len(UNNAMED) :])]
+            continue
         cells = [_LABELLED.match(cell) for cell in line.split(" | ")]
         if any(cells):
             # The row's own label may say its figures are percentages.
-            percent = "%" in line.split(" | ")[0]
+            label = line.split(" | ")[0]
+            percent = "%" in label
+            row_unit = _label_unit(label) or page_unit
             for cell in cells:
                 for f in figures(cell["value"]) if cell else []:
                     growth = "%" in cell["column"]
-                    unit = f.unit or ("%" if growth or percent else page_unit)
+                    unit = f.unit or ("%" if growth or percent else row_unit)
                     out.append(Figure(f.value, f.decimals, unit, period=None if growth else parse_period(cell["column"], year_end), assumed=f.unit is None))
             line = line.split(" | ")[0] if cells[0] is None else ""
         out += [Figure(f.value, f.decimals, f.unit or page_unit, assumed=f.unit is None) for f in figures(line)]

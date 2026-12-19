@@ -9,13 +9,13 @@ from langchain.agents.middleware import ModelCallLimitMiddleware
 from langchain.agents.structured_output import ToolStrategy
 from langchain_core.tools import BaseTool
 
-from ..ingestion.manifest import Manifest
+from ..ingestion.manifest import Manifest, currency_note
 from ..schemas.findings import Findings, SubAgentPointer
 from ..tools.access import FOLDERS
 from ..tools.calc_tools import CalcLedger, calc_tools
 from ..tools.reading import make_reading_tools
-from ..tools.save_tools import PLAN_PATH, Keep, findings_path, save_findings_tool
-from .limits import Deadline, Limits, MarkUntrusted, Progress, ReportProgress, WrapUp
+from ..tools.save_tools import PLAN_PATH, Keep, Rounds, findings_path, save_findings_tool
+from .limits import Deadline, Limits, MarkUntrusted, NewRound, Progress, ReportProgress, WrapUp
 
 DOMAIN = {"fundamental-analyst": "fundamentals", "macro-analyst": "macro", "transcript-analyst": "sentiment"}
 DESCRIPTION = {
@@ -31,6 +31,8 @@ READING = {
 PROMPT = """You are the {role} on an equity research team, working on {company} ({exchange}: {symbol}). Today is {today}.
 
 {skill}
+
+{currency}
 
 ## What every analyst must know
 
@@ -86,7 +88,9 @@ def build_subagents(
         mine = [reading[name] for name in READING[agent]]
         if agent == "fundamental-analyst":
             mine += calc_tools(ledger)
-        return [*mine, save_findings_tool(DOMAIN[agent], backend, check, keep)]
+        return [*mine, save_findings_tool(DOMAIN[agent], backend, check, keep, rounds[agent])]
+
+    rounds = {agent: Rounds() for agent in DOMAIN}
 
     return [
         {
@@ -99,6 +103,7 @@ def build_subagents(
                 symbol=manifest.symbol,
                 today=manifest.as_of,
                 skill=skill_text(skills_root, agent),
+                currency=currency_note(manifest),
                 folders=", ".join(FOLDERS[agent]),
                 steps=limits.max_steps,
                 wrap_up=limits.wrap_up_at,
@@ -108,6 +113,7 @@ def build_subagents(
             "middleware": [
                 file_tools(backend, agent),
                 ReportProgress(domain, progress),
+                NewRound(rounds[agent]),
                 Deadline(deadline),
                 WrapUp(limits.wrap_up_at),
                 MarkUntrusted(),

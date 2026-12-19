@@ -80,6 +80,7 @@ def same_period(a: Period, b: Period) -> bool:
 # ---- tying figures to columns ----
 
 UNCLEAR = "[The column headings above are unclear in the file. Do not state a period for the figures below them.]"
+UNNAMED = "[Chart values; the file does not say what they measure]"
 _GROWTH = re.compile(r"\b(YoY|QoQ|Y-o-Y|Q-o-Q|growth)\s*\(?\s*%?\s*\)?", re.IGNORECASE)
 _FILLER = re.compile(
     r"(?:\||\bas\s+(?:at|on|of)\b|\bfor\s+the\b|\((?:un)?audited\)|\b(?:un)?audited\b|\brestated\b|\((?!\s*₹)[^()\d]{0,40}\)|\(?\s*₹?\s*in\s+\w+\s*\)?|%|[*#^])",
@@ -172,6 +173,7 @@ def label_columns(text: str) -> str:
     lines = text.split("\n")
     out: list[str] = []
     block: list[tuple[int, str, list[str]]] = []  # rows under the current heading: (place in out, label, cells)
+    charts: dict[int, tuple[list[str], _Heading | None]] = {}  # values with no name: the cells, and the heading above
     heading: _Heading | None = None
     heading_at = missed = 0
 
@@ -200,6 +202,11 @@ def label_columns(text: str) -> str:
             finish()
             out += lines[i:end]
             heading_at, missed = len(out), 0
+            at = len(out) - (end - i) - 1
+            if at in charts:  # the dates of a chart are printed under its values
+                cells, above = charts[at]
+                if found and found.columns == (above and above.columns):
+                    out[at] = " | ".join([UNNAMED, *(f"{c}: {v}" for c, v in zip(found.columns, cells))])
             if found:
                 heading = found
             else:
@@ -208,7 +215,14 @@ def label_columns(text: str) -> str:
             continue
         if heading:
             if row := _cells(lines[i], heading):
-                block.append((len(out), *row))
+                if row[0] or _names_the_next(lines, i):
+                    block.append((len(out), *row))
+                else:
+                    charts[len(out)] = (row[1], heading)
+                    out.append(f"{UNNAMED} {lines[i]}")
+                    i += 1
+                    missed = 0
+                    continue
                 missed = 0
             elif (missed := missed + 1) >= _PATIENCE:
                 finish()
@@ -216,6 +230,12 @@ def label_columns(text: str) -> str:
         i += 1
     finish()
     return "\n".join(out)
+
+
+def _names_the_next(lines: list[str], i: int) -> bool:
+    """Whether the line above bare values is their name, wrapped onto a line of its own."""
+    above = lines[i - 1] if i else ""
+    return bool(re.search(r"[A-Za-z]{3}", above)) and not find_periods(above) and not re.search(r"\d[\d,.]*\)?%?\s*$", above)
 
 
 def _only_heading(line: str) -> bool:

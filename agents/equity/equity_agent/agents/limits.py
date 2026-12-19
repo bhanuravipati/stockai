@@ -9,7 +9,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.errors import GraphBubbleUp
 from sentiment_agent.tools import untrusted
 
-from ..tools.save_tools import CORRECT, PLAN_PATH, findings_path
+from ..tools.save_tools import CORRECT, PLAN_PATH, Rounds, findings_path
 
 Progress = Callable[[str, str], None]
 REFUSED = "Refused: "
@@ -38,6 +38,17 @@ class ReportProgress(AgentMiddleware):
 
     def after_agent(self, state, runtime):
         self.progress(self.step, "done")
+
+
+class NewRound(AgentMiddleware):
+    """Marks the start of a follow-up, so that its findings are added to the earlier ones."""
+
+    def __init__(self, rounds: Rounds) -> None:
+        super().__init__()
+        self.rounds = rounds
+
+    def before_agent(self, state, runtime):
+        self.rounds.earlier = self.rounds.saved
 
 
 class Deadline(AgentMiddleware):
@@ -146,8 +157,8 @@ class TaskBudget(AgentMiddleware):
                 return answer(f"{REFUSED}the follow-up round is used. Finish with what you have.")
             if path in files:
                 note = (
-                    f"\n\nThis is a follow-up. Your earlier findings are in {path}: read that file first, keep what is right, "
-                    "and send the complete findings again when you save."
+                    f"\n\nThis is a follow-up. Your earlier findings are in {path}: read that file first. "
+                    "What you save now is added to them, and replaces a metric with the same name and period."
                 )
                 args = {**call["args"], "description": call["args"].get("description", "") + note}
                 request = request.override(tool_call={**call, "args": args})

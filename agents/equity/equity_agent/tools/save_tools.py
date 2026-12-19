@@ -1,5 +1,6 @@
 """The only ways an agent can write. The arguments are the schema, so nothing malformed is ever saved."""
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 
 from langchain_core.tools import BaseTool, StructuredTool
 from pydantic import ValidationError
@@ -23,15 +24,43 @@ def _reason(error: ValidationError) -> str:
     return "Error: nothing was saved. Correct this and save again:\n" + "\n".join(problems[:MAX_PROBLEMS])
 
 
+@dataclass
+class Rounds:
+    """What one specialist has saved, and what it had saved before its current round."""
+
+    saved: Findings | None = None
+    earlier: Findings | None = None
+
+
+_KEY = {
+    "metrics": lambda m: (m.name.lower(), m.period.lower(), m.unit, m.basis, m.entity), "claims": lambda c: c.text,
+    "qa_pushback": lambda c: c.text, "drivers": lambda d: d.name.lower(), "guidance": lambda g: g.statement,
+    "assumptions": str.lower, "anomalies": str.lower, "gaps": str.lower,
+}
+
+
+def _added(new: Findings, earlier: Findings) -> Findings:
+    """A follow-up answers one narrow question, and must not wipe out the first round."""
+    merged = {}
+    for field, key in _KEY.items():
+        if hasattr(new, field):
+            have = {key(x) for x in getattr(new, field)}
+            merged[field] = [*getattr(new, field), *(x for x in getattr(earlier, field) if key(x) not in have)]
+    return new.model_copy(update=merged)
+
+
 def save_findings_tool(
-    domain: str, backend, check: Callable[[Findings], list[str]] = lambda _: [], keep: Keep = lambda path, content: None
+    domain: str, backend, check: Callable[[Findings], list[str]] = lambda _: [], keep: Keep = lambda path, content: None,
+    rounds: Rounds | None = None,
 ) -> BaseTool:
     """`check` lists figures and citations that would fail verification, while the agent can still correct them."""
     schema = FINDINGS[domain]
+    rounds = rounds or Rounds()
 
     def save_findings(**fields) -> str:
         findings = schema(**fields)
-        content = findings.model_dump_json(indent=1)
+        rounds.saved = _added(findings, rounds.earlier) if rounds.earlier else findings
+        content = rounds.saved.model_dump_json(indent=1)
         backend.write(findings_path(domain), content)
         keep(findings_path(domain), content)
         saved = f"Saved to {findings_path(domain)}."
@@ -42,7 +71,7 @@ def save_findings_tool(
 
     return StructuredTool.from_function(
         save_findings,
-        description=f"Saves your complete {domain} findings. Saving again replaces them, so always send everything.",
+        description=f"Saves your complete {domain} findings. Saving again in the same task replaces them, so send everything.",
         args_schema=schema,
         handle_validation_error=_reason,
     )

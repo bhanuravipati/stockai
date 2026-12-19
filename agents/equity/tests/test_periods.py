@@ -1,6 +1,6 @@
 import pytest
 
-from equity_agent.ingestion.periods import UNCLEAR, find_periods, label_columns, parse_period, same_period
+from equity_agent.ingestion.periods import UNCLEAR, UNNAMED, find_periods, label_columns, parse_period, same_period
 
 
 @pytest.mark.parametrize("text, name", [
@@ -72,3 +72,17 @@ def test_headings_the_growth_column_contradicts_are_flagged():
 def test_prose_is_not_a_heading():
     for text in ("in Q2 FY27 compared with Q2 FY26\nBranches 10 20", "for March 31, 2026 and March 31, 2025\nBranches 10 20"):
         assert label_columns(text) == text
+
+
+def test_chart_values_do_not_take_a_tables_headings():
+    """A chart's dates are printed under its values, and may run the other way from the table above."""
+    text = "Sep-26 Jun-26 Mar-26\nGold loans 30 20 10\nLender's view\n2,208\n43% 41% 35%\nMar-26 Jun-26 Sep-26\nMargin of safety\n3,001\n53% 51% 46%\nMar-26 Jun-26 Sep-26\nEquity"
+    got = label_columns(text).split("\n")
+    assert got[1] == "Gold loans | Sep-26: 30 | Jun-26: 20 | Mar-26: 10"
+    assert got[4] == f"{UNNAMED} 43% 41% 35%"
+    assert got[8] == f"{UNNAMED} | Mar-26: 53% | Jun-26: 51% | Sep-26: 46%"
+
+
+def test_values_under_their_name_are_a_normal_row():
+    text = "Mar-26 Mar-25\nNet gain on derecognition of assets\n100 90"
+    assert label_columns(text).split("\n")[2] == "Mar-26: 100 | Mar-25: 90"

@@ -10,7 +10,7 @@ from langchain_core.messages import HumanMessage
 from langchain_core.tools import StructuredTool
 from pydantic import Field, ValidationError
 
-from ..ingestion.manifest import Manifest
+from ..ingestion.manifest import Manifest, currency_note
 from ..schemas.base import Strict
 from ..schemas.findings import DOMAINS, REPORTED, Citation, Claim, Confidence, Findings, MetricRecord
 from ..schemas.plan import ResearchPlan
@@ -35,7 +35,8 @@ You get a list of verified evidence, each item with an id: M for metrics, C for 
 - Call a figure standalone or consolidated only if its evidence says so. If it says "accounts not stated", do not guess, and do not treat it as being on a different basis from another figure.
 - If the evidence lists contradictions, state each one that matters, and do not pick a side the evidence does not settle.
 - Never compare a figure in one set of accounts with one in the other as if it were a change.
-- A sharp worsening in the latest quarter must be in the summary, even in a positive report.
+- A large worsening in the latest quarter must be in the summary, even in a positive report. Give the size, and do not call a small change sharp.
+- Figures from the same page of the same source compare with each other. Do not doubt their basis only because the page does not name it.
 - Keep each figure's own name. EBIT margin, operating margin and net margin are different measures: never put one beside another as if it were the same measure in another period.
 - Never mention evidence ids, planning notes or how the research was done.
 - Write for someone who is new to investing: short sentences, and explain a term such as "net interest margin" in a few words the first time.
@@ -97,7 +98,11 @@ class Evidence:
 
     def _add(self, name: str, line: str, citations: list[Citation]) -> None:
         self.citations[name] = citations
-        self.lines.append(f"{name}. {line}")
+        places = []
+        for c in citations:
+            doc, section = self.verifier.manifest.find(c.file_path, c.section_id)
+            places.append(doc.title + (f", page {section.page}" if section.page else ""))
+        self.lines.append(f"{name}. {line} (from {'; '.join(dict.fromkeys(places))})")
 
     def claim(self, point: Point) -> tuple[Claim | None, str | None]:
         if wrong := self.named(point.text):
@@ -224,10 +229,11 @@ def compile_report(
         raise NotVerified("The fundamental analysis has no verified figure, so no report can be written.")
     evidence = Evidence(verified, verifier)
     missing_areas = [d for d in DOMAINS if d not in verified]
-    gaps = [g for f in verified.values() for g in f.gaps]
+    # "No earnings-call transcript, so …" five times over tells the reader nothing new.
+    gaps = [g for f in verified.values() for g in f.gaps if not any(item.lower() in g.lower() for item in manifest.missing)]
     uncovered = list(dict.fromkeys([
         *notes,
-        *_conversions(manifest),
+        *([note] if (note := currency_note(manifest)) else []),
         *(f"No verified findings on {AREA[d]}." for d in missing_areas),
         *(f"Not among the documents: {item}." for item in manifest.missing),
         *(f"Planned, but no verified figure was found: {m}." for m in not_covered(plan.metrics, verified)),
@@ -260,15 +266,6 @@ def compile_report(
         contradictions=verification.contradictions, not_covered=uncovered, sources=_sources(cited, manifest),
         verification_status=verification.status, disclaimer=DISCLAIMER, model=model_name, usage={},
     )
-
-
-def _conversions(manifest: Manifest) -> list[str]:
-    rates = {m.groups() for doc in manifest.docs if doc.kind == "statement" and (m := re.match(r"converted from (\w+) at ([\d.]+)", doc.note))}
-    return [
-        f"The company's statements on Yahoo Finance are in {currency}. Rupee amounts from them are converted from {currency} at today's rate of {rate} "
-        f"for every period, so they differ from the company's own rupee accounts, and growth rates are growth in {currency}."
-        for currency, rate in sorted(rates)
-    ]
 
 
 def _sources(cited: list[Citation], manifest: Manifest) -> list[ReportSource]:

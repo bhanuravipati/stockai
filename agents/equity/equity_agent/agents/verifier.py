@@ -10,7 +10,7 @@ from langchain.agents.middleware import ModelCallLimitMiddleware
 from langchain.agents.structured_output import ToolStrategy
 from pydantic import ValidationError
 
-from ..ingestion.manifest import Manifest, ManifestSection
+from ..ingestion.manifest import Manifest, ManifestSection, conversions
 from ..ingestion.periods import find_periods, parse_period, same_period
 from ..schemas.base import Strict
 from ..schemas.findings import DOMAINS, FINDINGS, REPORTED, Citation, Findings, MetricRecord
@@ -20,6 +20,7 @@ from ..tools.save_tools import findings_path
 from .figures import CRORES, TOLERANCE, Figure, cited_figures, claimed_figures, figures, holds_input, same_figure, stated_period
 
 _ACCOUNTS = re.compile(r"\b(standalone|consolidated)\b", re.IGNORECASE)
+_RUPEE_GROWTH = re.compile(r"\bin rupee terms\b|\brupee[- ](?:denominated )?(?:revenue |sales |profit )?(?:growth|grew|rose)\b", re.IGNORECASE)
 Critic = Callable[[dict[str, Findings]], list[Contradiction]]
 
 
@@ -42,6 +43,7 @@ class Verifier:
     def __init__(self, manifest: Manifest, docs_root: Path, ledger: CalcLedger) -> None:
         self.manifest, self.docs_root, self.ledger = manifest, Path(docs_root), ledger
         self.year_end = self._year_end()
+        self.currencies = conversions(manifest)
         self._figures: dict[tuple[str, str], list[Figure]] = {}
 
     def _year_end(self) -> int:
@@ -159,7 +161,9 @@ class Verifier:
             if near[0].unit is None:
                 return f"the page gives no unit for {m.value:g}"
             return f"the source gives {m.value:g} in {near[0].unit}, not {m.unit}"
-        return self._wrong_period(m, matching) or self._accounts(m, [(self._section(m.citation), m.citation)])
+        if not any(f.named for f in matching):
+            return f"the file does not say what {m.value:g} measures, so it cannot be reported"
+        return self._wrong_period(m, [f for f in matching if f.named]) or self._accounts(m, [(self._section(m.citation), m.citation)])
 
     def _calculated(self, m: MetricRecord, citations: list[Citation]) -> str | None:
         entry = self.ledger.find(m.formula_used)
@@ -202,6 +206,8 @@ class Verifier:
 
     def sentence(self, text: str, citations: Sequence[Citation], metrics: Sequence[MetricRecord]) -> str | None:
         """What is wrong with the figures in a sentence, given what it cites and the metrics already verified."""
+        if self.currencies and re.search(r"\d\s*%", text) and _RUPEE_GROWTH.search(text):
+            return f"the statements are converted from {self.currencies[0][0]} at one rate, so this is growth in {self.currencies[0][0]}, not in rupees"
         held = self._cited([*citations, *self._same_tables(citations)])
         for m in metrics:
             periods = [p for *_, p in find_periods(m.period, self.year_end)]
@@ -214,6 +220,8 @@ class Verifier:
             shown = text[f.start : f.end].strip()
             if not matching:
                 return f"{shown} is not in the sources it cites"
+            if not any(h.named for h in matching):
+                return f"the file does not say what {shown} measures, so it cannot be used"
             period = stated_period(text, f, self.year_end)
             if period and all(h.period and not same_period(h.period, period) for h in matching):
                 return f"{shown} is the figure for {', '.join(dict.fromkeys(str(h.period) for h in matching))}, not {period}"
@@ -383,7 +391,7 @@ CRITIC = """You compare the verified findings of three analysts on one company: 
 
 List real contradictions between them: two statements that cannot both be true, or a stance that rests on an assumption another analyst's evidence undercuts. Look hardest at management's promises against the latest figures, and at valuation or growth assumptions against the macro outlook.
 
-Not contradictions: a positive point and a negative point about different things, figures for different periods or different accounts (standalone and consolidated), one analyst not mentioning something, a figure whose accounts are not stated beside one whose accounts are. List at most five, the ones that matter most to an investor.
+Not contradictions: a positive point and a negative point about different things, figures for different periods or different accounts (standalone and consolidated), one analyst not mentioning something, a figure whose accounts are not stated beside one whose accounts are. Figures from the same page of the same source share one basis and one definition, so do not doubt that they compare. List at most five, the ones that matter most to an investor.
 
 Never call a figure standalone or consolidated unless its basis says so.
 
@@ -407,9 +415,9 @@ def brief(kept: dict[str, Findings]) -> str:
     return json.dumps({d: lean(f.model_dump(mode="json")) for d, f in kept.items()}, ensure_ascii=False)
 
 
-def build_critic(model, callbacks: list | None = None) -> Critic:
+def build_critic(model, callbacks: list | None = None, note: str = "") -> Critic:
     agent = create_agent(
-        model, [], system_prompt=CRITIC, response_format=ToolStrategy(Contradictions),
+        model, [], system_prompt=f"{CRITIC}\n\n{note}".strip(), response_format=ToolStrategy(Contradictions),
         middleware=[ModelCallLimitMiddleware(run_limit=4, exit_behavior="error")],
     )
 

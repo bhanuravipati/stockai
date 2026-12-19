@@ -15,7 +15,7 @@ from .agents.orchestrator import SKILLS, build_equity_research_agent
 from .agents.verifier import Verifier, build_critic, precheck, verify
 from .ingestion.cache import FetchCache
 from .ingestion.ingest import ingest
-from .ingestion.manifest import Manifest
+from .ingestion.manifest import Manifest, currency_note
 from .ingestion.yahoo import CompanyRef
 from .schemas.plan import ResearchPlan
 from .schemas.report import FinalEquityReport
@@ -120,7 +120,7 @@ def run_pipeline(
     plan = ResearchPlan.model_validate_json(workspace.files[PLAN_PATH])
 
     progress("verify", "working")
-    result, verified = verify(workspace.files, manifest, docs, ledger, build_critic(model, [usage]))
+    result, verified = verify(workspace.files, manifest, docs, ledger, build_critic(model, [usage], currency_note(manifest)))
     if notes and result.status == "verified":
         result.status = "partial"
     verification = folder / "verification.json"

@@ -103,3 +103,20 @@ def test_evidence_ids_never_reach_the_reader(report):
     draft = written(("Margin fell.", ["C1"]), ("Treat M1 as reported.", ["M1"]), change=["C1 reverses.", "Margin recovers."])
     made, _ = report(writer=writer(draft, draft))
     assert [c.text for c in made.executive_summary] == ["Margin fell."] and made.what_would_change == ["Margin recovers."]
+
+
+def test_a_gap_already_explained_by_a_missing_document_is_not_repeated(report, world):  # noqa: F811
+    world[0].missing.append("earnings-call transcript")
+    try:
+        kept = {"fundamentals": FINDINGS["fundamentals"](**findings(
+            "fundamentals", MARGIN, metrics=[metric(255345.67, "INR Cr", "FY26", NET)], gaps=["No earnings-call transcript, so no guidance.", "No order book."]))}
+        said = report(kept=kept)[0].not_covered
+    finally:
+        world[0].missing.clear()
+    assert sum("transcript" in line for line in said) == 1 and "No order book." in said
+
+
+def test_evidence_says_where_each_item_is_from(report):
+    _, model = report()
+    assert "M1. M: 255346 INR Cr, FY26, accounts consolidated (from statements/annual_income.json)" in model.seen["writer"][0][-1].text
+    assert "(from Deck, page 2)" in model.seen["writer"][0][-1].text
