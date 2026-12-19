@@ -36,7 +36,7 @@ const contradiction = z
 
 const source = z
   .object({
-    filePath: z.string(),
+    filePath: z.string().regex(/^\/docs\//),
     sectionId: z.string(),
     title: z.string(),
     url: z.string().refine(isSafeSource, "not an http link or a local document").nullish(),
@@ -110,13 +110,14 @@ export const EquityReportSchema = z
     disclaimer: z.string(),
     model: z.string(),
     usage: z.record(z.string(), z.number()),
-    score: score.nullish().transform((s) => s ?? undefined),
+    score: score.nullable().default(null), // reports written before there was a score have none
   })
   .strict();
 
 export type EquityReport = z.infer<typeof EquityReportSchema>;
-export type ResearchScore = NonNullable<EquityReport["score"]>;
+export type ResearchScore = z.infer<typeof score>;
 export type ScoreCategory = ResearchScore["categories"][number];
+export type Citation = z.infer<typeof citation>;
 
 /** Checks the agent's JSON; the message names the first thing wrong. */
 export function parseEquityReport(json: unknown): EquityReport {

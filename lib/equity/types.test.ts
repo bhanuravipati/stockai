@@ -19,7 +19,7 @@ const score = {
 };
 
 test("a saved report from before scoring is accepted", () => {
-  assert.equal(parseEquityReport(base).score, undefined);
+  assert.equal(parseEquityReport(base).score, null);
 });
 
 test("a report with a score is accepted", () => {

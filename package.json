@@ -12,6 +12,7 @@
     "export:vocab": "tsx scripts/export-screener-vocab.ts",
     "test": "node --import tsx --test \"lib/**/*.test.ts\"",
     "analyze": "tsx scripts/analyze.ts",
+    "import:research": "tsx scripts/import-research.ts",
     "mcp:stock-data": "tsx scripts/stock-data-mcp.ts"
   },
   "dependencies": {

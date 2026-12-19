@@ -4,9 +4,10 @@ const RECENT_HOURS = 24;
 
 export function runAllowed(
   env: Record<string, string | undefined>,
-  { host, origin, method }: { host: string | null; origin: string | null; method: "GET" | "POST" }
+  { host, origin, method }: { host: string | null; origin: string | null; method: "GET" | "POST" },
+  switchName: "SENTIMENT_RUN_ENABLED" | "EQUITY_RUN_ENABLED" = "SENTIMENT_RUN_ENABLED"
 ): boolean {
-  if (env.SENTIMENT_RUN_ENABLED !== "true" || !host || /[@/]/.test(host)) return false;
+  if (env[switchName] !== "true" || !host || /[@/]/.test(host)) return false;
   try {
     if (!LOCAL_HOSTS.includes(new URL(`http://${host}`).hostname)) return false;
     // A page on another site can send a POST here, but it cannot fake its origin.

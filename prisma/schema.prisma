@@ -41,6 +41,7 @@ model Company {
   newsItems         NewsItem[]
   insights          AIInsight[]
   sentimentReports  SentimentReport[]
+  equityReports     EquityReport[]
   sentimentProfile  CompanyProfile?
 
   @@index([sector])
@@ -337,6 +338,21 @@ model SentimentReport {
   priceAtVerdict Float?
   report         Json
   createdAt      DateTime @default(now())
+
+  @@index([companyId, createdAt])
+}
+
+// One saved equity research report per run, with its score out of 100.
+model EquityReport {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  score     Int?
+  band      String
+  evidence  String
+  status    String
+  report    Json
+  createdAt DateTime @default(now())
 
   @@index([companyId, createdAt])
 }

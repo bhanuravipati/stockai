@@ -2,19 +2,11 @@
  * AI research for the macro, edge and execution pillars, done by the Python agent
  * in agents/sentiment. It gets the company as JSON on stdin and answers on stdout.
  */
-import { spawn } from "node:child_process";
-import path from "node:path";
 import { z } from "zod";
-import { parseProgress, PROGRESS_PREFIX, type OnProgress } from "./progress";
+import { agentRunner, failure, type Spawn } from "@/lib/agents/run-agent";
+import { parseProgress, type OnProgress } from "./progress";
 import { PILLARS } from "./questions";
 import type { PillarId, ResearchInput, ResearchResult } from "./types";
-
-const TIMEOUT_MS = 20 * 60 * 1000;
-
-export type Spawn = (
-  stdin: string,
-  onStderrLine?: (line: string) => void
-) => Promise<{ code: number; stdout: string; stderr: string }>;
 
 const sourceIds = z.array(z.string());
 const nullableBoolean = z.boolean().nullable();
@@ -77,31 +69,7 @@ const Output = z.object({
   trace: z.record(z.string(), z.unknown()).optional(),
 });
 
-const runAgent: Spawn = (stdin, onStderrLine) =>
-  new Promise((resolve, reject) => {
-    const cwd = path.join(process.cwd(), "agents", "sentiment");
-    const python = path.join(cwd, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
-    const child = spawn(python, ["-m", "sentiment_agent"], {
-      cwd,
-      env: { ...process.env, PYTHONUTF8: "1" },
-      timeout: TIMEOUT_MS,
-    });
-    let stdout = "";
-    let stderr = "";
-    let partial = "";
-    child.stdout.setEncoding("utf8").on("data", (text) => (stdout += text));
-    child.stderr.setEncoding("utf8").on("data", (text: string) => {
-      stderr += text;
-      const lines = (partial + text).split(/\r?\n/);
-      partial = lines.pop() ?? "";
-      lines.forEach((line) => onStderrLine?.(line));
-    });
-    child.on("error", (error) =>
-      reject(new Error(`Could not start the research agent (${error.message}). Set up agents/sentiment/.venv first.`))
-    );
-    child.on("close", (code) => resolve({ code: code ?? 1, stdout, stderr }));
-    child.stdin.end(stdin);
-  });
+const runAgent = agentRunner("sentiment", "sentiment_agent", 20);
 
 export async function runPythonResearch(
   input: ResearchInput,
@@ -111,14 +79,7 @@ export async function runPythonResearch(
     const progress = parseProgress(line);
     if (progress) onProgress?.(progress.step, progress.state);
   });
-  if (code !== 0) {
-    const message = stderr
-      .split(/\r?\n/)
-      .filter((line) => !line.startsWith(PROGRESS_PREFIX))
-      .join("\n")
-      .trim();
-    throw new Error(message.slice(-2000) || `The research agent stopped with code ${code}.`);
-  }
+  if (code !== 0) throw new Error(failure(stderr, code));
 
   let json: unknown;
   try {

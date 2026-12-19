@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runPythonResearch, type Spawn } from "./research";
+import type { Spawn } from "@/lib/agents/run-agent";
+import { runPythonResearch } from "./research";
 import { QUESTIONS } from "./questions";
 import { scoreReport } from "./score";
 

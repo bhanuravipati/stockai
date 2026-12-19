@@ -37,6 +37,6 @@ export function isSafeSource(url: string): boolean {
   return url.startsWith("/docs/") && !url.split("/").includes("..");
 }
 
-export function sourceHref(source: { url?: string | null }): string | null {
+export function sourceHref(source: { url?: string | null; [key: string]: unknown }): string | null {
   return source.url && isSafeSource(source.url) ? source.url : null;
 }

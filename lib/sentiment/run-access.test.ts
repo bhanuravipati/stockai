@@ -41,3 +41,10 @@ test("only a researched report under 24 hours old counts as recent", () => {
   assert.equal(isRecent({ researchIncluded: false, createdAt: hoursAgo(1) }, now), false);
   assert.equal(isRecent(null, now), false);
 });
+
+test("each tool has its own switch, off by default", () => {
+  const request = { host: "localhost:3000", origin: null, method: "GET" as const };
+  assert.equal(runAllowed(on, request, "EQUITY_RUN_ENABLED"), false);
+  assert.equal(runAllowed({ EQUITY_RUN_ENABLED: "true" }, request, "EQUITY_RUN_ENABLED"), true);
+  assert.equal(runAllowed({ EQUITY_RUN_ENABLED: "true" }, request), false);
+});
