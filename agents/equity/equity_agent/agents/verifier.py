@@ -340,7 +340,7 @@ def verify(
 
 # ---- planned metrics that were not found ----
 
-_GENERIC = {"ratio", "the", "of", "on", "and", "to", "in", "a", "for", "vs", "against", "total", "trend", "latest"}
+_GENERIC = {"ratio", "the", "of", "on", "and", "to", "in", "a", "for", "vs", "against", "versus", "with", "total", "trend", "latest"}
 
 
 _ROMAN = {"i": "1", "ii": "2", "iii": "3"}
@@ -356,6 +356,11 @@ def _names(metric: str, name: str) -> bool:
     if not planned:
         return False
     if set(planned) <= set(found):
+        return True
+    # The other way round: "ROE" found for a planned "Return on equity".
+    words = re.findall(r"[a-z]+", metric.lower())
+    short = [(i, i + len(f)) for f in found if 3 <= len(f) <= 5 for i in range(len(words)) if "".join(w[0] for w in words[i : i + len(f)]) == f]
+    if short and set(planned) <= set(found) | {w for start, end in short for w in words[start:end]}:
         return True
     initials = "".join(w[0] for w in re.findall(r"[a-z]+", name.lower()) if w not in {"the", "and"})
     return len(planned) == 1 and 3 <= len(planned[0]) <= 5 and planned[0] in initials

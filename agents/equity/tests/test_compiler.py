@@ -97,3 +97,9 @@ def test_markdown_lists_every_source(report):
     assert {s.section_id for s in made.sources} == {"p2", "netIncome"}
     assert all(s.file_path in text and s.title in text for s in made.sources) and DISCLAIMER in text
     assert FinalEquityReport.from_wire(made.to_wire()) == made
+
+
+def test_evidence_ids_never_reach_the_reader(report):
+    draft = written(("Margin fell.", ["C1"]), ("Treat M1 as reported.", ["M1"]), change=["C1 reverses.", "Margin recovers."])
+    made, _ = report(writer=writer(draft, draft))
+    assert [c.text for c in made.executive_summary] == ["Margin fell."] and made.what_would_change == ["Margin recovers."]

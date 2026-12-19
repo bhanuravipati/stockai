@@ -1,5 +1,5 @@
 """The report. A model writes the argument from verified findings; code supplies every citation, metric and source."""
-import json
+import re
 from collections.abc import Sequence
 from typing import Literal
 
@@ -36,6 +36,8 @@ You get a list of verified evidence, each item with an id: M for metrics, C for 
 - If the evidence lists contradictions, state each one that matters, and do not pick a side the evidence does not settle.
 - Never compare a figure in one set of accounts with one in the other as if it were a change.
 - A sharp worsening in the latest quarter must be in the summary, even in a positive report.
+- Keep each figure's own name. EBIT margin, operating margin and net margin are different measures: never put one beside another as if it were the same measure in another period.
+- Never mention evidence ids, planning notes or how the research was done.
 - Write for someone who is new to investing: short sentences, and explain a term such as "net interest margin" in a few words the first time.
 - confidence is low when an area is missing or the evidence is thin or in conflict.
 
@@ -98,6 +100,8 @@ class Evidence:
         self.lines.append(f"{name}. {line}")
 
     def claim(self, point: Point) -> tuple[Claim | None, str | None]:
+        if wrong := self.named(point.text):
+            return None, wrong
         uses = [u for u in dict.fromkeys(u.strip() for u in point.uses) if u in self.citations]
         if not uses:
             return None, "its ids are not in the evidence"
@@ -106,9 +110,13 @@ class Evidence:
             return None, wrong
         return Claim(text=point.text, citations=cited), None
 
+    def named(self, text: str) -> str | None:
+        ids = [w for w in re.findall(r"\b[A-Z]\d+\b", text) if w in self.citations]
+        return f"the reader does not know what {ids[0]} is; put ids in uses only" if ids else None
+
     def loose(self, text: str) -> str | None:
         """What is wrong with a sentence that names no evidence: a figure found nowhere in it."""
-        return self.verifier.sentence(text, [c for cited in self.citations.values() for c in cited], list(self.metrics.values()))
+        return self.named(text) or self.verifier.sentence(text, [c for cited in self.citations.values() for c in cited], list(self.metrics.values()))
 
 
 def _check(draft: Draft, evidence: Evidence) -> tuple[ReportDraft, list[str]]:
@@ -219,6 +227,7 @@ def compile_report(
     gaps = [g for f in verified.values() for g in f.gaps]
     uncovered = list(dict.fromkeys([
         *notes,
+        *_conversions(manifest),
         *(f"No verified findings on {AREA[d]}." for d in missing_areas),
         *(f"Not among the documents: {item}." for item in manifest.missing),
         *(f"Planned, but no verified figure was found: {m}." for m in not_covered(plan.metrics, verified)),
@@ -251,6 +260,15 @@ def compile_report(
         contradictions=verification.contradictions, not_covered=uncovered, sources=_sources(cited, manifest),
         verification_status=verification.status, disclaimer=DISCLAIMER, model=model_name, usage={},
     )
+
+
+def _conversions(manifest: Manifest) -> list[str]:
+    rates = {m.groups() for doc in manifest.docs if doc.kind == "statement" and (m := re.match(r"converted from (\w+) at ([\d.]+)", doc.note))}
+    return [
+        f"The company's statements on Yahoo Finance are in {currency}. Rupee amounts from them are converted from {currency} at today's rate of {rate} "
+        f"for every period, so they differ from the company's own rupee accounts, and growth rates are growth in {currency}."
+        for currency, rate in sorted(rates)
+    ]
 
 
 def _sources(cited: list[Citation], manifest: Manifest) -> list[ReportSource]:

@@ -363,3 +363,11 @@ def test_a_contradiction_built_on_a_guess_is_dropped(world):
 
 def test_a_range_of_periods_is_not_one_figures_period(world):
     assert stated(world, "Margin moved from 12.66% to 11.93% (Q2 FY26 to Q2 FY27).") == ""
+
+
+def test_a_planned_metric_is_found_under_its_abbreviation(world):
+    _, kept = run(world, files(metrics=[
+        {**metric(255345.67, "INR Cr", "FY26", NET), "name": name} for name in ("ROE FY26 (on year-end equity)", "FCF to net income FY26", "EBIT margin")
+    ]))
+    planned = ["Return on equity", "Free cash flow against net income", "Operating cash flow", "Return on capital employed"]
+    assert not_covered(planned, kept) == ["Operating cash flow", "Return on capital employed"]

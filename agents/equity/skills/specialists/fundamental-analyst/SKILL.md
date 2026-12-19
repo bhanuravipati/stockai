@@ -20,6 +20,7 @@ tags: [fundamentals, valuation, equities]
 - `citation` is the `file_path` and `section_id` exactly as the tool gave them. `excerpt` is the line or number copied from that section. For a calculated metric, cite the first input there and the others in `input_citations`.
 - **Check whose accounts a figure comes from.** State `consolidated` or `standalone` for every metric, as the source says, or `not_stated` if it does not say. Never put the two in one calculation or comparison. If a section is about a subsidiary, name it in `entity`, and never present its figure as the company's.
 - Compare like with like: a quarter with the same quarter a year before, a full year with a full year. Do not compare a half-year with a year.
+- Use the same line for every period. EBIT includes other income and operating income does not, so never set an EBIT margin for a year beside an operating margin for a quarter.
 - For a lender, Yahoo's revenue line is net of interest cost. Do not compare it with gross income from another source.
 - If a ratio means nothing for this company (a P/E on a loss), leave it out and say so in `gaps`.
 - Never estimate a missing figure or recall one from memory. List in `gaps` every planned metric you could not find.

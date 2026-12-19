@@ -158,3 +158,9 @@ def test_a_model_is_required(monkeypatch):
         monkeypatch.delenv(name, raising=False)
     with pytest.raises(cli.SetupError, match="EQUITY_MODEL"):
         cli.load_model()
+
+
+def test_converted_currency_is_explained_to_the_reader(run):
+    made, *_ = run("INFY")
+    assert any("converted from USD" in line and "own rupee accounts" in line for line in made.not_covered)
+    assert not any("converted" in line for line in run("LICI")[0].not_covered)
