@@ -184,3 +184,32 @@ def test_a_saved_report_is_scored_without_a_model(run, ingested, monkeypatch, ca
     assert scored["score"]["overall"] == made.score.overall and scored["symbol"] == "INFY"
     assert scored["stance"] == made.stance
     assert "score" not in json.loads((folder / "report.json").read_text(encoding="utf8"))  # the saved run is left as it was
+
+
+def _seen_documents(command, ingested, run, tmp_path, monkeypatch, request):
+    made, *_ = run()
+    seen = {}
+
+    def pipeline(company, model, server, runs, limits, progress, **options):
+        seen.update(options)
+        return made
+    root = tmp_path / "docs"
+    monkeypatch.setattr(cli, "documents_folder", lambda: root)
+    body = json.loads(ingested("MUTHOOTFIN").company.model_dump_json()) | request(root)
+    return command(json.dumps(body), pipeline=pipeline), seen, root
+
+
+def test_a_run_reads_only_the_folder_it_is_given(command, ingested, run, tmp_path, monkeypatch):
+    (code, out, err), seen, root = _seen_documents(command, ingested, run, tmp_path, monkeypatch, lambda r: {"docsDir": str(r / "MUTHOOTFIN")})
+    assert code == 0 and seen["documents"] == root / "MUTHOOTFIN"
+
+
+def test_without_a_folder_the_usual_one_is_read(command, ingested, run, tmp_path, monkeypatch):
+    (code, out, err), seen, root = _seen_documents(command, ingested, run, tmp_path, monkeypatch, lambda r: {})
+    assert code == 0 and seen["documents"] == root
+
+
+@pytest.mark.parametrize("where", ["../elsewhere", "MUTHOOTFIN/../../elsewhere", "C:/Windows"])
+def test_a_folder_outside_the_documents_folder_is_refused(command, ingested, run, tmp_path, monkeypatch, where):
+    (code, out, err), seen, root = _seen_documents(command, ingested, run, tmp_path, monkeypatch, lambda r: {"docsDir": str(r / where) if not where.startswith("C:") else where})
+    assert code == 1 and out == "" and "docsDir" in err and not seen

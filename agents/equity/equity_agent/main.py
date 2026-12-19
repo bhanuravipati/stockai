@@ -1,6 +1,6 @@
 """Command line.
 
-`python -m equity_agent` reads a CompanyRef as JSON on stdin and writes the report as JSON on stdout. It calls a paid model.
+`python -m equity_agent` reads a CompanyRef as JSON on stdin (plus an optional `docsDir`: a folder inside the documents folder to read instead of all of it) and writes the report as JSON on stdout. It calls a paid model.
 `python -m equity_agent ingest SYMBOL --out DIR` only gathers a company's documents; it uses no model.
 `python -m equity_agent score RUN_DIR [--docs DIR]` prints a saved report with its score worked out again; it uses no model.
 """
@@ -58,8 +58,22 @@ def _ingest(args: argparse.Namespace) -> int:
     return 0
 
 
+def _request(text: str) -> tuple[CompanyRef, Path]:
+    """The company, and the folder of the user's documents for it. `docsDir` may only name a folder inside the usual one."""
+    body = json.loads(text)
+    given = body.pop("docsDir", None) if isinstance(body, dict) else None
+    company = CompanyRef.model_validate(body)
+    root = documents_folder().resolve()
+    if given is None:
+        return company, root
+    folder = Path(given).resolve()
+    if folder != root and root not in folder.parents:
+        raise ValueError(f"the company given is not valid: docsDir: must be inside {root.name}")
+    return company, folder
+
+
 def _research(args: argparse.Namespace) -> int:
-    company = CompanyRef.model_validate_json(sys.stdin.buffer.read().decode("utf-8"))
+    company, documents = _request(sys.stdin.buffer.read().decode("utf-8"))
     if args.findings and not args.docs:
         args.docs = str(Path(args.findings) / "docs")
     out = sys.stdout
@@ -68,7 +82,7 @@ def _research(args: argparse.Namespace) -> int:
         with nullcontext() if args.docs else stock_data_server() as server:
             report = run_pipeline(
                 company, model, server, RUNS, Limits(), report_progress, docs=Path(args.docs) if args.docs else None,
-                documents=documents_folder(), cache=FetchCache(AGENT_HOME / "cache"), model_name=_model_name(),
+                documents=documents, cache=FetchCache(AGENT_HOME / "cache"), model_name=_model_name(),
                 findings=Path(args.findings) if args.findings else None,
             )
     out.write(json.dumps(report.to_wire(), ensure_ascii=False))
