@@ -51,7 +51,7 @@ export function DocumentsPanel({ symbol }: { symbol: string }) {
     <section className="space-y-4 rounded-2xl border border-r-line bg-r-raised p-5 print:hidden" aria-label="Documents for the research">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-display text-lg font-semibold text-r-ink">Documents <span className="font-sans text-xs font-normal text-r-soft">optional</span></h2>
+          <h2 className="font-display text-lg font-semibold text-r-ink">Documents for {decodeURIComponent(symbol)} <span className="font-sans text-xs font-normal text-r-soft">optional</span></h2>
           <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-r-soft">
             Add this company&apos;s annual report, investor presentation or earnings-call transcript as PDFs. The research reads them along with Yahoo
             Finance. Only add documents about this company.

@@ -1,5 +1,6 @@
 import { ChevronDownIcon } from "lucide-react";
 import type { ScoreCategory } from "@/lib/equity/types";
+import { Refs } from "@/components/research/refs";
 import { categoryState } from "@/lib/equity/view";
 import { TONE, toneOfScore } from "./tone";
 
@@ -21,7 +22,7 @@ function MiniRing({ score }: { score: number | null }) {
 }
 
 /** One of the nine categories. It opens to the signals behind its score, or to what was missing. */
-export function CategoryCard({ category, sourceLabel }: { category: ScoreCategory; sourceLabel: (path: string, section: string) => string }) {
+export function CategoryCard({ category, numbers }: { category: ScoreCategory; numbers: Map<string, number> }) {
   const scored = categoryState(category) === "scored";
   return (
     <details className="group rounded-2xl border border-r-line bg-r-raised shadow-sm transition-shadow open:shadow-md print:break-inside-avoid print:shadow-none">
@@ -50,7 +51,7 @@ export function CategoryCard({ category, sourceLabel }: { category: ScoreCategor
                 <div className={`h-full rounded-full ${tone.bg}`} style={{ width: `${signal.points}%` }} />
               </div>
               {signal.comparedWith && <p className="text-xs text-r-soft">Compared with {signal.comparedWith}</p>}
-              <p className="text-[11px] leading-snug text-r-soft/80">{signal.citations.map((c) => sourceLabel(c.filePath, c.sectionId)).join(" · ")}</p>
+              <Refs cites={signal.citations} numbers={numbers} />
             </div>
           );
         })}

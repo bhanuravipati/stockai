@@ -100,7 +100,7 @@ export function ResearchView({ symbol }: { symbol: string }) {
             className="h-10 gap-2 rounded-full bg-r-accent px-5 text-r-on-accent shadow-sm hover:bg-r-accent/90"
           >
             <SparklesIcon className="size-4" aria-hidden />
-            {data?.report ? "Research again" : "Start research"}
+            {data?.report ? "Research again" : "Start research"} on {decodeURIComponent(symbol)}
             <span className="text-xs font-normal opacity-75">uses AI credit</span>
           </Button>
         )}

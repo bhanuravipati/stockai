@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
 import { AlertTriangleIcon, ArrowUpRightIcon, CompassIcon, ShieldAlertIcon, TrendingUpIcon } from "lucide-react";
 import { CategoryCard } from "@/components/research/category-card";
+import { Refs } from "@/components/research/refs";
 import { ScoreDial } from "@/components/research/score-dial";
 import { TONE, toneOfBand, toneOfScore } from "@/components/research/tone";
 import type { EquityReport } from "@/lib/equity/types";
@@ -30,22 +31,21 @@ function Section({ n, title, note, children }: { n: string; title: string; note?
   );
 }
 
-type Label = (path: string, section: string) => string;
-
-function Claims({ items, label, empty = "Nothing found." }: { items: EquityReport["thesisFor"]; label: Label; empty?: string }) {
-  if (!items.length) return <p className="text-sm text-r-soft">{empty}</p>;
+function Claims({ items, numbers }: { items: EquityReport["thesisFor"]; numbers: Map<string, number> }) {
+  if (!items.length) return <p className="text-sm text-r-soft">Nothing found.</p>;
   return (
     <ul className="space-y-3.5">
       {items.map((claim, i) => (
         <li key={i} className="text-[15px] leading-relaxed text-r-ink">
           {claim.text}
-          <span className="mt-1 block text-[11px] leading-snug text-r-soft">{claim.citations.map((c) => label(c.filePath, c.sectionId)).join(" · ")}</span>
+          <Refs cites={claim.citations} numbers={numbers} className="mt-1 block" />
         </li>
       ))}
     </ul>
   );
 }
 
+const FIGURES_SHOWN = 8;
 const figure = (value: number, unit: string) => `${value.toLocaleString("en-IN", { maximumFractionDigits: 2 })} ${unit}`.trim();
 
 /** How much each category counts (its width) and how well it scored (how full it is). */
@@ -67,13 +67,15 @@ function Composition({ categories }: { categories: NonNullable<EquityReport["sco
           );
         })}
       </div>
-      <div className="flex gap-1 text-[10px] leading-tight text-r-soft">
+      <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-r-soft">
         {categories.map((c) => (
-          <span key={c.id} style={{ flexGrow: c.weight, flexBasis: 0 }} className="min-w-0 truncate">
-            {c.weight >= 10 ? c.label : ""}
-          </span>
+          <li key={c.id} className="flex items-center gap-1.5">
+            <span className={`size-2 rounded-sm ${c.score === null ? "research-hatch border border-r-soft/40" : TONE[toneOfScore(c.score)].bg}`} aria-hidden />
+            {c.label} <span className="font-mono tabular-nums text-r-ink">{c.score ?? "–"}</span>
+            <span className="opacity-70">×{c.weight}</span>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }
@@ -81,6 +83,7 @@ function Composition({ categories }: { categories: NonNullable<EquityReport["sco
 /** A saved research report. All text is shown as plain text; links only for safe sources. */
 export function ReportView({ report, createdAt, history }: { report: EquityReport; createdAt: string | null; history: ScoreHistoryRow[] }) {
   const root = useRef<HTMLDivElement>(null);
+  const [allFigures, setAllFigures] = useState(false);
   // Printing shows every card's signals, then puts the cards back as they were.
   useEffect(() => {
     let opened: HTMLDetailsElement[] = [];
@@ -99,8 +102,7 @@ export function ReportView({ report, createdAt, history }: { report: EquityRepor
 
   const score = report.score;
   const tone = TONE[score ? toneOfBand(score.band) : "none"];
-  const titles = new Map(report.sources.map((s) => [`${s.filePath}#${s.sectionId}`, s.title]));
-  const label: Label = (path, section) => titles.get(`${path}#${section}`) ?? `${path.replace(/^\/docs\//, "")} · ${section}`;
+  const numbers = new Map(report.sources.map((s, i) => [`${s.filePath}#${s.sectionId}`, i + 1] as const));
   const cards = score ? categoryOrder.map((id) => score.categories.find((c) => c.id === id)).filter((c) => !!c) : [];
   const missing = [...report.notCovered, ...(score?.categories.flatMap((c) => c.missing.map((m) => `${c.label}: ${m}`)) ?? [])];
   const past = history.slice(1, 6).filter((h) => h.score !== null);
@@ -185,7 +187,7 @@ export function ReportView({ report, createdAt, history }: { report: EquityRepor
                 <div>
                   <p className="font-medium text-r-ink">{w.text}</p>
                   <p className="text-xs text-r-bad">The total cannot be above {w.cap} while this stands.</p>
-                  <p className="text-[11px] text-r-soft">{w.citations.map((c) => label(c.filePath, c.sectionId)).join(" · ")}</p>
+                  <Refs cites={w.citations} numbers={numbers} />
                 </div>
               </li>
             ))}
@@ -196,7 +198,7 @@ export function ReportView({ report, createdAt, history }: { report: EquityRepor
       {report.executiveSummary.length > 0 && (
         <Section n={next()} title="In short">
           <div className="rounded-2xl border border-r-line bg-r-surface p-6">
-            <Claims items={report.executiveSummary} label={label} />
+            <Claims items={report.executiveSummary} numbers={numbers} />
           </div>
         </Section>
       )}
@@ -204,9 +206,9 @@ export function ReportView({ report, createdAt, history }: { report: EquityRepor
       {score && cards.length > 0 && (
         <Section n={next()} title="What the score is made of" note="Width is how much a category counts; height is how it scored">
           <Composition categories={cards} />
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
             {cards.map((c) => (
-              <CategoryCard key={c.id} category={c} sourceLabel={label} />
+              <CategoryCard key={c.id} category={c} numbers={numbers} />
             ))}
           </div>
           {score.notes.map((note, i) => (
@@ -221,24 +223,20 @@ export function ReportView({ report, createdAt, history }: { report: EquityRepor
             <h3 className="flex items-center gap-2 text-sm font-semibold tracking-wider text-r-good uppercase">
               <TrendingUpIcon className="size-4" aria-hidden /> Look at
             </h3>
-            <Claims items={report.thesisFor} label={label} />
+            <Claims items={report.thesisFor} numbers={numbers} />
           </div>
           <div className="space-y-4 rounded-2xl border border-r-line border-t-4 border-t-r-bad bg-r-raised p-6">
             <h3 className="flex items-center gap-2 text-sm font-semibold tracking-wider text-r-bad uppercase">
               <AlertTriangleIcon className="size-4" aria-hidden /> Be careful about
             </h3>
-            <Claims items={report.thesisAgainst} label={label} />
+            <Claims items={report.thesisAgainst} numbers={numbers} />
           </div>
         </div>
       </Section>
 
       <Section n={next()} title="What to expect next" note="Plans and pressures already visible. Not a price forecast.">
         <div className="space-y-5">
-          {report.expectNext.length > 0 ? (
-            <Claims items={report.expectNext} label={label} />
-          ) : (
-            <p className="text-sm text-r-soft">No stated plans were found in the documents.</p>
-          )}
+          {report.expectNext.length > 0 ? <Claims items={report.expectNext} numbers={numbers} /> : report.guidance.length === 0 && <p className="text-sm text-r-soft">No stated plans were found in the documents.</p>}
           {report.guidance.length > 0 && (
             <ul className="space-y-2.5">
               {report.guidance.map((g, i) => (
@@ -266,32 +264,38 @@ export function ReportView({ report, createdAt, history }: { report: EquityRepor
       </Section>
 
       {report.metrics.length > 0 && (
-        <Section n={next()} title="Figures used">
+        <Section n={next()} title="Figures used" note={`${report.metrics.length} figures`}>
           <div className="overflow-x-auto rounded-2xl border border-r-line bg-r-raised">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-[11px] tracking-wider text-r-soft uppercase">
                   <th className="px-4 py-3 font-semibold">Figure</th>
-                  <th className="px-4 py-3 font-semibold">Period</th>
+                  <th className="hidden px-4 py-3 font-semibold sm:table-cell">Period</th>
                   <th className="px-4 py-3 text-right font-semibold">Value</th>
                   <th className="px-4 py-3 font-semibold">Source</th>
                 </tr>
               </thead>
               <tbody>
                 {report.metrics.map((m, i) => (
-                  <tr key={i} className="border-t border-r-line odd:bg-r-surface/60">
-                    <td className="px-4 py-2.5 text-r-ink">
+                  <tr key={i} className={`border-t border-r-line odd:bg-r-surface/60 ${i >= FIGURES_SHOWN && !allFigures ? "hidden print:table-row" : ""}`}>
+                    <td className="min-w-40 px-4 py-2.5 text-r-ink">
                       {m.name}
                       {m.basis !== "not_applicable" && m.basis !== "not_stated" && <span className="text-xs text-r-soft"> · {m.basis}</span>}
+                      <span className="block text-xs text-r-soft sm:hidden">{m.period}</span>
                     </td>
-                    <td className="px-4 py-2.5 text-r-soft">{m.period}</td>
+                    <td className="hidden px-4 py-2.5 text-r-soft sm:table-cell">{m.period}</td>
                     <td className="px-4 py-2.5 text-right font-mono text-[13px] whitespace-nowrap text-r-ink tabular-nums">{figure(m.value, m.unit)}</td>
-                    <td className="px-4 py-2.5 text-xs text-r-soft">{label(m.citation.filePath, m.citation.sectionId)}</td>
+                    <td className="px-4 py-2.5 text-xs"><Refs cites={[m.citation]} numbers={numbers} /></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          {report.metrics.length > FIGURES_SHOWN && (
+            <button type="button" onClick={() => setAllFigures((v) => !v)} className="rounded-full border border-r-line px-4 py-1.5 text-sm text-r-ink hover:bg-r-surface print:hidden">
+              {allFigures ? "Show fewer" : `Show all ${report.metrics.length}`}
+            </button>
+          )}
         </Section>
       )}
 
@@ -321,30 +325,33 @@ export function ReportView({ report, createdAt, history }: { report: EquityRepor
       </Section>
 
       <Section n={next()} title="Sources">
-        <ul className="grid gap-x-8 gap-y-2 text-sm md:grid-cols-2">
+        <ol className="grid gap-x-8 gap-y-1 text-sm md:grid-cols-2">
           {report.sources.map((s, i) => {
             const href = sourceHref(s);
             return (
-              <li key={i} className="flex items-baseline gap-2 border-b border-r-line/60 pb-2">
-                {href ? (
-                  <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-r-accent hover:underline">
-                    {s.title}
-                    <ArrowUpRightIcon className="size-3.5 print:hidden" aria-hidden />
-                  </a>
-                ) : (
-                  <span className="font-medium text-r-ink">{s.title}</span>
-                )}
-                <span className="ml-auto shrink-0 text-[11px] text-r-soft">{s.period ?? s.filePath.replace(/^\/docs\//, "")}</span>
+              <li key={i} id={`source-${i + 1}`} className="flex scroll-mt-24 gap-3 border-b border-r-line/60 py-2">
+                <span className="w-6 shrink-0 pt-0.5 text-right font-mono text-xs text-r-accent">{i + 1}</span>
+                <span className="min-w-0">
+                  {href ? (
+                    <a href={href} target="_blank" rel="noopener noreferrer" className="font-medium break-words text-r-accent hover:underline">
+                      {s.title}
+                      <ArrowUpRightIcon className="ml-0.5 inline size-3.5 align-[-2px] print:hidden" aria-hidden />
+                    </a>
+                  ) : (
+                    <span className="font-medium break-words text-r-ink">{s.title}</span>
+                  )}
+                  <span className="block text-xs text-r-soft">{[s.period, s.filePath.replace(/^\/docs\//, "")].filter(Boolean).join(" · ")}</span>
+                </span>
               </li>
             );
           })}
-        </ul>
+        </ol>
       </Section>
 
-      <footer className="space-y-1.5 rounded-2xl bg-r-surface p-5 text-xs leading-relaxed text-r-soft">
+      <footer className="space-y-2 rounded-2xl border border-r-line bg-r-surface p-6 text-sm leading-relaxed text-r-ink/85">
         <p>{report.disclaimer}</p>
         <p>This score asks whether a company is strong and fairly priced, from its documents and Yahoo Finance data. The Sentiment score asks other questions, from web research. They can differ.</p>
-        <p>The score has not been proven to predict returns. It is not advice to buy or sell.</p>
+        <p className="font-medium text-r-ink">The score has not been proven to predict returns. It is not advice to buy or sell.</p>
       </footer>
     </div>
   );

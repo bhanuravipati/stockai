@@ -7,7 +7,7 @@ import { useCompanySearch } from "@/components/search/use-company-search";
 import { Button } from "@/components/ui/button";
 import { Command, CommandDialog, CommandEmpty, CommandInput, CommandList } from "@/components/ui/command";
 
-export function CompanyPicker({ onPick }: { onPick: (symbol: string) => void }) {
+export function CompanyPicker({ onPick, chosen }: { onPick: (symbol: string) => void; chosen?: string | null }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const { results, loading } = useCompanySearch(query);
@@ -16,7 +16,7 @@ export function CompanyPicker({ onPick }: { onPick: (symbol: string) => void }) 
     <>
       <Button variant="outline" className="w-full max-w-sm justify-start gap-2 text-muted-foreground" onClick={() => setOpen(true)}>
         <Search className="size-4" />
-        Choose a company
+        {chosen ?? "Choose a company"}
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen} title="Choose a company" description="Search by name or symbol">
         <Command shouldFilter={false}>
