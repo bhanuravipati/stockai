@@ -48,3 +48,8 @@ __pycache__/
 *.egg-info/
 .venv/
 .pytest_cache/
+
+# equity research agent: third-party documents, run output and cached data
+/research_spec/stock_doc/
+/agents/equity/runs/
+/agents/equity/cache/
