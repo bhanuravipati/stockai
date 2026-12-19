@@ -2,13 +2,15 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { CompanyPicker } from "@/components/sentiment/company-picker";
+import { baseSymbol } from "@/lib/equity/symbol";
 import { ResearchView } from "@/components/research/research-view";
 
 /** Choose a company; research starts at once if there is no report for it yet. The URL holds the choice. */
 export function ResearchTool() {
   const router = useRouter();
-  const symbol = useSearchParams().get("symbol")?.toUpperCase() ?? null;
-  const pick = (next: string) => router.replace(`/research?symbol=${encodeURIComponent(next)}`, { scroll: false });
+  const raw = useSearchParams().get("symbol");
+  const symbol = raw ? baseSymbol(raw) : null;
+  const pick = (next: string) => router.replace(`/research?symbol=${encodeURIComponent(baseSymbol(next))}`, { scroll: false });
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 md:px-6">

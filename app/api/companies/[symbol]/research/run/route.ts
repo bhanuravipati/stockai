@@ -1,3 +1,4 @@
+import { baseSymbol } from "@/lib/equity/symbol";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { researchJobs, saveReport, todayInIndia } from "@/lib/equity/deps";
@@ -24,7 +25,7 @@ export async function POST(request: NextRequest, { params }: Context) {
     return NextResponse.json({ error: "Running research is switched off here." }, { status: 403 });
   }
   try {
-    const symbol = (await params).symbol.toUpperCase();
+    const symbol = baseSymbol((await params).symbol);
     const company = await companyForRun(symbol, {
       find: (s) => prisma.company.findUnique({ where: { symbol: s } }),
       resolve: async (s) => (await resolveCompany(s)).company,
