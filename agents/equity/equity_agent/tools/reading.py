@@ -76,7 +76,7 @@ def make_reading_tools(docs_root: Path, manifest: Manifest, folders: tuple[str, 
             ]
             if section.entity:
                 about.append(f"about another company: {section.entity}")
-            out.append(untrusted(f"{section.file_path}#{section.section_id}", "\n".join([*about, "", window(text, query)])))
+            out.append(untrusted(section.file_path, "\n".join([*about, "", window(text, query)])))
         return "\n".join(out)
 
     @tool

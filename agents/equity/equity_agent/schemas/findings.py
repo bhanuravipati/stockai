@@ -1,14 +1,14 @@
 """What a specialist hands over: full findings to the workspace, a short pointer to the orchestrator."""
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from .base import Strict
 
 Domain = Literal["fundamentals", "macro", "sentiment"]
 DOMAINS: tuple[Domain, ...] = ("fundamentals", "macro", "sentiment")
 Confidence = Literal["high", "medium", "low"]
-Basis = Literal["consolidated", "standalone", "not_applicable"]
+Basis = Literal["consolidated", "standalone", "not_stated", "not_applicable"]
 
 REPORTED = "reported"
 
@@ -17,6 +17,11 @@ class Citation(Strict):
     file_path: str = Field(description="Path inside /docs, e.g. /docs/statements/annual_income.json")
     section_id: str = Field(description="Section id or table row id, exactly as the tool gave it")
     excerpt: str = Field(description="Short verbatim quote or figure supporting the claim")
+
+    @field_validator("file_path")
+    @classmethod
+    def path_only(cls, value: str) -> str:
+        return value.split("#", 1)[0]  # models sometimes add the section, as in p1.md#p1
 
 
 class Claim(Strict):
@@ -36,7 +41,7 @@ class MetricRecord(Strict):
     input_citations: list[Citation] = Field(
         default_factory=list, description="For a calculated metric: where the other inputs were read"
     )
-    basis: Basis = Field(description="Whose accounts: consolidated group, standalone company, or not_applicable")
+    basis: Basis = Field(description="Whose accounts, as the source says: consolidated, standalone, not_stated when the page does not say, or not_applicable when the figure is not from accounts")
     entity: str | None = Field(default=None, description="Only when the figure belongs to a subsidiary: its name")
 
 

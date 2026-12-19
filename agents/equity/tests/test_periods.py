@@ -1,0 +1,74 @@
+import pytest
+
+from equity_agent.ingestion.periods import UNCLEAR, find_periods, label_columns, parse_period, same_period
+
+
+@pytest.mark.parametrize("text, name", [
+    ("Q2 FY 2027", "Q2 FY27"), ("Q2FY27", "Q2 FY27"), ("H1 FY27", "H1 FY27"), ("9M FY26", "9M FY26"),
+    ("FY26", "FY26"), ("FY 2025-26", "FY26"), ("FY 2025-2026", "FY26"), ("2025-26", "FY26"), ("F.Y. 2026", "FY26"),
+    ("Sep-26", "Sep-26"), ("Sept-25", "Sep-25"), ("March 31, 2026", "Mar-26"), ("31st March 2026", "Mar-26"),
+    ("31.03.2026", "Mar-26"), ("2026-09-30", "Sep-26"), ("Year ended March 31, 2026", "FY26"),
+    ("quarter ended September 30, 2026", "Q2 FY27"), ("half year ended September 30, 2026", "H1 FY27"),
+    ("year ended December 31, 2025", "year to Dec-25"), ("year to Dec-25", "year to Dec-25"),
+])
+def test_periods_are_read_in_every_common_form(text, name):
+    assert str(parse_period(text)) == name
+
+
+@pytest.mark.parametrize("text", ["latest", "1,234", "Tier 1", "page 26", "May be", "General Circular No. 02/2022"])
+def test_other_text_is_not_a_period(text):
+    assert parse_period(text) is None
+
+
+def test_same_period():
+    def same(a, b, **k):
+        return same_period(parse_period(a, **k), parse_period(b, **k))
+    assert same("FY26", "Mar-26") and same("Q2 FY27", "2026-09-30") and same("H1 FY27", "Sep-26")
+    assert not same("Q4 FY26", "FY26") and not same("Q2 FY27", "Q2 FY26") and not same("Q2 FY27", "H1 FY27")
+    assert same("FY25", "2025-12-31", year_end=12) and not same("FY25", "2025-03-31", year_end=12)
+
+
+def test_periods_are_found_in_prose():
+    assert [str(p) for *_, p in find_periods("NIM 12.66% in Q2 FY26 against 11.93% in Q2 FY27")] == ["Q2 FY26", "Q2 FY27"]
+
+
+def test_each_figure_gets_its_column():
+    text = "Average Loan Assets Mar-26 H1 FY 2027 Q2 FY 2027 Q2 FY 2026\nNet Interest Margin 12.75 11.16 11.93 12.66"
+    assert label_columns(text).split("\n")[1] == "Net Interest Margin | Mar-26: 12.75 | H1 FY27: 11.16 | Q2 FY27: 11.93 | Q2 FY26: 12.66"
+
+
+def test_growth_note_and_blank_columns():
+    text = "Particulars Note As at March 31, 2026 As at March 31, 2025 YoY (%)\nLoans 8 1,100 1,000 10\nOther 9.1 50 - -\nTotal 1,150 1,000 15"
+    assert label_columns(text).split("\n")[1:] == [
+        "Loans | Mar-26: 1,100 | Mar-25: 1,000 | YoY (%): 10",
+        "Other | Mar-26: 50 | Mar-25: - | YoY (%): -",
+        "Total | Mar-26: 1,150 | Mar-25: 1,000 | YoY (%): 15",
+    ]
+
+
+def test_a_heading_over_several_lines():
+    text = "Particulars\nYear ended\nMarch 31, 2026\nYear ended\nMarch 31, 2025\nRevenue | 45,312.40 | (40,018.73)"
+    assert label_columns(text).endswith("Revenue | FY26: 45,312.40 | FY25: (40,018.73)")
+
+
+def test_rows_that_do_not_fit_are_left_alone():
+    text = "Mar-26 Mar-25\nTier 1 capital 5 19.8 20.1\nBranches opened this year 12"
+    assert label_columns(text) == text
+
+
+@pytest.mark.parametrize("heading", ["Liabilities Jun-26 Jun-26 Mar-26 Sep-25", "Assets Jun-26n-26 Mar-26 Sep-25"])
+def test_garbled_headings_are_flagged_not_guessed(heading):
+    got = label_columns(f"Mar-26 Mar-25\nA 1 2\n{heading}\nLoans 10 20 30 40\nCash 1 2").split("\n")
+    assert got[1] == "A | Mar-26: 1 | Mar-25: 2"
+    assert got[2:] == [heading, UNCLEAR, "Loans 10 20 30 40", "Cash 1 2"]
+
+
+def test_headings_the_growth_column_contradicts_are_flagged():
+    rows = "\nLoans 100 150 50\nCash 200 260 30\nDebt 100 120 20"
+    assert UNCLEAR in label_columns("Sep-26 Sep-25 YoY (%)" + rows)
+    assert UNCLEAR not in label_columns("Sep-25 Sep-26 YoY (%)" + rows)
+
+
+def test_prose_is_not_a_heading():
+    for text in ("in Q2 FY27 compared with Q2 FY26\nBranches 10 20", "for March 31, 2026 and March 31, 2025\nBranches 10 20"):
+        assert label_columns(text) == text

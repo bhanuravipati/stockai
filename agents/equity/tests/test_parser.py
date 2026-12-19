@@ -59,7 +59,7 @@ def test_rupee_glyph_is_restored():
 
 @pytest.mark.parametrize(
     "marker, unit",
-    [("(H in Mn)", "INR Mn"), ("(Rs. in crore)", "INR Cr"), ("(H in lakhs)", "INR Lakh"), ("(Rupees in millions)", "INR Mn")],
+    [("(H in Mn)", "INR Mn"), ("(H Mn, unless stated)", "INR Mn"), ("(Rs. in crore)", "INR Cr"), ("(H in lakhs)", "INR Lakh"), ("(Rupees in millions)", "INR Mn")],
 )
 def test_unit_is_recorded(marker, unit):
     assert parse_pdf(make_pdf([slide("Balance Sheet", marker, "Total 1,234", "Active customers 6.86 Mn")]))[0].unit == unit

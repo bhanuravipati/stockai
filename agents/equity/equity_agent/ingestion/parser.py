@@ -15,11 +15,12 @@ import docx
 import pypdf
 from docx.table import Table as DocxTable
 
+from .periods import label_columns
 from .tables import Table, declares_unit, money_unit, parse_workbook, read_sheets
 
 __all__ = ["NoTextLayer", "ParsedDoc", "Section", "UnsupportedDocument", "parse_document", "parse_docx", "parse_pdf", "parse_text", "parse_workbook"]
 
-PARSER_VERSION = 2  # raise it when the output changes, so kept results are not reused
+PARSER_VERSION = 3  # raise it when the output changes, so kept results are not reused
 MAX_CHARS = 12_000
 Basis = Literal["consolidated", "standalone"]
 T = TypeVar("T")
@@ -184,7 +185,7 @@ def _leaves(reader: pypdf.PdfReader) -> tuple[list[_Leaf], bool]:
     return leaves, len(wide) > len(pages) / 2 and not spreads
 
 
-_GLYPH_UNIT = re.compile(r"(?<![A-Za-z0-9])H(?=\s*(?i:in\s+(?:mn|million|cr|crore|lakh|lac|bn|billion)s?)\b)")
+_GLYPH_UNIT = re.compile(r"(?<![A-Za-z0-9])H(?=\s*(?i:(?:in\s+)?(?:mn|million|cr|crore|lakh|lac|bn|billion)s?)\b)")
 _GLYPH_AMOUNT = re.compile(r"(?<![A-Za-z0-9])H(?=\s(?![12]\s+(?:FY|20))\d|\d{2,}|\d[.,]\d)")
 
 
@@ -307,7 +308,7 @@ def _split(text: str) -> list[str]:
 
 
 def _sections(section_id: str, title: str, text: str, **about) -> list[Section]:
-    pieces = _split(text)
+    pieces = _split(label_columns(text))
     return [
         Section(section_id if i == 1 else f"{section_id}-{i}", title if i == 1 else f"{title} (part {i})", piece, **about)
         for i, piece in enumerate(pieces, 1)
