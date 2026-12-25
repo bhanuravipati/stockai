@@ -121,7 +121,7 @@ function mean(values: number[]): number | null {
   return sum / values.length;
 }
 
-export function rankUniverse(rows: PeerFetchResult[]): RankedRow[] {
+export function rankUniverse(rows: PeerFetchResult[], weights: Record<PartId, number> = PART_WEIGHTS): RankedRow[] {
   const byIndustry = new Map<FigureId, Map<string, number[]>>();
   const bySector = new Map<FigureId, Map<string, number[]>>();
   const valuesByRow: Record<FigureId, number | null>[] = new Array(rows.length);
@@ -210,8 +210,8 @@ export function rankUniverse(rows: PeerFetchResult[]): RankedRow[] {
     for (const partId of PART_IDS) {
       const value = parts[partId];
       if (value !== null) {
-        weightedSum += value * PART_WEIGHTS[partId];
-        totalWeight += PART_WEIGHTS[partId];
+        weightedSum += value * weights[partId];
+        totalWeight += weights[partId];
       }
     }
 

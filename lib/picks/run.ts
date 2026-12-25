@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import { failure, type Spawn } from "@/lib/agents/run-agent";
 import { parsePickLine, type PickProgress } from "./progress";
 import { COMPANY_STEPS, type RunCompany, type RunFunnel, type RunView } from "./run-view";
-import type { Judgement, PriceFacts, RiskFacts, ScoredItem } from "./score-types";
+import type { Judgement, PriceFacts, RiskFacts, ScoredItem, ValuationFacts } from "./score-types";
 import type { CompanyInput, CompanyOutput, RunInput, Technicals } from "./types";
 
 export interface StartCompany {
@@ -28,6 +28,7 @@ export interface Prepared {
   price: number;
   nifty: number | null;
   pricedAt: Date;
+  valuation: ValuationFacts;
 }
 
 export type RunMode = "sample" | "research";

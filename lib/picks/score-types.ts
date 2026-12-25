@@ -85,6 +85,51 @@ export type JudgeInput = {
 };
 export type JudgeOptions = Pick<PickState, "hold" | "risk">;
 
+export type ViewId = "industry" | "leaders" | "past" | "business";
+
+/** What one way of looking at the company says a share is worth, in rupees. */
+export interface View {
+  id: ViewId;
+  price: number;
+  /** One plain sentence with the figures behind it. */
+  basis: string;
+}
+
+/** One of the best-ranked other companies in the industry. */
+export interface Leader {
+  symbol: string;
+  name: string;
+  /** P/E on expected earnings, or on past ones when nobody forecasts them. */
+  forwardPe: number | null;
+  /** Null for financial companies, which are compared on price to book instead. */
+  evToEbitda: number | null;
+  /** Fair price over price, less 1, against the other companies in the same table only. */
+  gap: number | null;
+}
+
+export interface InvestorCheck {
+  id: "graham" | "lynch" | "buffett";
+  /** Null when the rule cannot be applied. */
+  pass: boolean | null;
+  reason: string;
+}
+
+/** Everything the valuation is worked out from. The label is decided when it is shown. */
+export interface ValuationFacts {
+  price: number;
+  /** ISO time of the price. */
+  pricedAt: string;
+  views: View[];
+  leaders: Leader[];
+  checks: InvestorCheck[];
+  /** What today's price takes for granted, in one sentence. */
+  assumes: string | null;
+  /** Set only when at least three analysts give one. */
+  analystTarget: number | null;
+  /** The cash flow value at a 14% and a 12% required return. */
+  cashRange: { low: number; high: number } | null;
+}
+
 /** Everything code worked out for one company in one run. Saved with the research in `PickReport.report`. */
 export interface Assessment {
   groups: GroupScore[];
@@ -94,4 +139,6 @@ export interface Assessment {
   pricedAt: string;
   /** ISO time the AI research was finished; earlier than pricedAt when it was reused. */
   researchedAt: string;
+  /** Missing on reports saved before 25 Dec 2026 until they are filled in. */
+  valuation?: ValuationFacts;
 }

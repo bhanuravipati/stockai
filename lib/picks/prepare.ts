@@ -1,5 +1,4 @@
 /** Everything code can say about one company, fetched before any AI is used. Server only. */
-import { prisma } from "@/lib/db";
 import { fetchFigures } from "@/lib/portfolio/fetch-figures";
 import { isFinancial } from "@/lib/portfolio/figures";
 import { history } from "@/lib/sentiment/fetch-numbers";
@@ -10,6 +9,8 @@ import { longestListing } from "./history";
 import { industryMedians } from "./industry";
 import type { Prepared, StartCompany } from "./run";
 import { analyse } from "./technicals";
+import { readUniverse } from "./universe";
+import { valuationFacts } from "./valuation-facts";
 
 const NIFTY = "^NSEI";
 const CHART_DAYS = 6 * 365;
@@ -34,17 +35,18 @@ export async function prepareCompany(company: StartCompany): Promise<Prepared | 
   const industry = company.industry ?? data.industry;
   const shares = data.marketCap ? data.marketCap / data.price : undefined;
   const rate = data.statementRate;
-  const [past, cash, rows] = await Promise.all([
+  const [past, cash, { rows }] = await Promise.all([
     history(symbol, exchange, shares, rate),
     getCashFlow(symbol, exchange),
-    prisma.screenerMetric.findMany({
-      where: { OR: [...(industry ? [{ industry }] : []), ...(sector ? [{ sector }] : [])] },
-      select: { symbol: true, industry: true, sector: true, peRatio: true, priceToBook: true },
-    }),
+    readUniverse(),
   ]);
-  const usual = industryMedians(rows, { symbol, industry, sector });
+  const usual = industryMedians(
+    rows.map((r) => ({ symbol: r.symbol, industry: r.industry ?? null, sector: r.sector ?? null, peRatio: r.peRatio ?? null, priceToBook: r.priceToBook ?? null })),
+    { symbol, industry, sector }
+  );
   const pe = known(ratios.peRatio);
   const latestProfit = data.figures.fiscal.at(-1)?.profit ?? null;
+  const pricedAt = new Date();
   const record = data.items.filter((i) => i.segment === "fundamentals");
 
   return {
@@ -72,6 +74,14 @@ export async function prepareCompany(company: StartCompany): Promise<Prepared | 
     risk: { marketCap: data.marketCap, beta: betaAgainst(bars, market[NIFTY] ?? []), betaIndex: "nifty", debtToEquity: known(ratios.debtToEquity), financial: isFinancial(sector) },
     price: data.price,
     nifty: market[NIFTY]?.at(-1)?.close ?? null,
-    pricedAt: new Date(),
+    pricedAt,
+    valuation: valuationFacts({
+      symbol, sector, price: data.price, pricedAt, marketCap: data.marketCap, rows,
+      pe, pb: known(ratios.priceToBook), roe: known(ratios.roe), debtToEquity: known(ratios.debtToEquity), dividendYield: known(ratios.dividendYield),
+      pastPe: past.pastPERatios ?? [], profitGrowth: past.profitGrowthYears ?? null,
+      freeCash: cash.filter((c) => c.periodType === "annual").map((c) => (rate === null || c.freeCashFlow === undefined ? null : c.freeCashFlow * rate)),
+      latestProfit, industryPe: usual.pe,
+      analysts: { target: known(ratios.targetMeanPrice), count: known(ratios.numberOfAnalystOpinions) },
+    }),
   };
 }

@@ -1,6 +1,6 @@
 /** The ranked list of a finished run. Pure and client-safe: the page ranks again when a setting changes, with no request. */
 import { COUNTED_QUESTIONS, isAlleged, isCounted, judge } from "./score";
-import type { GroupScore, JudgeInput, JudgeOptions, Judgement, RiskFacts, Verdict } from "./score-types";
+import type { GroupScore, JudgeInput, JudgeOptions, Judgement, RiskFacts, ValuationFacts, Verdict } from "./score-types";
 import type { CompanyOutput, PickPoint } from "./types";
 
 /** What the page needs from one saved report. */
@@ -19,6 +19,7 @@ export interface WinnerCard {
   removedByReview: number;
   pricedAt: string;
   researchedAt: string;
+  valuation?: ValuationFacts;
 }
 
 export interface Reliability {

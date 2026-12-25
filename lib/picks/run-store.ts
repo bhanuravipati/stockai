@@ -109,7 +109,7 @@ export const runStore: RunStore = {
       questions: PICK_QUESTIONS,
       labels: evidenceLabels(prepared.input.evidence, PICK_QUESTIONS, output),
       output,
-      assessment: { groups, risk: prepared.risk, price: prepared.price, pricedAt: prepared.pricedAt.toISOString(), researchedAt: researchedAt.toISOString() },
+      assessment: { groups, risk: prepared.risk, price: prepared.price, pricedAt: prepared.pricedAt.toISOString(), researchedAt: researchedAt.toISOString(), valuation: prepared.valuation },
     };
     const id = await companyId(company);
     const row = await prisma.pickReport.upsert({
@@ -153,7 +153,7 @@ function cardsOf(rows: { report: unknown; company: { symbol: string } }[], run: 
         byCode,
       },
       headline: story.headline, caseAgainst: story.caseAgainst, removedByReview,
-      pricedAt: assessment.pricedAt, researchedAt: assessment.researchedAt,
+      pricedAt: assessment.pricedAt, researchedAt: assessment.researchedAt, valuation: assessment.valuation,
     }];
   });
 }

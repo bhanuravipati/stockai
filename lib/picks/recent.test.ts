@@ -35,3 +35,10 @@ test("each industry is named once, and a company without one adds none", () => {
   const companies = [company("A"), company("B"), company("C", { industry: "Steel" }), company("D", { industry: null })];
   assert.deepEqual(recentRun({ id: "r", status: "running", companies }, AT, []).industries, ["Auto Parts", "Steel"]);
 });
+
+test("each company carries its valuation, and an older report says it cannot tell", () => {
+  const views = [{ id: "industry" as const, price: 130, basis: "" }, { id: "past" as const, price: 134, basis: "" }];
+  const priced = { ...card("A", 90), valuation: { price: 100, pricedAt: AT, views, leaders: [], checks: [], assumes: null, analystTarget: null, cashRange: null } };
+  const { companies } = recentRun({ id: "r", status: "done", companies: [company("A"), company("B")] }, AT, [priced, card("B", 50)]);
+  assert.deepEqual(companies.map((c) => [c.result?.valuation, c.result?.gap]), [["underpriced", 0.32], ["unknown", null]]);
+});

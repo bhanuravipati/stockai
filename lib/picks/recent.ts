@@ -1,13 +1,14 @@
 /** Earlier runs, as the Ready to Buy page lists them. Pure and client-safe. */
 import type { RunView } from "./run-view";
 import type { Verdict } from "./score-types";
+import { valuation, type ValuationLabel } from "./valuation";
 import { rankWinners, type WinnerCard } from "./winners";
 
 export interface RecentCompany {
   symbol: string;
   name: string;
   /** Null when this company has no report, because it failed or the run stopped first. */
-  result: { total: number | null; verdict: Verdict } | null;
+  result: { total: number | null; verdict: Verdict; valuation: ValuationLabel; gap: number | null } | null;
 }
 
 export interface RecentRun {
@@ -21,9 +22,10 @@ export interface RecentRun {
 
 /** Scored again by today's rules at the standard settings, so the list says the same as the run's own page. */
 export function recentRun(run: Pick<RunView, "id" | "status" | "companies">, startedAt: string, cards: WinnerCard[]): RecentRun {
-  const ranked: RecentCompany[] = rankWinners(cards, { hold: "medium", risk: "medium" }).map(({ card, judgement }) => ({
-    symbol: card.symbol, name: card.name, result: { total: judgement.total, verdict: judgement.verdict },
-  }));
+  const ranked: RecentCompany[] = rankWinners(cards, { hold: "medium", risk: "medium" }).map(({ card, judgement }) => {
+    const { label, gap } = valuation(card.valuation);
+    return { symbol: card.symbol, name: card.name, result: { total: judgement.total, verdict: judgement.verdict, valuation: label, gap } };
+  });
   const have = new Set(ranked.map((c) => c.symbol));
   const without = run.companies.filter((c) => !have.has(c.symbol)).map(({ symbol, name }) => ({ symbol, name, result: null }));
   return {

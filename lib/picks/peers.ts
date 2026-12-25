@@ -1,0 +1,79 @@
+/** What similar companies say a share is worth, from the market snapshot. Pure, no AI. */
+import { isFinancial } from "@/lib/portfolio/figures";
+import { median } from "@/lib/sentiment/numbers";
+import type { PeerFetchResult } from "@/lib/yfinance";
+import { rankUniverse } from "./rank";
+import type { Leader, View } from "./score-types";
+
+const MIN_OTHERS = 3;
+const TOP = 5;
+/** The app's usual weights without the one for being cheap, which would make "expensive beside the best" true by design. */
+const BEST = { quality: 35, growth: 25, value: 0, safety: 15 };
+
+type Measure = "earnings" | "enterprise" | "book";
+const NAMES: Record<Measure, string> = { earnings: "P/E", enterprise: "EV/EBITDA", book: "P/B" };
+
+const positive = (n: number | undefined): number | null => (n !== undefined && Number.isFinite(n) && n > 0 ? n : null);
+const measuresFor = (company: PeerFetchResult): Measure[] => ["earnings", isFinancial(company.sector) ? "book" : "enterprise"];
+
+/** `past`: compare past earnings with past earnings, when the company has no forecast. */
+function multiple(company: PeerFetchResult, measure: Measure, past: boolean): number | null {
+  if (measure === "enterprise") return positive(company.evToEbitda);
+  if (measure === "book") return positive(company.priceToBook);
+  return positive(past ? company.peRatio : company.forwardPE);
+}
+
+/** Fair price over price, by one measure, or null. */
+function ratio(company: PeerFetchResult, mine: number, usual: number, measure: Measure): number | null {
+  if (measure !== "enterprise") return usual / mine;
+  const [value, whole] = [positive(company.marketCap), positive(company.enterpriseValue)];
+  if (value === null || whole === null) return null;
+  const debt = whole - value; // owed to lenders first, whatever the business is worth
+  return positive(((whole * usual) / mine - debt) / value);
+}
+
+function compare(company: PeerFetchResult, others: PeerFetchResult[]) {
+  const past = positive(company.forwardPE) === null;
+  const found = measuresFor(company).flatMap((measure) => {
+    const mine = multiple(company, measure, past);
+    const theirs = others.flatMap((o) => multiple(o, measure, past) ?? []);
+    if (mine === null || theirs.length < MIN_OTHERS) return [];
+    const usual = median(theirs);
+    const r = ratio(company, mine, usual, measure);
+    const name = measure === "earnings" ? `P/E on ${past ? "past" : "expected"} earnings` : NAMES[measure];
+    return r === null ? [] : [{ ratio: r, text: `${name} ${mine.toFixed(1)} against ${usual.toFixed(1)}` }];
+  });
+  return found.length ? { ratio: median(found.map((f) => f.ratio)), text: found.map((f) => f.text).join("; ") } : null;
+}
+
+export function peerViews(symbol: string, rows: PeerFetchResult[]): { industry: View | null; leaders: View | null; top: Leader[] } {
+  const company = rows.find((r) => r.symbol === symbol);
+  const price = positive(company?.price);
+  if (!company || price === null || !company.industry) return { industry: null, leaders: null, top: [] };
+
+  const others = rows.filter((r) => r !== company);
+  const industry = others.filter((r) => r.industry === company.industry);
+  const near = compare(company, industry);
+  const wide = near ? null : compare(company, others.filter((r) => company.sector && r.sector === company.sector));
+  const found = near ?? wide;
+
+  const best = rankUniverse(rows, BEST)
+    .filter(({ company: c, score }) => c !== company && c.industry === company.industry && score !== null && (c.netIncome ?? 0) > 0)
+    .sort((a, b) => b.score! - a.score! || (b.company.marketCap ?? 0) - (a.company.marketCap ?? 0))
+    .slice(0, TOP)
+    .map((r) => r.company);
+  const beside = compare(company, best);
+  const table = [company, ...best];
+
+  return {
+    industry: found && { id: "industry", price: price * found.ratio, basis: `${found.text} for ${near ? `the ${industry.length} others in its industry` : "its sector, as its industry is too small"}.` },
+    leaders: beside && { id: "leaders", price: price * beside.ratio, basis: `${beside.text} for the ${best.length} best-ranked others.` },
+    top: best.map((c) => {
+      const against = compare(c, table.filter((t) => t !== c));
+      return {
+        symbol: c.symbol, name: c.name, forwardPe: positive(c.forwardPE) ?? positive(c.peRatio),
+        evToEbitda: isFinancial(c.sector) ? null : positive(c.evToEbitda), gap: against && Math.round((against.ratio - 1) * 1e9) / 1e9,
+      };
+    }),
+  };
+}
