@@ -2,6 +2,7 @@
  * Adds a valuation to saved Ready to Buy reports that have none, at today's price. Free Yahoo figures, no AI.
  *   npx tsx scripts/fill-valuations.ts --dry     ← prints, saves nothing
  *   npx tsx scripts/fill-valuations.ts
+ *   npx tsx scripts/fill-valuations.ts --again   ← works out every report again, not only those with none
  * Nothing else in a report is touched, so its score and verdict stay as they are.
  */
 import "dotenv/config";
@@ -15,10 +16,11 @@ import { mapWithConcurrency } from "@/lib/yfinance";
 
 async function main() {
   const dry = process.argv.includes("--dry");
+  const again = process.argv.includes("--again");
   const rows = await prisma.pickReport.findMany({ select: { id: true, report: true, company: { select: { symbol: true } } } });
-  const empty = rows.filter(({ report }) => { const { assessment } = report as unknown as CompanyResearchView; return assessment && !assessment.valuation; });
+  const empty = rows.filter(({ report }) => { const { assessment } = report as unknown as CompanyResearchView; return assessment && (again || !assessment.valuation); });
   const symbols = [...new Set(empty.map((r) => r.company.symbol))];
-  console.log(`${empty.length} of ${rows.length} reports have no valuation.`);
+  console.log(`${empty.length} of ${rows.length} reports to fill in.`);
 
   await mapWithConcurrency(symbols, 3, async (symbol) => {
     try {

@@ -7,6 +7,7 @@ export const PICK_STEPS = [
   "challenge",
   "check",
   "write",
+  "value",
   "output",
 ] as const;
 

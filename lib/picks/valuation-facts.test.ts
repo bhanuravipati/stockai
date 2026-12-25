@@ -40,7 +40,7 @@ test("a lender is valued on its book, and its cash flow is left alone", () => {
 test("a loss: no own past, and it says what profit today's price needs", () => {
   const facts = valuationFacts(input({ pe: null, latestProfit: -30e7, freeCash: [-1, -1, -1], industryPe: 25 }));
   assert.ok(!facts.views.some((v) => v.id === "past" || v.id === "business"));
-  assert.equal(facts.assumes, "To be worth today's price at its industry's usual P/E of 25.0, it would need to earn ₹40 Cr a year. It lost ₹30 Cr last year.");
+  assert.equal(facts.assumes, "To be worth today's price at 25.0 times yearly profit, the usual for similar companies, it would need to earn ₹40 Cr a year. It lost ₹30 Cr last year.");
 });
 
 test("fewer than three analysts give no target", () => {

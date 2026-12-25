@@ -1,4 +1,4 @@
-"""One company: five steps, each saved to a file, so a restart pays for none of them twice.
+"""One company: six steps, each saved to a file, so a restart pays for none of them twice.
 
 Without other steps, every step returns sample data. `steps.Research` holds the real ones.
 """
@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .contract import CompanyInput, CompanyOutput, RunInput
 
-STEPS = ("documents", "team", "challenge", "check", "write")
+STEPS = ("documents", "team", "challenge", "check", "write", "value")
 SAMPLE_NOTE = "Sample data: no research has run yet."
 
 
@@ -48,6 +48,7 @@ CANNED_STEPS: dict[str, Step] = {
             "strengths": [], "weaknesses": [], "opportunities": [], "threats": [], "wouldChange": [],
         },
     },
+    "value": lambda context: {"valuationNote": None},
 }
 
 

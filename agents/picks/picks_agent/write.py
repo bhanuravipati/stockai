@@ -52,21 +52,32 @@ class StoryDraft(Wire):
     _from_text = field_validator("*", mode="before")(parse_json_text)
 
 
-def _problem(point: Point, evidence: dict[str, str], always: set[float]) -> str | None:
+def problem(point: Point, evidence: dict[str, str], always: set[float]) -> str | None:
     if ADVICE.search(f"{point.title} {point.text}"):
         return "it tells the reader what to do with the share"
     return problem_with(point, evidence, always)
 
 
-def write_story(company: CompanyInput, today: str, checked: dict, model, callbacks: list) -> dict:
+def evidence_of(company: CompanyInput, checked: dict) -> dict[str, str]:
+    """The company's figures and what the team found, by id, after the check."""
     evidence = {e.id: e.text for e in company.evidence}
     evidence |= {a["questionId"]: a["reason"] for a in checked["answers"] if a["score"] is not None}
     evidence |= {o["id"]: f"Objection: {o['text']}" for o in checked["objections"]}
     evidence |= {f"flag_{n}": f"{'Open allegation, not proven' if f.get('stage') == 'alleged' else 'Serious problem'}: {f['detail']}" for n, f in enumerate(checked["redFlags"], 1)}
+    return evidence
+
+
+def always_known(company: CompanyInput, today: str) -> set[float]:
+    """Figures that need no evidence: those in the company's name, this year and the next."""
+    year = int(today[:4])
+    return _numbers(company.name) | {float(year), float(year + 1)}
+
+
+def write_story(company: CompanyInput, today: str, checked: dict, model, callbacks: list) -> dict:
+    evidence = evidence_of(company, checked)
     kept = {**dict.fromkeys(ONE), **{name: [] for name in MANY}}
     if evidence:
-        year = int(today[:4])
-        always = _numbers(company.name) | {float(year), float(year + 1)}
+        always = always_known(company, today)
         agent = create_agent(
             model, [], system_prompt=PROMPT.format(company=company.name, industry=company.industry or "not known", today=today, most=MOST),
             middleware=[ModelCallLimitMiddleware(run_limit=STEPS, exit_behavior="error")],
@@ -82,7 +93,7 @@ def write_story(company: CompanyInput, today: str, checked: dict, model, callbac
             def good(name: str, points: list[Point]) -> list[Point]:
                 fine = []
                 for point in points:
-                    if why := _problem(point, evidence, always):
+                    if why := problem(point, evidence, always):
                         problems.append(f'- {name} "{point.title}": {why}.')
                     else:
                         fine.append(point.model_copy(update={"based_on": [i for i in dict.fromkeys(point.based_on) if i in evidence]}))

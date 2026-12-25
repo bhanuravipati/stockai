@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ValuationFacts, ViewId } from "./score-types";
-import { gapText, valuation, valuationSentence, valuationShort } from "./valuation";
+import { forAgent, gapText, noteFits, valuation, valuationSentence, valuationShort } from "./valuation";
 
 const IDS: ViewId[] = ["industry", "leaders", "past", "business"];
 const of = (...prices: number[]): ValuationFacts => ({
@@ -51,4 +51,22 @@ test("the size of a gap is told one way everywhere", () => {
   assert.equal(gapText(1236 / 2180 - 1), "76% overpriced"); // as the sentence and the badge say
   assert.equal(gapText(0.32), "32% underpriced");
   assert.equal(gapText(-0.001), "about the same");
+});
+
+test("an explanation is shown only beside the valuation it was written for", () => {
+  const facts = of(130, 134); // fair price 132
+  const note = { label: "underpriced", fair: 132 };
+  assert.equal(noteFits(note, valuation(facts)), true);
+  assert.equal(noteFits({ ...note, fair: 132 * 1.01 }, valuation(facts)), true);
+  assert.equal(noteFits({ ...note, fair: 132 * 1.03 }, valuation(facts)), false);
+  assert.equal(noteFits({ ...note, label: "fair" }, valuation(facts)), false);
+  assert.equal(noteFits(null, valuation(facts)), false);
+});
+
+test("the agent is told what the page says, in the page's own words", () => {
+  const told = forAgent(of(130, 134))!;
+  assert.equal(told.label, "underpriced");
+  assert.equal(told.summary, valuationSentence(of(130, 134)));
+  assert.match(told.views[0].text, /₹130, 30% underpriced/);
+  assert.equal(forAgent(of(130)), undefined);
 });

@@ -1,12 +1,12 @@
-/** What the run screen is told. Types only, so client code can import it. */
+/** What the run screen is told. No server code, so client code can import it. */
 import type { ExclusionReason } from "./finalists";
 import type { PickStep } from "./progress";
 import type { Judgement } from "./score-types";
 
 export type RunStepState = "waiting" | "working" | "done" | "failed";
 
-/** The five saved steps, in order. */
-export const COMPANY_STEPS = ["documents", "team", "challenge", "check", "write"] as const satisfies readonly PickStep[];
+/** The six saved steps, in order. */
+export const COMPANY_STEPS = ["documents", "team", "challenge", "check", "write", "value"] as const satisfies readonly PickStep[];
 
 export interface RunCompany {
   symbol: string;
@@ -23,6 +23,9 @@ export interface RunCompany {
   /** The result at the standard settings. Null until done, and always null for sample data. */
   judgement: Judgement | null;
 }
+
+/** A finished company did every step there was: "value" was added after the first runs were saved. */
+export const finishedSteps = ({ state, done }: Pick<RunCompany, "state" | "done">): PickStep[] => (state === "done" ? [...COMPANY_STEPS] : done);
 
 /** How the companies of a run were chosen. */
 export interface RunFunnel {

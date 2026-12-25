@@ -75,6 +75,14 @@ export const CompanyInput = z.object({
   headlines: z.array(z.object({ title: z.string(), url: httpUrl, date: z.string() })),
   /** Rs crore, oldest first. Code answers the question on cash from these. */
   cashYears: z.array(z.object({ year: z.string(), cash: z.number().nullable(), profit: z.number().nullable() })).optional(),
+  /** Worked out by code; the last step only explains it. */
+  valuation: z.object({
+    label: z.enum(["underpriced", "fair", "overpriced", "disagree", "unknown"]),
+    fair: z.number().nullable(),
+    summary: z.string(),
+    views: z.array(z.object({ id: z.string(), text: z.string() })),
+    assumes: z.string().nullable(),
+  }).optional(),
 });
 
 export const RunInput = z.object({
@@ -125,6 +133,8 @@ export const CompanyOutput = z.object({
   /** Questions code answered. Missing on reports saved before 24 Dec 2026. */
   byCode: z.array(z.string()).optional(),
   removedByReview: z.number(),
+  /** `label` and `fair` say which valuation it explains. Missing on reports saved before 25 Dec 2026. */
+  valuationNote: z.object({ why: point, couldBeWrong: point, label: z.string(), fair: z.number().nullable() }).nullish(),
   model: z.string(),
   usage: z.object({ inputTokens: z.number(), outputTokens: z.number(), searches: z.number() }),
 });

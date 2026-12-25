@@ -17,6 +17,7 @@ import { LessCertain } from "@/components/picks/less-certain";
 import type { Domain, PickPoint } from "@/lib/picks/types";
 import { useRunSettings } from "./run-settings";
 import { ScoreBreakdown } from "./score-breakdown";
+import { noteFits, valuation } from "@/lib/picks/valuation";
 import { ValuationPanel } from "./valuation-panel";
 import { TechnicalsPanel } from "./technicals-panel";
 import { Badge } from "@/components/ui/badge";
@@ -161,6 +162,7 @@ export function CompanyReport({
   const answerById = new Map(output.answers.map((a) => [a.questionId, a]));
   const isSample = output.model === "sample";
   const [settings] = useRunSettings();
+  const note = output.valuationNote;
 
   const removedLabel =
     output.removedByReview === 1
@@ -216,6 +218,12 @@ export function CompanyReport({
       )}
 
       {assessment && <ValuationPanel facts={assessment.valuation} />}
+      {note && noteFits(note, valuation(assessment?.valuation)) && (
+        <div className="grid gap-4 md:grid-cols-2">
+          <PointBlock title="Why the price looks this way" point={note.why} emptyText="" labels={labels} />
+          <PointBlock title="Why this could be wrong" point={note.couldBeWrong} emptyText="" labels={labels} />
+        </div>
+      )}
 
       {!isSample && (
         <section aria-labelledby="price-heading" className="space-y-2 rounded-lg border bg-card p-4">

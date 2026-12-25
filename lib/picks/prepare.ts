@@ -10,6 +10,7 @@ import { industryMedians } from "./industry";
 import type { Prepared, StartCompany } from "./run";
 import { analyse } from "./technicals";
 import { readUniverse } from "./universe";
+import { forAgent } from "./valuation";
 import { valuationFacts } from "./valuation-facts";
 
 const NIFTY = "^NSEI";
@@ -47,6 +48,14 @@ export async function prepareCompany(company: StartCompany): Promise<Prepared | 
   const pe = known(ratios.peRatio);
   const latestProfit = data.figures.fiscal.at(-1)?.profit ?? null;
   const pricedAt = new Date();
+  const valuation = valuationFacts({
+    symbol, sector, price: data.price, pricedAt, marketCap: data.marketCap, rows,
+    pe, pb: known(ratios.priceToBook), roe: known(ratios.roe), debtToEquity: known(ratios.debtToEquity), dividendYield: known(ratios.dividendYield),
+    pastPe: past.pastPERatios ?? [], profitGrowth: past.profitGrowthYears ?? null,
+    freeCash: cash.filter((c) => c.periodType === "annual").map((c) => (rate === null || c.freeCashFlow === undefined ? null : c.freeCashFlow * rate)),
+    latestProfit, industryPe: usual.pe,
+    analysts: { target: known(ratios.targetMeanPrice), count: known(ratios.numberOfAnalystOpinions) },
+  });
   const record = data.items.filter((i) => i.segment === "fundamentals");
 
   return {
@@ -58,6 +67,7 @@ export async function prepareCompany(company: StartCompany): Promise<Prepared | 
       evidence: data.items.filter((i) => i.score !== null).map((i) => ({ id: i.id, text: `${i.label}: ${i.text}` })),
       headlines: data.headlines.filter((h) => /^https?:\/\//i.test(h.url)),
       cashYears: cashYears(cash, data.figures.fiscal, rate),
+      valuation: forAgent(valuation),
     },
     record: record.map(({ id, label, text, score }) => ({ id, label, text, score })),
     priceFacts: {
@@ -75,13 +85,6 @@ export async function prepareCompany(company: StartCompany): Promise<Prepared | 
     price: data.price,
     nifty: market[NIFTY]?.at(-1)?.close ?? null,
     pricedAt,
-    valuation: valuationFacts({
-      symbol, sector, price: data.price, pricedAt, marketCap: data.marketCap, rows,
-      pe, pb: known(ratios.priceToBook), roe: known(ratios.roe), debtToEquity: known(ratios.debtToEquity), dividendYield: known(ratios.dividendYield),
-      pastPe: past.pastPERatios ?? [], profitGrowth: past.profitGrowthYears ?? null,
-      freeCash: cash.filter((c) => c.periodType === "annual").map((c) => (rate === null || c.freeCashFlow === undefined ? null : c.freeCashFlow * rate)),
-      latestProfit, industryPe: usual.pe,
-      analysts: { target: known(ratios.targetMeanPrice), count: known(ratios.numberOfAnalystOpinions) },
-    }),
+    valuation,
   };
 }

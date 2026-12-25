@@ -40,7 +40,7 @@ export interface ValuationInput {
 function assumption({ price, marketCap, industryPe, latestProfit }: ValuationInput, cash: number[]): string | null {
   if (latestProfit !== null && latestProfit < 0) {
     if (!marketCap || !industryPe) return null;
-    return `To be worth today's price at its industry's usual P/E of ${industryPe.toFixed(1)}, it would need to earn ${formatCr(Math.round(marketCap / industryPe / 1e7))} a year. It lost ${formatCr(Math.round(-latestProfit / 1e7))} last year.`;
+    return `To be worth today's price at ${industryPe.toFixed(1)} times yearly profit, the usual for similar companies, it would need to earn ${formatCr(Math.round(marketCap / industryPe / 1e7))} a year. It lost ${formatCr(Math.round(-latestProfit / 1e7))} last year.`;
   }
   const growth = growthAssumed(price, cash);
   if (growth === null) return null;

@@ -105,3 +105,12 @@ test("CompanyInput and RunInput validate valid and invalid shapes", () => {
   );
   assert.equal(RunInput.safeParse({ ...run, today: "22-12-2026" }).success, false);
 });
+
+test("the explanation of the valuation is optional, as older reports have none", () => {
+  const sample = loadSampleOutput();
+  const { valuationNote, ...older } = sample;
+  assert.ok(valuationNote);
+  assert.equal(CompanyOutput.parse(sample).valuationNote?.label, "overpriced");
+  assert.equal(CompanyOutput.safeParse(older).success, true);
+  assert.equal(CompanyOutput.safeParse({ ...older, valuationNote: null }).success, true);
+});

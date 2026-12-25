@@ -1,4 +1,4 @@
-"""The five real steps for one company, each picking up from what the last one saved."""
+"""The six real steps for one company, each picking up from what the last one saved."""
 import json
 import threading
 import time
@@ -13,12 +13,13 @@ from sentiment_agent.sources import SourceRegistry
 
 from . import consistent, guards
 from .agree import agree
-from .budget import COMPANY_SECONDS, Budget, tokens
+from .budget import COMPANY_SECONDS, Budget, CreditSpent, tokens
 from .cash import cash_answer
 from .challenge import challenge
 from .company import Context, Step, write_json
 from .documents import find
 from .team import research
+from .value import explain_value
 from .write import write_story
 
 __all__ = ["Budget", "Research"]
@@ -41,7 +42,7 @@ class Research:
     def steps(self) -> dict[str, Step]:
         return {
             "documents": self.documents, "team": self._paid(self.team), "challenge": self._paid(self.challenge),
-            "check": self._paid(self.check), "write": self._paid(self.write),
+            "check": self._paid(self.check), "write": self._paid(self.write), "value": self.value,
         }
 
     def _deadline(self, context: Context) -> float:
@@ -191,3 +192,16 @@ class Research:
 
     def write(self, context: Context, registry: SourceRegistry, callbacks: list) -> dict:
         return write_story(context.company, context.run.today, context.saved("check"), self.lead_model, callbacks)
+
+    def value(self, context: Context) -> dict:
+        """An extra: the research is paid for by now, so no trouble here may cost the company its report."""
+        def explained(context: Context, registry: SourceRegistry, callbacks: list) -> dict:
+            try:
+                return explain_value(context.company, context.run.today, context.saved("check"), self.lead_model, callbacks)
+            except Exception as error:  # noqa: BLE001
+                return {"valuationNote": None, "error": str(error)[:300]}
+
+        try:
+            return self._paid(explained)(context)
+        except CreditSpent:
+            return {"valuationNote": None}

@@ -65,7 +65,7 @@ def test_one_failing_company_does_not_stop_the_others_and_a_retry_repeats_nothin
     spies = {name: (lambda context, name=name: called.append(name) or CANNED_STEPS[name](context)) for name in STEPS}
     retry = run(make_run(("BBB",), run_id="run2", previous="run1"), tmp_path, steps=spies)
     assert retry == [{"symbol": "BBB", "state": "done"}]
-    assert called == ["check", "write"]
+    assert called == ["check", "write", "value"]
 
 
 # Runs the graph in its own process, so it can die the way a killed server's child does.

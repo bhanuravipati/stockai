@@ -1,4 +1,7 @@
+import { formatINR } from "@/lib/format";
 import type { Answer, AnswerScore, Source } from "./types";
+
+const rupees = (n: number) => formatINR(n, { decimals: 0 });
 
 export interface NumbersInput {
   sector?: string;
@@ -73,7 +76,7 @@ function grahamValue({ price, peRatio, priceToBook }: NumbersInput): Result {
   const ratio = Math.sqrt((peRatio * priceToBook) / 22.5);
   return [
     atMost(ratio, 0.7, 1.0, 1.5, 2.5),
-    `The Graham number is ₹${grahamNumber.toFixed(0)} against a price of ₹${price.toFixed(0)}; Graham wanted P/E times P/B under 22.5, and it is ${(peRatio * priceToBook).toFixed(1)}.`,
+    `The Graham number is ${rupees(grahamNumber)} against a price of ${rupees(price)}; Graham wanted P/E times P/B under 22.5, and it is ${(peRatio * priceToBook).toFixed(1)}.`,
   ];
 }
 
@@ -123,7 +126,7 @@ function growthUpside({ price, targetMeanPrice, analystCount }: NumbersInput): R
   const gap = targetMeanPrice / price - 1;
   return [
     atLeast(gap, 0.25, 0.1, -0.05, -0.15),
-    `Analysts' average target is ₹${targetMeanPrice.toFixed(0)}, ${pct(Math.abs(gap))} ${gap >= 0 ? "above" : "below"} the price.`,
+    `Analysts' average target is ${rupees(targetMeanPrice)}, ${pct(Math.abs(gap))} ${gap >= 0 ? "above" : "below"} the price.`,
   ];
 }
 

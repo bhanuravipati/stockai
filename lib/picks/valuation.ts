@@ -2,6 +2,7 @@
 import { formatINR } from "@/lib/format";
 import { median } from "@/lib/sentiment/numbers";
 import type { ValuationFacts, ViewId } from "./score-types";
+import type { CompanyInput } from "./types";
 
 export type ValuationLabel = "underpriced" | "fair" | "overpriced" | "disagree" | "unknown";
 
@@ -80,3 +81,19 @@ export function valuationSentence(facts: ValuationFacts | undefined): string {
       return `Fairly priced: fair price ${rupees(fair)}, now ${now}. The difference is too small to mean much.`;
   }
 }
+
+/** What the agent that explains it is given: the page's own words, so the two cannot differ. */
+export function forAgent(facts: ValuationFacts): CompanyInput["valuation"] {
+  const { label, fair } = valuation(facts);
+  if (label === "unknown") return undefined;
+  return {
+    label, fair, summary: valuationSentence(facts), assumes: facts.assumes,
+    views: facts.views.map((v) => ({ id: `view_${v.id}`, text: `${VIEW_LABELS[v.id]}: ${rupees(v.price)}, ${gapText(v.price / facts.price - 1)}. ${v.basis}` })),
+  };
+}
+
+const SAME_PRICE = 0.02;
+
+/** Research is used again for a week at new prices, when its explanation may be about another valuation. */
+export const noteFits = (note: { label: string; fair: number | null } | null | undefined, { label, fair }: Valuation): boolean =>
+  !!note && note.label === label && note.fair !== null && fair !== null && Math.abs(note.fair / fair - 1) <= SAME_PRICE;

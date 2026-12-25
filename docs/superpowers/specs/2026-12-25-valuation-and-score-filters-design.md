@@ -101,3 +101,13 @@ Price targets fall under SEBI's research analyst rules. Whether a calculated fai
 ## How it is built
 
 The look goes to the user's design session after a plain working version. Every phase ends with something to try in the browser. Free sample runs use one industry. File layout and the backfill command are left to the builder.
+
+## Build notes (25 Dec 2026)
+
+- Labels for the 11 saved reports: 3 overpriced, 2 underpriced, 2 fair, 1 methods disagree, 3 can't tell. No score or verdict changed.
+- Yahoo's EV/EBITDA for Infosys and HCL Tech was about 93 times too high (rupees over dollars). It is now worked out from its parts. This moved Hexaware from "44% underpriced" to "fairly priced".
+- One measure of a gap is used everywhere: overpriced is how far the price is above fair, underpriced is what it could gain. The screener's Fair Price Gap is fair price over price, less 1, so it is negative when overpriced.
+- The agent gets the page's own sentences instead of raw figures, so its explanation cannot use another figure.
+- A failed or unaffordable explanation never costs the company its report.
+- The written explanation has been tested with a scripted model only. No paid run has used it yet.
+- `npm run export:vocab` still has to be run where the `ai-service` folder exists.

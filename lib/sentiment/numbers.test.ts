@@ -48,7 +48,8 @@ const reason = (i: NumbersInput, id: string) => scoreNumbers(i, "TCS.NS").answer
 test("Graham: price against the Graham number, which depends on P/E times P/B", () => {
   const g = (peRatio: number, priceToBook: number) => scores({ ...good, peRatio, priceToBook }).graham_value;
   assert.deepEqual([g(10, 1.1), g(15, 1.5), g(20, 2.5), g(30, 4), g(40, 5)], [2, 1, 0, -1, -2]);
-  assert.match(reason({ ...good, peRatio: 15, priceToBook: 1.5 }, "graham_value"), /Graham number/);
+  assert.match(reason({ ...good, peRatio: 15, priceToBook: 1.5 }, "graham_value"), /Graham number is ₹[\d,]+ against/);
+  assert.match(reason({ ...good, price: 2180 }, "graham_value"), /price of ₹2,180;/);
 });
 
 test("Graham does not apply to a loss-maker or negative book value", () => {

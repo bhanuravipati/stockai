@@ -16,6 +16,7 @@ import {
 import type { PickStep } from "@/lib/picks/progress";
 import {
   COMPANY_STEPS,
+  finishedSteps,
   type RunCompany,
   type RunStepState,
   type RunView,
@@ -38,6 +39,7 @@ const STEP_LABELS: Record<(typeof COMPANY_STEPS)[number], string> = {
   challenge: "Challenge",
   check: "Fact check",
   write: "Write-up",
+  value: "Valuation",
 };
 
 const STATE_LABELS: Record<RunStepState, string> = {
@@ -80,7 +82,7 @@ function overallStatusIcon(status: RunView["status"]) {
 }
 
 function stepStateFor(company: RunCompany, step: PickStep): RunStepState {
-  if (company.done.includes(step)) return "done";
+  if (finishedSteps(company).includes(step)) return "done";
   if (company.state === "failed" && company.step === step) return "failed";
   if (company.state === "working" && company.step === step) return "working";
   return "waiting";
@@ -233,7 +235,7 @@ export function RunProgress({
 
       <section aria-label="Companies" className="space-y-4">
         {view.companies.map((company) => {
-          const completed = COMPANY_STEPS.filter((step) => company.done.includes(step)).length;
+          const completed = finishedSteps(company).length;
 
           return (
             <article key={company.symbol} className="space-y-4 rounded-lg border bg-card p-4">
@@ -285,7 +287,7 @@ export function RunProgress({
                 </div>
               </div>
 
-              <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+              <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
                 {COMPANY_STEPS.map((step) => {
                   const st = stepStateFor(company, step);
                   return (

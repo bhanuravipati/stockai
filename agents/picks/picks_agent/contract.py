@@ -36,6 +36,16 @@ class CashYear(Wire):
     profit: float | None
 
 
+class Valuation(Wire):
+    """Worked out by lib/picks/valuation.ts, in the words the page uses."""
+
+    label: Literal["underpriced", "fair", "overpriced", "disagree", "unknown"]
+    fair: float | None
+    summary: str
+    views: list[Evidence]
+    assumes: str | None
+
+
 class CompanyInput(Wire):
     symbol: str
     exchange: Literal["NSE", "BSE"]
@@ -45,6 +55,7 @@ class CompanyInput(Wire):
     evidence: list[Evidence]
     headlines: list[Headline]
     cash_years: list[CashYear] = Field(default_factory=list)
+    valuation: Valuation | None = None
 
     @field_validator("symbol")
     @classmethod
@@ -142,6 +153,13 @@ class Usage(Wire):
     searches: int
 
 
+class ValuationNote(Wire):
+    why: Point
+    could_be_wrong: Point
+    label: str  # these two are copied from the input, so the page can tell whether the note still fits
+    fair: float | None
+
+
 class CompanyOutput(Wire):
     symbol: str
     answers: list[Answer]
@@ -153,5 +171,6 @@ class CompanyOutput(Wire):
     gaps: list[str]
     by_code: list[str] = Field(default_factory=list)  # questions code answered
     removed_by_review: int
+    valuation_note: ValuationNote | None = None
     model: str
     usage: Usage
