@@ -86,9 +86,12 @@ export function RecentRuns() {
 
   return (
     <section aria-labelledby="recent-runs" className="space-y-3">
-      <div className="space-y-0.5">
-        <h2 id="recent-runs" className="text-lg font-semibold">Recent runs</h2>
-        <p className="text-xs text-muted-foreground">Scores out of 100, for holding 1–5 years at medium risk.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-0.5">
+          <h2 id="recent-runs" className="text-lg font-semibold">Recent runs</h2>
+          <p className="text-xs text-muted-foreground">Scores out of 100, for holding 1–5 years at medium risk.</p>
+        </div>
+        <Link href="/ready-to-buy/track-record" className={buttonVariants({ variant: "outline", size: "sm" })}>Track record</Link>
       </div>
       {isLoading ? (
         <Skeleton className="h-32 w-full" />

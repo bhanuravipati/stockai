@@ -723,6 +723,8 @@ Fourth full Haiku run on IIFL Finance (`agents/picks/runs/IIFL-haiku-test-4`, 20
 - **Build:** a page comparing every saved report with the Nifty 30, 90, 180 and 365 days later, by verdict, including the failures.
 - **Done when:** returns match a hand-worked example. Until at least 50 reports are over 90 days old, the page says "too early to judge".
 
+**How it was built (25 Dec 2026):** rules in `docs/superpowers/plans/2026-12-25-ready-to-buy-phase-8.md`. `/ready-to-buy/track-record` judges the verdict saved on the day, not today's re-scored one. `track-record.ts` holds the sums, `track-store.ts` fetches prices only for companies with a result due. No saved report is due before 21 Jan 2027, so the results were checked with real prices on made-up past dates.
+
 **Later, not now:** scheduled weekly lists, a universe beyond 500, exchange filing feeds, Reddit's API.
 
 ## 18. Approaches
