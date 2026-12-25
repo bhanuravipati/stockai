@@ -1,0 +1,440 @@
+[
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "Did the central bank ban or restrict the lender's gold loan disbursements, and was that restriction lifted?",
+    "words": ["regulator ban", "gold loan restrictions", "suspension lifted"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s10", "text": "affected by the regulatory embargo" },
+      { "page": "s12", "text": "Gold loan business fully normalized post- embargo" },
+      { "page": "s13", "text": "Following the lifting of the embargo effective September 19, 2024" },
+      { "page": "s33", "text": "temporary restrictions on gold loan disbursements by the Reserve Bank of India" },
+      { "page": "s53", "text": "RBI lifted the embargo on September 19, 2024, validating our remediation." },
+      { "page": "s132", "text": "lifted the restrictions imposed on the gold loan business." }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "What were the lender's gross and net non-performing asset ratios?",
+    "words": ["gross NPA", "net NPA", "bad loan ratio"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s7", "text": "GNPA at 1.5%, NNPA at 0.7% and provision coverage at 93%" },
+      { "page": "s10", "text": "Gross NPA at 1.5%, Net NPA at 0.7%, and provision coverage ratio at 93%." },
+      { "page": "s20", "text": "Maintained GNPA <1.5%" },
+      { "page": "s22", "text": "our GNPA improved to ~1.5% and NNPA to ~0.7%" },
+      { "page": "s166", "text": "Gross NPA at 1.5% and Net NPA at 0.7%" },
+      { "page": "s168", "text": "GNPA (%) 1.50% 2.23%" },
+      { "page": "s171", "text": "GNPA declining to 1.5% and NNPA below 1%" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "How much did the lender expense in its profit and loss statement for bad loan provisions?",
+    "words": ["bad loan provisions", "credit loss expense", "loan loss charge"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s245", "text": "Impairment on financial instruments 31 705.59 456.50" },
+      { "page": "s294", "text": "NOTE 31. IMPAIRMENT ON FINANCIAL INSTRUMENTS" },
+      { "page": "s373", "text": "Impairment on financial instruments 32 1,738.19 1,498.04" },
+      { "page": "s425", "text": "NOTE 32. IMPAIRMENT ON FINANCIAL INSTRUMENTS" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "How strong is the lender's short-term cash buffer to withstand a severe one-month funding squeeze?",
+    "words": ["short-term liquidity buffer", "monthly cash stress", "funding squeeze"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s169", "text": "LCR (%)(Standalone)(Q4) 207.17% 180.62%" },
+      { "page": "s320", "text": "Liquidity coverage ratio for the quarter ended March 31 207.17% 180.62%" },
+      { "page": "s355", "text": "Liquidity Coverage Ratio(%) 207.17% 254.94% 233.42% 183.98%" },
+      { "page": "s356", "text": "meet liquidity needs for a 30 calendar day time horizon" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "Have the promoters pledged any of their equity shares as collateral?",
+    "words": ["promoter pledge", "pledged equity shares", "share encumbrance"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s124", "text": "No pledge has been created over the equity shares held by the Promoters as on March 31, 2026" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "How many branches does the lender operate across India and how has the network grown?",
+    "words": ["branch network", "total branches", "branch growth"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s6", "text": "extensive branch network of ~ 4,800 branches" },
+      { "page": "s8", "text": "4,829 Branches across India" },
+      { "page": "s9", "text": "serving over 4.6 Million customers across 4,829 branches" },
+      { "page": "s10", "text": "across 4,829 branches in 28 states and union territories" },
+      { "page": "s22", "text": "4,829 Branches 4.6 Million+ Customers" },
+      { "page": "s23", "text": "4,829 Branches Phygital model" },
+      { "page": "s41", "text": "4,829 Branches 23 States & 5 UTs Served" },
+      { "page": "s42", "text": "FY 2025-26 4,829 FY 2024-25 4,906" },
+      { "page": "s43", "text": "4,829+ branch network" },
+      { "page": "s166", "text": "distribution network of 4,829 branches" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "What specific loan products does the microfinance subsidiary offer to rural and semi-urban borrowers?",
+    "words": ["microfinance loan products", "rural small loans", "group lending offerings"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s16", "text": "SAMRIDDHI (Income Generation Loan)" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "What is the value of repossessed or foreclosed collateral taken over from defaulting borrowers?",
+    "words": ["foreclosed collateral", "repossessed assets", "seized property value"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s350", "text": "Assets acquired in satisfaction of debt (Fair Value) 739.40 739.40" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "What disputed income tax and indirect tax demands are disclosed as pending claims outside debt?",
+    "words": ["tax disputes", "pending tax demands", "contested claims"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s314", "text": "Claim against the Company not acknowledged as debt:" },
+      { "page": "s445", "text": "Claim against the Company not acknowledged as debt:" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "What is the ratio of the managing director's pay to the median employee salary?",
+    "words": ["director remuneration ratio", "median employee pay", "executive pay multiple"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s96", "text": "ratio of the remuneration of each Director to the median remuneration of the employees" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "What share of the lender's loans are severely overdue or bad loans?",
+    "words": ["bad loans", "overdue loan ratio", "non-performing loans"],
+    "kinds": ["annual_report", "presentation"],
+    "expect": [
+      { "page": "s6", "text": "0.9% Gross NPA" },
+      { "page": "s9", "text": "Gross Non-Performing Assets (GNPA) (%)" },
+      { "page": "s15", "text": "Gross non-performing assets moderated from 1.5% to 0.9%" },
+      { "page": "s17", "text": "Gross Stage 3 improved to 0.9%, while Net Stage 3 stood at 0.5%." },
+      { "page": "s18", "text": "Gross stage 3 (%) | FY24: 1.9 | FY25: 1.5 | FY26: 0.9" },
+      { "page": "s34", "text": "Gross Stage 3 assets declined to 0.9%" },
+      { "page": "s35", "text": "Gross Stage 3 assets declined from 1.9% to 0.9% and Net Stage 3 from 1.1% to 0.5%" },
+      { "page": "s514", "text": "Stage 3 – Gross | FY22: 1,562 | FY23: 1,704" },
+      { "page": "s523", "text": "Stage 3 – Gross | Q2 FY27: 4,337 | Q1 FY27: 3,387" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "What annual expense did the lender record for loan losses and bad-debt write-offs?",
+    "words": ["loan loss provisions", "bad debt expense", "write-off charge"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s17", "text": "Credit costs were contained at ₹1,895 Million or 0.8% of loan book" },
+      { "page": "s18", "text": "Credit cost (₹ Mn) | FY24: 913 | FY25: 1,008 | FY26: 1,895" },
+      { "page": "s214", "text": "Impairment on financial instruments 33 1,638.46 859.93" },
+      { "page": "s259", "text": "33. Impairment on financial instruments" },
+      { "page": "s354", "text": "Impairment on financial instruments 34 1,895.48 1,008.16" },
+      { "page": "s401", "text": "34. Impairment on financial instruments" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "What average interest rate does the lender pay on its debt funding?",
+    "words": ["cost of funds", "average funding rate", "debt interest rate"],
+    "kinds": ["annual_report", "presentation"],
+    "expect": [
+      { "page": "s6", "text": "9.5% Cost of borrowings" },
+      { "page": "s10", "text": "9.5 9.6 9.3 8.6 8.3 Cost of Borrowings (%)" },
+      { "page": "s42", "text": "Average cost of borrowings (%) | FY22: 8.3 | FY23: 8.6 | FY24: 9.3 | FY25: 9.6 | FY26: 9.5" },
+      { "page": "s504", "text": "Cost of Borrowings (%)1 8.3% 8.6% 9.3% 9.6% 9.5% 9.2%" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "How does the lender chase late-paying borrowers and manage overdue loan recovery?",
+    "words": ["overdue loan collections", "late payer recovery", "delinquency management"],
+    "kinds": ["presentation"],
+    "expect": [
+      { "page": "s489", "text": "Sloppy payer model – roll back and roll forward prediction" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "How strong is the lender's regulatory capital cushion relative to risk-weighted assets?",
+    "words": ["capital adequacy ratio", "regulatory capital buffer", "risk-weighted assets"],
+    "kinds": ["annual_report", "presentation"],
+    "expect": [
+      { "page": "s6", "text": "25.8% CRAR" },
+      { "page": "s9", "text": "Capital Adequacy Ratio (CRAR) (%)" },
+      { "page": "s18", "text": "capital adequacy ratio of 25.8%" },
+      { "page": "s306", "text": "Capital to risk-weighted assets ratio (CRAR) 25.85% 22.84%" },
+      { "page": "s307", "text": "CRAR (%) | Mar-26: 25.85% | Mar-25: 22.84%" },
+      { "page": "s490", "text": "Capital Adequacy - CRAR (%)" },
+      { "page": "s510", "text": "29.4% 39.9% 26.6% 22.8% 25.8% FY22 FY23 FY24 FY25 FY26 CRAR" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "How many gold loan and non-gold branches does the lender operate in its presentation?",
+    "words": ["branch network", "gold loan branches", "total branch count"],
+    "kinds": ["presentation"],
+    "expect": [
+      { "page": "s475", "text": "Total branch network of 1,609 branches" },
+      { "page": "s463", "text": "1,609 Capri Global Capital - Journey" },
+      { "page": "s464", "text": "1,609 Branches" },
+      { "page": "s473", "text": "1,609 15,408" },
+      { "page": "s495", "text": "1,609 branches operational" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "What type of underserved small-business borrowers does the lender primarily target?",
+    "words": ["target borrower profile", "small business customers", "underserved borrowers"],
+    "kinds": ["annual_report", "presentation"],
+    "expect": [
+      { "page": "s24", "text": "72% of its housing loan book comprising self-employed non-professional borrowers" },
+      { "page": "s27", "text": "focuses on Self-Employed Non- Professional (SENP) customers" },
+      { "page": "s30", "text": "74% SENP, 26% salaried" },
+      { "page": "s478", "text": "Self Employed Non-Professional (SENP) and underserved" },
+      { "page": "s480", "text": "Underserved – SENP & formal salaried customers" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "What share of the lender's loans is originated with partner banks and how much does it retain?",
+    "words": ["co-lending partners", "bank co-lending share", "loan retention"],
+    "kinds": ["presentation"],
+    "expect": [
+      { "page": "s491", "text": "CGCL retains 20-30% while co-lending partners (CLPs) retain the balance" },
+      { "page": "s496", "text": "11 co-lending partners (21% AUM)" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "What is the external auditor's opinion on the standalone and consolidated financial statements?",
+    "words": ["auditor opinion", "independent audit report", "true and fair view"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s200", "text": "We have audited the accompanying Standalone Financial Statements of Capri Global Capital Limited" },
+      { "page": "s344", "text": "We have audited the accompanying Consolidated Financial Statements of Capri Global Capital Limited" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "How much does the managing director earn relative to the median employee?",
+    "words": ["managing director pay", "median employee salary", "remuneration ratio"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s113", "text": "Mr. Rajesh Sharma (Managing Director) – 79.10x." }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "What branded software suite does the IT company sell for generative and agentic AI services?",
+    "words": ["generative AI suite", "agentic AI platform", "artificial intelligence offerings"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s1", "text": "powered by Infosys Topaz™, our generative and agentic AI suite" },
+      { "page": "s17", "text": "our industry-leading AI Suite, Infosys Topaz" },
+      { "page": "s21", "text": "Infosys Topaz is an AI-first set of services, solutions and platforms" },
+      { "page": "s22", "text": "our industry-leading generative and agentic AI suite, Infosys Topaz™" },
+      { "page": "s24", "text": "INFOSYS TOPAZ" },
+      { "page": "s25", "text": "600+ IT & industry agents built on Infosys Topaz Fabric" },
+      { "page": "s28", "text": "Infosys Topaz Fabric – composable and interoperable AI agents" },
+      { "page": "s74", "text": "We have rolled out Infosys Topaz Fabric platform" },
+      { "page": "s79", "text": "Infosys TopazTM– a set of AI-first services" },
+      { "page": "s90", "text": "Infosys TopazTM, Infosys CobaltTM" },
+      { "page": "s91", "text": "Infosys Topaz Fabric" },
+      { "page": "s92", "text": "including Infosys Topaz Fabric to solve real industry problems" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "What brand name does the IT company use for its enterprise cloud transformation services and platforms?",
+    "words": ["enterprise cloud platform", "cloud migration services", "cloud offerings"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s21", "text": "Infosys Cobalt is a set of services, solutions, and platforms for enterprises to accelerate their cloud journey." },
+      { "page": "s25", "text": "powering Infosys Cobalt and Topaz offerings" },
+      { "page": "s79", "text": "Infosys CobaltTM – a set of services, solutions and platforms for enterprises to accelerate their cloud journey" },
+      { "page": "s90", "text": "Infosys CobaltTM, Infosys AsterTM" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "Are US authorities investigating the company over how it classified foreign workers on work visas?",
+    "words": ["work visa investigation", "immigration compliance probe", "foreign worker classification"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s267", "text": "The US Department of Justice (“DOJ”) is conducting an investigation regarding how the Company classified certain H-1B visa-recipient employees" },
+      { "page": "s351", "text": "The US Department of Justice (“DOJ”) is conducting an investigation regarding how the Company classified certain H-1B visa-recipient employees" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "How does the company define real revenue growth after stripping out exchange-rate swings?",
+    "words": ["exchange rate impact", "currency-adjusted growth", "foreign currency fluctuations"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s81", "text": "excluding the impact of currency fluctuations" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "What caused overall business-segment operating margins to fall and was staff utilization lower?",
+    "words": ["segment operating margin", "staff utilization", "profitability decline"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s84", "text": "Overall segment profitability has decreased primarily on account of lower utilization" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "How many large multi-million-dollar client accounts does the company have?",
+    "words": ["large client count", "million-dollar clients", "client base tiers"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s92", "text": "100 million dollar + 41 39 50 million dollar + 88 85" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "How does the company define free cash flow and what share does it intend to return to shareholders?",
+    "words": ["free cash flow", "capital allocation policy", "shareholder payouts"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s40", "text": "policy of returning approximately 85% of the free cash flow cumulatively over a five-year period" },
+      { "page": "s247", "text": "policy of returning approximately 85% of the free cash flow cumulatively over a 5-year period" },
+      { "page": "s327", "text": "policy of returning approximately 85% of the free cash flow cumulatively over a five-year period" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "Did any subsidiary settle major class-action lawsuits, and what was the settlement amount?",
+    "words": ["subsidiary lawsuit", "class action settlement", "legal settlement amount"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s351", "text": "McCamish agreed to pay $17.5 million" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "What is the external auditor's opinion on the standalone and consolidated financial statements?",
+    "words": ["auditor opinion", "independent audit report", "financial statement audit"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s200", "text": "We have audited the accompanying Standalone Financial Statements of INFOSYS LIMITED" },
+      { "page": "s282", "text": "We have audited the accompanying consolidated financial statements of INFOSYS LIMITED" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "How much did the company pay its board directors and what was the median director pay?",
+    "words": ["director remuneration", "board pay", "median director salary"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s120", "text": "Remuneration to directors in fiscal 2026" },
+      { "page": "s172", "text": "Board of Directors (BoD) 6(1) 2.61 2 2.85" }
+    ],
+    "wording": "same"
+  }
+]

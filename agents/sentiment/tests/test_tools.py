@@ -176,3 +176,24 @@ def test_opening_a_data_table_gives_the_table_back_not_the_web_page():
     assert registry.passage(data_id) == "Revenue | ₹1.86 Lakh Cr"
     assert log == []
 
+def test_nothing_found_is_asked_once_more_of_the_engines_that_still_answer(monkeypatch):
+    asked = []
+
+    class OneEngineAnswers:
+        def text(self, query, **kwargs):
+            asked.append(kwargs.get("backend"))
+            if not kwargs.get("backend"):
+                raise search_backends.DDGSException("No results found.")
+            return [{"title": "Q2 results", "href": "https://example.com/q2", "body": "Profit rose"}]
+
+    monkeypatch.setattr(search_backends, "DDGS", OneEngineAnswers)
+    assert search_backends.DuckDuckGoBackend().search("q2")[0]["url"] == "https://example.com/q2"
+    assert asked == [None, search_backends.SECOND_TRY]
+
+
+def test_a_search_that_finds_nothing_is_logged_and_does_not_use_up_the_limit():
+    log = []
+    tools, _ = tools_for(FakeBackend(results=[]), limits=Limits(max_tool_calls_per_agent=2), log=log)
+    said = [tools["web_search"].invoke({"query": f"q{n}"}) for n in range(8)]
+    assert "No results" in said[2] and log[0]["empty"] is True
+    assert "limit reached" in said[-1], "but it cannot go on for ever"

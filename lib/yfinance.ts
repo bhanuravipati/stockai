@@ -6,6 +6,7 @@
 import YahooFinance from "yahoo-finance2";
 import { PRICE_RANGES, type PriceRange } from "./price-range";
 import { PEER_COLUMNS } from "./peer-columns";
+import { applyGaps, splitGaps, type SplitEvent, type SplitGap } from "./price-splits";
 import { prisma } from "./db";
 import type { ScreenerMetric } from "./generated/prisma/client";
 
@@ -204,11 +205,27 @@ export async function getPriceHistory(
       )
     );
 
-    return completeBars(result?.quotes ?? []);
+    const bars = completeBars(result?.quotes ?? []);
+    return applyGaps(bars, splitGaps(bars, result?.events?.splits ?? []));
   } catch (error) {
     console.error(`Error fetching price history for ${symbol}:`, error);
     return [];
   }
+}
+
+/** The gaps in a weekly or monthly series, looked up in daily prices, as a month's own move would blur them. */
+async function gapsFromDaily(ticker: string, bars: StockHistory[], splits: SplitEvent[]): Promise<SplitGap[]> {
+  const years = new Set(splits.map((s) => new Date(s.date).getUTCFullYear()));
+  // A split that was applied leaves no jump, so most companies need no second request.
+  const jumps = bars.filter((b, i) => {
+    const move = i ? bars[i - 1].close / b.close : 1;
+    return (move > 1.3 || move < 0.77) && (years.has(Number(b.date.slice(0, 4))) || years.has(Number(b.date.slice(0, 4)) + 1));
+  });
+  if (!jumps.length) return [];
+  const result = await withRetry(() =>
+    yahooFinance.chart(ticker, { period1: addDays(new Date(jumps[0].date), -45), period2: new Date(), interval: "1d" }, withTimeout())
+  );
+  return splitGaps(completeBars(result?.quotes ?? []), splits);
 }
 
 /**
@@ -252,7 +269,7 @@ export async function getPriceHistoryRange(
       bars = bars.filter((bar) => new Date(bar.date).toDateString() === lastDay);
     }
 
-    return bars
+    const history = bars
       .map((bar) => ({
         date: isIntraday ? new Date(bar.date).toISOString() : new Date(bar.date).toISOString().split("T")[0],
         open: Math.round(bar.open * 100) / 100,
@@ -262,6 +279,9 @@ export async function getPriceHistoryRange(
         volume: bar.volume ?? undefined,
       }))
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    const splits = result?.events?.splits ?? [];
+    if (isIntraday || !splits.length) return history;
+    return applyGaps(history, interval === "1d" ? splitGaps(history, splits) : await gapsFromDaily(ticker, history, splits));
   } catch (error) {
     console.error(`Error fetching ${range} price history for ${symbol}:`, error);
     return [];
@@ -285,7 +305,7 @@ export async function getMarketSeries(tickers: string[], days: number): Promise<
         const points = (result?.quotes ?? [])
           .filter((bar) => bar.close != null)
           .map((bar) => ({ date: new Date(bar.date).toISOString().slice(0, 10), close: bar.close as number }));
-        return points.length ? points : null;
+        return points.length ? applyGaps(points, splitGaps(points, result?.events?.splits ?? [])) : null;
       } catch (error) {
         console.error(`Error fetching market series ${ticker}:`, error);
         return null;

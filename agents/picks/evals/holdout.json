@@ -1,0 +1,221 @@
+[
+  {
+    "symbol": "EMMVEE",
+    "question": "What pending legal claims or tax appeals are disclosed outside the balance sheet?",
+    "words": ["contingent liabilities", "disputed tax claims", "matters under appeal"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s95", "text": "Claims against the Group not acknowledged as debt" },
+      { "page": "s139", "text": "Claims against the Company not acknowledged as debt" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "EMMVEE",
+    "question": "How were the public offering proceeds allocated and how much remained unspent?",
+    "words": ["IPO proceeds", "utilisation of funds", "unutilised balance"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s105", "text": "The utilisation of net IPO proceeds is summarised below:" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "EMMVEE",
+    "question": "What reserves does the manufacturer carry for product guarantee claims?",
+    "words": ["warranty obligations", "guarantee reserve", "defect liability"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s69", "text": "Provision for warranties 29 445.18 249.61" },
+      { "page": "s82", "text": "The Group’s performance warranty obligations for its PV Modules" },
+      { "page": "s92", "text": "Provisions for warranties | Mar-26: 813.72 | Mar-25: 386.51" },
+      { "page": "s135", "text": "Warranties | Mar-26: 314.84 | Mar-25: 283.73" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "question": "How much stock on hand is held as finished products versus raw inputs?",
+    "words": ["finished goods stock", "inventory breakdown", "raw material holdings"],
+    "kinds": ["transcript", "presentation"],
+    "expect": [
+      { "page": "s168", "text": "Total inventory is around INR1,884 crores, out of that around INR860 crores is finished goods" },
+      { "page": "s209", "text": "Inventories | FY25: 7,584 | FY26: 17,106 | H1 FY27: 18,842" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "EMMVEE",
+    "question": "What were the total borrowing and interest charges for the year?",
+    "words": ["interest expense", "debt servicing cost", "borrowing charges"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s94", "text": "Total finance costs | FY26: 15,466.19 | FY25: 10,787.73" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "question": "How much of total revenue comes from overseas customers versus domestic sales?",
+    "words": ["export revenue", "geographical breakup", "overseas sales"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s93", "text": "Primary geographical markets India | FY26: 5,03,304.64" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "EMMVEE",
+    "question": "What state-level capital subsidies or non-hard-cost items are part of the expansion budget?",
+    "words": ["capex funding", "state capital subsidy", "interest during construction"],
+    "kinds": ["transcript"],
+    "expect": [
+      { "page": "s167", "text": "margin money for working capital and IDC , which is other than hard cost." },
+      { "page": "s167", "text": "received capital subsidy for our earlier project from the State Government to the tune of 25%" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "What borrowing grades did rating agencies assign to the company's bank facilities?",
+    "words": ["credit rating", "rating agency", "bank facility grade"],
+    "kinds": ["annual_report", "presentation"],
+    "expect": [
+      { "page": "s38", "text": "upgraded credit ratings assigned to the Company’s bank facilities" },
+      { "page": "s337", "text": "Credit rating A+/ A1 (positive) CRISIL" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "How long is cash tied up in day-to-day operations recently?",
+    "words": ["working capital cycle", "cash conversion days", "receivable turnover"],
+    "kinds": ["presentation"],
+    "expect": [
+      { "page": "s363", "text": "Net working capital Days" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "What shareholder payouts were declared or paid in the latest year?",
+    "words": ["dividend payout", "interim dividend", "final dividend"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s254", "text": "Cash dividends on equity shares declared and paid" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "Did revised useful life estimates raise the annual write-down of fixed assets?",
+    "words": ["asset write-down", "useful life revision", "fixed asset charge"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s264", "text": "reviewed and re-estimated the useful life of certain plant and machinery" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "Were any subsidiary shares put up as collateral against term loans?",
+    "words": ["share pledge", "loan collateral", "encumbered shares"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s255", "text": "Pledge on 69% of equity shares of Premier Energies International Private Limited" },
+      { "page": "s256", "text": "Pledge on 51% of equity shares of Premier Energies Photovoltaic Private Limited" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "Which new subsidiaries were incorporated or acquired during the year?",
+    "words": ["new subsidiaries", "shareholding interest", "associate company"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s39", "text": "the following companies were incorporated as or became subsidiaries of the Company" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "How large are the unresolved direct and indirect tax claims against the group?",
+    "words": ["tax disputes", "contingent tax demand", "indirect tax litigation"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s274", "text": "Claims arising from disputes not acknowledged as debts – direct taxes" },
+      { "page": "s274", "text": "Claims arising from disputes not acknowledged as debts – indirect taxes" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "INFY",
+    "run": "INFY-2026-12-22",
+    "question": "What has been the staff departure rate across recent financial years?",
+    "words": ["employee turnover", "voluntary attrition", "retention rate"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s148", "text": "Turnover rate* for permanent employees and workers" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "INFY",
+    "run": "INFY-2026-12-22",
+    "question": "What was the total value of newly signed major client contracts?",
+    "words": ["major contract signings", "new bookings value", "enterprise wins"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s15", "text": "Large deal TCV (Total contract value in US$ billion)" },
+      { "page": "s17", "text": "large deals of US$14.9 billion enabling us to set-up a growth foundation" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "run": "INFY-2026-12-22",
+    "question": "What is the company's net financial asset exposure to major foreign currencies?",
+    "words": ["foreign currency risk", "currency exposure", "exchange rate sensitivity"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s243", "text": "The foreign currency risk from financial assets and liabilities as at March 31, 2026" },
+      { "page": "s322", "text": "The analysis of foreign currency risk from financial assets and liabilities as at March 31, 2026" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "INFY",
+    "run": "INFY-2026-12-22",
+    "question": "How much did the company spend on product research and engineering innovation?",
+    "words": ["R&D spending", "research and development", "innovation cost"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s227", "text": "Research and Development expense recognized in net profit in the Statement of Profit and Loss" },
+      { "page": "s312", "text": "Research and Development expense recognized in the Consolidated Statement of Profit and Loss" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "INFY",
+    "run": "INFY-2026-12-22",
+    "question": "What policy governs how much free cash flow is returned to shareholders?",
+    "words": ["capital return policy", "shareholder payouts", "free cash flow distribution"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s40", "text": "returning approximately 85% of the free cash flow cumulatively over a five-year period" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "run": "INFY-2026-12-22",
+    "question": "How could rapid advances in automation and client insourcing threaten the business?",
+    "words": ["technology disruption", "automation risk", "client insourcing"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s137", "text": "Artificial Intelligence (AI) risks" },
+      { "page": "s137", "text": "Global Capability Centers (GCCs) risks" }
+    ],
+    "wording": "different"
+  }
+]

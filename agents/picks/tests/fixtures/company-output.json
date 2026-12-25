@@ -1,0 +1,31 @@
+{
+  "symbol": "M&M",
+  "answers": [
+    { "questionId": "business.moat", "score": 1, "reason": "Sample reason with a source.", "sourceIds": ["s1"] },
+    { "questionId": "crowd.mood", "score": null, "reason": "Nothing found.", "sourceIds": [] }
+  ],
+  "objections": [
+    { "id": "o1", "severity": 2, "questionId": "business.moat", "text": "Sample objection.", "sourceIds": ["s2"] }
+  ],
+  "redFlags": [{ "type": "promoter_pledge", "detail": "Sample flag.", "sourceIds": ["s1"] }],
+  "story": {
+    "headline": { "title": "Sample headline", "text": "One sentence.", "basedOn": ["business.moat"] },
+    "whyItCouldWork": null,
+    "caseAgainst": null,
+    "futureGrowth": null,
+    "strengths": [{ "title": "Strength", "text": "Sample.", "basedOn": ["s1"] }],
+    "weaknesses": [],
+    "opportunities": [],
+    "threats": [],
+    "wouldChange": []
+  },
+  "documents": [{ "kind": "annual_report", "title": "Annual report", "period": "FY2026", "status": "used" }],
+  "sources": [
+    { "id": "s1", "url": "https://example.com/a", "title": "A page" },
+    { "id": "s2", "url": null, "title": "A file of the user's own" }
+  ],
+  "gaps": ["No earnings call transcript was found."],
+  "removedByReview": 0,
+  "model": "sample",
+  "usage": { "inputTokens": 0, "outputTokens": 0, "searches": 0 }
+}

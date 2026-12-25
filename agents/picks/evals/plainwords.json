@@ -1,0 +1,410 @@
+[
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "How much interest did the lender pay on the money it borrowed during the year?",
+    "words": ["interest paid", "borrowing bill", "lender interest payments"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s245", "text": "Finance cost 29 3,273.29 1,848.72" },
+      { "page": "s293", "text": "NOTE 29. FINANCE COST (₹ in crores)" },
+      { "page": "s373", "text": "Finance costs 30 5,717.37 4,169.52" },
+      { "page": "s425", "text": "NOTE 30. FINANCE COST (₹ in crores)" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "How much did the lender owe the government in profit taxes for the year?",
+    "words": ["profit taxes paid", "yearly tax bill", "money owed government"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s245", "text": "Total tax expense 352.57 (141.20)" },
+      { "page": "s373", "text": "Total tax expense 591.88 128.85" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "How much cash payout per share did shareholders receive from the lender during the year?",
+    "words": ["cash payout shareholders", "shareholder profit share", "yearly owner payout"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s69", "text": "interim dividend of ₹4 per equity share (200%)" },
+      { "page": "s135", "text": "interim dividend of ₹4/- per Equity Share on January 22, 2026" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "Which smaller sister companies does the lender own inside its group?",
+    "words": ["sister companies owned", "group firms list", "controlled businesses"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s380", "text": "List of subsidiaries consolidated" },
+      { "page": "s470", "text": "Salient features of financial statements of Subsidiaries" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "What protection policies does the lender keep against theft, loss of gold or lawsuits against its leaders?",
+    "words": ["theft protection cover", "gold loss policy", "leader lawsuit cover"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s123", "text": "Directors and Officers Liabilities Insurance Policy" },
+      { "page": "s171", "text": "Adequate insurance coverage is maintained for pledged ornaments" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "How much climate-warming pollution did the lender's own offices and purchased electricity produce?",
+    "words": ["carbon footprint numbers", "climate warming pollution", "electricity pollution output"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s211", "text": "Total Scope 1 emissions TCo2e | FY26: 453.64 | FY25: 23.65" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "How much tax did the lender charge against its profits for the year?",
+    "words": ["government tax bill", "taxes on profits", "yearly tax charge"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s214", "text": "(IV) Tax Expense : (a) Current tax | FY26: 2,819.30 | FY25: 1,517.46" },
+      { "page": "s264", "text": "Total Tax Expenses 2,738.60 1,374.26" },
+      { "page": "s354", "text": "(IV) Tax expense : (a) Current tax | FY26: 3,153.38 | FY25: 1,695.65" },
+      { "page": "s408", "text": "Total Tax Expenses 3,105.99 1,553.87" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "What slice of the lender is owned by its founders and their family group?",
+    "words": ["founder ownership slice", "family stake percentage", "controlling owners share"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s180", "text": "Promoters’ Group and Persons acting in concert including relatives 57,65,03,796 59.92" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "Which other businesses does the lender own and control directly?",
+    "words": ["owned sister firms", "businesses under parent", "controlled group units"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s458", "text": "Form AOC -1 Statement containing salient features of the financial statement of subsidiaries" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "What share of the lender's full-time staff quit or left their jobs each year?",
+    "words": ["staff leaving rate", "workers quitting yearly", "how many employees quit"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s116", "text": "Permanent Employees 48.78% 47.43% 48.57%" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "What fights with the tax office over unpaid demands are still unresolved?",
+    "words": ["tax office fights", "disagreed tax bills", "unresolved tax arguments"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s262", "text": "37.A Income tax matters under dispute (Refer note no. 37.B) | Mar-26: 34.14 | Mar-25: 34.14" },
+      { "page": "s405", "text": "38.A Income Tax matters under dispute (Refer note no. 38.B) | Mar-26: 35.94 | Mar-25: 37.40" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "How much planet-warming gas did the lender's fuel use and electricity create?",
+    "words": ["planet warming gases", "office carbon footprint", "climate pollution total"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s141", "text": "Total Scope 1 emissions (Break-up of the GHG into CO2, CH4, N2O, HFCs, PFCs, SF6, NF3, if available) Metric tonnes of CO2 equivalent 203.63" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "How much money do clients still owe the IT company for billed work?",
+    "words": ["money clients owe", "unpaid buyer bills", "late client payments"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s212", "text": "Trade receivables 2.8 30,337 26,413" },
+      { "page": "s236", "text": "2.8 Trade receivables (In ` crore)" },
+      { "page": "s291", "text": "Trade receivables 2.8 35,234 31,158" },
+      { "page": "s315", "text": "2.8 Trade receivables (In ` crore)" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "How much cash did the IT company spend buying buildings, computers and software tools?",
+    "words": ["cash spent equipment", "buying offices laptops", "long term gear spending"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s221", "text": "Expenditure on property, plant and equipment and intangibles, net of sale proceeds (Refer to Note 2.1) (2,170) (1,587)" },
+      { "page": "s300", "text": "Expenditure on property, plant and equipment and intangibles, net of sale proceeds (Refer to note 2.2) (2,727) (2,237)" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "How much tax went to governments out of the IT company's profit and at what overall rate?",
+    "words": ["government tax share", "overall tax rate", "yearly profit taxes"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s83", "text": "Effective tax rate (In %) 24.6 27.9 26.3 28.9" },
+      { "page": "s214", "text": "Tax expense: Current tax 2.17 10,459 10,836 Deferred tax 2.17 (913) (963)" },
+      { "page": "s255", "text": "Income tax expense 9,546 9,873" },
+      { "page": "s293", "text": "Tax expense: Current tax 2.17 11,767 12,130 Deferred tax 2.17 (1,246) (1,272)" },
+      { "page": "s335", "text": "Income tax expense 10,521 10,858" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "Does the IT company owe bank loans, and how much does it owe on rented offices and hardware?",
+    "words": ["bank loans owed", "rented office commitments", "no debt position"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s8", "text": "debt-free, and liquid Balance Sheet" },
+      { "page": "s26", "text": "debt-free, and liquid Balance Sheet" },
+      { "page": "s40", "text": "We continue to be debt-free" },
+      { "page": "s213", "text": "Lease liabilities 2.3 2,815 2,694" },
+      { "page": "s292", "text": "Lease liabilities 2.21 6,016 5,772" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "How much climate-warming gas did the IT company's buildings and power use release?",
+    "words": ["climate pollution released", "building carbon output", "power pollution total"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s179", "text": "Total Scope 1 emissions (Break-up of the GHG into CO2, CH4, N2O, HFCs, PFCs, SF6, NF3, if available)(1) Metric tonnes of CO2 equivalent" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "Where is the summary table of all smaller companies owned by the IT parent?",
+    "words": ["smaller companies owned", "group units summary", "owned businesses table"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s49", "text": "Statement containing the salient features of the financial statements of subsidiaries" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE/documents/pages.json",
+    "question": "How much money do buyers still owe the solar maker for panels already sold?",
+    "words": ["money buyers owe", "unpaid customer bills", "cash owed by buyers"],
+    "kinds": ["annual_report", "presentation"],
+    "expect": [
+      { "page": "s68", "text": "Trade receivables | Mar-26: 69,501.56 | Mar-25: 19,026.96" },
+      { "page": "s86", "text": "Trade receivables considered good - Unsecured | Mar-26: 72,215.97 | Mar-25: 19,178.91" },
+      { "page": "s115", "text": "Trade receivables | Mar-26: 17,995.41 | Mar-25: 9,124.52" },
+      { "page": "s131", "text": "11. Trade receivables" },
+      { "page": "s209", "text": "Trade receivables | FY25: 1,903 | FY26: 6,950 | H1 FY27: 8,194" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE/documents/pages.json",
+    "question": "How much money does the solar maker still owe its parts and raw-material suppliers?",
+    "words": ["bills owed suppliers", "unpaid vendor balances", "money owed vendors"],
+    "kinds": ["annual_report", "presentation"],
+    "expect": [
+      { "page": "s68", "text": "Trade payables 17 Total outstanding dues of micro enterprises and small enterprises" },
+      { "page": "s91", "text": "Total trade payables | Mar-26: 88,212.83 | Mar-25: 34,914.98" },
+      { "page": "s115", "text": "Trade payables 19 Total outstanding dues of micro enterprises and small enterprises" },
+      { "page": "s135", "text": "Total trade payables | Mar-26: 9,672.65 | Mar-25: 10,929.77" },
+      { "page": "s209", "text": "Trade payables - MSMEs | FY25: 403 | FY26: 188 | H1 FY27: 210" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE/documents/pages.json",
+    "question": "Did the solar maker's top bosses draw salaries directly from the listed company?",
+    "words": ["top bosses pay", "leadership salary drawn", "boss earnings check"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s57", "text": "were not drawing any remuneration from the Company during the financial year 2025-26." }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE/documents/pages.json",
+    "question": "How much cash did the solar maker spend building factories and buying new machines?",
+    "words": ["spending on factories", "cash for machines", "new plant spending"],
+    "kinds": ["annual_report", "presentation"],
+    "expect": [
+      { "page": "s69", "text": "Payments for acquisition of property, plant and equipment and capital work- in-progress (including capital advances) (65,305.24)" },
+      { "page": "s116", "text": "Payments for acquisition of property, plant and equipment (including CWIP and capital advances) (629.38)" },
+      { "page": "s210", "text": "Purchase of property, plant and equipment (including CWIP and capital advances) | FY25: (9,883) | FY26: (6,531) | H1 FY27: (11,118)" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE/documents/pages.json",
+    "question": "How big was the solar maker's yearly wage bill for all its workers and staff?",
+    "words": ["yearly wage bill", "total staff salaries", "worker pay cost"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s68", "text": "Employee benefits expenses | FY26: 13,668.04 | FY25: 6,646.22" },
+      { "page": "s94", "text": "26. Employee benefits expenses" },
+      { "page": "s115", "text": "Employee benefits expenses | FY26: 3,769.58 | FY25: 5,938.69" },
+      { "page": "s137", "text": "Total employee benefits expenses | FY26: 3,769.58 | FY25: 5,938.69" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE/documents/pages.json",
+    "question": "How much did the solar maker spend protecting its business against accidents, fire or damage?",
+    "words": ["protection policy bill", "fire damage cover", "accident cover cost"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s94", "text": "Insurance | FY26: 1,399.24 | FY25: 813.58" },
+      { "page": "s137", "text": "Insurance Expenses | FY26: 168.48 | FY25: 352.53" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE/documents/pages.json",
+    "question": "How much raw material and finished stock is sitting in the solar maker's warehouses?",
+    "words": ["warehouse stock value", "unsold parts pile", "finished goods sitting"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s138", "text": "Inventories 8 658.12 266.82" },
+      { "page": "s164", "text": "8 Inventories (at lower of cost or net realisable value)" },
+      { "page": "s214", "text": "Inventories 8 20,373.50 13,256.40" },
+      { "page": "s245", "text": "8 Inventories (at lower of cost or net realisable value)" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE/documents/pages.json",
+    "question": "How much cash do customers still owe the solar maker for sales already made?",
+    "words": ["money owed by customers", "unpaid buyer balances", "bills yet unpaid"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s138", "text": "Trade receivables 9.2 1,715.76 1,665.49" },
+      { "page": "s165", "text": "9.2 Trade receivables" },
+      { "page": "s214", "text": "Trade receivables 9.2 9,827.83 8,009.40" },
+      { "page": "s246", "text": "9.2 Trade receivables" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE/documents/pages.json",
+    "question": "How much does the solar maker still owe its parts vendors and small suppliers?",
+    "words": ["bills owed vendors", "small supplier dues", "unpaid supplier bills"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s138", "text": "Trade payables 16.3 a) Total outstanding dues of micro enterprises and small enterprises 12.57 3.54" },
+      { "page": "s175", "text": "16.3 Trade payables" },
+      { "page": "s214", "text": "Trade payables 19.2 (a) Total outstanding dues of micro enterprises and small enterprises 287.69 173.26" },
+      { "page": "s259", "text": "Total outstanding dues of micro enterprises and small enterprises 287.6 9 173.26" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE/documents/pages.json",
+    "question": "How much cash did the solar maker put into new factories, machines and expansion work?",
+    "words": ["cash spent plants", "factory expansion spending", "buying new machines"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s140", "text": "Investment in property, plant and equipment, including intangible assets, capital work-in-progress and capital advances Mar-26: (21.12) | FY25: (2.99)" },
+      { "page": "s216", "text": "Purchases of property, plant and equipment, including intangible assets, capital work in progress and capital advances Mar-26: (29,977.42) | FY25: (6,201.72)" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE/documents/pages.json",
+    "question": "How much more than the average worker did the top boss and board leaders earn?",
+    "words": ["boss pay gap", "top leader earnings", "board versus worker pay"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s51", "text": "Chiranjeev Singh Saluja Managing Director 47.62 Nil" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE/documents/pages.json",
+    "question": "How much smoke and electricity-related warming gas did the solar factories release?",
+    "words": ["factory pollution gases", "climate gas output", "electricity smoke footprint"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s15", "text": "123,730.26 tCO₂e" },
+      { "page": "s120", "text": "Total Scope 2 emissions (Break-up of the GHG into CO2, CH4, N2O, HFCs, PFCs, SF6, NF3, if available) Metric tons of CO2 equivalent 1,23,730.23" }
+    ],
+    "wording": "different"
+  }
+]

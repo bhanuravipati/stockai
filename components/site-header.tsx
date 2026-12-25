@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronDownIcon, FileSearch, Gauge, GitCompareArrows, GraduationCap, LayoutGrid, LineChart, ScanSearch, type LucideIcon } from "lucide-react";
+import { ChevronDownIcon, FileSearch, Gauge, GitCompareArrows, GraduationCap, LayoutGrid, LineChart, ListChecks, ScanSearch, type LucideIcon } from "lucide-react";
 import { HeaderSearch } from "@/components/search/header-search";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -70,6 +70,14 @@ const TOOLS: ToolEntry[] = [
     accent: "bg-chart-3/10 text-chart-3",
     badge: "New",
   },
+  {
+    href: "/ready-to-buy",
+    icon: ListChecks,
+    title: "Ready to Buy",
+    description: "Narrow a screen down to up to 10 checked finalists",
+    accent: "bg-chart-1/10 text-chart-1",
+    badge: "New",
+  },
 ];
 
 export function SiteHeader() {
@@ -119,6 +127,9 @@ export function SiteHeader() {
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
+        <Link href="/portfolio" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+          Portfolio
+        </Link>
         <div className="flex flex-1 items-center justify-end gap-2">
           <HeaderSearch />
           <ThemeToggle />

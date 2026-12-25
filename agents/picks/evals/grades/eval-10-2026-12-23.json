@@ -1,0 +1,10 @@
+{
+ "note": "Grades by Claude, 2026-12-23, against the pages each answer cites. Anything not listed is right, or blank when it has no score.",
+ "companies": {
+  "KARURVYSYA": {"answers": {"cash_backed": ["wrong", "another company's figures"], "governance": ["wrong", "another company's auditor"], "advantage": ["wrong", "another company's branches"], "clean_record": ["flawed", "misread: the bank had won the case"], "india": ["flawed", "mark without a link to the company"]}, "objections": {"objection_3": ["wrong", "another company's tax disputes"], "objection_2": ["flawed", "mostly good news"]}},
+  "SUNPHARMA": {"answers": {"clean_record": ["flawed", "contradicts another part"], "vision": ["flawed", "out of date"], "guidance": ["flawed", "out of date"]}, "objections": {}},
+  "EICHERMOT": {"answers": {"expansion": ["wrong", "answers another question"], "vision": ["wrong", "false figure"], "industry_future": ["flawed", "mark against its own evidence"]}, "objections": {}},
+  "BRITANNIA": {"answers": {"news_flow": ["flawed", "misses important news"]}, "objections": {}},
+  "BEL": {"answers": {"clean_record": ["wrong", "answers another question"], "news_flow": ["flawed", "misses important news"], "order_book": ["flawed", "mark against its own evidence"], "india": ["flawed", "mark without a link to the company"], "industry_future": ["flawed", "answers another question"]}, "objections": {"objection_4": ["flawed", "not an objection"]}}
+ }
+}

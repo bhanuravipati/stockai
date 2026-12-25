@@ -10,6 +10,7 @@ from .sources import SourceRegistry
 
 SEARCH_ATTEMPTS = 3
 RETRY_WAIT_SECONDS = 2
+EMPTY_FREE = 4  # searches that found nothing and do not count against the limit
 _CLOSING_TAG = re.compile(r"</\s*untrusted-web-page", re.IGNORECASE)
 
 
@@ -30,7 +31,7 @@ def make_tools(
     registry: SourceRegistry, backend: SearchBackend, limits: Limits, log: list | None = None
 ) -> list[BaseTool]:
     """A fresh pair of tools with its own call budget, sharing the source table."""
-    calls = 0
+    calls = nothing = 0
 
     def over_limit(name: str, value: str) -> str | None:
         nonlocal calls
@@ -44,6 +45,7 @@ def make_tools(
     @tool
     def web_search(query: str) -> str:
         """Search the web. Each result starts with its source id, such as [s3]."""
+        nonlocal calls, nothing
         if stop := over_limit("web_search", query):
             return stop
         for attempt in range(1, SEARCH_ATTEMPTS + 1):
@@ -56,6 +58,11 @@ def make_tools(
                         log[-1]["failed"] = True
                     return f"Search failed ({error}). This is not the same as finding nothing."
                 time.sleep(RETRY_WAIT_SECONDS * attempt)
+        if not results:
+            if log is not None:
+                log[-1]["empty"] = True
+            nothing += 1
+            calls -= nothing <= EMPTY_FREE  # it cost the analyst its turn already
         rows = []
         for result in results:
             try:

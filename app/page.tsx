@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Gauge, GitCompareArrows, ScanSearch, Sparkles } from "lucide-react";
+import { HomeChecker } from "@/components/portfolio/home-checker";
 import { HeroSearch } from "@/components/search/hero-search";
 import { HeroObject } from "@/components/visual/hero-object";
 import { TiltCard } from "@/components/visual/tilt-card";
@@ -38,6 +39,7 @@ export default function HomePage() {
           <div className="w-full max-w-xl">
             <HeroSearch />
           </div>
+          <HomeChecker />
         </div>
         <div className="h-56 sm:h-96 lg:h-[34rem]">
           <HeroObject />

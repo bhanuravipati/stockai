@@ -14,7 +14,7 @@ import { inRupees, pastPERatios, profitGrowthYears, type NumbersInput } from "./
  * Yahoo often has no EPS for Indian annual results, so net profit over today's share count stands in
  * (prices are split-adjusted, so the two match; buybacks shift it slightly).
  */
-async function history(
+export async function history(
   symbol: string,
   exchange: string,
   shares: number | undefined,

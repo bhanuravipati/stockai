@@ -1,0 +1,213 @@
+{
+ "note": "IIFL Finance, seven runs. Grades by Claude, 2026-12-23, same definitions as the other files. The six Haiku runs were graded before Claude saw the Sonnet answers. crowd_mood left out. Anything not listed is right, or blank when it has no score. Code changed between the Haiku runs, so they are not repeats of one setup.",
+ "runs": {
+  "IIFL-haiku-test": {
+   "answers": {
+    "governance": [
+     "flawed",
+     "answers another question"
+    ],
+    "advantage": [
+     "flawed",
+     "answers another question"
+    ],
+    "expansion": [
+     "flawed",
+     "answers another question"
+    ],
+    "india": [
+     "flawed",
+     "not about this company"
+    ]
+   },
+   "objections": {
+    "objection_2": [
+     "flawed",
+     "not an objection"
+    ],
+    "objection_3": [
+     "flawed",
+     "not about this company"
+    ]
+   }
+  },
+  "IIFL-haiku-test-2": {
+   "answers": {
+    "cash_backed": [
+     "flawed",
+     "misses the main point"
+    ],
+    "news_flow": [
+     "flawed",
+     "misses important news"
+    ],
+    "clean_record": [
+     "flawed",
+     "misses important news"
+    ],
+    "demand": [
+     "flawed",
+     "answers another question"
+    ]
+   },
+   "objections": {}
+  },
+  "IIFL-haiku-test-3": {
+   "answers": {
+    "cash_backed": [
+     "flawed",
+     "mark against its own evidence"
+    ],
+    "news_flow": [
+     "flawed",
+     "misses important news"
+    ],
+    "clean_record": [
+     "flawed",
+     "misses important news"
+    ],
+    "demand": [
+     "flawed",
+     "answers another question"
+    ]
+   },
+   "objections": {
+    "objection_2": [
+     "flawed",
+     "not an objection"
+    ]
+   }
+  },
+  "IIFL-haiku-test-4": {
+   "answers": {
+    "india": [
+     "flawed",
+     "mark against its own evidence"
+    ]
+   },
+   "objections": {
+    "objection_2": [
+     "flawed",
+     "not an objection"
+    ],
+    "objection_3": [
+     "flawed",
+     "not an objection"
+    ]
+   }
+  },
+  "b8f10558-ecd2-442b-aac1-4b7f13bdd986": {
+   "answers": {
+    "cash_backed": [
+     "flawed",
+     "misread"
+    ],
+    "demand": [
+     "flawed",
+     "answers another question"
+    ],
+    "industry_future": [
+     "flawed",
+     "mark against its own evidence"
+    ]
+   },
+   "objections": {
+    "objection_3": [
+     "flawed",
+     "misread"
+    ],
+    "objection_4": [
+     "flawed",
+     "misread"
+    ]
+   }
+  },
+  "eval-10-2026-12-23": {
+   "answers": {
+    "cash_backed": [
+     "flawed",
+     "mark against its own evidence"
+    ],
+    "advantage": [
+     "flawed",
+     "answers another question"
+    ],
+    "news_flow": [
+     "flawed",
+     "misses important news"
+    ],
+    "expansion": [
+     "flawed",
+     "answers another question"
+    ],
+    "vision": [
+     "flawed",
+     "answers another question"
+    ],
+    "demand": [
+     "flawed",
+     "answers another question"
+    ],
+    "competition": [
+     "flawed",
+     "internal page id shown to the reader"
+    ]
+   },
+   "objections": {
+    "objection_3": [
+     "flawed",
+     "not an objection"
+    ]
+   }
+  },
+  "IIFL-sonnet-2026-12-23": {
+   "answers": {
+    "governance": [
+     "flawed",
+     "contradicts another part"
+    ]
+   },
+   "objections": {}
+  },
+  "IIFL-haiku-2026-12-24": {
+   "answers": {
+    "expansion": [
+     "flawed",
+     "answers another question"
+    ],
+    "competition": [
+     "flawed",
+     "unrelated comparison and research remarks shown to the reader"
+    ]
+   },
+   "objections": {
+    "objection_4": [
+     "flawed",
+     "not an objection"
+    ]
+   }
+  },
+  "IIFL-haiku-high-2026-12-24": {
+   "answers": {
+    "advantage": [
+     "flawed",
+     "answers another question"
+    ],
+    "management_delivery": [
+     "flawed",
+     "unrelated comparison pasted in"
+    ],
+    "current_driver": [
+     "flawed",
+     "talk of its own score shown to the reader"
+    ]
+   },
+   "objections": {
+    "objection_2": [
+     "flawed",
+     "not an objection"
+    ]
+   }
+  }
+ }
+}

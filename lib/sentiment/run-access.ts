@@ -5,7 +5,7 @@ const RECENT_HOURS = 24;
 export function runAllowed(
   env: Record<string, string | undefined>,
   { host, origin, method }: { host: string | null; origin: string | null; method: "GET" | "POST" },
-  switchName: "SENTIMENT_RUN_ENABLED" | "EQUITY_RUN_ENABLED" = "SENTIMENT_RUN_ENABLED"
+  switchName: "SENTIMENT_RUN_ENABLED" | "EQUITY_RUN_ENABLED" | "PORTFOLIO_RUN_ENABLED" | "PICKS_RUN_ENABLED" = "SENTIMENT_RUN_ENABLED"
 ): boolean {
   if (env[switchName] !== "true" || !host || /[@/]/.test(host)) return false;
   try {

@@ -18,12 +18,32 @@ class SourceRegistry:
 
     def add(self, url: str, title: str) -> str:
         parts = urlsplit(url)
-        if parts.scheme not in ("http", "https") or not parts.netloc:
+        # file: names one of the user's own documents. It is shown as text, never as a link.
+        local = parts.scheme == "file" and parts.path and not parts.netloc
+        if not local and (parts.scheme not in ("http", "https") or not parts.netloc):
             raise ValueError(f"not a web address: {url!r}")
         with self._lock:
             if url not in self._by_url:
                 self._by_url[url] = Source(id=f"{self._prefix}{len(self._by_url) + 1}", url=url, title=title or url)
             return self._by_url[url].id
+
+    def dump(self) -> dict:
+        """The whole table as plain data, so a saved step can be picked up by a later process."""
+        with self._lock:
+            return {
+                "prefix": self._prefix,
+                "sources": [s.model_dump() for s in self._by_url.values()],
+                "passages": dict(self._passages),
+                "read": sorted(self._read),
+            }
+
+    @classmethod
+    def load(cls, data: dict) -> "SourceRegistry":
+        registry = cls(data["prefix"])
+        registry._by_url = {s["url"]: Source.model_validate(s) for s in data["sources"]}
+        registry._passages = dict(data["passages"])
+        registry._read = set(data["read"])
+        return registry
 
     def add_passage(self, source_id: str, text: str) -> None:
         """What was read from a page. The longest is kept, so a fetched page beats a snippet."""

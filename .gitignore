@@ -53,3 +53,8 @@ __pycache__/
 /research_spec/stock_doc/
 /agents/equity/runs/
 /agents/equity/cache/
+
+# ready-to-buy research agent: run output, checkpoints, cached briefs and user uploads
+/agents/picks/runs/
+/agents/picks/cache/
+/agents/picks/uploads/

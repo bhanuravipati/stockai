@@ -1,0 +1,39 @@
+/** What the run screen is told. Types only, so client code can import it. */
+import type { PickStep } from "./progress";
+import type { Judgement } from "./score-types";
+
+export type RunStepState = "waiting" | "working" | "done" | "failed";
+
+/** The five saved steps, in order. */
+export const COMPANY_STEPS = ["documents", "team", "challenge", "check", "write"] as const satisfies readonly PickStep[];
+
+export interface RunCompany {
+  symbol: string;
+  name: string;
+  industry: string | null;
+  state: RunStepState;
+  /** The step being worked on, or the one that failed. */
+  step: PickStep | null;
+  /** Finished steps, from COMPANY_STEPS. */
+  done: PickStep[];
+  error: string | null;
+  /** True when research from the last 7 days was used, so no credit was spent. */
+  reused: boolean;
+  /** The result at the standard settings. Null until done, and always null for sample data. */
+  judgement: Judgement | null;
+}
+
+export interface RunView {
+  id: string;
+  status: "running" | "done" | "stopped";
+  /** True while the research is made-up sample data. */
+  sample: boolean;
+  briefs: "waiting" | "working" | "done";
+  companies: RunCompany[];
+  /** Why a stopped run stopped. */
+  error: string | null;
+  /** Stopped with companies unfinished: carrying on pays only for the steps that are missing. */
+  canResume: boolean;
+  /** Finished, but some companies failed: a new run can try just those. */
+  canRetry: boolean;
+}

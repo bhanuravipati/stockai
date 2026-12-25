@@ -8,11 +8,11 @@ export type Spawn = (
 ) => Promise<{ code: number; stdout: string; stderr: string }>;
 
 /** Runs one of the Python agents under agents/: JSON in on stdin, JSON out on stdout, progress on stderr. */
-export const agentRunner = (folder: string, module: string, minutes: number): Spawn => (stdin, onStderrLine) =>
+export const agentRunner = (folder: string, module: string, minutes: number, args: string[] = []): Spawn => (stdin, onStderrLine) =>
   new Promise((resolve, reject) => {
     const cwd = path.join(process.cwd(), "agents", folder);
     const python = path.join(cwd, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
-    const child = spawn(python, ["-m", module], {
+    const child = spawn(python, ["-m", module, ...args], {
       cwd,
       env: { ...process.env, PYTHONUTF8: "1" },
       timeout: minutes * 60_000,

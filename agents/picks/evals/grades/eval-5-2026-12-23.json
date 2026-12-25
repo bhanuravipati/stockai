@@ -1,0 +1,167 @@
+{
+ "note": "Grades by Claude, 2026-12-23, against the pages each answer cites, with the same definitions as eval-10-2026-12-23. Anything not listed is right, or blank when it has no score.",
+ "companies": {
+  "KARURVYSYA": {
+   "answers": {
+    "cash_backed": [
+     "flawed",
+     "mark against its own evidence"
+    ],
+    "latest_results": [
+     "wrong",
+     "out of date"
+    ],
+    "expansion": [
+     "flawed",
+     "out of date"
+    ],
+    "vision": [
+     "flawed",
+     "out of date"
+    ],
+    "policy": [
+     "flawed",
+     "not about this company"
+    ],
+    "demand": [
+     "flawed",
+     "misread"
+    ]
+   },
+   "objections": {
+    "objection_2": [
+     "flawed",
+     "figure not on a cited page"
+    ],
+    "objection_3": [
+     "flawed",
+     "not an objection"
+    ],
+    "objection_4": [
+     "flawed",
+     "figure not on a cited page"
+    ]
+   }
+  },
+  "SUNPHARMA": {
+   "answers": {
+    "news_flow": [
+     "flawed",
+     "misses important news"
+    ],
+    "current_driver": [
+     "flawed",
+     "out of date"
+    ],
+    "expansion": [
+     "flawed",
+     "out of date"
+    ],
+    "clean_record": [
+     "flawed",
+     "misses important news"
+    ],
+    "vision": [
+     "flawed",
+     "rests on a third-party note"
+    ],
+    "world": [
+     "flawed",
+     "mark against its own evidence"
+    ]
+   },
+   "objections": {
+    "objection_4": [
+     "wrong",
+     "out of date"
+    ]
+   }
+  },
+  "BRITANNIA": {
+   "answers": {
+    "management_delivery": [
+     "flawed",
+     "judged on side targets"
+    ],
+    "latest_results": [
+     "flawed",
+     "internal page id shown to the reader"
+    ],
+    "news_flow": [
+     "flawed",
+     "misses important news"
+    ],
+    "current_driver": [
+     "flawed",
+     "mark against its own evidence"
+    ],
+    "expansion": [
+     "flawed",
+     "misses what its own annual report says"
+    ],
+    "india": [
+     "flawed",
+     "the no-link rule removed a true link"
+    ]
+   },
+   "objections": {
+    "objection_2": [
+     "flawed",
+     "figure not on a cited page"
+    ]
+   }
+  },
+  "BEL": {
+   "answers": {
+    "management_delivery": [
+     "flawed",
+     "answers another question"
+    ],
+    "news_flow": [
+     "flawed",
+     "misses important news"
+    ],
+    "order_book": [
+     "flawed",
+     "mark against its own evidence"
+    ],
+    "industry_future": [
+     "flawed",
+     "answers another question"
+    ]
+   },
+   "objections": {
+    "objection_4": [
+     "flawed",
+     "not an objection"
+    ]
+   }
+  },
+  "EICHERMOT": {
+   "answers": {
+    "expansion": [
+     "wrong",
+     "false figure"
+    ],
+    "clean_record": [
+     "wrong",
+     "comparison pasted in a false, unrelated sentence"
+    ],
+    "current_driver": [
+     "flawed",
+     "contradicts another part"
+    ],
+    "industry_future": [
+     "flawed",
+     "answers another question"
+    ]
+   },
+   "objections": {
+    "objection_3": [
+     "flawed",
+     "not about this company"
+    ]
+   }
+  }
+ }
+}

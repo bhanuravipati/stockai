@@ -41,12 +41,13 @@ export function HeaderSearch() {
     <>
       <Button
         variant="outline"
-        className="h-9 w-full max-w-56 justify-between text-sm text-muted-foreground sm:w-56"
+        aria-label="Search companies"
+        className="h-9 justify-between text-sm text-muted-foreground sm:w-56"
         onClick={() => setOpen(true)}
       >
         <span className="flex items-center gap-2">
           <Search className="size-4" />
-          Search companies
+          <span className="hidden sm:inline">Search companies</span>
         </span>
         <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium sm:inline-block">
           ⌘K
