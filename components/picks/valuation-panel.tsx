@@ -1,6 +1,6 @@
 import { CheckIcon, MinusIcon, XIcon } from "lucide-react";
 import type { InvestorCheck, ValuationFacts } from "@/lib/picks/score-types";
-import { gapText, rupees, valuation, valuationSentence, VIEW_LABELS } from "@/lib/picks/valuation";
+import { gapText, leadersNote, rupees, valuation, valuationSentence, VIEW_LABELS } from "@/lib/picks/valuation";
 import { cn } from "@/lib/utils";
 
 const INVESTORS: Record<InvestorCheck["id"], string> = { graham: "Benjamin Graham", lynch: "Peter Lynch", buffett: "Warren Buffett" };
@@ -75,6 +75,8 @@ export function ValuationPanel({ facts }: { facts: ValuationFacts | undefined })
               </div>
             </div>
           )}
+
+          {leadersNote(facts) && <p className="text-xs text-muted-foreground">{leadersNote(facts)}</p>}
 
           {facts.assumes && <p className="text-sm break-words"><span className="font-medium">What the price assumes:</span> {facts.assumes}</p>}
 

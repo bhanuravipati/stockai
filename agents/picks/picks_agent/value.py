@@ -11,7 +11,8 @@ from sentiment_agent.tools import untrusted
 from .contract import CompanyInput, Point, ValuationNote
 from .write import ATTEMPTS, STEPS, always_known, evidence_of, problem
 
-FORECAST = re.compile(r"\b(?:price|shares?|stock)\b[^.]{0,30}\b(?:will|likely to|expected to|going to|set to|bound to)\b[^.]{0,30}\b(?:rise|fall|reach|climb|drop|gain|lose|double|return|correct|re-?rate)\b", re.I)
+FORECAST = re.compile(r"(?<!market )\b(?:price|shares?|stock|investors?|holders?|you)\b[^.]{0,30}\b(?:will|would|should|could|can|may|might|likely to|expected to|going to|set to|bound to)\b[^.]{0,30}\b(?:rise|fall|reach|climb|drop|gain|lose|double|return|correct|re-?rate)\b", re.I)
+TIMING = re.compile(r"\b(?:entry|exit) point|\bavoid\b[^.]{0,15}\b(?:shares?|stock|company)\b", re.I)
 
 PROMPT = """You explain why a share looks {label} to a first-time investor. The company is {company} (industry: {industry}). Today is {today}.
 Code has already worked out the fair price and the label. You cannot change them. Say why they came out this way.
@@ -40,6 +41,8 @@ class NoteDraft(Wire):
 def _problem(point: Point, evidence: dict[str, str], always: set[float]) -> str | None:
     if FORECAST.search(f"{point.title}. {point.text}"):
         return "it predicts the share price"
+    if TIMING.search(f"{point.title}. {point.text}"):
+        return "it tells the reader what to do with the share"
     return problem(point, evidence, always)
 
 
@@ -71,4 +74,4 @@ def explain_value(company: CompanyInput, today: str, checked: dict, model, callb
             break
     if len(kept) < 2:  # one side alone would mislead
         return {"valuationNote": None}
-    return {"valuationNote": ValuationNote(**kept, label=value.label, fair=value.fair).model_dump(by_alias=True)}
+    return {"valuationNote": ValuationNote(**kept, label=value.label, fair=value.fair, price=value.price).model_dump(by_alias=True)}

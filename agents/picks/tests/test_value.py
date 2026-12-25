@@ -9,12 +9,12 @@ from sentiment_agent.sources import SourceRegistry
 
 from picks_agent.budget import Budget, CreditSpent
 from picks_agent.company import CANNED_STEPS, Context, research_company, write_json
-from picks_agent.contract import CompanyInput, CompanyOutput, RunInput
+from picks_agent.contract import CompanyInput, CompanyOutput, Point, RunInput
 from picks_agent.steps import Research
-from picks_agent.value import explain_value
+from picks_agent.value import _problem, explain_value
 
 VALUATION = {
-    "label": "overpriced", "fair": 1236.4, "summary": "Overpriced: ₹2,180 now, 76% above the fair price of ₹1,236. Reaching it would be a 43% fall.",
+    "label": "overpriced", "fair": 1236.4, "price": 2180, "summary": "Overpriced: ₹2,180 now, 76% above the fair price of ₹1,236. Reaching it would be a 43% fall.",
     "views": [{"id": "view_industry", "text": "Its industry: ₹1,272, 71% overpriced. P/E 29.0 against 17.9."}], "assumes": "Today's price is fair if its free cash flow grows 65% next year.",
 }
 CHECKED = {"answers": [{"questionId": "guidance", "score": 1, "reason": "The order book is Rs 900 crore.", "sourceIds": []}], "objections": [], "redFlags": []}
@@ -38,7 +38,7 @@ def explain(*drafts, valued=None):
 
 def test_the_label_and_fair_price_come_from_code():
     m, note = explain({"why": WHY, "couldBeWrong": DOUBT, "label": "underpriced", "fair": 9999})
-    assert (note["label"], note["fair"]) == ("overpriced", 1236.4)
+    assert (note["label"], note["fair"], note["price"]) == ("overpriced", 1236.4, 2180)
     assert note["why"]["title"] == "Dearer than others" and note["couldBeWrong"]["basedOn"] == ["guidance"]
     assert len(m.seen["value"]) == 1
 
@@ -58,6 +58,19 @@ def test_a_bad_point_is_asked_for_once_more_and_then_left_out(bad, reason):
 def test_nothing_to_explain_asks_no_model(valuation):
     m, note = explain({"why": WHY, "couldBeWrong": DOUBT}, valued=about(valuation=valuation))
     assert note is None and "value" not in m.seen
+
+
+@pytest.mark.parametrize("text", [
+    "The share price should climb to its fair price.", "The stock could double from here.", "Shares may rise as the gap closes.",
+    "Investors will gain when it reaches fair value.", "This is a good entry point.", "Avoid this share at today's price.",
+])
+def test_softer_forecasts_and_advice_are_refused_too(text):
+    assert _problem(Point(title="Price", text=text, based_on=["a"]), {"a": "x"}, set())
+
+
+@pytest.mark.parametrize("text", ["Its market share could rise.", "Profit may fall if orders slow.", "The price is above what its earnings support.", "It could avoid new debt."])
+def test_plain_facts_about_the_business_are_kept(text):
+    assert _problem(Point(title="Business", text=text, based_on=["a"]), {"a": "x"}, set()) is None
 
 
 def finish(tmp_path, m, budget):
@@ -90,3 +103,13 @@ def test_the_explanation_reaches_the_report(tmp_path):
     m = ScriptedModel(scripts={"value": lambda *_: calls(("NoteDraft", {"why": WHY, "couldBeWrong": DOUBT}))})
     state, output = finish(tmp_path, m, Budget())
     assert state == "done" and output.valuation_note.label == "overpriced"
+
+
+def test_a_locked_file_costs_only_the_explanation(tmp_path, monkeypatch):
+    def locked(path, data):
+        raise PermissionError("locked")
+
+    monkeypatch.setattr("picks_agent.steps.write_json", locked)
+    m = ScriptedModel(scripts={"value": lambda *_: calls(("NoteDraft", {"why": WHY, "couldBeWrong": DOUBT}))})
+    state, output = finish(tmp_path, m, Budget())
+    assert state == "done" and output.valuation_note is None

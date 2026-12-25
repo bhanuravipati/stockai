@@ -35,7 +35,7 @@ Get from "good company" to "good company at a good price" quickly. A report has 
 ## The answer
 
 - **Fair price:** median of the viewpoints. **Range:** lowest to highest viewpoint.
-- **Gap:** fair price ÷ price − 1.
+- **Gap:** fair price ÷ price − 1. Its size is the number the page shows: for overpriced, how far the price is above fair (price ÷ fair price − 1).
 - **Underpriced / Overpriced:** a gap of at least 25%, with more than half the viewpoints on that side of the price.
 - **Methods disagree:** neither of those, and either a gap that large without that majority, or one viewpoint at least 25% above the price and another at least 25% below.
 - **Fairly priced:** anything else. **Can't tell:** fewer than two viewpoints.
@@ -111,3 +111,4 @@ The look goes to the user's design session after a plain working version. Every 
 - A failed or unaffordable explanation never costs the company its report.
 - The written explanation has been tested with a scripted model only. No paid run has used it yet.
 - `npm run export:vocab` still has to be run where the `ai-service` folder exists.
+- After the review: the label uses the size the page shows, so 25% above fair is already overpriced (it was 33%). The top companies are not a second viewpoint when they are the same companies as the industry comparison. An explanation is also hidden once the price has moved by over 2%.

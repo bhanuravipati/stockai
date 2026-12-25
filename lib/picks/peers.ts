@@ -40,16 +40,20 @@ function ratio(company: PeerFetchResult, mine: number, usual: number, measure: M
 
 function compare(company: PeerFetchResult, others: PeerFetchResult[]) {
   const past = positive(company.forwardPE) === null;
+  const used = new Set<string>();
   const found = measuresFor(company).flatMap((measure) => {
     const mine = multiple(company, measure, past);
-    const theirs = others.flatMap((o) => multiple(o, measure, past) ?? []);
+    const known = others.flatMap((o) => { const value = multiple(o, measure, past); return value === null ? [] : [{ symbol: o.symbol, value }]; });
+    const theirs = known.map((k) => k.value);
     if (mine === null || theirs.length < MIN_OTHERS) return [];
     const usual = median(theirs);
     const r = ratio(company, mine, usual, measure);
     const name = measure === "earnings" ? `P/E on ${past ? "past" : "expected"} earnings` : NAMES[measure];
-    return r === null ? [] : [{ ratio: r, text: `${name} ${mine.toFixed(1)} against ${usual.toFixed(1)}` }];
+    if (r === null) return [];
+    known.forEach((k) => used.add(k.symbol));
+    return [{ ratio: r, text: `${name} ${mine.toFixed(1)} against ${usual.toFixed(1)}` }];
   });
-  return found.length ? { ratio: median(found.map((f) => f.ratio)), text: found.map((f) => f.text).join("; ") } : null;
+  return found.length ? { ratio: median(found.map((f) => f.ratio)), text: found.map((f) => f.text).join("; "), used } : null;
 }
 
 export function peerViews(symbol: string, rows: PeerFetchResult[]): { industry: View | null; leaders: View | null; top: Leader[] } {
@@ -68,12 +72,14 @@ export function peerViews(symbol: string, rows: PeerFetchResult[]): { industry: 
     .sort((a, b) => b.score! - a.score! || (b.company.marketCap ?? 0) - (a.company.marketCap ?? 0))
     .slice(0, TOP)
     .map((r) => r.company);
-  const beside = compare(company, best);
+  const compared = compare(company, best);
+  // The same companies give the same answer, which must not count as a second opinion.
+  const beside = compared && near && compared.used.size === near.used.size ? null : compared;
   const table = [company, ...best];
 
   return {
-    industry: found && { id: "industry", price: price * found.ratio, basis: `${found.text} for ${near ? `the ${industry.length} others in its industry` : "its sector, as its industry is too small"}.` },
-    leaders: beside && { id: "leaders", price: price * beside.ratio, basis: `${beside.text} for the ${best.length} best-ranked others.` },
+    industry: found && { id: "industry", price: price * found.ratio, basis: `${found.text} for ${near ? `the ${near.used.size} others in its industry` : "its sector, as too few in its industry can be compared"}.` },
+    leaders: beside && { id: "leaders", price: price * beside.ratio, basis: `${beside.text} for the ${beside.used.size} best-ranked others.` },
     top: best.map((c) => {
       const against = compare(c, table.filter((t) => t !== c));
       return {

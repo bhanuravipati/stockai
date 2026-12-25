@@ -11,11 +11,24 @@ const row = (symbol: string, over: Partial<PeerFetchResult> = {}): PeerFetchResu
 const four = ["A", "B", "C", "D"].map((s) => row(s, { forwardPE: 30, evToEbitda: 18 }));
 
 test("the price at which it would match the others, from two measures", () => {
-  const { industry, leaders } = peerViews("X", [row("X"), ...four]);
+  const loser = row("E", { forwardPE: 30, evToEbitda: 18, netIncome: -1 });
+  const { industry, leaders } = peerViews("X", [row("X"), loser, ...four]);
   // P/E: 100 × 30/20 = 150. EV/EBITDA: (1200 × 18/12 − 200 debt) / 1000 × 100 = 160. Middle 155.
   assert.equal(industry?.price, 155);
   assert.equal(leaders?.price, 155);
   assert.match(industry!.basis, /20\.0.*30\.0/);
+});
+
+test("the same companies are not counted as two ways of looking", () => {
+  const { industry, leaders, top } = peerViews("X", [row("X"), ...four]);
+  assert.equal(industry?.price, 155);
+  assert.equal(leaders, null);
+  assert.equal(top.length, 4);
+});
+
+test("it counts only the companies it could compare with", () => {
+  const blank = ["E", "F", "G"].map((s) => row(s, { forwardPE: undefined, peRatio: undefined, evToEbitda: undefined }));
+  assert.match(peerViews("X", [row("X"), ...four, ...blank]).industry!.basis, /the 4 others/);
 });
 
 test("top companies: five at most, never itself, and being cheap earns no place", () => {

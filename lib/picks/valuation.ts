@@ -26,6 +26,9 @@ const CLEAR_GAP = 0.25;
 const MIN_VIEWS = 2;
 const exact = (n: number) => Math.round(n * 1e9) / 1e9;
 
+/** How far the price is from fair: under by what it could gain, over by what is paid above it. The label uses the same number the page shows. */
+const size = (gap: number) => exact(gap < 0 ? 1 / (1 + gap) - 1 : gap);
+
 export interface Valuation {
   label: ValuationLabel;
   /** The middle viewpoint. */
@@ -45,8 +48,8 @@ export function valuation(facts: ValuationFacts | undefined): Valuation {
   const gap = exact(fair / facts.price - 1);
   const gaps = prices.map((p) => exact(p / facts.price - 1));
   const agree = gaps.filter((g) => Math.sign(g) === Math.sign(gap)).length > gaps.length / 2;
-  const clear = Math.abs(gap) >= CLEAR_GAP;
-  const split = gaps.some((g) => g >= CLEAR_GAP) && gaps.some((g) => g <= -CLEAR_GAP);
+  const clear = size(gap) >= CLEAR_GAP;
+  const split = gaps.some((g) => g > 0 && size(g) >= CLEAR_GAP) && gaps.some((g) => g < 0 && size(g) >= CLEAR_GAP);
   const label = clear && agree ? (gap > 0 ? "underpriced" : "overpriced") : clear || split ? "disagree" : "fair";
   return {
     label, fair, gap, low: Math.min(...prices), high: Math.max(...prices),
@@ -56,9 +59,6 @@ export function valuation(facts: ValuationFacts | undefined): Valuation {
 
 export const rupees = (n: number) => formatINR(n, { decimals: n >= 100 || Number.isInteger(n) ? 0 : 2 });
 const percent = (n: number) => `${Math.round(Math.abs(n) * 100)}%`;
-
-/** How far the price is from fair: under by what it could gain, over by what is paid above it. */
-const size = (gap: number) => (gap < 0 ? 1 / (1 + gap) - 1 : gap);
 
 export const gapText = (gap: number): string => (Math.round(size(gap) * 100) === 0 ? "about the same" : `${percent(size(gap))} ${gap > 0 ? "underpriced" : "overpriced"}`);
 
@@ -87,13 +87,25 @@ export function forAgent(facts: ValuationFacts): CompanyInput["valuation"] {
   const { label, fair } = valuation(facts);
   if (label === "unknown") return undefined;
   return {
-    label, fair, summary: valuationSentence(facts), assumes: facts.assumes,
+    label, fair, price: facts.price, summary: valuationSentence(facts), assumes: facts.assumes,
     views: facts.views.map((v) => ({ id: `view_${v.id}`, text: `${VIEW_LABELS[v.id]}: ${rupees(v.price)}, ${gapText(v.price / facts.price - 1)}. ${v.basis}` })),
   };
 }
 
 const SAME_PRICE = 0.02;
 
-/** Research is used again for a week at new prices, when its explanation may be about another valuation. */
-export const noteFits = (note: { label: string; fair: number | null } | null | undefined, { label, fair }: Valuation): boolean =>
-  !!note && note.label === label && note.fair !== null && fair !== null && Math.abs(note.fair / fair - 1) <= SAME_PRICE;
+const near = (a: number, b: number) => Math.abs(a / b - 1) <= SAME_PRICE;
+
+/** Research is used again for a week at new prices, when its explanation may be about another valuation or quote an old price. */
+export function noteFits(note: { label: string; fair: number | null; price: number } | null | undefined, facts: ValuationFacts | undefined): boolean {
+  const { label, fair } = valuation(facts);
+  return !!note && !!facts && note.label === label && note.fair !== null && fair !== null && near(note.fair, fair) && near(note.price, facts.price);
+}
+
+/** Why the top companies of the industry are not one of the ways of looking, or null when they are. */
+export function leadersNote({ views, leaders }: ValuationFacts): string | null {
+  if (views.some((v) => v.id === "leaders")) return null;
+  return leaders.length < 3
+    ? "Top companies of its industry are not counted here: we know fewer than three others."
+    : "Top companies of its industry are not counted here: that would repeat the industry comparison, or too few of their figures are known.";
+}

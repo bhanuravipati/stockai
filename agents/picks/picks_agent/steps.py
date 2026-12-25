@@ -13,7 +13,7 @@ from sentiment_agent.sources import SourceRegistry
 
 from . import consistent, guards
 from .agree import agree
-from .budget import COMPANY_SECONDS, Budget, CreditSpent, tokens
+from .budget import COMPANY_SECONDS, Budget, tokens
 from .cash import cash_answer
 from .challenge import challenge
 from .company import Context, Step, write_json
@@ -203,5 +203,5 @@ class Research:
 
         try:
             return self._paid(explained)(context)
-        except CreditSpent:
+        except Exception:  # noqa: BLE001 — no credit left, or a file was locked
             return {"valuationNote": None}

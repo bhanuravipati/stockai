@@ -79,6 +79,7 @@ export const CompanyInput = z.object({
   valuation: z.object({
     label: z.enum(["underpriced", "fair", "overpriced", "disagree", "unknown"]),
     fair: z.number().nullable(),
+    price: z.number(),
     summary: z.string(),
     views: z.array(z.object({ id: z.string(), text: z.string() })),
     assumes: z.string().nullable(),
@@ -133,8 +134,8 @@ export const CompanyOutput = z.object({
   /** Questions code answered. Missing on reports saved before 24 Dec 2026. */
   byCode: z.array(z.string()).optional(),
   removedByReview: z.number(),
-  /** `label` and `fair` say which valuation it explains. Missing on reports saved before 25 Dec 2026. */
-  valuationNote: z.object({ why: point, couldBeWrong: point, label: z.string(), fair: z.number().nullable() }).nullish(),
+  /** `label`, `fair` and `price` say which valuation it explains. Missing on reports saved before 25 Dec 2026. */
+  valuationNote: z.object({ why: point, couldBeWrong: point, label: z.string(), fair: z.number().nullable(), price: z.number() }).nullish(),
   model: z.string(),
   usage: z.object({ inputTokens: z.number(), outputTokens: z.number(), searches: z.number() }),
 });

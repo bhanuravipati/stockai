@@ -7,7 +7,7 @@ const row = (symbol: string, over: Partial<PeerFetchResult> = {}): PeerFetchResu
   symbol, name: symbol, sector: "Industrials", industry: "Pumps", price: 100, marketCap: 1000, enterpriseValue: 1000, forwardPE: 20, peRatio: 20, evToEbitda: 10, netIncome: 50, roe: 0.1, ...over,
 });
 const input = (over: Partial<ValuationInput> = {}): ValuationInput => ({
-  symbol: "X", sector: "Industrials", price: 100, pricedAt: new Date("2026-12-25T00:00:00Z"), marketCap: 1000e7, rows: ["X", "A", "B", "C"].map((s) => row(s)),
+  symbol: "X", sector: "Industrials", price: 100, pricedAt: new Date("2026-12-25T00:00:00Z"), marketCap: 1000e7, rows: [...["X", "A", "B", "C"].map((s) => row(s)), row("D", { netIncome: -1 })],
   pe: 20, pb: 2, roe: 0.16, debtToEquity: 10, dividendYield: 0.01, pastPe: [22, 24, 26], profitGrowth: { rate: 0.1, years: 3 }, freeCash: [40e7, 50e7, 60e7], latestProfit: 50e7, industryPe: 20,
   analysts: { target: 130, count: 5 }, ...over,
 });

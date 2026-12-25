@@ -41,6 +41,7 @@ class Valuation(Wire):
 
     label: Literal["underpriced", "fair", "overpriced", "disagree", "unknown"]
     fair: float | None
+    price: float
     summary: str
     views: list[Evidence]
     assumes: str | None
@@ -156,8 +157,9 @@ class Usage(Wire):
 class ValuationNote(Wire):
     why: Point
     could_be_wrong: Point
-    label: str  # these two are copied from the input, so the page can tell whether the note still fits
+    label: str  # these three are copied from the input, so the page can tell whether the note still fits
     fair: float | None
+    price: float
 
 
 class CompanyOutput(Wire):
