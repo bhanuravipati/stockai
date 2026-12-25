@@ -165,6 +165,32 @@ def _contradicted(heading: _Heading, rows: list[list[str]]) -> bool:
     return tested >= 2 and wrong > tested / 2
 
 
+def _values(line: str) -> int:
+    """How many figures a line holds when it holds nothing else but dates. 0 for any other line."""
+    rest = line.replace(UNNAMED, "")
+    for start, end, _ in reversed(find_periods(rest)):
+        rest = rest[:start] + rest[end:]
+    words = rest.replace("|", " ").replace(":", " ").split()
+    return len(words) if words and all(_CELL.fullmatch(w) and re.search(r"\d", w) for w in words) else 0
+
+
+def mixed_charts(text: str) -> set[int]:
+    """The lines holding a chart's values when it has several series and nothing says which value is whose.
+
+    A chart comes out as its values, then its dates, then a list of names. The order of the names is not that of the values."""
+    lines, found = text.split("\n"), set()
+    for i, line in enumerate(lines[:-1]):
+        dates, names = len(find_periods(line)), lines[i + 1].strip()
+        if dates < 2 or not _only_heading(line) or len(names) > 100 or re.search(r"\d", names) or len(re.findall(r"[A-Za-z]{2,}", names)) < 2:
+            continue
+        top = i
+        while top and _values(lines[top - 1]):
+            top -= 1
+        if sum(_values(v) for v in lines[top:i]) >= 2 * dates:
+            found.update(range(top, i))
+    return found
+
+
 def label_columns(text: str) -> str:
     """Rewrites "Margin 11.93 12.66" as "Margin | Q2 FY27: 11.93 | Q2 FY26: 12.66" under a heading that says so.
 
@@ -176,6 +202,7 @@ def label_columns(text: str) -> str:
     charts: dict[int, tuple[list[str], _Heading | None]] = {}  # values with no name: the cells, and the heading above
     heading: _Heading | None = None
     heading_at = missed = 0
+    mixed = mixed_charts(text)
 
     def finish() -> None:
         nonlocal heading, block
@@ -189,6 +216,10 @@ def label_columns(text: str) -> str:
 
     i = 0
     while i < len(lines):
+        if i in mixed:
+            out.append(lines[i] if lines[i].startswith(UNNAMED) else f"{UNNAMED} {lines[i]}")
+            i += 1
+            continue
         # A heading may run over several lines, each holding nothing but part of it.
         end = i + 1
         if len(find_periods(lines[i])) < 2 and (_only_heading(lines[i])):

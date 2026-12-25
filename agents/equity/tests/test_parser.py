@@ -1,6 +1,8 @@
 from datetime import datetime
 
+import pypdf
 import pytest
+from pypdf.errors import LimitReachedError
 
 from equity_agent.ingestion.parser import (
     NoTextLayer,
@@ -267,3 +269,18 @@ def test_running_titles_are_not_used_as_a_section_title():
 def test_a_header_with_its_page_number_is_dropped():
     sections = parse_pdf(make_pdf([slide(f"Topic {i}", "Fact", header=f"Investor Deck {i + 1}" if i == 2 else "Investor Deck") for i in range(6)]))
     assert sections[2].title == "Topic 2"
+
+
+def test_one_page_too_heavy_to_read_does_not_lose_the_others(monkeypatch):
+    """A page of dense drawing goes over pypdf's limit; the rest of the report is still good."""
+    real = pypdf.PageObject.extract_text
+
+    def heavy(page, *args, **kwargs):
+        text = real(page, *args, **kwargs)
+        if "drawing" in text:
+            raise LimitReachedError("Reached maximum number of tokens per stream.")
+        return text
+
+    monkeypatch.setattr(pypdf.PageObject, "extract_text", heavy)
+    data = make_pdf([(PORTRAIT, lines(50, 60, *["First page words about the business."] * 20)), (PORTRAIT, lines(50, 60, "drawing")), (PORTRAIT, lines(50, 60, *["Third page words about the business."] * 20))])
+    assert [s.page for s in parse_pdf(data)] == [1, 3]

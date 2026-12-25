@@ -14,6 +14,7 @@ from typing import Literal, TypeVar
 import docx
 import pypdf
 from docx.table import Table as DocxTable
+from pypdf.errors import LimitReachedError
 
 from .periods import label_columns
 from .tables import Table, declares_unit, money_unit, parse_workbook, read_sheets
@@ -118,6 +119,14 @@ class _Fragment:
         return 0.4 * self.size * max((len(line.strip()) for line in self.text.split("\n")), default=0)
 
 
+def _page_text(page: pypdf.PageObject, **options) -> str:
+    """Empty for a page of drawing too dense to read, like a scanned page: the other pages still count."""
+    try:
+        return page.extract_text(**options) or ""
+    except LimitReachedError:
+        return ""
+
+
 def _fragments(page: pypdf.PageObject) -> tuple[str, list[_Fragment]]:
     found: list[_Fragment] = []
 
@@ -126,7 +135,7 @@ def _fragments(page: pypdf.PageObject) -> tuple[str, list[_Fragment]]:
             scale = math.hypot(tm[0] * cm[0] + tm[1] * cm[2], tm[0] * cm[1] + tm[1] * cm[3])
             found.append(_Fragment(tm[4] * cm[0] + tm[5] * cm[2] + cm[4], (size or 1) * (scale or 1), text))
 
-    return page.extract_text(visitor_text=visit) or "", found
+    return _page_text(page, visitor_text=visit), found
 
 
 _TWICE = re.compile(r"^\s*(.{15,}?)\s+\1\s*$", re.DOTALL)
@@ -458,7 +467,7 @@ def _opening(data: bytes) -> str | None:
     """The first pages of a PDF, without reading the rest of it. None for any other file."""
     if data.lstrip()[:5] != b"%PDF-":
         return None
-    text = "\n".join(page.extract_text() or "" for page in _open_pdf(data).pages[:3])
+    text = "\n".join(_page_text(page) for page in _open_pdf(data).pages[:3])
     if not text.strip():
         raise NoTextLayer("it is a scan with no readable text")
     return text

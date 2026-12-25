@@ -1,6 +1,6 @@
 import pytest
 
-from equity_agent.ingestion.periods import UNCLEAR, UNNAMED, find_periods, label_columns, parse_period, same_period
+from equity_agent.ingestion.periods import UNCLEAR, UNNAMED, find_periods, label_columns, mixed_charts, parse_period, same_period
 
 
 @pytest.mark.parametrize("text, name", [
@@ -86,3 +86,18 @@ def test_chart_values_do_not_take_a_tables_headings():
 def test_values_under_their_name_are_a_normal_row():
     text = "Mar-26 Mar-25\nNet gain on derecognition of assets\n100 90"
     assert label_columns(text).split("\n")[2] == "Mar-26: 100 | Mar-25: 90"
+
+
+def test_a_chart_of_several_series_is_marked_as_unnamed():
+    text = "20.7% 19.4%\n38.5% 42.1%\nQ2FY26 Q3FY26\nMSME Gold\n56,019 58,862\n1,04,065 1,27,992\nQ2FY26 Q3FY26\nMSME Gold\n160,084\n186,854"
+    got = label_columns(text).split("\n")
+    assert [line.startswith(UNNAMED) for line in got] == [True, True, False, False, True, True, False, False, False, False]
+    assert "56,019" in got[4] and mixed_charts(text) == mixed_charts("\n".join(got)) == {0, 1, 4, 5}
+
+
+@pytest.mark.parametrize("text", [
+    "Margin\n43% 41%\nQ2FY26 Q3FY26\nStrong quarter",  # one series, one value for each date
+    "Particulars\nQ2FY26 Q3FY26\nRevenue from operations\n100 200\nProfit\n10 20",  # a table with wrapped names
+])
+def test_one_series_and_tables_are_not_mixed_charts(text):
+    assert mixed_charts(text) == set()
