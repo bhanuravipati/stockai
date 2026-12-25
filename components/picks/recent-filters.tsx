@@ -1,11 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { isFiltered, NO_FILTER, type RecentFilter } from "@/lib/picks/recent-filter";
+import type { RecentFilter } from "@/lib/picks/recent-filter";
 import type { Verdict } from "@/lib/picks/score-types";
 import { VALUATION_LABELS, type ValuationLabel } from "@/lib/picks/valuation";
 import { VERDICT_STYLES } from "@/lib/picks/verdict-labels";
-import { Button } from "@/components/ui/button";
 
 const SCORES = [50, 65, 80];
 
@@ -28,7 +27,7 @@ export function RecentFilters({ industries, value, onChange }: { industries: str
   const scores = value.min && !SCORES.includes(value.min) ? [...SCORES, value.min].sort((a, b) => a - b) : SCORES;
 
   return (
-    <div role="group" aria-label="Filter recent runs" className="grid grid-cols-2 items-end gap-3 md:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
+    <div role="group" aria-label="Filter recent runs" className="grid grid-cols-2 gap-3 md:grid-cols-4">
       <Choice label="Industry" value={value.industry ?? ""} onChange={(v) => set({ industry: v || null })}>
         {names.map((name) => <option key={name}>{name}</option>)}
       </Choice>
@@ -41,7 +40,6 @@ export function RecentFilters({ industries, value, onChange }: { industries: str
       <Choice label="Valuation" value={value.valuation ?? ""} onChange={(v) => set({ valuation: (v || null) as ValuationLabel | null })}>
         {Object.entries(VALUATION_LABELS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
       </Choice>
-      <Button size="sm" variant="ghost" disabled={!isFiltered(value)} onClick={() => onChange(NO_FILTER)}>Clear filters</Button>
     </div>
   );
 }

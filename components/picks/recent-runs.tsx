@@ -40,21 +40,21 @@ function RunRow({ run }: { run: RecentRun }) {
         </Link>
       </div>
       {/* One column, so best first reads straight down. The rows share its columns, so verdicts and scores line up. */}
-      <ol className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-3 divide-y border-t md:border-t-0 md:border-l md:pl-8">
+      <ol className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-3 divide-y border-t md:grid-cols-[minmax(0,1fr)_auto_auto_auto] md:border-t-0 md:border-l md:pl-8">
         {run.companies.map(({ symbol, name, result }) => (
           <li key={symbol} className="col-span-full grid grid-cols-subgrid items-center py-2 text-sm">
             {result ? (
               <>
-                <Link href={`${href}/${encodeURIComponent(symbol)}`} className="min-w-0 break-words underline-offset-4 hover:underline">
-                  {name} <span className="block"><ValuationTag label={result.valuation} gap={result.gap} /></span>
-                </Link>
-                <span className="flex md:min-w-18"><VerdictBadge verdict={result.verdict} /></span>
-                <span className="min-w-7 text-right font-semibold tabular-nums">{result.total ?? "—"}</span>
+                <Link href={`${href}/${encodeURIComponent(symbol)}`} className="min-w-0 break-words underline-offset-4 hover:underline">{name}</Link>
+                {/* Under the name on a phone, a column of its own when there is room. */}
+                <span className="col-start-1 row-start-2 flex md:col-start-2 md:row-start-1 md:min-w-28"><ValuationTag label={result.valuation} gap={result.gap} /></span>
+                <span className="col-start-2 row-span-2 row-start-1 flex md:col-start-3 md:row-span-1 md:min-w-18"><VerdictBadge verdict={result.verdict} /></span>
+                <span className="col-start-3 row-span-2 row-start-1 min-w-7 text-right font-semibold tabular-nums md:col-start-4 md:row-span-1">{result.total ?? "—"}</span>
               </>
             ) : (
               <>
                 <span className="min-w-0 break-words text-muted-foreground">{name}</span>
-                <span className="col-span-2 text-right text-xs text-muted-foreground">{run.status === "running" ? "In progress" : "No report"}</span>
+                <span className="col-span-2 text-right text-xs md:col-span-3 text-muted-foreground">{run.status === "running" ? "In progress" : "No report"}</span>
               </>
             )}
           </li>
@@ -102,6 +102,12 @@ export function RecentRuns() {
       ) : (
         <>
           <RecentFilters industries={industries} value={filter} onChange={change} />
+          {filtered && runs.length > 0 && (
+            <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+              <p role="status">Showing {runs.length} of {saved.length} {saved.length === 1 ? "run" : "runs"}</p>
+              <Button size="sm" variant="ghost" onClick={() => change(NO_FILTER)}>Clear filters</Button>
+            </div>
+          )}
           {runs.length === 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed px-4 py-6 text-sm text-muted-foreground">
               No runs match these filters.
