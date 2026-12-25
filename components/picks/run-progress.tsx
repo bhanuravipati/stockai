@@ -20,21 +20,16 @@ import {
   type RunStepState,
   type RunView,
 } from "@/lib/picks/run-view";
-import type { Judgement } from "@/lib/picks/score-types";
-import { VERDICT_STYLES } from "@/lib/picks/verdict-labels";
+import { settingsQuery } from "@/lib/picks/url";
+import type { WinnerCard } from "@/lib/picks/winners";
+import { useRunSettings } from "@/components/picks/run-settings";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export type RunCompanyWithMeta = RunCompany & {
-  reused?: boolean;
-  judgement?: Judgement | null;
-};
-
-export type RunViewWithMeta = Omit<RunView, "companies"> & {
-  canResume?: boolean;
-  canRetry?: boolean;
-  companies: RunCompanyWithMeta[];
+export type RunViewWithCards = RunView & {
+  /** One for each finished company. Null when the results could not be read. */
+  cards: WinnerCard[] | null;
 };
 
 const STEP_LABELS: Record<(typeof COMPANY_STEPS)[number], string> = {
@@ -93,12 +88,16 @@ function stepStateFor(company: RunCompany, step: PickStep): RunStepState {
 
 export function RunProgress({
   view,
+  embedded = false,
   onChanged,
 }: {
-  view: RunViewWithMeta;
+  view: RunView;
+  /** Inside the results page, which has its own heading and footer. */
+  embedded?: boolean;
   onChanged?: () => void;
 }) {
   const router = useRouter();
+  const [settings] = useRunSettings();
   const [acting, setActing] = useState<"resume" | "retry" | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -114,7 +113,7 @@ export function RunProgress({
       const body = (await res.json().catch(() => null)) as { runId?: unknown; error?: unknown } | null;
       if (res.status === 202) {
         if (kind === "retry" && typeof body?.runId === "string" && body.runId) {
-          router.push(`/ready-to-buy/run/${encodeURIComponent(body.runId)}`);
+          router.push(`/ready-to-buy/run/${encodeURIComponent(body.runId)}${settingsQuery(settings)}`);
           return;
         }
         onChanged?.();
@@ -144,6 +143,7 @@ export function RunProgress({
         </div>
       )}
 
+      {!embedded && (
       <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -163,6 +163,7 @@ export function RunProgress({
           Back to Ready to Buy
         </Link>
       </header>
+      )}
 
       {(view.canResume || view.canRetry) && (
         <div className="space-y-2 rounded-lg border bg-card p-4">
@@ -233,8 +234,6 @@ export function RunProgress({
       <section aria-label="Companies" className="space-y-4">
         {view.companies.map((company) => {
           const completed = COMPANY_STEPS.filter((step) => company.done.includes(step)).length;
-          const judgement = company.state === "done" ? company.judgement ?? null : null;
-          const verdictStyle = judgement ? VERDICT_STYLES[judgement.verdict] : null;
 
           return (
             <article key={company.symbol} className="space-y-4 rounded-lg border bg-card p-4">
@@ -286,18 +285,6 @@ export function RunProgress({
                 </div>
               </div>
 
-              {judgement && verdictStyle && (
-                <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/20 px-3 py-2 text-xs">
-                  <Badge variant="outline" className={cn("font-semibold", verdictStyle.badgeClass)}>
-                    {verdictStyle.label}
-                  </Badge>
-                  <span className="font-semibold tabular-nums">
-                    {judgement.total === null ? "—" : `${judgement.total} / 100`}
-                  </span>
-                  <span className="text-muted-foreground break-words">{judgement.reason}</span>
-                </div>
-              )}
-
               <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
                 {COMPANY_STEPS.map((step) => {
                   const st = stepStateFor(company, step);
@@ -335,7 +322,7 @@ export function RunProgress({
               <div className="flex flex-wrap items-center justify-end gap-3">
                 {company.state === "done" && (
                   <Link
-                    href={`/ready-to-buy/run/${encodeURIComponent(view.id)}/${encodeURIComponent(company.symbol)}`}
+                    href={`/ready-to-buy/run/${encodeURIComponent(view.id)}/${encodeURIComponent(company.symbol)}${settingsQuery(settings)}`}
                     className={buttonVariants({ variant: "outline", size: "xs" })}
                   >
                     Read research
@@ -353,9 +340,11 @@ export function RunProgress({
         })}
       </section>
 
+      {!embedded && (
       <footer className="border-t pt-4 text-xs text-muted-foreground">
         Research to help you decide, not investment advice. Not from a SEBI-registered adviser.
       </footer>
+      )}
     </div>
   );
 }

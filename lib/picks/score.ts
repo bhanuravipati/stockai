@@ -8,6 +8,7 @@ import type {
   JudgeOptions,
   Judgement,
   PriceFacts,
+  RiskFacts,
   ScoredItem,
 } from "./score-types";
 import type { CompanyOutput, Technicals } from "./types";
@@ -34,6 +35,8 @@ const SKIP_BELOW = 50;
 /** An average hides one grave risk among many good marks, and conduct is not part of it, so it is taken off the total, once. */
 const SERIOUS_OBJECTION_POINTS = 10;
 const TOP_PICK_AT = 65;
+/** A rule of thumb. Researching a company twice may move its score by up to 8. */
+const CLOSE_CALL_POINTS = 3;
 const WEAK_TECHNICALS_BELOW = 45;
 const MIN_ANALYSTS = 3;
 const MIN_HISTORY_YEARS = 3;
@@ -59,6 +62,9 @@ const AGENT_GROUP_QUESTIONS: Record<
  * See docs/superpowers/plans/2026-12-24-answer-one-question-at-a-time.md.
  */
 const RELIABLE = new Set(["latest_results", "guidance", "competition", "order_book", "current_driver"]);
+
+/** How many answers can count: the reliable ones, and cash behind the profit when code works it out. */
+export const COUNTED_QUESTIONS = RELIABLE.size + 1;
 
 /** `byCode`: questions code answered from the accounts, which always count. */
 export const isCounted = (questionId: string, byCode: string[] = []): boolean => RELIABLE.has(questionId) || byCode.includes(questionId);
@@ -306,10 +312,42 @@ function evidenceLimit(research: JudgeInput["research"]): { most: EvidenceStreng
   return missing.length ? { most: "partial", note: `Not settled or not read: ${missing.join(", ")}.` } : { most: "strong", note: null };
 }
 
+/** The groups as they count: only the reliable answers, and a grave open matter at its lowest mark. */
+export const countedGroups = (input: JudgeInput): GroupScore[] =>
+  withObjections(forScoring(input.groups, input.research?.byCode), input.objections, input.redFlags);
+
+/** Older reports hold Yahoo's volatility, which is wrong for Indian shares. */
+const swing = (risk: RiskFacts): number | null => (risk.betaIndex === "nifty" && finite(risk.beta) ? risk.beta : null);
+
+/** Why a top pick does not suit the chosen risk, or null when no known figure is over a limit. */
+function riskLimit(risk: RiskFacts, chosen: JudgeOptions["risk"]): string | null {
+  const beta = swing(risk);
+  if (chosen === "low") {
+    if (finite(risk.marketCap) && risk.marketCap < LOW_RISK_MIN_MCAP) return "Strong company, but smaller than the ₹20,000 Cr low-risk limit.";
+    if (beta !== null && beta > LOW_RISK_MAX_BETA) return "Strong company, but its share swings more than the low-risk limit.";
+    if (!risk.financial && finite(risk.debtToEquity) && risk.debtToEquity > LOW_RISK_MAX_DEBT) return "Strong company, but debt is above equity for a low-risk choice.";
+  }
+  if (chosen === "medium" && beta !== null && beta > MEDIUM_RISK_MAX_BETA) return "Strong company, but its share swings more than the medium-risk limit.";
+  return null;
+}
+
+/** Says out loud which limits of the chosen risk could not be checked. */
+function unknownRisk(risk: RiskFacts, chosen: JudgeOptions["risk"]): string | null {
+  if (chosen === "high") return null;
+  const unknown = [
+    ...(swing(risk) === null ? ["how much its share swings"] : []),
+    ...(chosen === "low" && !finite(risk.marketCap) ? ["its size"] : []),
+    ...(chosen === "low" && !risk.financial && !finite(risk.debtToEquity) ? ["its debt"] : []),
+  ];
+  return unknown.length ? `Not known, so not checked against your ${chosen}-risk limit: ${unknown.join(", ")}.` : null;
+}
+
 export function judge(input: JudgeInput, options: JudgeOptions): Judgement {
+  const { risk, redFlags, objections } = input;
   const weights = weightsForHold(options.hold);
-  const byId = new Map(withObjections(forScoring(input.groups, input.research?.byCode), input.objections, input.redFlags).map((g) => [g.id, g.score]));
-  const deduction = input.objections.some(isGrave) || input.redFlags.some(isAlleged) ? SERIOUS_OBJECTION_POINTS : 0;
+  const byId = new Map(countedGroups(input).map((g) => [g.id, g.score]));
+  const alleged = redFlags.some(isAlleged);
+  const deduction = objections.some(isGrave) || alleged ? SERIOUS_OBJECTION_POINTS : 0;
 
   let coverage = 0;
   let weightedSum = 0;
@@ -330,6 +368,7 @@ export function judge(input: JudgeInput, options: JudgeOptions): Judgement {
   const { most, note: evidenceNote } = evidenceLimit(input.research);
   const order: EvidenceStrength[] = ["thin", "partial", "strong"];
   const evidence = order[Math.min(order.indexOf(byCoverage), order.indexOf(most))];
+  const facts = { coverage, evidence, evidenceNote, deduction, riskNote: unknownRisk(risk, options.risk) };
 
   const hasRecord = finite(byId.get("record"));
   const hasGrowthOrNews = finite(byId.get("growth")) || finite(byId.get("news"));
@@ -341,155 +380,36 @@ export function judge(input: JudgeInput, options: JudgeOptions): Judgement {
     if (!hasGrowthOrNews) missing.push("future growth or company news");
     if (coverage < MIN_COVERAGE) missing.push("at least 60% of the score weight");
     return {
-      total: null,
-      verdict: "not_enough_data",
-      reason: `Not enough data to judge yet (missing ${missing.join(", ")}).`,
-      coverage,
-      evidence,
-      evidenceNote,
-      deduction,
-    };
-  }
-
-  const rawTotal = Math.max(0, exact(average - deduction));
-  // Round DOWN so a shown score never contradicts the verdict (e.g. 64.6 -> 64, Wait).
-  const total = Math.floor(rawTotal);
-
-  const settledFlag = input.redFlags.find((f) => !isAlleged(f));
-  if (settledFlag) {
-    const first = RED_FLAG_WORDS[settledFlag.type] ?? "a checked serious problem";
-    return {
-      total,
-      verdict: "skip",
-      reason: `A checked serious problem was found: ${first}.`,
-      coverage,
-      evidence,
-      evidenceNote,
-      deduction,
-    };
-  }
-
-  if (rawTotal < SKIP_BELOW) {
-    return {
-      total,
-      verdict: "skip",
-      reason: "The overall score is below 50.",
-      coverage,
-      evidence,
-      evidenceNote,
-      deduction,
-    };
-  }
-
-  if (rawTotal < TOP_PICK_AT) {
-    return {
-      total,
-      verdict: "wait",
-      reason: "Reasonable overall, but the score is below 65.",
-      coverage,
-      evidence,
-      evidenceNote,
-      deduction,
+      ...facts, total: null, exactTotal: null, closeTo: null,
+      verdict: "not_enough_data", reason: `Not enough data to judge yet (missing ${missing.join(", ")}).`,
     };
   }
 
   const techScore = byId.get("technicals") ?? null;
-  if (options.hold !== "long" && (!finite(techScore) || techScore < WEAK_TECHNICALS_BELOW)) {
-    return {
-      total,
-      verdict: "wait",
-      reason: finite(techScore)
+  const settledFlag = redFlags.find((f) => !isAlleged(f));
+
+  const decide = (score: number): Pick<Judgement, "verdict" | "reason"> => {
+    const wait = (reason: string) => ({ verdict: "wait" as const, reason });
+    if (settledFlag) return { verdict: "skip", reason: `A checked serious problem was found: ${RED_FLAG_WORDS[settledFlag.type] ?? "a checked serious problem"}.` };
+    if (score < SKIP_BELOW) return { verdict: "skip", reason: "The overall score is below 50." };
+    if (score < TOP_PICK_AT) return wait("Reasonable overall, but the score is below 65.");
+    if (options.hold !== "long" && (!finite(techScore) || techScore < WEAK_TECHNICALS_BELOW)) {
+      return wait(finite(techScore)
         ? "Strong company, but the price trend is falling or weak."
-        : "Strong company, but there is not enough price history to judge the trend.",
-      coverage,
-      evidence,
-      evidenceNote,
-      deduction,
-    };
-  }
-
-  if (input.redFlags.some(isAlleged) || input.objections.some((o) => o.severity === 3)) {
-    return {
-      total,
-      verdict: "wait",
-      reason: input.redFlags.some(isAlleged)
-        ? "Strong company, but a serious allegation is still open."
-        : "Strong company, but a serious objection still stands.",
-      coverage,
-      evidence,
-      evidenceNote,
-      deduction,
-    };
-  }
-
-  if (evidence === "thin") {
-    return {
-      total,
-      verdict: "wait",
-      reason: "Strong company, but the evidence is still thin.",
-      coverage,
-      evidence,
-      evidenceNote,
-      deduction,
-    };
-  }
-
-  const { risk } = input;
-  if (options.risk === "low") {
-    if (finite(risk.marketCap) && risk.marketCap < LOW_RISK_MIN_MCAP) {
-      return {
-        total,
-        verdict: "wait",
-        reason: "Strong company, but smaller than the ₹20,000 Cr low-risk limit.",
-        coverage,
-        evidence,
-        evidenceNote,
-        deduction,
-      };
+        : "Strong company, but there is not enough price history to judge the trend.");
     }
-    if (finite(risk.beta) && risk.beta > LOW_RISK_MAX_BETA) {
-      return {
-        total,
-        verdict: "wait",
-        reason: "Strong company, but its share swings more than the low-risk limit.",
-        coverage,
-        evidence,
-        evidenceNote,
-        deduction,
-      };
-    }
-    if (!risk.financial && finite(risk.debtToEquity) && risk.debtToEquity > LOW_RISK_MAX_DEBT) {
-      return {
-        total,
-        verdict: "wait",
-        reason: "Strong company, but debt is above equity for a low-risk choice.",
-        coverage,
-        evidence,
-        evidenceNote,
-        deduction,
-      };
-    }
-  } else if (options.risk === "medium") {
-    if (finite(risk.beta) && risk.beta > MEDIUM_RISK_MAX_BETA) {
-      return {
-        total,
-        verdict: "wait",
-        reason: "Strong company, but its share swings more than the medium-risk limit.",
-        coverage,
-        evidence,
-        evidenceNote,
-        deduction,
-      };
-    }
-  }
-
-  return {
-    total,
-    verdict: "top_pick",
-    reason: "Strong overall score with no serious warnings.",
-    coverage,
-    evidence,
-    evidenceNote,
-    deduction,
+    if (alleged) return wait("Strong company, but a serious allegation is still open.");
+    if (objections.some((o) => o.severity === 3)) return wait("Strong company, but a serious objection still stands.");
+    if (evidence === "thin") return wait("Strong company, but the evidence is still thin.");
+    const limit = riskLimit(risk, options.risk);
+    return limit ? wait(limit) : { verdict: "top_pick", reason: "Strong overall score with no serious warnings." };
   };
+
+  const exactTotal = Math.max(0, exact(average - deduction));
+  const decided = decide(exactTotal);
+  const closeTo = [exactTotal + CLOSE_CALL_POINTS, exactTotal - CLOSE_CALL_POINTS]
+    .map((score) => decide(exact(score)).verdict)
+    .find((verdict) => verdict !== decided.verdict) ?? null;
+  // Round DOWN so a shown score never contradicts the verdict (e.g. 64.6 -> 64, Wait).
+  return { ...facts, ...decided, total: Math.floor(exactTotal), exactTotal, closeTo };
 }

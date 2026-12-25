@@ -9,7 +9,7 @@ const near = (actual: number | null, expected: number, eps = 1e-9) => {
   assert.ok(Math.abs((actual as number) - expected) < eps, `expected ${expected}, got ${actual}`);
 };
 
-const lowRiskOk: RiskFacts = { marketCap: 50_000 * 1e7, beta: 0.9, debtToEquity: 40, financial: false };
+const lowRiskOk: RiskFacts = { marketCap: 50_000 * 1e7, beta: 0.9, betaIndex: "nifty", debtToEquity: 40, financial: false };
 
 function allGroups(score: number | null, overrides: Partial<Record<GroupId, number | null>> = {}): GroupScore[] {
   return GROUPS.map(({ id }) => ({
@@ -421,7 +421,7 @@ test("risk rules fire on low/medium thresholds, skip financials for debt, and ig
   );
   // High risk changes nothing
   assert.equal(
-    judge({ groups: allGroups(80), risk: { marketCap: 100, beta: 3, debtToEquity: 900, financial: false }, redFlags: [], objections: [] }, { hold: "medium", risk: "high" }).verdict,
+    judge({ groups: allGroups(80), risk: { marketCap: 100, beta: 3, betaIndex: "nifty", debtToEquity: 900, financial: false }, redFlags: [], objections: [] }, { hold: "medium", risk: "high" }).verdict,
     "top_pick"
   );
 });
@@ -476,4 +476,39 @@ test("answers that are not counted cannot move the total", () => {
     { hold: "medium", risk: "medium" }
   ).total;
   assert.equal(total(2), total(-2));
+});
+
+const settings = (risk: "low" | "medium" | "high") => ({ hold: "medium", risk }) as const;
+const withRisk = (risk: RiskFacts, score = 80) => ({ groups: allGroups(score), risk, redFlags: [], objections: [] });
+
+test("the risk setting works on volatility against the Nifty, and ignores Yahoo's figure in older reports", () => {
+  // IIFL Finance: 1.55 against the Nifty, 0.334 at Yahoo.
+  const iifl = { ...lowRiskOk, beta: 1.55 };
+  assert.equal(judge(withRisk(iifl), settings("low")).verdict, "wait");
+  assert.equal(judge(withRisk(iifl), settings("medium")).verdict, "top_pick");
+  const older: RiskFacts = { marketCap: iifl.marketCap, beta: 3, debtToEquity: 40, financial: false };
+  assert.equal(judge(withRisk(older), settings("low")).verdict, "top_pick");
+});
+
+test("a limit that could not be checked is said out loud", () => {
+  assert.equal(judge(withRisk(lowRiskOk), settings("low")).riskNote, null);
+  const unknown: RiskFacts = { marketCap: null, beta: null, betaIndex: "nifty", debtToEquity: null, financial: false };
+  assert.match(judge(withRisk(unknown), settings("low")).riskNote!, /low-risk limit: how much its share swings, its size, its debt\./);
+  assert.match(judge(withRisk(unknown), settings("medium")).riskNote!, /medium-risk limit: how much its share swings\./);
+  assert.equal(judge(withRisk(unknown), settings("high")).riskNote, null);
+  assert.doesNotMatch(judge(withRisk({ ...unknown, financial: true }), settings("low")).riskNote!, /debt/);
+});
+
+test("a close call is a score that 3 points would turn into another verdict", () => {
+  const at = (score: number, over = {}) => judge({ ...withRisk(lowRiskOk, score), ...over }, settings("medium")).closeTo;
+  assert.equal(at(61.9), null);
+  assert.equal(at(62), "top_pick");
+  assert.equal(at(67.9), "wait");
+  assert.equal(at(68), null);
+  assert.equal(at(47), "wait");
+  assert.equal(at(52.9), "skip");
+  assert.equal(at(53), null);
+  // Crossing the line changes nothing when something else decides.
+  assert.equal(at(64, { groups: allGroups(64, { technicals: 30 }) }), null);
+  assert.equal(at(64, { redFlags: [{ type: "auditor", detail: "", sourceIds: [], stage: "found" }] }), null);
 });

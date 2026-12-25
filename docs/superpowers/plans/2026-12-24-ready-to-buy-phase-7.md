@@ -1,6 +1,6 @@
 # Ready to Buy, Phase 7: winners
 
-**Status: waiting for the user's yes. Nothing is built.**
+**Status: built on 25 Dec 2026, no AI spending.** Tried in a browser on the three saved runs: changing a setting made no request, and list and report agreed. The paid check of five new companies has not been done.
 Spec: `../specs/2026-12-22-ready-to-buy-design.md`, sections 5 (step 7), 11, 15, 17. No AI spending to build it. Stays on Haiku.
 
 **Goal:** when a run finishes, its page becomes a ranked list you can adjust by holding time and risk, and that shows how far to trust each result.

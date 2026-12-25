@@ -17,7 +17,7 @@ const SERIES_NAMES: Record<Timeframe, string[]> = {
 const fmt = (n: number, digits = 1) => n.toFixed(digits);
 const pctDiff = (value: number, base: number) => ((value - base) / base) * 100;
 
-function mondayKey(dateStr: string): string {
+export function mondayKey(dateStr: string): string {
   const [year, month, day] = dateStr.split("-").map(Number);
   const utc = new Date(Date.UTC(year, month - 1, day));
   const offset = (utc.getUTCDay() + 6) % 7;

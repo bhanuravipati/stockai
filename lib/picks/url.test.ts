@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readState, writeState, type PickState } from "./url";
+import { readState, settingsQuery, writeState, type PickState } from "./url";
 
 const read = (query: string) => readState(new URLSearchParams(query));
 const state: PickState = { q: "Market Cap > 1000 AND ROE > 15", drop: ["ABC"], ind: ["Banks - Regional", "Drug Manufacturers - General"], pick: ["M&M", "X.BO"], hold: "long", risk: "low", review: true };
@@ -33,4 +33,12 @@ test("unknown holding time and risk fall back to medium", () => {
 
 test("hand-edited symbols are cleaned: once each, upper case, nothing unsafe", () => {
   assert.deepEqual(read("drop=abc,ABC,%20,..%2Fx").drop, ["ABC"]);
+});
+
+test("a run's link carries only the settings that are not standard", () => {
+  assert.equal(settingsQuery({ hold: "medium", risk: "medium" }), "");
+  assert.equal(settingsQuery({ hold: "long", risk: "medium" }), "?hold=long");
+  const both = settingsQuery({ hold: "short", risk: "low" });
+  const { hold, risk } = readState(new URLSearchParams(both));
+  assert.deepEqual({ hold, risk }, { hold: "short", risk: "low" });
 });

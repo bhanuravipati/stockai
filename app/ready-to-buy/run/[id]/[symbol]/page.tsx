@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { ResearchView } from "./research-view";
 
 export default async function CompanyResearchPage({
@@ -6,5 +7,10 @@ export default async function CompanyResearchPage({
   params: Promise<{ id: string; symbol: string }>;
 }) {
   const { id, symbol } = await params;
-  return <ResearchView runId={id} symbol={symbol} />;
+  // The holding time and risk are read from the link, which needs a Suspense boundary.
+  return (
+    <Suspense>
+      <ResearchView runId={id} symbol={symbol} />
+    </Suspense>
+  );
 }

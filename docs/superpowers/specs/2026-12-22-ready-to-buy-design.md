@@ -420,7 +420,7 @@ Always show which rule decided it, for example "Strong company, but the price tr
 
 Within a column, groups keep the proportions of the first table. For "over 5 years", weak technicals no longer turn a top pick into Wait.
 
-**Low risk** turns a top pick into Wait, with the reason shown, when market cap is under ₹20,000 Cr, beta is above 1.2, or a non-financial company's debt is above its equity (Yahoo's `debtToEquity` is a percentage, so above 100). **Medium** does so only for beta above 1.6. **High** changes nothing.
+**Low risk** turns a top pick into Wait, with the reason shown, when market cap is under ₹20,000 Cr, beta (two years of weekly moves against the Nifty, `beta.ts`; Yahoo's own figure is wrong for Indian shares) is above 1.2, or a non-financial company's debt is above its equity (Yahoo's `debtToEquity` is a percentage, so above 100). **Medium** does so only for beta above 1.6. **High** changes nothing.
 
 All weights and cut-offs are rules of thumb. Keep them in `score.ts` only.
 
@@ -716,6 +716,8 @@ Fourth full Haiku run on IIFL Finance (`agents/picks/runs/IIFL-haiku-test-4`, 20
 ### Phase 7: winners and reports (sections 11, 15)
 - **Build:** the winners page, the report page, holding time and risk controls.
 - **Done when:** changing holding time reorders the list with no network call; "no top pick" looks finished, not broken; the five-company quality check in section 16 passes.
+
+**How it was built (25 Dec 2026):** plan and findings in `docs/superpowers/plans/2026-12-24-ready-to-buy-phase-7.md`. `winners.ts` ranks in the page; the run route adds `cards`. Reports saved before this day hold Yahoo's volatility, which is ignored, so for them the medium risk setting cannot change a verdict and the page says the figure is not known. Only new runs carry the screening counts and the "left out" list.
 
 ### Phase 8: track record
 - **Build:** a page comparing every saved report with the Nifty 30, 90, 180 and 365 days later, by verdict, including the failures.

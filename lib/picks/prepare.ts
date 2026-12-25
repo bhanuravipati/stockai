@@ -4,6 +4,7 @@ import { fetchFigures } from "@/lib/portfolio/fetch-figures";
 import { isFinancial } from "@/lib/portfolio/figures";
 import { history } from "@/lib/sentiment/fetch-numbers";
 import { getCashFlow, getFinancialRatios, getFxRateToInr, getMarketSeries, getPriceHistory, getYahooTicker } from "@/lib/yfinance";
+import { betaAgainst } from "./beta";
 import { cashYears } from "./cash";
 import { longestListing } from "./history";
 import { industryMedians } from "./industry";
@@ -12,6 +13,8 @@ import { analyse } from "./technicals";
 
 const NIFTY = "^NSEI";
 const CHART_DAYS = 6 * 365;
+/** Two years of weeks, and a little more for the first week to compare with. */
+const BETA_DAYS = 750;
 const known = (value: number | null | undefined): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
 
 export async function prepareCompany(company: StartCompany): Promise<Prepared | null> {
@@ -23,7 +26,7 @@ export async function prepareCompany(company: StartCompany): Promise<Prepared | 
 
   const [ratios, market] = await Promise.all([
     getFinancialRatios(symbol, exchange),
-    getMarketSeries([NIFTY], 10),
+    getMarketSeries([NIFTY], BETA_DAYS),
   ]);
   // A silent failure here would look like a company with no P/E, no analysts and no debt.
   if (!Object.values(ratios).some((v) => v !== undefined && v !== null)) throw new Error("Yahoo Finance did not answer for this company. Try again shortly.");
@@ -66,7 +69,7 @@ export async function prepareCompany(company: StartCompany): Promise<Prepared | 
     },
     analyst: { mean: known(ratios.recommendationMean), count: known(ratios.numberOfAnalystOpinions) },
     technicals: bars.length ? analyse(bars.map((b) => ({ ...b, volume: b.volume ?? 0 })), new Date()) : null,
-    risk: { marketCap: data.marketCap, beta: known(ratios.beta), debtToEquity: known(ratios.debtToEquity), financial: isFinancial(sector) },
+    risk: { marketCap: data.marketCap, beta: betaAgainst(bars, market[NIFTY] ?? []), betaIndex: "nifty", debtToEquity: known(ratios.debtToEquity), financial: isFinancial(sector) },
     price: data.price,
     nifty: market[NIFTY]?.at(-1)?.close ?? null,
     pricedAt: new Date(),

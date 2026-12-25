@@ -5,7 +5,7 @@
 import { randomUUID } from "node:crypto";
 import { failure, type Spawn } from "@/lib/agents/run-agent";
 import { parsePickLine, type PickProgress } from "./progress";
-import { COMPANY_STEPS, type RunCompany, type RunView } from "./run-view";
+import { COMPANY_STEPS, type RunCompany, type RunFunnel, type RunView } from "./run-view";
 import type { Judgement, PriceFacts, RiskFacts, ScoredItem } from "./score-types";
 import type { CompanyInput, CompanyOutput, RunInput, Technicals } from "./types";
 
@@ -231,12 +231,12 @@ export function createRuns(deps: RunDeps) {
     return saved;
   }
 
-  const newRun = (companies: StartCompany[], instructions: string, mode: RunMode, previousRunId: string | null): SavedRun => {
+  const newRun = (companies: StartCompany[], instructions: string, mode: RunMode, previousRunId: string | null, funnel?: RunFunnel): SavedRun => {
     const id = randomUUID();
     return {
       id, instructions, previousRunId, companies, keys: {},
       view: {
-        id, status: "running", sample: mode === "sample", briefs: "waiting", error: null,
+        id, status: "running", sample: mode === "sample", briefs: "waiting", error: null, ...(funnel && { funnel }),
         companies: companies.map(({ symbol, name, industry }) => ({
           symbol, name, industry, state: "waiting", step: null, done: [], error: null, reused: false, judgement: null,
         })),
@@ -253,7 +253,8 @@ export function createRuns(deps: RunDeps) {
       return run && { ...run.view, canResume: canResume(run), canRetry: canRetry(run) };
     },
 
-    start: (companies: StartCompany[], instructions: string, mode: RunMode): Promise<Started> => begin(newRun(companies, instructions, mode, null)),
+    start: (companies: StartCompany[], instructions: string, mode: RunMode, funnel?: RunFunnel): Promise<Started> =>
+      begin(newRun(companies, instructions, mode, null, funnel)),
 
     /** Carries on a stopped run under the same id. Null when there is nothing to resume. */
     async resume(id: string): Promise<Started | null> {

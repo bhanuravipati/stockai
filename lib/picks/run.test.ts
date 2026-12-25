@@ -292,3 +292,13 @@ test("a PDF added before a stopped run is resumed counts for companies that had 
   await settled();
   assert.deepEqual(filed, ["AAA old", "BBB new"]);
 });
+
+test("a run keeps how its companies were chosen", async () => {
+  const w = world();
+  const funnel = { screened: 500, matched: 64, inIndustries: 18, leftOut: [] };
+  const r = await w.runs.start(companies, "", "research", funnel);
+  assert.ok("id" in r);
+  await settled();
+  assert.deepEqual((await view(w, r.id)).funnel, funnel);
+  assert.deepEqual(w.rows.get(r.id)?.view.funnel, funnel);
+});

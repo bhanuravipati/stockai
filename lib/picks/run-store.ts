@@ -8,9 +8,11 @@ import type { CompanyResearchView } from "./disk";
 import { evidenceLabels, questionLabel } from "./labels";
 import { PICK_QUESTIONS } from "./questions";
 import type { RunStore, SavedRun, StartCompany } from "./run";
+import type { RunView } from "./run-view";
 import { analystItem, groupScores, judge, priceItems } from "./score";
 import { CompanyOutput } from "./types";
 import { uploadsRoot } from "./uploads";
+import type { WinnerCard } from "./winners";
 
 const REUSE_DAYS = 7;
 const ESTIMATE_FROM = 10;
@@ -48,7 +50,7 @@ async function researchKey(symbol: string, instructions: string): Promise<string
   return parts.some(Boolean) ? createHash("sha256").update(JSON.stringify(parts)).digest("hex") : "";
 }
 
-/** The score by today's rules, as the report page shows it, so the list of a run never says something else. */
+/** The score by today's rules. */
 const judgeAgain = ({ output, assessment }: CompanyResearchView) =>
   assessment ? judge({ groups: assessment.groups, risk: assessment.risk, redFlags: output.redFlags, objections: output.objections, research: output }, STANDARD) : null;
 
@@ -63,9 +65,7 @@ export const runStore: RunStore = {
     const row = await prisma.pickRun.findUnique({ where: { id } });
     if (!row) return null;
     const { view, ...rest } = row.params as unknown as Omit<SavedRun, "id" | "view"> & { view: Omit<SavedRun["view"], "status" | "companies"> };
-    const reports = await prisma.pickReport.findMany({ where: { runId: id }, select: { report: true, company: { select: { symbol: true } } } });
-    const now = new Map(reports.map((r) => [r.company.symbol, judgeAgain(r.report as unknown as CompanyResearchView)]));
-    const companies = (row.items as unknown as SavedRun["view"]["companies"]).map((c) => (c.judgement ? { ...c, judgement: now.get(c.symbol) ?? c.judgement } : c));
+    const companies = row.items as unknown as SavedRun["view"]["companies"];
     return { id, ...rest, view: { ...view, status: row.status as SavedRun["view"]["status"], companies } };
   },
 
@@ -127,6 +127,29 @@ export async function readReport(runId: string, symbol: string): Promise<Company
   const report = row.report as unknown as CompanyResearchView;
   const output = CompanyOutput.safeParse(report.output);
   return output.success ? { ...report, output: output.data } : null;
+}
+
+/** What the winners page needs from each finished company of a run. The page works out scores itself, so it always agrees with the report. */
+export async function readCards(run: Pick<RunView, "id" | "companies">): Promise<WinnerCard[]> {
+  const rows = await prisma.pickReport.findMany({ where: { runId: run.id }, select: { report: true, company: { select: { symbol: true } } } });
+  const reused = new Set(run.companies.filter((c) => c.reused).map((c) => c.symbol));
+  return rows.flatMap(({ report, company: { symbol } }) => {
+    const { name, industry, assessment, output: raw } = report as unknown as CompanyResearchView;
+    const parsed = CompanyOutput.safeParse(raw);
+    if (!assessment || !parsed.success) return [];
+    const { answers, documents, byCode, redFlags, objections, removedByReview, story } = parsed.data;
+    return [{
+      symbol, name, industry, reused: reused.has(symbol),
+      groups: assessment.groups, risk: assessment.risk, redFlags, objections,
+      research: {
+        answers: answers.map(({ questionId, score }) => ({ questionId, score })),
+        documents: documents.map(({ kind, status }) => ({ kind, status })),
+        byCode,
+      },
+      headline: story.headline, caseAgainst: story.caseAgainst, removedByReview,
+      pricedAt: assessment.pricedAt, researchedAt: assessment.researchedAt,
+    }];
+  });
 }
 
 /** Average input tokens of recent research, for the estimate shown before starting. Null before there is any. */

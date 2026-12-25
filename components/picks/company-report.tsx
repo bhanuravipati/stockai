@@ -12,9 +12,12 @@ import {
 import type { CompanyResearchView } from "@/lib/picks/disk";
 import type { Assessment } from "@/lib/picks/score-types";
 import { isCounted } from "@/lib/picks/score";
+import { settingsQuery } from "@/lib/picks/url";
 import { LessCertain } from "@/components/picks/less-certain";
 import type { Domain, PickPoint } from "@/lib/picks/types";
+import { useRunSettings } from "./run-settings";
 import { ScoreBreakdown } from "./score-breakdown";
+import { TechnicalsPanel } from "./technicals-panel";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -156,6 +159,7 @@ export function CompanyReport({
   const questionById = new Map(questions.map((q) => [q.id, q]));
   const answerById = new Map(output.answers.map((a) => [a.questionId, a]));
   const isSample = output.model === "sample";
+  const [settings] = useRunSettings();
 
   const removedLabel =
     output.removedByReview === 1
@@ -184,7 +188,7 @@ export function CompanyReport({
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
-            href={`/ready-to-buy/run/${encodeURIComponent(runId)}`}
+            href={`/ready-to-buy/run/${encodeURIComponent(runId)}${settingsQuery(settings)}`}
             className={buttonVariants({ variant: "outline", size: "sm" })}
           >
             <ArrowLeftIcon />
@@ -208,6 +212,14 @@ export function CompanyReport({
           research={output}
           isSample={isSample}
         />
+      )}
+
+      {!isSample && (
+        <section aria-labelledby="price-heading" className="space-y-2 rounded-lg border bg-card p-4">
+          <h2 id="price-heading" className="text-sm font-semibold">Price chart</h2>
+          <p className="text-xs text-muted-foreground">Up to date prices. The score uses the prices from the day of the research.</p>
+          <TechnicalsPanel symbol={output.symbol} />
+        </section>
       )}
 
       {/* 1. Headline */}

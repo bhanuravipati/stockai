@@ -38,7 +38,10 @@ export interface PriceFacts {
 export interface RiskFacts {
   /** In rupees. */
   marketCap: number | null;
+  /** How much the share swings against the index in `betaIndex`: 1 means as much as the index. */
   beta: number | null;
+  /** Missing on reports saved before 25 Dec 2026. They hold Yahoo's figure, which is wrong for Indian shares and is ignored. */
+  betaIndex?: "nifty";
   /** Yahoo's percentage: 100 means debt equals equity. */
   debtToEquity: number | null;
   financial: boolean;
@@ -48,8 +51,14 @@ export type Verdict = "top_pick" | "wait" | "skip" | "not_enough_data";
 export type EvidenceStrength = "strong" | "partial" | "thin";
 
 export interface Judgement {
-  /** 0 to 100, rounded, or null when there is not enough to go on. */
+  /** 0 to 100, rounded down, or null when there is not enough to go on. */
   total: number | null;
+  /** The total before rounding, for putting companies in order. */
+  exactTotal?: number | null;
+  /** The other verdict, when a score up to 3 points higher or lower would have given it. */
+  closeTo?: Verdict | null;
+  /** Limits of the chosen risk that could not be checked, in one sentence. */
+  riskNote?: string | null;
   verdict: Verdict;
   /** One plain sentence saying which rule decided it. */
   reason: string;
@@ -68,7 +77,11 @@ export type JudgeInput = {
   redFlags: CompanyOutput["redFlags"];
   objections: CompanyOutput["objections"];
   /** What the research rests on; without it evidence is judged by coverage alone. */
-  research?: Pick<CompanyOutput, "answers" | "documents" | "byCode">;
+  research?: {
+    answers: Pick<CompanyOutput["answers"][number], "questionId" | "score">[];
+    documents: Pick<CompanyOutput["documents"][number], "kind" | "status">[];
+    byCode?: string[];
+  };
 };
 export type JudgeOptions = Pick<PickState, "hold" | "risk">;
 

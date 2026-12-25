@@ -1,4 +1,5 @@
 /** What the run screen is told. Types only, so client code can import it. */
+import type { ExclusionReason } from "./finalists";
 import type { PickStep } from "./progress";
 import type { Judgement } from "./score-types";
 
@@ -23,6 +24,16 @@ export interface RunCompany {
   judgement: Judgement | null;
 }
 
+/** How the companies of a run were chosen. */
+export interface RunFunnel {
+  /** Companies the screen went through, that passed it, and that are in the chosen industries. */
+  screened: number;
+  matched: number;
+  inIndustries: number;
+  /** In the chosen industries, but not studied. "not_chosen": it qualified, and the investor unticked it. */
+  leftOut: { symbol: string; name: string; reason: ExclusionReason | "not_chosen" }[];
+}
+
 export interface RunView {
   id: string;
   status: "running" | "done" | "stopped";
@@ -30,6 +41,8 @@ export interface RunView {
   sample: boolean;
   briefs: "waiting" | "working" | "done";
   companies: RunCompany[];
+  /** Missing on older runs, and on a new try of failed companies. */
+  funnel?: RunFunnel;
   /** Why a stopped run stopped. */
   error: string | null;
   /** Stopped with companies unfinished: carrying on pays only for the steps that are missing. */

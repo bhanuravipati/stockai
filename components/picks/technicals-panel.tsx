@@ -46,8 +46,8 @@ export function TechnicalsPanel({ symbol }: { symbol: string }) {
     ...Object.fromEntries(series.names.map((name, i) => [name, point.averages[i]])),
   }));
   const levels = [
-    { name: "Support", value: data.support, at: "insideBottomLeft" as const },
-    { name: "Resistance", value: data.resistance, at: "insideTopLeft" as const },
+    { name: "Support", value: data.support, at: "insideTopLeft" as const },
+    { name: "Resistance", value: data.resistance, at: "insideBottomLeft" as const },
   ];
 
   return (

@@ -269,6 +269,14 @@ export function ReadyView() {
           state={state}
           selected={matches.filter((r) => selectedSymbols.has(r.company.symbol))}
           instructions={instructions}
+          funnel={{
+            screened: funnel!.universeSize,
+            matched: matches.length,
+            inIndustries: eligibleSymbols.size,
+            leftOut: matches
+              .filter(({ company: { symbol } }) => eligibleSymbols.has(symbol) && !selectedSymbols.has(symbol))
+              .map(({ company: { symbol, name } }) => ({ symbol, name, reason: excludedReasons.get(symbol) ?? "not_chosen" })),
+          }}
           onBack={() => showReview(false)}
           onCopyLink={handleCopyLink}
         />

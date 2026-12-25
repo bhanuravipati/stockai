@@ -7,7 +7,8 @@ import useSWR from "swr";
 import { ArrowLeftIcon, LinkIcon, Loader2Icon, PlayIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { RankedRow } from "@/lib/picks/types";
-import type { PickState } from "@/lib/picks/url";
+import type { RunFunnel } from "@/lib/picks/run-view";
+import { settingsQuery, type PickState } from "@/lib/picks/url";
 import { formatPeerValue } from "@/lib/peer-columns";
 import { fetcher } from "@/lib/swr-fetcher";
 import { DocumentsStep, useDocuments } from "./documents-step";
@@ -23,6 +24,8 @@ interface ReviewStepProps {
   /** The ticked companies, in any order. */
   selected: RankedRow[];
   instructions: string;
+  /** How the companies were chosen, kept with the run. */
+  funnel: RunFunnel;
   onBack: () => void;
   onCopyLink: () => void;
 }
@@ -36,7 +39,7 @@ function Detail({ label, children }: { label: string; children: React.ReactNode 
   );
 }
 
-export function ReviewStep({ state, selected, instructions, onBack, onCopyLink }: ReviewStepProps) {
+export function ReviewStep({ state, selected, instructions, funnel, onBack, onCopyLink }: ReviewStepProps) {
   const router = useRouter();
   const [starting, setStarting] = useState<"sample" | "research" | null>(null);
   const [confirmingResearch, setConfirmingResearch] = useState(false);
@@ -80,6 +83,7 @@ export function ReviewStep({ state, selected, instructions, onBack, onCopyLink }
           symbols: selected.map((r) => r.company.symbol),
           instructions,
           mode,
+          funnel,
         }),
       });
       const body = (await res.json().catch(() => null)) as { runId?: unknown; error?: unknown } | null;
@@ -90,7 +94,7 @@ export function ReviewStep({ state, selected, instructions, onBack, onCopyLink }
           : `Could not start the run (${res.status}).`;
 
       if (res.status === 202 && runId) {
-        router.push(`/ready-to-buy/run/${encodeURIComponent(runId)}`);
+        router.push(`/ready-to-buy/run/${encodeURIComponent(runId)}${settingsQuery(state)}`);
         return;
       }
 

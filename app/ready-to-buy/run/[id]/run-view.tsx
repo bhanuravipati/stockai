@@ -4,12 +4,13 @@ import Link from "next/link";
 import useSWR from "swr";
 import { AlertTriangleIcon, ArrowLeftIcon, RefreshCwIcon } from "lucide-react";
 import { extractErrorMessage, fetcher, FetchError } from "@/lib/swr-fetcher";
-import { RunProgress, type RunViewWithMeta } from "@/components/picks/run-progress";
+import { RunProgress, type RunViewWithCards } from "@/components/picks/run-progress";
+import { Winners } from "@/components/picks/winners";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function RunView({ runId }: { runId: string }) {
-  const { data, error, isLoading, isValidating, mutate } = useSWR<RunViewWithMeta>(
+  const { data, error, isLoading, isValidating, mutate } = useSWR<RunViewWithCards>(
     `/api/picks/run/${encodeURIComponent(runId)}`,
     fetcher,
     {
@@ -80,9 +81,36 @@ export function RunView({ runId }: { runId: string }) {
     );
   }
 
+  const progress = (embedded: boolean) => <RunProgress view={data} embedded={embedded} onChanged={() => void mutate()} />;
+  const unfinished = data.companies.filter((c) => c.state !== "done").length;
+
+  if (data.status !== "running" && data.cards?.length) {
+    return (
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 md:px-6">
+        <Winners runId={runId} cards={data.cards} funnel={data.funnel} />
+        <details className="rounded-lg border bg-card px-4 py-3" open={unfinished > 0}>
+          <summary className="cursor-pointer text-sm font-medium">
+            How this run was done
+            {unfinished > 0 && ` (${unfinished} of ${data.companies.length} not finished)`}
+          </summary>
+          <div className="pt-4">{progress(true)}</div>
+        </details>
+        <footer className="border-t pt-4 text-xs text-muted-foreground">
+          Research to help you decide, not investment advice. Not from a SEBI-registered adviser.
+        </footer>
+      </div>
+    );
+  }
+
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 md:px-6">
-      <RunProgress view={data} onChanged={() => void mutate()} />
+    <div className="mx-auto max-w-5xl space-y-4 px-4 py-8 md:px-6">
+      {data.cards === null && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm">
+          The results could not be read. Is the database running?
+          <Button size="sm" variant="outline" onClick={() => mutate()} disabled={isValidating}>Try again</Button>
+        </div>
+      )}
+      {progress(false)}
     </div>
   );
 }

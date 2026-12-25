@@ -34,6 +34,14 @@ export function readState(params: URLSearchParams): PickState {
   };
 }
 
+type Settings = Pick<PickState, "hold" | "risk">;
+
+/** The two settings a run's pages share, as the end of a link: "?hold=long", or nothing when both are standard. */
+export function settingsQuery({ hold, risk }: Settings): string {
+  const query = writeState({ q: "", drop: [], ind: [], pick: null, review: false, hold, risk });
+  return query && `?${query}`;
+}
+
 export function writeState({ q, drop, ind, pick, hold, risk, review }: PickState): string {
   const params = new URLSearchParams();
   if (q) params.set("q", q);

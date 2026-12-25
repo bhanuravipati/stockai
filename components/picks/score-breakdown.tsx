@@ -1,11 +1,13 @@
 "use client";
 
 import { ChevronDownIcon, InfoIcon } from "lucide-react";
-import { ALL_WEIGHTS, GROUPS, forScoring, judge, withObjections } from "@/lib/picks/score";
+import { ALL_WEIGHTS, GROUPS, countedGroups, judge, weightsForHold } from "@/lib/picks/score";
 import type { Assessment } from "@/lib/picks/score-types";
-import { EVIDENCE_LABELS, VERDICT_STYLES } from "@/lib/picks/verdict-labels";
+import { reliability } from "@/lib/picks/winners";
 import type { CompanyOutput } from "@/lib/picks/types";
 import { Badge } from "@/components/ui/badge";
+import { RunSettings, useRunSettings } from "@/components/picks/run-settings";
+import { CloseCall, RestsOn, VerdictBadge } from "@/components/picks/verdict-parts";
 import { LessCertain } from "@/components/picks/less-certain";
 import { cn } from "@/lib/utils";
 
@@ -16,16 +18,6 @@ const ITEM_SCORE_WORDS: Record<string, string> = {
   "-1": "bad -1",
   "-2": "very bad -2",
 };
-
-function formatDate(iso: string): string {
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) return iso;
-  return parsed.toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
 
 function itemScoreText(score: number | null): string {
   if (score === null) return "not answered";
@@ -48,15 +40,14 @@ export function ScoreBreakdown({
   assessment: Assessment;
   redFlags: CompanyOutput["redFlags"];
   objections: CompanyOutput["objections"];
-  research: Pick<CompanyOutput, "answers" | "documents" | "byCode">;
+  research: Pick<CompanyOutput, "answers" | "documents" | "byCode" | "removedByReview">;
   isSample: boolean;
 }) {
-  const judgement = judge(
-    { groups: assessment.groups, risk: assessment.risk, redFlags, objections, research },
-    { hold: "medium", risk: "medium" }
-  );
-  const verdictStyle = VERDICT_STYLES[judgement.verdict];
-  const byId = new Map(withObjections(forScoring(assessment.groups, research.byCode), objections, redFlags).map((g) => [g.id, g]));
+  const [settings, change] = useRunSettings();
+  const input = { groups: assessment.groups, risk: assessment.risk, redFlags, objections, research };
+  const judgement = judge(input, settings);
+  const weights = weightsForHold(settings.hold);
+  const byId = new Map(countedGroups(input).map((g) => [g.id, g]));
 
   return (
     <section aria-labelledby="score-breakdown-heading" className="space-y-4 rounded-lg border bg-card p-4 sm:p-5">
@@ -76,12 +67,12 @@ export function ScoreBreakdown({
             <h2 id="score-breakdown-heading" className="text-base font-semibold">
               Confidence score
             </h2>
-            <Badge variant="outline" className={cn("font-semibold", verdictStyle.badgeClass)}>
-              {verdictStyle.label}
-            </Badge>
+            <VerdictBadge verdict={judgement.verdict} />
           </div>
           <p className="text-sm text-muted-foreground break-words">{judgement.reason}</p>
           {!!judgement.deduction && <p className="text-sm text-loss break-words">{judgement.deduction} points were taken off because a serious legal or conduct matter is still open.</p>}
+          <CloseCall judgement={judgement} />
+          {judgement.riskNote && <p className="text-xs text-muted-foreground">{judgement.riskNote}</p>}
         </div>
 
         <div className="shrink-0 sm:text-right">
@@ -92,23 +83,23 @@ export function ScoreBreakdown({
             )}
           </div>
           <p className="text-xs text-muted-foreground">
-            Evidence: <span className="font-medium text-foreground">{EVIDENCE_LABELS[judgement.evidence]}</span>{" "}
-            <span className="tabular-nums">({Math.round(judgement.coverage)}% scored)</span>
+            <span className="tabular-nums">{Math.round(judgement.coverage)}% of the score has an answer</span>
           </p>
           {judgement.evidenceNote && <p className="max-w-xs text-xs text-muted-foreground break-words sm:ml-auto">{judgement.evidenceNote}</p>}
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-border/60 pt-3 text-xs text-muted-foreground">
-        <span>Prices from {formatDate(assessment.pricedAt)}</span>
-        <span>Researched {formatDate(assessment.researchedAt)}</span>
+      <div className="space-y-3 border-t border-border/60 pt-3">
+        <RunSettings value={settings} onChange={change} />
+        <RestsOn facts={reliability(research, research.removedByReview)} judgement={judgement} pricedAt={assessment.pricedAt} researchedAt={assessment.researchedAt} />
       </div>
       <p className="text-xs text-muted-foreground">
         Only answers that proved reliable in our checks count towards the score. The others are marked “Less certain” and move no points.
       </p>
 
       <div className="divide-y rounded-md border">
-        {GROUPS.map(({ id, label, weight }) => {
+        {GROUPS.map(({ id, label }) => {
+          const weight = weights[id];
           const group = byId.get(id);
           const score = group?.score ?? null;
           const items = group?.items ?? [];
