@@ -41,3 +41,19 @@ The sample missed the three misread figures above, so 19 of 20 does not mean the
 
 - Hitachi Energy and Quality Power used FY25 annual reports, a year old.
 - Shareholding documents were not used for any company.
+
+## Checks added after this run
+
+`agents/picks/picks_agent/consistent.py`, all by code, no AI and no change to any mark. The analyst is asked to correct the fault; if it does not, code does. They run before the summary is written, so a corrected figure reaches the summary too.
+
+| Check | Fault it catches here |
+|---|---|
+| A chart's bar given to another quarter | Quality Power `order_book` |
+| A quarter named in the answer that is not the page's | Hitachi Energy `competition` |
+| A figure held against an estimate of something else | ICICI Bank `latest_results` |
+| An answer denies what another answer gives | Coforge `current_driver`, Quality Power `guidance` |
+| One quarter's results no longer pasted in as the "later figure" of a year (`agree.py`) | Meesho `competition` |
+
+Replayed free on the 41 saved reports with answers (`python evals/replay_consistent.py`): 5 of 649 answers changed, all five of them the faults above, and no false alarm. The sixth is a pasted sentence that the rule now refuses.
+
+**What this does not show.** The rules were written from these faults and found nothing in the 36 older reports, so they are safe but not proven on new companies. Saved reports are not rewritten. Not covered: Coforge `latest_results` (growth from an acquisition), Meesho `order_book` (figures on pages it cites elsewhere), and the two judgement calls. Coforge's answer still does not say the sellers were paid in shares.

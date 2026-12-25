@@ -50,6 +50,8 @@ def _holds(clash: "Clash", before: dict, line: str, bad: bool) -> bool:
         return bool(_DENIED.search(told))
     if clash.kind == "against":
         return bad
+    if overlooked._QUARTER.search(line) and overlooked._YEAR.search(told) and not overlooked._QUARTER.search(told) and not overlooked._DATE.search(told):
+        return False  # one quarter's results are not the later figure of a whole year's
     return max(overlooked._quarters(line), default=0) > max(overlooked._quarters(told), default=10**9) and bool(_words(line) & _words(told))
 
 

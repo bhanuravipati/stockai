@@ -10,7 +10,7 @@ from sentiment_agent.contract import Answer
 from sentiment_agent.health import _numbers
 from sentiment_agent.sources import SourceRegistry
 
-from . import overlooked
+from . import consistent, overlooked
 from .knowledge import _NAMED, _SENTENCE, _figures_and_dates
 
 SERIOUS_CRORE, GRAVE_CRORE = 10, 1000  # below the first a fine is routine; from the second it alone can stop a purchase
@@ -394,6 +394,7 @@ def fair_mark(answer: Answer, registry: SourceRegistry, name: str, industry: str
 
 def finish(answers: list[Answer], registry: SourceRegistry, name: str, industry: str | None, documents=(), today: str = "") -> list[Answer]:
     """Fair marks, then what was left out or overlooked. Safe to repeat."""
+    answers = [consistent.fix(a, registry) for a in answers]
     marked = complete([a if a.question_id == "crowd_mood" else fair_mark(a, registry, name, industry) for a in answers], registry, name, documents)
     return [overlooked.add(a, registry, name, today) for a in marked] if today else marked
 
@@ -455,7 +456,7 @@ def problems(answer: Answer, registry: SourceRegistry, name: str) -> list[str]:
     rows += [f'{answer.question_id}: "{change.strip(" ,()")}" is the wrong way round for the figures before it. Read the page again' for change in wrong_way(answer.reason)]
     rows += [f"{answer.question_id}: the page gives {figure}% as growth on the quarter before, not on a year earlier. Say so" for figure in wrong_basis(answer.reason, answer.source_ids, registry)]
     rows += [f"{answer.question_id}: {written} falls on another day of the week. The page's weekday makes it {meant}" for written, meant in wrong_days(answer.reason, answer.source_ids, registry)]
-    return rows
+    return rows + consistent.problems(answer, registry)
 
 
 _IDS_IN_BRACKETS = re.compile(r"\s*[(\[](?:earlier|see|also|from|pages?|sources?|and|[\s,;/]|s\d+)*[)\]]")

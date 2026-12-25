@@ -11,7 +11,7 @@ from sentiment_agent.health import _numbers
 from sentiment_agent.review import review_with_trims
 from sentiment_agent.sources import SourceRegistry
 
-from . import guards
+from . import consistent, guards
 from .agree import agree
 from .budget import COMPANY_SECONDS, Budget, tokens
 from .cash import cash_answer
@@ -147,7 +147,7 @@ class Research:
             if stage == "alleged" and guards.CANCELLED in text:
                 continue
             red_flags.append({"type": f.type, "detail": text, "sourceIds": ids, "stage": stage})
-        final, uncompared = agree(final, objections, about.name, self.lead_model, callbacks)
+        final, uncompared = agree(consistent.denied(final), objections, about.name, self.lead_model, callbacks)
         final = [by_code.get(a["questionId"], a) for a in final]
         return {
             "answers": final,
