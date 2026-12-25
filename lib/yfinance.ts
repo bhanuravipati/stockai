@@ -1018,6 +1018,11 @@ export interface PeerMetrics {
   symbol: string;
   name: string;
   isCurrent?: boolean;
+  // From our newest saved report, only when a screen asks (lib/picks/report-metrics.ts)
+  confidenceScore?: number;
+  /** Fair price over today's price, less 1. */
+  fairPriceGap?: number;
+  reportedAt?: string;
   // Price & size
   price?: number;
   changePercent?: number;

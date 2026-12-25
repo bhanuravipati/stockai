@@ -7,6 +7,7 @@ import { savedCompanies } from "@/lib/portfolio/deps";
 import type { CompanyResearchView } from "./disk";
 import { evidenceLabels, questionLabel } from "./labels";
 import { PICK_QUESTIONS } from "./questions";
+import { scoresFrom, type ReportMetrics } from "./report-metrics";
 import { recentRun, type RecentRun } from "./recent";
 import type { RunStore, SavedRun, StartCompany } from "./run";
 import type { RunView } from "./run-view";
@@ -168,6 +169,15 @@ export async function recentRuns(): Promise<RecentRun[]> {
     const run = { id, status: status as RunView["status"], companies: items as unknown as RunView["companies"] };
     return recentRun(run, createdAt.toISOString(), cardsOf(reports, run));
   });
+}
+
+/** The score and fair price gap of every company with a report, by symbol. */
+export async function latestScores(): Promise<Map<string, ReportMetrics>> {
+  const rows = await prisma.pickReport.findMany({
+    orderBy: { createdAt: "desc" }, distinct: ["companyId"],
+    select: { report: true, createdAt: true, company: { select: { symbol: true } } },
+  });
+  return scoresFrom(rows.flatMap((row) => cardsOf([row], { companies: [] }).map((card) => ({ card, at: row.createdAt.toISOString() }))));
 }
 
 /** Average input tokens of recent research, for the estimate shown before starting. Null before there is any. */

@@ -14,6 +14,7 @@ import {
 import { QueryEditor } from "@/components/screener/query-editor";
 import { ContextualHint } from "@/components/screener/contextual-hint";
 import { ReferenceChips } from "@/components/screener/reference-chips";
+import { ResearchNote } from "@/components/screener/research-note";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -44,6 +45,7 @@ interface ScreenStepProps {
 const MARKET_CAP_COL = peerColumn("marketCap");
 const PE_COL = peerColumn("peRatio");
 const ROE_COL = peerColumn("roe");
+const GAP_COL = peerColumn("fairPriceGap");
 
 function isSnapshotLoadingError(error: unknown): boolean {
   if (!(error instanceof FetchError)) return false;
@@ -246,6 +248,7 @@ export function ScreenStep({
       {activeQuery && !isLoading && !error && data && data.matches.length === 0 && (
         <div className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
           No companies matched this screen across the largest {data.universeSize} or so companies. Try loosening a condition and running again.
+          <ResearchNote researched={data.researched} />
         </div>
       )}
 
@@ -262,6 +265,8 @@ export function ScreenStep({
               </Badge>
             )}
           </div>
+
+          <ResearchNote researched={data.researched} />
 
           {droppedMatches.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 rounded-md bg-muted/50 px-3 py-2 text-xs">
@@ -322,6 +327,9 @@ export function ScreenStep({
                       <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground tabular-nums">
                         <span>{industry ?? "Industry missing"}</span>
                         <span>Rank {formatScore(row.score)}</span>
+                        {row.company.confidenceScore !== undefined && <span>Confidence score {row.company.confidenceScore}</span>}
+                        {row.company.fairPriceGap !== undefined && <span>Fair price gap {formatPeerValue(GAP_COL, row.company.fairPriceGap)}</span>}
+                        {row.company.reportedAt && <span>Researched {formatSnapshotDate(row.company.reportedAt)}</span>}
                         <span>MCap {formatPeerValue(MARKET_CAP_COL, row.company.marketCap)}</span>
                         <span>P/E {formatPeerValue(PE_COL, row.company.peRatio)}</span>
                         <span>ROE {formatPeerValue(ROE_COL, row.company.roe)}</span>

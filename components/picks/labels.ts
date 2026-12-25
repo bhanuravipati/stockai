@@ -9,6 +9,8 @@ export interface FunnelResponse {
   universeSize: number;
   industryCounts: Record<string, number>;
   dataAsOf: string | null;
+  /** How many companies have a report; null when the screen does not use our research. */
+  researched?: number | null;
 }
 
 export interface OwnershipResponse {

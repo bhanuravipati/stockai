@@ -10,6 +10,7 @@ import { PeerComparisonTable } from "@/components/company/peer-comparison-table"
 import { PeerColumnEditor } from "@/components/company/peer-column-editor";
 import { CompanyColorLegend } from "@/components/compare/company-color-legend";
 import { ComparisonDashboard } from "@/components/company/comparison-dashboard";
+import { ResearchNote } from "./research-note";
 import { buildDefaultWidgets } from "@/lib/dashboard-widgets";
 import { resolvePeerColumns } from "@/lib/peer-columns";
 import { CHART_COLORS } from "@/lib/colors";
@@ -26,6 +27,7 @@ interface ScreenResponse {
   totalPages: number;
   universeSize: number;
   universeDescription: string;
+  researched?: number | null;
 }
 
 export function ScreenResults({
@@ -103,6 +105,7 @@ export function ScreenResults({
     return (
       <div className="space-y-3 rounded-lg border bg-card p-6 text-sm text-muted-foreground">
         <p>No companies matched — screened the {data?.universeDescription}.</p>
+        <ResearchNote researched={data?.researched} />
         {aiAssist && (
           <Button size="sm" variant="outline" onClick={aiAssist}>
             <SparklesIcon />
@@ -120,6 +123,7 @@ export function ScreenResults({
       <p className="text-xs text-muted-foreground">
         {data?.totalMatches} matched — screened the {data?.universeDescription}.
       </p>
+      <ResearchNote researched={data?.researched} />
       <StatementSection
         title="Results"
         actions={<PeerColumnEditor selectedKeys={columnKeys} onChange={onColumnChange} resetKeys={defaultColumnKeys} />}

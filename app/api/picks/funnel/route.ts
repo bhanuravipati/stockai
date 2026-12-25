@@ -1,5 +1,8 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { buildFunnel } from "@/lib/picks/funnel";
+import { usesReports, withScores } from "@/lib/picks/report-metrics";
+import { mayRun } from "@/lib/picks/run-deps";
+import { latestScores } from "@/lib/picks/run-store";
 import { readUniverse } from "@/lib/picks/universe";
 import { compileScreen } from "@/lib/screener";
 import { isSnapshotStale, refreshUniverse } from "@/lib/screener-universe";
@@ -21,6 +24,10 @@ export async function GET(request: NextRequest) {
     const { message, start, end } = compiled.error;
     return NextResponse.json({ error: `${message} (at position ${start})`, position: { start, end } }, { status: 400 });
   }
+  const needsReports = usesReports(compiled.plan.metricKeys);
+  if (needsReports && !mayRun(request, "GET")) {
+    return NextResponse.json({ error: "Confidence Score and Fair Price Gap can only be used on this computer." }, { status: 403 });
+  }
 
   try {
     const { rows, dataAsOf } = await readUniverse();
@@ -29,7 +36,12 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ loading: true, error: "The market snapshot is still loading. Try again in a few minutes." }, { status: 503 });
     }
     if (isSnapshotStale(dataAsOf)) refreshLater();
-    return NextResponse.json({ ...buildFunnel(rows, compiled.plan), dataAsOf: dataAsOf?.toISOString() ?? null });
+    const scores = needsReports ? await latestScores() : null;
+    return NextResponse.json({
+      ...buildFunnel(scores ? withScores(rows, scores) : rows, compiled.plan),
+      researched: scores ? rows.filter((r) => scores.has(r.symbol)).length : null,
+      dataAsOf: dataAsOf?.toISOString() ?? null,
+    });
   } catch (error) {
     console.error(`[/api/picks/funnel] Error for query="${query}":`, error);
     return NextResponse.json({ error: "Screener data is temporarily unavailable. Try again shortly." }, { status: 502 });

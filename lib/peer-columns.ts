@@ -12,7 +12,7 @@
 
 import { formatCr, formatINR, formatPercent } from "./format";
 
-export type PeerColumnFormat = "inr" | "cr" | "ratio" | "percent";
+export type PeerColumnFormat = "inr" | "cr" | "ratio" | "percent" | "score";
 export type PeerColumnGroup =
   | "Price & Size"
   | "Valuation"
@@ -20,7 +20,8 @@ export type PeerColumnGroup =
   | "P&L"
   | "Leverage & Liquidity"
   | "Growth"
-  | "Dividends";
+  | "Dividends"
+  | "Our research";
 
 export interface PeerColumnDef {
   key: keyof import("./yfinance").PeerMetrics;
@@ -93,6 +94,18 @@ export const PEER_COLUMNS: PeerColumnDef[] = [
   { key: "payoutRatio", label: "Payout Ratio", group: "Dividends", format: "percent", rawFraction: true },
 ];
 
+/**
+ * From our own saved reports, so only for the screener. Kept out of PEER_COLUMNS because
+ * that list also writes the ScreenerMetric table and fills the Peers tab.
+ */
+export const REPORT_COLUMNS: PeerColumnDef[] = [
+  { key: "confidenceScore", label: "Confidence Score", group: "Our research", format: "score" },
+  { key: "fairPriceGap", label: "Fair Price Gap", group: "Our research", format: "percent", rawFraction: true },
+];
+
+/** Everything a screen can use. */
+export const SCREEN_COLUMNS: PeerColumnDef[] = [...PEER_COLUMNS, ...REPORT_COLUMNS];
+
 export const DEFAULT_PEER_COLUMN_KEYS = PEER_COLUMNS.filter((c) => c.default).map((c) => c.key as string);
 
 /**
@@ -140,13 +153,13 @@ export const PEER_COLUMN_GROUPS: PeerColumnGroup[] = [
 ];
 
 export function getPeerColumn(key: string): PeerColumnDef | undefined {
-  return PEER_COLUMNS.find((c) => c.key === key);
+  return SCREEN_COLUMNS.find((c) => c.key === key);
 }
 
 /** Resolves selected keys to their column defs, in registry order, dropping unknown/removed keys. */
 export function resolvePeerColumns(keys: string[]): PeerColumnDef[] {
   const set = new Set(keys);
-  return PEER_COLUMNS.filter((c) => set.has(c.key as string));
+  return SCREEN_COLUMNS.filter((c) => set.has(c.key as string));
 }
 
 function formatByType(column: PeerColumnDef, value: number, crAlreadyScaled: boolean): string {
@@ -157,6 +170,8 @@ function formatByType(column: PeerColumnDef, value: number, crAlreadyScaled: boo
       return formatINR(value);
     case "percent":
       return formatPercent(value, { signed: true });
+    case "score":
+      return String(Math.round(value));
     case "ratio":
     default:
       return value.toFixed(2);

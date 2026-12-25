@@ -4,12 +4,14 @@ import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
-import { PEER_COLUMNS, PEER_COLUMN_GROUPS } from "@/lib/peer-columns";
+import { PEER_COLUMN_GROUPS, SCREEN_COLUMNS, type PeerColumnGroup } from "@/lib/peer-columns";
 import { OPERATOR_HELP, unitLabel } from "@/lib/screener";
+
+const GROUPS: PeerColumnGroup[] = [...PEER_COLUMN_GROUPS, "Our research"];
 
 /** Always-visible operator/metric reference — click any chip to insert it at the cursor. */
 export function ReferenceChips({ onInsert }: { onInsert: (text: string) => void }) {
-  const [group, setGroup] = useState(PEER_COLUMN_GROUPS[0]);
+  const [group, setGroup] = useState(GROUPS[0]);
 
   return (
     <div className="space-y-4">
@@ -43,16 +45,16 @@ export function ReferenceChips({ onInsert }: { onInsert: (text: string) => void 
         <p className="mb-1.5 text-xs font-medium text-muted-foreground">Metrics</p>
         <Tabs value={group} onValueChange={(v) => setGroup(v as typeof group)}>
           <TabsList variant="line" className="h-auto flex-wrap justify-start">
-            {PEER_COLUMN_GROUPS.map((g) => (
+            {GROUPS.map((g) => (
               <TabsTrigger key={g} value={g} className="text-xs">
                 {g}
               </TabsTrigger>
             ))}
           </TabsList>
-          {PEER_COLUMN_GROUPS.map((g) => (
+          {GROUPS.map((g) => (
             <TabsContent key={g} value={g}>
               <div className="flex flex-wrap gap-1.5 pt-2">
-                {PEER_COLUMNS.filter((c) => c.group === g).map((col) => (
+                {SCREEN_COLUMNS.filter((c) => c.group === g).map((col) => (
                   <button
                     key={col.key as string}
                     type="button"
