@@ -56,9 +56,14 @@ export function valuation(facts: ValuationFacts | undefined): Valuation {
 export const rupees = (n: number) => formatINR(n, { decimals: n >= 100 || Number.isInteger(n) ? 0 : 2 });
 const percent = (n: number) => `${Math.round(Math.abs(n) * 100)}%`;
 
+/** How far the price is from fair: under by what it could gain, over by what is paid above it. */
+const size = (gap: number) => (gap < 0 ? 1 / (1 + gap) - 1 : gap);
+
+export const gapText = (gap: number): string => (Math.round(size(gap) * 100) === 0 ? "about the same" : `${percent(size(gap))} ${gap > 0 ? "underpriced" : "overpriced"}`);
+
 /** For a badge: "Underpriced 32%", where the size is known and means something. */
 export const valuationShort = (label: ValuationLabel, gap: number | null): string =>
-  gap !== null && (label === "underpriced" || label === "overpriced") ? `${VALUATION_LABELS[label]} ${percent(label === "overpriced" ? 1 / (1 + gap) - 1 : gap)}` : VALUATION_LABELS[label];
+  gap !== null && (label === "underpriced" || label === "overpriced") ? `${VALUATION_LABELS[label]} ${percent(size(gap))}` : VALUATION_LABELS[label];
 
 export function valuationSentence(facts: ValuationFacts | undefined): string {
   const { label, fair, low, high, gap } = valuation(facts);
@@ -68,7 +73,7 @@ export function valuationSentence(facts: ValuationFacts | undefined): string {
     case "underpriced":
       return `Underpriced: fair price ${rupees(fair)}, now ${now}. If the price reached it, that would be a ${percent(gap)} gain, before dividends.`;
     case "overpriced":
-      return `Overpriced: ${now} now, ${percent(facts.price / fair - 1)} above the fair price of ${rupees(fair)}. Reaching it would be a ${percent(gap)} fall.`;
+      return `Overpriced: ${now} now, ${percent(size(gap))} above the fair price of ${rupees(fair)}. Reaching it would be a ${percent(gap)} fall.`;
     case "disagree":
       return `Methods disagree: they say anything from ${rupees(low!)} to ${rupees(high!)}, against ${now} now, so no fair price is given.`;
     default:

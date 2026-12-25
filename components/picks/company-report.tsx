@@ -17,6 +17,7 @@ import { LessCertain } from "@/components/picks/less-certain";
 import type { Domain, PickPoint } from "@/lib/picks/types";
 import { useRunSettings } from "./run-settings";
 import { ScoreBreakdown } from "./score-breakdown";
+import { ValuationPanel } from "./valuation-panel";
 import { TechnicalsPanel } from "./technicals-panel";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -213,6 +214,8 @@ export function CompanyReport({
           isSample={isSample}
         />
       )}
+
+      {assessment && <ValuationPanel facts={assessment.valuation} />}
 
       {!isSample && (
         <section aria-labelledby="price-heading" className="space-y-2 rounded-lg border bg-card p-4">

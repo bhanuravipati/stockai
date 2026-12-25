@@ -3,6 +3,7 @@ import { AlertTriangleIcon, ArrowRightIcon } from "lucide-react";
 import { countedGroups } from "@/lib/picks/score";
 import type { GroupId, JudgeOptions } from "@/lib/picks/score-types";
 import { settingsQuery } from "@/lib/picks/url";
+import { valuationSentence } from "@/lib/picks/valuation";
 import { VERDICT_STYLES } from "@/lib/picks/verdict-labels";
 import type { Winner } from "@/lib/picks/winners";
 import { Badge } from "@/components/ui/badge";
@@ -48,6 +49,7 @@ export function WinnerCardView({ rank, winner, runId, settings }: { rank: number
       {card.headline && <p className="text-sm break-words">{card.headline.text}</p>}
       <p className="text-sm text-muted-foreground break-words">{judgement.reason}</p>
       <CloseCall judgement={judgement} />
+      <p className="text-sm break-words"><span className="font-medium">Price:</span> {valuationSentence(card.valuation)}</p>
 
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
         {BARS.map(({ id, label }) => {

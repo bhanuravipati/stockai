@@ -2,14 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import { ArrowRightIcon } from "lucide-react";
 import type { RecentRun } from "@/lib/picks/recent";
+import { filterRuns, isFiltered, NO_FILTER, readFilter, withFilter, type RecentFilter } from "@/lib/picks/recent-filter";
 import { extractErrorMessage, fetcher } from "@/lib/swr-fetcher";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { VerdictBadge } from "./verdict-parts";
+import { RecentFilters } from "./recent-filters";
+import { ValuationTag, VerdictBadge } from "./verdict-parts";
 
 const FIRST = 3;
 const started = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
@@ -42,7 +45,9 @@ function RunRow({ run }: { run: RecentRun }) {
           <li key={symbol} className="col-span-full grid grid-cols-subgrid items-center py-2 text-sm">
             {result ? (
               <>
-                <Link href={`${href}/${encodeURIComponent(symbol)}`} className="min-w-0 break-words underline-offset-4 hover:underline">{name}</Link>
+                <Link href={`${href}/${encodeURIComponent(symbol)}`} className="min-w-0 break-words underline-offset-4 hover:underline">
+                  {name} <span className="block"><ValuationTag label={result.valuation} gap={result.gap} /></span>
+                </Link>
                 <span className="flex md:min-w-18"><VerdictBadge verdict={result.verdict} /></span>
                 <span className="min-w-7 text-right font-semibold tabular-nums">{result.total ?? "—"}</span>
               </>
@@ -66,7 +71,18 @@ export function RecentRuns() {
     revalidateOnFocus: false,
     shouldRetryOnError: false,
   });
-  const runs = data?.runs ?? [];
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const filter = readFilter(params);
+  const filtered = isFiltered(filter);
+  const saved = data?.runs ?? [];
+  const runs = filterRuns(saved, filter);
+  const industries = [...new Set(saved.flatMap((r) => r.industries))].sort();
+  const change = (next: RecentFilter) => {
+    const query = withFilter(params, next);
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
 
   return (
     <section aria-labelledby="recent-runs" className="space-y-3">
@@ -81,12 +97,19 @@ export function RecentRuns() {
           {extractErrorMessage(error, "Earlier runs could not be read.")}
           <Button size="sm" variant="outline" onClick={() => mutate()} disabled={isValidating}>Try again</Button>
         </div>
-      ) : runs.length === 0 ? (
+      ) : saved.length === 0 ? (
         <p className="rounded-lg border border-dashed px-4 py-6 text-sm text-muted-foreground">No research runs yet. Results will be listed here.</p>
       ) : (
         <>
-          <ul className="space-y-3">{(all ? runs : runs.slice(0, FIRST)).map((run) => <RunRow key={run.id} run={run} />)}</ul>
-          {runs.length > FIRST && (
+          <RecentFilters industries={industries} value={filter} onChange={change} />
+          {runs.length === 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed px-4 py-6 text-sm text-muted-foreground">
+              No runs match these filters.
+              <Button size="sm" variant="outline" onClick={() => change(NO_FILTER)}>Clear filters</Button>
+            </div>
+          )}
+          <ul className="space-y-3">{(all || filtered ? runs : runs.slice(0, FIRST)).map((run) => <RunRow key={run.id} run={run} />)}</ul>
+          {!filtered && runs.length > FIRST && (
             <Button size="sm" variant="ghost" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${runs.length} runs`}</Button>
           )}
         </>

@@ -3,11 +3,12 @@
 import { ChevronDownIcon, InfoIcon } from "lucide-react";
 import { ALL_WEIGHTS, GROUPS, countedGroups, judge, weightsForHold } from "@/lib/picks/score";
 import type { Assessment } from "@/lib/picks/score-types";
+import { valuation } from "@/lib/picks/valuation";
 import { reliability } from "@/lib/picks/winners";
 import type { CompanyOutput } from "@/lib/picks/types";
 import { Badge } from "@/components/ui/badge";
 import { RunSettings, useRunSettings } from "@/components/picks/run-settings";
-import { CloseCall, RestsOn, VerdictBadge } from "@/components/picks/verdict-parts";
+import { CloseCall, RestsOn, ValuationTag, VerdictBadge } from "@/components/picks/verdict-parts";
 import { LessCertain } from "@/components/picks/less-certain";
 import { cn } from "@/lib/utils";
 
@@ -68,6 +69,7 @@ export function ScoreBreakdown({
               Confidence score
             </h2>
             <VerdictBadge verdict={judgement.verdict} />
+            <ValuationTag {...valuation(assessment.valuation)} />
           </div>
           <p className="text-sm text-muted-foreground break-words">{judgement.reason}</p>
           {!!judgement.deduction && <p className="text-sm text-loss break-words">{judgement.deduction} points were taken off because a serious legal or conduct matter is still open.</p>}

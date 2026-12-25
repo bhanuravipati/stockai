@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Judgement, Verdict } from "@/lib/picks/score-types";
 import { EVIDENCE_LABELS, VERDICT_STYLES } from "@/lib/picks/verdict-labels";
+import { valuationShort, type ValuationLabel } from "@/lib/picks/valuation";
 import type { Reliability } from "@/lib/picks/winners";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -11,6 +12,13 @@ import { cn } from "@/lib/utils";
 export function VerdictBadge({ verdict }: { verdict: Verdict }) {
   const { label, badgeClass } = VERDICT_STYLES[verdict];
   return <Badge variant="outline" className={cn("font-semibold", badgeClass)}>{label}</Badge>;
+}
+
+const VALUATION_TONES: Partial<Record<ValuationLabel, string>> = { underpriced: "text-gain", overpriced: "text-loss" };
+
+/** "Underpriced 32%". Always a word, so the colour is never needed. */
+export function ValuationTag({ label, gap }: { label: ValuationLabel; gap: number | null }) {
+  return <span className={cn("text-xs font-medium whitespace-nowrap", VALUATION_TONES[label] ?? "text-muted-foreground")}>{valuationShort(label, gap)}</span>;
 }
 
 export function CloseCall({ judgement: { closeTo } }: { judgement: Judgement }) {

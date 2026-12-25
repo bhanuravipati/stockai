@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ValuationFacts, ViewId } from "./score-types";
-import { valuation, valuationSentence, valuationShort } from "./valuation";
+import { gapText, valuation, valuationSentence, valuationShort } from "./valuation";
 
 const IDS: ViewId[] = ["industry", "leaders", "past", "business"];
 const of = (...prices: number[]): ValuationFacts => ({
@@ -45,4 +45,10 @@ test("the sentence says how much, and names a possible gain or fall only when th
   assert.equal(valuationShort("overpriced", -0.2), "Overpriced 25%");
   assert.equal(valuationShort("underpriced", 0.32), "Underpriced 32%");
   assert.equal(valuationShort("disagree", 0.4), "Methods disagree");
+});
+
+test("the size of a gap is told one way everywhere", () => {
+  assert.equal(gapText(1236 / 2180 - 1), "76% overpriced"); // as the sentence and the badge say
+  assert.equal(gapText(0.32), "32% underpriced");
+  assert.equal(gapText(-0.001), "about the same");
 });
