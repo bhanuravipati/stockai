@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { inRupees, pastPERatios, profitGrowthYears, scoreNumbers, type NumbersInput } from "./numbers";
+import { inRupees, pastPERatios, profitGrowthYears, scoreNumbers, type NumbersInput, yearlyEps } from "./numbers";
 
 const good: NumbersInput = {
   sector: "Technology", price: 120, twoHundredDayAverage: 100,
@@ -161,4 +161,15 @@ test("profit growth per year from annual profits, oldest to newest", () => {
   assert.deepEqual(profitGrowthYears([{ date: "2022", netIncome: 100 }, { date: "2023", netIncome: 50 }, { date: "2024", netIncome: 121 }]), { rate: 0.1, years: 2 });
   assert.equal(profitGrowthYears([{ date: "2023", netIncome: 100 }]), undefined);
   assert.equal(profitGrowthYears([{ date: "2022", netIncome: -10 }, { date: "2024", netIncome: 121 }]), undefined);
+});
+
+test("a past year's earnings per share use that year's own share count", () => {
+  const year = (netIncome: number, extra = {}) => ({ date: "2025-03-31", netIncome, ...extra });
+  const eps = (row: object, shares: { date: string; sharesOutstanding?: number }[], rate = 1) =>
+    yearlyEps([row as { date: string; netIncome?: number }], shares, { sharesNow: 44, rate })[0].eps;
+  assert.equal(eps(year(300), [{ date: "2025-03-31", sharesOutstanding: 30 }]), 10);
+  assert.equal(eps(year(440), [{ date: "2024-03-31", sharesOutstanding: 30 }]), 10); // no count for that year: today's
+  assert.equal(eps(year(300, { dilutedEps: 7 }), [{ date: "2025-03-31", sharesOutstanding: 30 }]), 7);
+  assert.equal(eps(year(300), [{ date: "2025-03-31", sharesOutstanding: 30 }], 93), 930);
+  assert.equal(eps({ date: "2025-03-31" }, []), undefined);
 });

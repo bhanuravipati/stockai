@@ -1,4 +1,5 @@
 import {
+  getBalanceSheet,
   getCompanyInfo,
   getFinancialRatios,
   getFxRateToInr,
@@ -7,32 +8,29 @@ import {
   getPriceHistory,
   getQuote,
 } from "@/lib/yfinance";
-import { inRupees, pastPERatios, profitGrowthYears, type NumbersInput } from "./numbers";
+import { latestYearProfit, statementRate } from "@/lib/money";
+import { inRupees, pastPERatios, profitGrowthYears, yearlyEps, type NumbersInput } from "./numbers";
 
-/**
- * Year-end P/Es for the last five years; empty when either history is unavailable.
- * Yahoo often has no EPS for Indian annual results, so net profit over today's share count stands in
- * (prices are split-adjusted, so the two match; buybacks shift it slightly).
- */
+/** Year-end P/Es for the last five years; empty when either history is unavailable. */
 export async function history(
   symbol: string,
   exchange: string,
   shares: number | undefined,
-  rate: number | null
+  labelledRate: number | null,
+  /** In rupees, from the market value and P/E; shows whether the statements are in the labelled currency. */
+  expectedProfit?: number
 ): Promise<Pick<NumbersInput, "pastPERatios" | "profitGrowthYears">> {
-  if (rate === null) return { pastPERatios: [] };
+  if (labelledRate === null) return { pastPERatios: [] };
   try {
-    const [statements, prices] = await Promise.all([
+    const [statements, prices, balance] = await Promise.all([
       getIncomeStatement(symbol, exchange),
       getPriceHistory(symbol, 5 * 365 + 30, exchange),
+      getBalanceSheet(symbol, exchange),
     ]);
-    const annual = statements
-      .filter((s) => s.periodType === "annual")
-      .map((s) => {
-        const perShare = s.dilutedEps ?? s.basicEps ?? (s.netIncome != null && shares ? s.netIncome / shares : undefined);
-        return { date: s.date, eps: perShare == null ? undefined : perShare * rate };
-      });
-    const growth = profitGrowthYears(statements.filter((s) => s.periodType === "annual").map((s) => ({ date: s.date, netIncome: s.netIncome ?? undefined })));
+    const rate = statementRate({ rate: labelledRate, profit: latestYearProfit(statements), expectedProfit }) ?? labelledRate;
+    const years = statements.filter((s) => s.periodType === "annual");
+    const annual = yearlyEps(years, balance, { sharesNow: shares, rate });
+    const growth = profitGrowthYears(years.map((s) => ({ date: s.date, netIncome: s.netIncome ?? undefined })));
     return {
       pastPERatios: pastPERatios(annual, prices.map((p) => ({ date: p.date.slice(0, 10), close: p.close }))),
       profitGrowthYears: growth,
@@ -54,7 +52,7 @@ export async function fetchNumbers(symbol: string, exchange: string): Promise<Nu
   ]);
   const shares = info?.marketCap && quote.price ? info.marketCap / quote.price : undefined;
   const rate = await getFxRateToInr(ratios.financialCurrency);
-  const past = await history(symbol, exchange, shares, rate);
+  const past = await history(symbol, exchange, shares, rate, info?.marketCap && ratios.peRatio ? info.marketCap / ratios.peRatio : undefined);
 
   return inRupees({
     sector: info?.sector,

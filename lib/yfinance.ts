@@ -608,6 +608,8 @@ export interface BalanceSheetPeriod {
   totalAssets?: number;
   totalLiabilities?: number;
   stockholdersEquity?: number;
+  /** Shares at that year end. Yahoo adjusts them for later splits, as it does prices. */
+  sharesOutstanding?: number;
   // Additional metrics available from Yahoo Finance
   currentAssets?: number;
   cashAndCashEquivalents?: number;
@@ -676,6 +678,7 @@ export async function getBalanceSheet(
         totalAssets: stmt.totalAssets ?? undefined,
         totalLiabilities: stmt.totalLiabilitiesNetMinorityInterest ?? undefined,
         stockholdersEquity: stmt.stockholdersEquity ?? undefined,
+        sharesOutstanding: stmt.ordinarySharesNumber ?? stmt.shareIssued ?? undefined,
         currentAssets: stmt.currentAssets ?? undefined,
         cashAndCashEquivalents: stmt.cashAndCashEquivalents ?? undefined,
         inventory: stmt.inventory ?? undefined,

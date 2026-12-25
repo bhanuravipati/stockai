@@ -150,6 +150,23 @@ function pbValue({ priceToBook, roe }: NumbersInput): Result {
   ];
 }
 
+/**
+ * Yearly earnings per share in rupees. Yahoo often has none for Indian annual results, so the year's profit is divided by
+ * its own share count: today's count understates the earnings of a company that has issued shares since.
+ */
+export function yearlyEps(
+  years: { date: string; netIncome?: number | null; dilutedEps?: number | null; basicEps?: number | null }[],
+  balance: { date: string; sharesOutstanding?: number }[],
+  { sharesNow, rate }: { sharesNow: number | undefined; rate: number }
+): { date: string; eps?: number }[] {
+  const counts = new Map(balance.map((b) => [b.date, b.sharesOutstanding]));
+  return years.map(({ date, netIncome, dilutedEps, basicEps }) => {
+    const shares = counts.get(date) || sharesNow;
+    const eps = dilutedEps ?? basicEps ?? (netIncome != null && shares ? netIncome / shares : undefined);
+    return { date, eps: eps === undefined ? undefined : eps * rate };
+  });
+}
+
 /** Year-end P/E for each of the last five annual results: the close on or before that date / its EPS. */
 export function pastPERatios(
   eps: { date: string; eps?: number }[],

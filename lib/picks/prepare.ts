@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { fetchFigures } from "@/lib/portfolio/fetch-figures";
 import { isFinancial } from "@/lib/portfolio/figures";
 import { history } from "@/lib/sentiment/fetch-numbers";
-import { getCashFlow, getFinancialRatios, getFxRateToInr, getMarketSeries, getPriceHistory, getYahooTicker } from "@/lib/yfinance";
+import { getCashFlow, getFinancialRatios, getMarketSeries, getPriceHistory, getYahooTicker } from "@/lib/yfinance";
 import { betaAgainst } from "./beta";
 import { cashYears } from "./cash";
 import { longestListing } from "./history";
@@ -33,7 +33,7 @@ export async function prepareCompany(company: StartCompany): Promise<Prepared | 
   const sector = company.sector ?? data.sector;
   const industry = company.industry ?? data.industry;
   const shares = data.marketCap ? data.marketCap / data.price : undefined;
-  const rate = await getFxRateToInr(ratios.financialCurrency);
+  const rate = data.statementRate;
   const [past, cash, rows] = await Promise.all([
     history(symbol, exchange, shares, rate),
     getCashFlow(symbol, exchange),
