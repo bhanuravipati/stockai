@@ -135,7 +135,7 @@ export const CompanyOutput = z.object({
   byCode: z.array(z.string()).optional(),
   removedByReview: z.number(),
   /** `label`, `fair` and `price` say which valuation it explains. Missing on reports saved before 25 Dec 2026. */
-  valuationNote: z.object({ why: point, couldBeWrong: point, label: z.string(), fair: z.number().nullable(), price: z.number() }).nullish(),
+  valuationNote: z.object({ couldBeWrong: point, label: z.string(), fair: z.number().nullable(), price: z.number() }).nullish(),
   model: z.string(),
   usage: z.object({ inputTokens: z.number(), outputTokens: z.number(), searches: z.number() }),
 });

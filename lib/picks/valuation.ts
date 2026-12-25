@@ -86,7 +86,47 @@ export function valuationSentence(facts: ValuationFacts | undefined): string {
 export const basisOf = ({ id, basis }: ValuationFacts["views"][number], { cashRange }: ValuationFacts): string =>
   id === "business" && cashRange ? `${basis} At 14% it would be ${rupees(cashRange.low)}, at 12% ${rupees(cashRange.high)}.` : basis;
 
-/** What the agent that explains it is given: the page's own words, so the two cannot differ. */
+const SPOKEN: Record<ViewId, string> = { industry: "its industry", leaders: "the top companies of its industry", past: "its own past", business: "the business itself" };
+const COUNT = ["no", "one", "two", "three", "four"];
+const list = (parts: string[]) => (parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]);
+const capital = (text: string) => text[0].toUpperCase() + text.slice(1);
+
+/** How many ways of looking agree, named with their gaps, so no count or figure is left to the AI. */
+function agreement({ price, views }: ValuationFacts): string {
+  const all = views.map((v) => ({ id: v.id, gap: v.price / price - 1 }));
+  const same = all.filter((v) => Math.round(size(v.gap) * 100) === 0);
+  const [most, rest] = [
+    { word: "overpriced", of: all.filter((v) => v.gap < 0 && !same.includes(v)) },
+    { word: "underpriced", of: all.filter((v) => v.gap > 0 && !same.includes(v)) },
+  ].sort((a, b) => b.of.length - a.of.length);
+  const every = all.length === 2 ? "Both ways" : `All ${COUNT[all.length]} ways`;
+  if (!most.of.length) return `${every} of looking put the fair price about the same as today's.`;
+
+  const named = (group: typeof all) => list(group.map((v) => `${SPOKEN[v.id]} (${percent(size(v.gap))})`));
+  const plural = (group: typeof all) => group.length > 1 || group[0].id === "leaders";
+  const who = most.of.length === all.length ? `${every} of looking say` : `${capital(COUNT[most.of.length])} of the ${COUNT[all.length]} ways of looking ${most.of.length > 1 ? "say" : "says"}`;
+  const said = [`${who} ${most.word}: ${named(most.of)}.`];
+  if (rest.of.length) said.push(`${capital(named(rest.of))} ${plural(rest.of) ? "say" : "says"} ${rest.word}.`);
+  if (same.length) said.push(`${capital(list(same.map((v) => SPOKEN[v.id])))} ${plural(same) ? "are" : "is"} about the same as today's price.`);
+  return said.join(" ");
+}
+
+/** Why the price looks this way, or nothing when there is no fair price. */
+export function whyPrice(facts: ValuationFacts | undefined): string[] {
+  if (!facts || valuation(facts).label === "unknown") return [];
+  const { price, cashRange, assumes } = facts;
+  const lines = [agreement(facts)];
+  if (valuation(facts).label === "fair" && gapText(valuation(facts).gap!) !== "about the same") lines.push("The middle of them is less than 25% from today's price, which is too close to call it either way.");
+  if (cashRange) {
+    const [low, high] = [cashRange.low >= price, cashRange.high >= price];
+    lines.push(low === high
+      ? `The business itself stays ${low ? "above" : "below"} today's price whether investors want 12% or 14% a year.`
+      : "The business itself is a close call: above today's price if investors want 12% a year, below it if they want 14%.");
+  }
+  return assumes ? [...lines, assumes] : lines;
+}
+
+/** What the agent that doubts it is given: the page's own words, so the two cannot differ. */
 export function forAgent(facts: ValuationFacts): CompanyInput["valuation"] {
   const { label, fair } = valuation(facts);
   if (label === "unknown") return undefined;

@@ -109,6 +109,6 @@ The look goes to the user's design session after a plain working version. Every 
 - One measure of a gap is used everywhere: overpriced is how far the price is above fair, underpriced is what it could gain. The screener's Fair Price Gap is fair price over price, less 1, so it is negative when overpriced.
 - The agent gets the page's own sentences instead of raw figures, so its explanation cannot use another figure.
 - A failed or unaffordable explanation never costs the company its report.
-- The written explanation has been tested with a scripted model only. No paid run has used it yet.
+- Paid tests on Coforge, ICICI Bank and Infosys (Haiku) found the AI miscounting the ways of looking and contradicting itself. Code now writes "Why the price looks this way", including what another required return would change, so every saved report with a fair price shows it. The AI writes only "Why this could be wrong". A refused answer is saved in `value.json` under `rejected`, with the reason. This smaller job has been tested with a scripted model only.
 - `npm run export:vocab` still has to be run where the `ai-service` folder exists.
 - After the review: the label uses the size the page shows, so 25% above fair is already overpriced (it was 33%). The top companies are not a second viewpoint when they are the same companies as the industry comparison. An explanation is also hidden once the price has moved by over 2%.

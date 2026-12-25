@@ -219,10 +219,7 @@ export function CompanyReport({
 
       {assessment && <ValuationPanel facts={assessment.valuation} />}
       {note && noteFits(note, assessment?.valuation) && (
-        <div className="grid gap-4 md:grid-cols-2">
-          <PointBlock title="Why the price looks this way" point={note.why} emptyText="" labels={labels} />
-          <PointBlock title="Why this could be wrong" point={note.couldBeWrong} emptyText="" labels={labels} />
-        </div>
+        <PointBlock title="Why this could be wrong" point={note.couldBeWrong} emptyText="" labels={labels} />
       )}
 
       {!isSample && (

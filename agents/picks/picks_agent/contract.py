@@ -155,7 +155,6 @@ class Usage(Wire):
 
 
 class ValuationNote(Wire):
-    why: Point
     could_be_wrong: Point
     label: str  # these three are copied from the input, so the page can tell whether the note still fits
     fair: float | None

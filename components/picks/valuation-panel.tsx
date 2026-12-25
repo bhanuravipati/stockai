@@ -1,6 +1,6 @@
 import { CheckIcon, MinusIcon, XIcon } from "lucide-react";
 import type { InvestorCheck, ValuationFacts } from "@/lib/picks/score-types";
-import { basisOf, gapText, leadersNote, rupees, valuation, valuationSentence, VIEW_LABELS } from "@/lib/picks/valuation";
+import { basisOf, gapText, leadersNote, rupees, valuation, valuationSentence, VIEW_LABELS, whyPrice } from "@/lib/picks/valuation";
 import { cn } from "@/lib/utils";
 
 const INVESTORS: Record<InvestorCheck["id"], string> = { graham: "Benjamin Graham", lynch: "Peter Lynch", buffett: "Warren Buffett" };
@@ -31,6 +31,7 @@ function Spread({ price, now, max }: { price: number; now: number; max: number }
 /** Is the price fair, by how much not, and what that rests on. */
 export function ValuationPanel({ facts }: { facts: ValuationFacts | undefined }) {
   const { onlyPeers } = valuation(facts);
+  const why = whyPrice(facts);
   // The scale starts at zero, so twice as far along is twice the price.
   const max = facts ? Math.max(facts.price, ...facts.views.map((v) => v.price)) * 1.04 : 1;
   const nowAt = facts ? (facts.price / max) * 100 : 0;
@@ -77,7 +78,14 @@ export function ValuationPanel({ facts }: { facts: ValuationFacts | undefined })
 
           {leadersNote(facts) && <p className="text-xs text-muted-foreground">{leadersNote(facts)}</p>}
 
-          {facts.assumes && <p className="text-sm break-words"><span className="font-medium">What the price assumes:</span> {facts.assumes}</p>}
+          {why.length > 0 && (
+            <div className="space-y-2">
+              <h3 className="text-sm font-semibold">Why the price looks this way</h3>
+              {why.map((line) => <p key={line} className="text-sm break-words">{line}</p>)}
+            </div>
+          )}
+
+          {why.length === 0 && facts.assumes && <p className="text-sm break-words"><span className="font-medium">What the price assumes:</span> {facts.assumes}</p>}
 
           <div className={cn("grid gap-x-6 gap-y-4", facts.leaders.length > 0 && "lg:grid-cols-[3fr_2fr]")}>
             {facts.leaders.length > 0 && (

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ValuationFacts, ViewId } from "./score-types";
-import { basisOf, forAgent, gapText, leadersNote, noteFits, valuation, valuationSentence, valuationShort } from "./valuation";
+import { basisOf, forAgent, gapText, leadersNote, noteFits, valuation, valuationSentence, valuationShort, whyPrice } from "./valuation";
 
 const IDS: ViewId[] = ["industry", "leaders", "past", "business"];
 const of = (...prices: number[]): ValuationFacts => ({
@@ -89,4 +89,33 @@ test("the page and the agent are both told how far another required return moves
   assert.ok(basisOf(facts.views[3], facts).endsWith(said));
   assert.ok(!basisOf(facts.views[0], facts).includes("14%"));
   assert.ok(forAgent(facts)!.views[3].text.endsWith(said));
+});
+
+test("code says how many ways of looking agree, naming each and its gap", () => {
+  assert.equal(whyPrice(of(50, 80, 40, 20))[0], "All four ways of looking say overpriced: its industry (100%), the top companies of its industry (25%), its own past (150%) and the business itself (400%).");
+  assert.equal(whyPrice(of(50, 80, 131, 20))[0], "Three of the four ways of looking say overpriced: its industry (100%), the top companies of its industry (25%) and the business itself (400%). Its own past (31%) says underpriced.");
+  assert.equal(whyPrice(of(150, 140, 100))[0], "Two of the three ways of looking say underpriced: its industry (50%) and the top companies of its industry (40%). Its own past is about the same as today's price.");
+  assert.equal(whyPrice(of(50, 50))[0], "Both ways of looking say overpriced: its industry (100%) and the top companies of its industry (100%).");
+  assert.equal(whyPrice(of(50, 200))[0], "One of the two ways of looking says overpriced: its industry (100%). The top companies of its industry (100%) say underpriced.");
+  assert.equal(whyPrice(of(100, 100))[0], "Both ways of looking put the fair price about the same as today's.");
+});
+
+test("it says whether another required return would change the answer, and nothing where that is not known", () => {
+  const at = (low: number, high: number) => whyPrice({ ...of(50, 50, 50, (low + high) / 2), cashRange: { low, high } }).join(" ");
+  assert.match(at(20, 30), /The business itself stays below today's price whether investors want 12% or 14% a year\./);
+  assert.match(at(120, 130), /stays above today's price/);
+  assert.match(at(90, 110), /a close call: above today's price if investors want 12% a year, below it if they want 14%\./);
+  assert.doesNotMatch(whyPrice(of(50, 50, 50, 50)).join(" "), /investors want/, "a bank has no such range");
+});
+
+test("it ends with what the price assumes, and stays silent without a fair price", () => {
+  assert.equal(whyPrice({ ...of(50, 50), assumes: "Growth of 65%." }).at(-1), "Growth of 65%.");
+  assert.deepEqual(whyPrice({ ...of(130), assumes: "Growth of 65%." }), []);
+  assert.deepEqual(whyPrice(undefined), []);
+});
+
+test("a fair price is reconciled with ways of looking that all lean one way", () => {
+  const said = "The middle of them is less than 25% from today's price, which is too close to call it either way.";
+  assert.equal(whyPrice(of(128, 109, 114))[1], said);
+  assert.ok(!whyPrice(of(130, 140)).includes(said) && !whyPrice(of(100, 100)).includes(said));
 });

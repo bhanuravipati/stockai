@@ -92,13 +92,6 @@
     "searches": 0
   },
   "valuationNote": {
-    "why": {
-      "title": "Dearer than its industry",
-      "text": "Dearer than its industry.",
-      "basedOn": [
-        "view_industry"
-      ]
-    },
     "couldBeWrong": {
       "title": "Growth could be faster",
       "text": "Growth could be faster.",

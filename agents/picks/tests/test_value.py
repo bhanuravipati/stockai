@@ -1,4 +1,4 @@
-"""The last step: why the price looks over or underpriced, and what could make that wrong. It explains; it never sets a figure."""
+"""The last step: what could make the valuation wrong. Code says the rest; this never sets a figure."""
 import json
 
 import pytest
@@ -18,13 +18,12 @@ VALUATION = {
     "views": [{"id": "view_industry", "text": "Its industry: ₹1,272, 71% overpriced. P/E 29.0 against 17.9."}], "assumes": "Today's price is fair if its free cash flow grows 65% next year.",
 }
 CHECKED = {"answers": [{"questionId": "guidance", "score": 1, "reason": "The order book is Rs 900 crore.", "sourceIds": []}], "objections": [], "redFlags": []}
-WHY = {"title": "Dearer than others", "text": "It costs 29.0 times earnings, against 17.9 for its industry.", "basedOn": ["view_industry"]}
 DOUBT = {"title": "Orders could grow", "text": "The order book is Rs 900 crore.", "basedOn": ["guidance"]}
 
 
 @pytest.fixture(autouse=True)
 def role(monkeypatch):
-    monkeypatch.setitem(scripted.OTHERS, "You explain why a share looks", "value")
+    monkeypatch.setitem(scripted.OTHERS, "You say what could make a valuation wrong", "value")
 
 
 def about(**change):
@@ -37,9 +36,9 @@ def explain(*drafts, valued=None):
 
 
 def test_the_label_and_fair_price_come_from_code():
-    m, note = explain({"why": WHY, "couldBeWrong": DOUBT, "label": "underpriced", "fair": 9999})
+    m, note = explain({"couldBeWrong": DOUBT, "label": "underpriced", "fair": 9999})
     assert (note["label"], note["fair"], note["price"]) == ("overpriced", 1236.4, 2180)
-    assert note["why"]["title"] == "Dearer than others" and note["couldBeWrong"]["basedOn"] == ["guidance"]
+    assert note["couldBeWrong"]["basedOn"] == ["guidance"] and "why" not in note
     assert len(m.seen["value"]) == 1
 
 
@@ -47,16 +46,32 @@ def test_the_label_and_fair_price_come_from_code():
     ("It costs 31.5 times earnings.", "31.5"), ("At this price you should sell.", "what to do"), ("The share price will fall to ₹1,272.", "predicts"),
 ])
 def test_a_bad_point_is_asked_for_once_more_and_then_left_out(bad, reason):
-    wrong = {"why": {**WHY, "text": bad}, "couldBeWrong": DOUBT}
-    m, note = explain(wrong, {"why": WHY, "couldBeWrong": DOUBT})
-    assert note["why"]["text"] == WHY["text"] and reason in m.seen["value"][1][-1].text
+    wrong = {"couldBeWrong": {**DOUBT, "text": bad}}
+    m, note = explain(wrong, {"couldBeWrong": DOUBT})
+    assert note["couldBeWrong"]["text"] == DOUBT["text"] and reason in m.seen["value"][1][-1].text
     m, note = explain(wrong)
-    assert note is None and len(m.seen["value"]) == 2, "half an explanation is not shown"
+    assert note is None and len(m.seen["value"]) == 2
+
+
+def test_a_refused_answer_is_kept_with_the_reason():
+    """Coforge came back blank on 25 December and nothing said why."""
+    bad = {**DOUBT, "text": "It costs 31.5 times earnings."}
+    m = ScriptedModel(scripts={"value": lambda messages, turn: calls(("NoteDraft", {"couldBeWrong": [bad, DOUBT][turn]}))})
+    saved = explain_value(about(), "2026-12-25", CHECKED, m, [])
+    assert saved["valuationNote"] and len(saved["rejected"]) == 1
+    assert saved["rejected"][0]["text"] == bad["text"] and "31.5" in saved["rejected"][0]["problem"]
+
+
+@pytest.mark.parametrize("text", [
+    "Four of the five ways of looking agree.", "Three views say so.", "A small change in that figure changes the result a lot.", "The estimate is sensitive to its assumptions.",
+])
+def test_what_code_already_says_is_refused(text):
+    assert "already" in _problem(Point(title="Doubt", text=text, based_on=["a"]), {"a": "x"}, set())
 
 
 @pytest.mark.parametrize("valuation", [None, {**VALUATION, "label": "unknown", "fair": None}])
 def test_nothing_to_explain_asks_no_model(valuation):
-    m, note = explain({"why": WHY, "couldBeWrong": DOUBT}, valued=about(valuation=valuation))
+    m, note = explain({"couldBeWrong": DOUBT}, valued=about(valuation=valuation))
     assert note is None and "value" not in m.seen
 
 
@@ -100,7 +115,7 @@ def test_a_spent_budget_skips_the_explanation(tmp_path):
 
 
 def test_the_explanation_reaches_the_report(tmp_path):
-    m = ScriptedModel(scripts={"value": lambda *_: calls(("NoteDraft", {"why": WHY, "couldBeWrong": DOUBT}))})
+    m = ScriptedModel(scripts={"value": lambda *_: calls(("NoteDraft", {"couldBeWrong": DOUBT}))})
     state, output = finish(tmp_path, m, Budget())
     assert state == "done" and output.valuation_note.label == "overpriced"
 
@@ -110,7 +125,7 @@ def test_a_locked_file_costs_only_the_explanation(tmp_path, monkeypatch):
         raise PermissionError("locked")
 
     monkeypatch.setattr("picks_agent.steps.write_json", locked)
-    m = ScriptedModel(scripts={"value": lambda *_: calls(("NoteDraft", {"why": WHY, "couldBeWrong": DOUBT}))})
+    m = ScriptedModel(scripts={"value": lambda *_: calls(("NoteDraft", {"couldBeWrong": DOUBT}))})
     state, output = finish(tmp_path, m, Budget())
     assert state == "done" and output.valuation_note is None
 
@@ -121,7 +136,7 @@ GROWTH = {**CHECKED, "objections": [{"id": "objection_1", "text": BOUGHT, "sourc
 
 def grown(*texts, checked=GROWTH):
     """Coforge: both halves leaned on its growth, and neither said that almost all of it was bought."""
-    drafts = [{"why": WHY, "couldBeWrong": {"title": "The other side", "text": t, "basedOn": ["objection_1", "guidance"]}} for t in texts]
+    drafts = [{"couldBeWrong": {"title": "The other side", "text": t, "basedOn": ["objection_1", "guidance"]}} for t in texts]
     m = ScriptedModel(scripts={"value": lambda messages, turn: calls(("NoteDraft", drafts[min(turn, len(drafts) - 1)]))})
     return m, explain_value(about(), "2026-12-25", checked, m, [])["valuationNote"]
 
@@ -145,15 +160,3 @@ def test_a_note_that_does_not_lean_on_its_growth_need_not_mention_it(text):
 def test_no_figure_without_acquisitions_means_nothing_to_ask_for(fact):
     m, note = grown("Revenue grew quickly.", checked={**CHECKED, "objections": [{"id": "objection_1", "text": fact, "sourceIds": []}]})
     assert note and len(m.seen["value"]) == 1
-
-
-FOUR = {**VALUATION, "views": [{"id": f"view_{n}", "text": f"{n}: 29.0 against 17.9."} for n in ("industry", "leaders", "past", "business")]}
-
-
-def test_the_fair_price_is_not_counted_as_a_way_of_looking():
-    """Two of three real notes said "four of the five ways of looking agree". There are four; the fifth was their middle."""
-    five = {**WHY, "text": "Four of the five ways of looking agree."}
-    right = {**WHY, "text": "All four ways of looking agree."}
-    m, note = explain({"why": five, "couldBeWrong": DOUBT}, {"why": right, "couldBeWrong": DOUBT}, valued=about(valuation=FOUR))
-    assert note["why"]["text"] == right["text"] and "only 4 ways" in m.seen["value"][1][-1].text
-    assert "the middle of 4 ways of looking, not one of them" in m.seen["value"][0][-1].text
