@@ -17,7 +17,7 @@ const output: AgentOutput = {
   usage: { inputTokens: 1, outputTokens: 1, searches: 1 },
 };
 const figures = {
-  sector: null, industry: null, price: 10, marketCap: null, headlines: [],
+  sector: null, industry: null, price: 10, marketCap: null, statementRate: 1, headlines: [],
   figures: { fiscal: [], calendar: [], againstNifty: [], peers: [] },
   items: [
     { id: "roe", segment: "fundamentals" as const, label: "ROE", text: "20%", score: 2 as const, sourceIds: ["yahoo"] },

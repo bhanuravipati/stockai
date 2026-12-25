@@ -6,6 +6,8 @@ import { format } from "date-fns";
 import { fetcher, extractErrorMessage } from "@/lib/swr-fetcher";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FinancialTable, type RowDef, type StatementRow } from "@/components/company/financial-table";
+import { ConvertedNote } from "@/components/company/converted-note";
+import type { Converted } from "@/lib/statement-rupees";
 import { StatementSection } from "@/components/company/statement-section";
 import { CashFlowDashboard } from "@/components/company/cash-flow-dashboard";
 
@@ -35,6 +37,7 @@ interface CashFlowStatement {
 interface CashFlowResponse {
   statements: CashFlowStatement[];
   refreshing?: boolean;
+  converted?: Converted;
 }
 
 const ROWS: RowDef[] = [
@@ -118,6 +121,7 @@ export default function CashFlowPage({
 
   return (
     <div className="space-y-6">
+      <ConvertedNote converted={data?.converted} />
       <StatementSection
         title="Cash Flow Statement"
         table={<FinancialTable statements={rows as StatementRow[]} rows={ROWS} />}

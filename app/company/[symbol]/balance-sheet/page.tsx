@@ -6,6 +6,8 @@ import { format } from "date-fns";
 import { fetcher, extractErrorMessage } from "@/lib/swr-fetcher";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FinancialTable, type RowDef, type StatementRow } from "@/components/company/financial-table";
+import { ConvertedNote } from "@/components/company/converted-note";
+import type { Converted } from "@/lib/statement-rupees";
 import { StatementSection } from "@/components/company/statement-section";
 import { BalanceSheetDashboard } from "@/components/company/balance-sheet-dashboard";
 
@@ -39,6 +41,7 @@ interface BalanceSheet {
 interface BalanceSheetResponse {
   statements: BalanceSheet[];
   refreshing?: boolean;
+  converted?: Converted;
 }
 
 const ROWS: RowDef[] = [
@@ -126,6 +129,7 @@ export default function BalanceSheetPage({
 
   return (
     <div className="space-y-6">
+      <ConvertedNote converted={data?.converted} />
       <StatementSection
         title="Balance Sheet"
         table={<FinancialTable statements={rows as StatementRow[]} rows={ROWS} />}

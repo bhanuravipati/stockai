@@ -7,6 +7,7 @@ import {
   getPriceHistory,
   getQuote,
 } from "@/lib/yfinance";
+import { latestYearProfit, statementRate } from "@/lib/money";
 import { inRupees, pastPERatios, profitGrowthYears, type NumbersInput } from "./numbers";
 
 /**
@@ -18,14 +19,17 @@ export async function history(
   symbol: string,
   exchange: string,
   shares: number | undefined,
-  rate: number | null
+  labelledRate: number | null,
+  /** In rupees, from the market value and P/E; shows whether the statements are in the labelled currency. */
+  expectedProfit?: number
 ): Promise<Pick<NumbersInput, "pastPERatios" | "profitGrowthYears">> {
-  if (rate === null) return { pastPERatios: [] };
+  if (labelledRate === null) return { pastPERatios: [] };
   try {
     const [statements, prices] = await Promise.all([
       getIncomeStatement(symbol, exchange),
       getPriceHistory(symbol, 5 * 365 + 30, exchange),
     ]);
+    const rate = statementRate({ rate: labelledRate, profit: latestYearProfit(statements), expectedProfit }) ?? labelledRate;
     const annual = statements
       .filter((s) => s.periodType === "annual")
       .map((s) => {
@@ -54,7 +58,7 @@ export async function fetchNumbers(symbol: string, exchange: string): Promise<Nu
   ]);
   const shares = info?.marketCap && quote.price ? info.marketCap / quote.price : undefined;
   const rate = await getFxRateToInr(ratios.financialCurrency);
-  const past = await history(symbol, exchange, shares, rate);
+  const past = await history(symbol, exchange, shares, rate, info?.marketCap && ratios.peRatio ? info.marketCap / ratios.peRatio : undefined);
 
   return inRupees({
     sector: info?.sector,

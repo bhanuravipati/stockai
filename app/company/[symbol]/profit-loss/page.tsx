@@ -6,6 +6,8 @@ import { format } from "date-fns";
 import { fetcher, extractErrorMessage } from "@/lib/swr-fetcher";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FinancialTable, type RowDef, type StatementRow } from "@/components/company/financial-table";
+import { ConvertedNote } from "@/components/company/converted-note";
+import type { Converted } from "@/lib/statement-rupees";
 import { StatementSection } from "@/components/company/statement-section";
 import { ProfitLossDashboard } from "@/components/company/profit-loss-dashboard";
 
@@ -41,6 +43,7 @@ interface IncomeStatement {
 interface IncomeStatementResponse {
   statements: IncomeStatement[];
   refreshing?: boolean;
+  converted?: Converted;
 }
 
 const ROWS: RowDef[] = [
@@ -130,6 +133,7 @@ export default function ProfitLossPage({
 
   return (
     <div className="space-y-6">
+      <ConvertedNote converted={data?.converted} />
       <StatementSection
         title="Profit & Loss Statement"
         table={<FinancialTable statements={rows as StatementRow[]} rows={ROWS} />}

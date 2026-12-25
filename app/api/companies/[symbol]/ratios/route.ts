@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getFinancialRatios } from "@/lib/yfinance";
+import { ratiosInRupees } from "@/lib/statement-rupees";
+import { getFinancialRatios, getFxRateToInr } from "@/lib/yfinance";
 
 export async function GET(
   _request: NextRequest,
@@ -13,7 +14,7 @@ export async function GET(
     const company = await prisma.company.findUnique({ where: { symbol } });
     const exchange = company?.exchange || (symbol.includes(".") ? undefined : "NSE");
 
-    const ratios = await getFinancialRatios(symbol, exchange);
+    const ratios = await ratiosInRupees(await getFinancialRatios(symbol, exchange), getFxRateToInr);
 
     return NextResponse.json({ ratios });
   } catch (error) {

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { triggerScrape } from "@/lib/ai-service-client";
-import { getBalanceSheet } from "@/lib/yfinance";
+import { statementsInRupees } from "@/lib/statement-rupees";
+import * as yahoo from "@/lib/yfinance";
 
 export async function GET(
   _request: NextRequest,
@@ -14,6 +15,8 @@ export async function GET(
     const company = await prisma.company.findUnique({
       where: { symbol: symbol.toUpperCase() },
     });
+
+    const exchange = company?.exchange || (symbol.includes(".") ? undefined : "NSE");
 
     const cached = company
       ? await prisma.financialStatement.findMany({
@@ -49,7 +52,7 @@ export async function GET(
         totalCapitalization: stmt.totalCapitalization ?? undefined,
         minorityInterest: stmt.minorityInterest ?? undefined,
       }));
-      return NextResponse.json({ statements });
+      return NextResponse.json(await statementsInRupees(statements, symbol, exchange, "balance", yahoo));
     }
 
     // No cached data yet — fetch live from Yahoo Finance so the tab isn't blank,
@@ -58,10 +61,9 @@ export async function GET(
       triggerScrape(symbol, "financials");
     }
 
-    const exchange = company?.exchange || (symbol.includes(".") ? undefined : "NSE");
-    const statements = await getBalanceSheet(symbol, exchange);
+    const statements = await yahoo.getBalanceSheet(symbol, exchange);
 
-    return NextResponse.json({ statements, refreshing: statements.length === 0 });
+    return NextResponse.json({ ...(await statementsInRupees(statements, symbol, exchange, "balance", yahoo)), refreshing: statements.length === 0 });
   } catch (error) {
     console.error("[/api/balance-sheet] Error:", error);
     return NextResponse.json(

@@ -437,3 +437,17 @@ test("key ratios: the analysts' average rating and how many there are", async ()
   assert.equal(value("recommendationMean"), 1.8);
   assert.equal(value("analystCount"), 12);
 });
+
+test("statements labelled dollars but already in rupees are not converted again", async () => {
+  const out = await financialStatements(
+    deps({
+      getIncomeStatement: (async () => [{ date: "2026-03-31", periodType: "annual", netIncome: 16_642e7 }]) as unknown as StockDataDeps["getIncomeStatement"],
+      getBalanceSheet: (async () => [{ date: "2026-03-31", periodType: "annual", stockholdersEquity: 75_165e7 }]) as unknown as StockDataDeps["getBalanceSheet"],
+      getFinancialRatios: (async () => ({ financialCurrency: "USD", peRatio: 21 })) as StockDataDeps["getFinancialRatios"],
+      getCompanyInfo: (async () => ({ marketCap: 377_000e7 })) as unknown as StockDataDeps["getCompanyInfo"],
+    }),
+    { ...ANNUAL, statement: "balance" }
+  );
+  assert.equal(tableOf(out)("stockholdersEquity").values["2026-03-31"], 75_165);
+  assert.match(out.sources[0].text, /Figures in ₹ Cr\./);
+});

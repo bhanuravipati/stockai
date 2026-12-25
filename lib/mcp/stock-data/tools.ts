@@ -3,6 +3,7 @@
  * plus the sources an answer may cite. Pure apart from the injected data functions, and never throws.
  */
 import { formatCr, formatINR } from "@/lib/format";
+import { latestYearProfit, statementRate } from "@/lib/money";
 import { formatPeerValue, getPeerColumn, toChartValue } from "@/lib/peer-columns";
 import {
   getYahooTicker,
@@ -209,12 +210,19 @@ export async function financialStatements(
       .sort((a, b) => a.date.localeCompare(b.date));
     if (!rows.length) return NO_DATA(what);
 
+    /** The label can be wrong, so the yearly profit is checked against the market value and P/E. */
+    const checkedRate = async (labelledRate: number | null, peRatio: number) => {
+      const [info, income] = await Promise.all([deps.getCompanyInfo(symbol, exchange), statement === "income" ? all : deps.getIncomeStatement(symbol, exchange)]);
+      return statementRate({ rate: labelledRate, profit: latestYearProfit(income), expectedProfit: info?.marketCap ? info.marketCap / peRatio : null });
+    };
+
     // getFinancialRatios returns {} when Yahoo fails; assuming INR would show dollars as rupees.
     const currency = ratios.financialCurrency;
     if (!currency) {
       return { text: `The ${what}'s reporting currency could not be confirmed, so its figures are not shown.`, sources: [] };
     }
-    const rate = await deps.getFxRateToInr(currency);
+    const labelled = await deps.getFxRateToInr(currency);
+    const rate = labelled === 1 || !ratios.peRatio ? labelled : await checkedRate(labelled, ratios.peRatio);
     if (rate == null) {
       return { text: `The ${what} is reported in ${currency} and could not be converted to rupees.`, sources: [] };
     }
@@ -225,7 +233,7 @@ export async function financialStatements(
       const earlier = yearEarlier(rows, row.date);
       return [row.date.slice(0, 10), ...columns.map(([, read]) => read(row, earlier))].join(" | ");
     });
-    const note = currency === "INR" ? "₹ Cr" : `₹ Cr, converted from ${currency} at ${rate.toFixed(2)}`;
+    const note = rate === 1 ? "₹ Cr" : `₹ Cr, converted from ${currency} at ${rate.toFixed(2)}`;
     const table = [`Figures in ${note}.`, ["Period", ...columns.map(([label]) => label)].join(" | "), ...body].join("\n");
     const netRevenue = statement === "income" && reportsNetRevenue(all as Parameters<typeof reportsNetRevenue>[0]);
     const figures = statementTable(rows, rate, netRevenue);
