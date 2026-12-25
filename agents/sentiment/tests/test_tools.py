@@ -191,6 +191,22 @@ def test_nothing_found_is_asked_once_more_of_the_engines_that_still_answer(monke
     assert asked == [None, search_backends.SECOND_TRY]
 
 
+def test_links_that_cannot_be_opened_are_dropped_and_alone_count_as_nothing_found(monkeypatch):
+    broken = {"title": "Annual report", "href": "/go/v1/AUQeLq", "body": "x"}
+    good = {"title": "Annual report", "href": "https://example.com/ar.pdf", "body": "x"}
+
+    def engines(first, second):
+        class Engines:
+            def text(self, query, **kwargs):
+                return second if kwargs.get("backend") else first
+        monkeypatch.setattr(search_backends, "DDGS", Engines)
+        return [r["url"] for r in search_backends.DuckDuckGoBackend().search("q")]
+
+    assert engines([broken, good], []) == [good["href"]]
+    assert engines([broken], [broken, good]) == [good["href"]]
+    assert engines([broken], [broken]) == []
+
+
 def test_a_search_that_finds_nothing_is_logged_and_does_not_use_up_the_limit():
     log = []
     tools, _ = tools_for(FakeBackend(results=[]), limits=Limits(max_tool_calls_per_agent=2), log=log)

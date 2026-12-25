@@ -68,7 +68,9 @@ class DuckDuckGoBackend:
 
     def _ask(self, query: str, **engines) -> list[dict[str, str]]:
         try:
-            return DDGS().text(query, region="in-en", max_results=8, **engines)
+            rows = DDGS().text(query, region="in-en", max_results=8, **engines)
+            # Some engines give their own "/go/v1/..." redirects, which cannot be opened.
+            return [r for r in rows if r.get("href", "").lower().startswith(("http://", "https://"))]
         except DDGSException as error:
             if str(error) == "No results found.":
                 return []
