@@ -3,9 +3,25 @@ import { cleanSymbols } from "@/lib/portfolio/symbols";
 import { MAX_FINALISTS } from "@/lib/picks/finalists";
 import { readFunnel } from "@/lib/picks/funnel-schema";
 import { RESEARCH_OFF, startedResponse } from "@/lib/picks/run-response";
+import { recentRuns } from "@/lib/picks/run-store";
 import { mayResearch, mayRun, pickRuns, snapshotCompanies } from "@/lib/picks/run-deps";
 
 const MAX_INSTRUCTIONS = 500;
+
+/** Earlier research runs, newest first. Sample runs are not kept, so they are not here. */
+export async function GET(request: NextRequest) {
+  if (!mayRun(request, "GET")) return NextResponse.json({ error: "Research runs can only be seen on this computer." }, { status: 403 });
+  try {
+    const runs = await recentRuns();
+    // A run the server lost in a restart is still saved as running; get() knows better.
+    return NextResponse.json({
+      runs: await Promise.all(runs.map(async (run) => (run.status === "running" ? { ...run, status: (await pickRuns.get(run.id))?.status ?? "stopped" } : run))),
+    });
+  } catch (error) {
+    console.error("[picks] could not list the runs:", error);
+    return NextResponse.json({ error: "Earlier runs could not be read. Is the database running?" }, { status: 502 });
+  }
+}
 
 /** Starts a run for up to 10 companies. `{symbols, instructions, mode, funnel}` in, `{runId}` out. */
 export async function POST(request: NextRequest) {

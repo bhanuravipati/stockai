@@ -10,6 +10,7 @@ import { fetcher } from "@/lib/swr-fetcher";
 import { ScreenStep } from "@/components/picks/screen-step";
 import { IndustriesStep } from "@/components/picks/industries-step";
 import { CompareStep } from "@/components/picks/compare-step";
+import { RecentRuns } from "@/components/picks/recent-runs";
 import { ReviewStep } from "@/components/picks/review-step";
 import { Button } from "@/components/ui/button";
 import {
@@ -298,6 +299,8 @@ export function ReadyView() {
         isValidating={funnelValidating}
         onRetry={() => retryFunnel()}
       />
+
+      {!state.q && <RecentRuns />}
 
       {hasFunnelResults && funnel && (
         <IndustriesStep

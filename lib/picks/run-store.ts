@@ -7,6 +7,7 @@ import { savedCompanies } from "@/lib/portfolio/deps";
 import type { CompanyResearchView } from "./disk";
 import { evidenceLabels, questionLabel } from "./labels";
 import { PICK_QUESTIONS } from "./questions";
+import { recentRun, type RecentRun } from "./recent";
 import type { RunStore, SavedRun, StartCompany } from "./run";
 import type { RunView } from "./run-view";
 import { analystItem, groupScores, judge, priceItems } from "./score";
@@ -16,6 +17,7 @@ import type { WinnerCard } from "./winners";
 
 const REUSE_DAYS = 7;
 const ESTIMATE_FROM = 10;
+const RECENT_RUNS = 20;
 const STANDARD = { hold: "medium", risk: "medium" } as const;
 /** Dates become text and undefined disappears, which is what a Json column needs. */
 const json = (value: unknown) => JSON.parse(JSON.stringify(value));
@@ -132,6 +134,10 @@ export async function readReport(runId: string, symbol: string): Promise<Company
 /** What the winners page needs from each finished company of a run. The page works out scores itself, so it always agrees with the report. */
 export async function readCards(run: Pick<RunView, "id" | "companies">): Promise<WinnerCard[]> {
   const rows = await prisma.pickReport.findMany({ where: { runId: run.id }, select: { report: true, company: { select: { symbol: true } } } });
+  return cardsOf(rows, run);
+}
+
+function cardsOf(rows: { report: unknown; company: { symbol: string } }[], run: Pick<RunView, "companies">): WinnerCard[] {
   const reused = new Set(run.companies.filter((c) => c.reused).map((c) => c.symbol));
   return rows.flatMap(({ report, company: { symbol } }) => {
     const { name, industry, assessment, output: raw } = report as unknown as CompanyResearchView;
@@ -149,6 +155,18 @@ export async function readCards(run: Pick<RunView, "id" | "companies">): Promise
       headline: story.headline, caseAgainst: story.caseAgainst, removedByReview,
       pricedAt: assessment.pricedAt, researchedAt: assessment.researchedAt,
     }];
+  });
+}
+
+/** The newest runs with their results, newest first. */
+export async function recentRuns(): Promise<RecentRun[]> {
+  const rows = await prisma.pickRun.findMany({
+    orderBy: { createdAt: "desc" }, take: RECENT_RUNS,
+    select: { id: true, status: true, items: true, createdAt: true, reports: { select: { report: true, company: { select: { symbol: true } } } } },
+  });
+  return rows.map(({ id, status, items, createdAt, reports }) => {
+    const run = { id, status: status as RunView["status"], companies: items as unknown as RunView["companies"] };
+    return recentRun(run, createdAt.toISOString(), cardsOf(reports, run));
   });
 }
 
