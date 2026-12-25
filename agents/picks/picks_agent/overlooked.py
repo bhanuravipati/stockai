@@ -50,6 +50,19 @@ _SUBJECT = re.compile(r"^\W*([A-Z][\w&]*(?:\s+[A-Z][\w&]*)*)\s+(?:targets?|aims?
 _ITSELF = re.compile(r"^(?:the|our|its|it|we|management|company)\b", re.I)
 
 
+_PCT = re.compile(r"(\d+(?:\.\d+)?)\s?(?:%|per ?cent)", re.I)
+_ORGANIC = re.compile(r"\borganic(?:ally)?\s+(?:\w+\s+){0,2}?(?:growth|grew|revenue|cc|constant currency)\b|\b(?:growth|grew|rose)\s+(?:in\s+)?organic", re.I)
+_BOUGHT = re.compile(r"\borganic|\binorganic|\bacqui(?:red|sition)|\bmerge[rd]|\bconsolidation of\b", re.I)
+
+# Sizes of a pipeline that go by a name of their own, so that a page can be searched for them.
+_NAMED_SIZE = {
+    "NMV": r"\bNMV\b|net merchandise value", "GMV": r"\bGMV\b|gross merchandise value", "orders": r"\border[- ]counts?\b|\borders placed\b|\bplaced orders\b",
+    "TCV": r"\bTCV\b|total contract value", "AUM": r"\bAUM\b|assets? under management", "pre-sales": r"\bpre-?sales\b|\bbooking value\b",
+}
+_NOT_GIVEN = re.compile(r"\b(?:did not|does not|do not|didn't|not|no)\b(?=[^.;]*\b(?:give|gave|given|disclos\w+|state[ds]?|provided?|figures?|numbers?|found)\b)", re.I)
+_REACHED = r"[^.;,]{{0,40}}\b(?:rose|grew|increased|fell|declined|was|were|stood at|reached|of|to|at|up|down)\b[^.;,]{{0,30}}\d"
+
+
 @dataclass(frozen=True)
 class Seen:
     line: str
@@ -181,6 +194,56 @@ def unseen_target(answer: Answer, registry: SourceRegistry, name: str, today: st
     return None if found and any(_SIZE.search(s) and _BY_YEAR.search(s) and _HOPE.search(s) for s in _SENTENCE.split(answer.reason)) else found
 
 
+def own_growth(answer: Answer, registry: SourceRegistry, name: str) -> Seen | None:
+    """The growth without a company it bought, from a page that also gives the growth the answer gives.
+
+    Said in our words, with what it is measured against: pages set growth on the quarter before beside growth on the year."""
+    from .guards import _QUARTERLY, _YEARLY, _flat, _named
+
+    if answer.question_id != "latest_results" or answer.score is None or _BOUGHT.search(answer.reason):
+        return None
+    said, company, found, bought = {float(n) for n in _PCT.findall(answer.reason)}, _named(name), [], False
+    for source in registry.all():
+        text = _flat(registry.passage(source.id))
+        # A whole number could be any growth; one with a decimal, on the same page, is this quarter's.
+        if not company.search(source.title) or not any(n % 1 for n in said & {float(n) for n in _PCT.findall(text)}):
+            continue
+        for m in _ORGANIC.finditer(text):
+            around = re.split(r"[;,]|(?<=[a-z%])\.\s", text[max(0, m.start() - 60) : m.start()])[-1] + re.split(r"[;,]|\.\s", text[m.start() : m.end() + 60])[0]
+            figures = _PCT.findall(around)
+            if len(figures) != 1 or float(figures[0]) in said or _HOPE.search(around):
+                continue
+            basis = "the quarter before" if re.search(_QUARTERLY, around, re.I) else "a year earlier" if re.search(_YEARLY, around, re.I) else ""
+            found.append((figures[0], basis, source.id))
+            bought = bought or bool(re.search(r"acqui|consolidation of|inorganic", text, re.I))
+    if not bought or len({f[0] for f in found}) > 1:
+        return None  # two organic figures: which one belongs to this growth is not clear
+    figure, basis, page = max(found, key=lambda f: bool(f[1]))
+    against = f"against {basis}" if basis else "though the page does not say against which period"
+    return Seen(f"Not all of that growth is its own: without what it bought, growth was {figure}% {against}.", page)
+
+
+def given_after_all(answer: Answer, registry: SourceRegistry, name: str) -> Seen | None:
+    """A size the answer says was not given for a quarter, on a page about that quarter."""
+    if answer.score is None:
+        return None
+    for denial in _SENTENCE.split(answer.reason):
+        no, when = _NOT_GIVEN.search(denial), set(_quarters(denial))
+        names = [p for p in _NAMED_SIZE.values() if no and re.search(p, denial[no.start() :], re.I)]
+        if not names or len(when) != 1 or not _QUARTER.search(denial):
+            continue
+        best = None
+        for source, sentence, _ in _own_sentences(registry, name):
+            if _HOPE.search(sentence) or _PART.search(sentence) or _NOT_GIVEN.search(sentence) or set(_quarters(sentence)) - when:
+                continue
+            hits = sum(bool(re.search(rf"(?:{p}){_REACHED.format()}", sentence, re.I)) for p in names)
+            if hits and _SUM.search(sentence) and when & set(_quarters(f"{source.title} {registry.passage(source.id)}")) and (best is None or hits > best[0]):
+                best = (hits, Seen(sentence, source.id))
+        if best:
+            return best[1]
+    return None
+
+
 def notes(answer: Answer, registry: SourceRegistry, name: str, today: str) -> list[str]:
     """What the analyst is asked to look at again."""
     rows = []
@@ -192,6 +255,10 @@ def notes(answer: Answer, registry: SourceRegistry, name: str, today: str) -> li
         rows.append(f'{answer.question_id}: it was larger before: "{bigger.line}" [{bigger.page}]. Say that it shrank, and mark it so')
     if target := unseen_target(answer, registry, name, today):
         rows.append(f'{answer.question_id} says there is no target, but a page already read gives one: "{target.line}" [{target.page}]. Correct it, and weigh it in the score')
+    if own := own_growth(answer, registry, name):
+        rows.append(f'{answer.question_id}: {own.line} Say so, and what each growth is measured against [{own.page}]')
+    if given := given_after_all(answer, registry, name):
+        rows.append(f'{answer.question_id} says a figure was not given, but a page already read gives it: "{given.line}" [{given.page}]. Use it, and weigh it in the score')
     return rows
 
 
@@ -211,7 +278,10 @@ def add(answer: Answer, registry: SourceRegistry, name: str, today: str) -> Answ
         answer = answer.model_copy(update={
             "score": 0, "reason": f'{answer.reason.rstrip()} It was larger before: "{bigger.line}"', "source_ids": list(dict.fromkeys([*answer.source_ids, bigger.page])),
         })
-    for found, words in ((later_figure(answer, registry, name, today), "A later figure is on a page read"), (unseen_target(answer, registry, name, today), "But a page read does give a target")):
+    for found, words in ((later_figure(answer, registry, name, today), "A later figure is on a page read"), (unseen_target(answer, registry, name, today), "But a page read does give a target"),
+                         (given_after_all(answer, registry, name), "But a page read does give it")):
         if found and found.line not in answer.reason:
             answer = answer.model_copy(update={"reason": f'{answer.reason.rstrip()} {words}: "{found.line}"', "source_ids": list(dict.fromkeys([*answer.source_ids, found.page]))})
+    if own := own_growth(answer, registry, name):
+        answer = answer.model_copy(update={"reason": f"{answer.reason.rstrip()} {own.line}", "source_ids": list(dict.fromkeys([*answer.source_ids, own.page]))})
     return answer

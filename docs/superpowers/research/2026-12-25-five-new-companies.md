@@ -53,7 +53,11 @@ The sample missed the three misread figures above, so 19 of 20 does not mean the
 | A figure held against an estimate of something else | ICICI Bank `latest_results` |
 | An answer denies what another answer gives | Coforge `current_driver`, Quality Power `guidance` |
 | One quarter's results no longer pasted in as the "later figure" of a year (`agree.py`) | Meesho `competition` |
+| Growth that came with an acquisition, without the growth it had on its own (`overlooked.py`) | Coforge `latest_results` |
+| A size said not to be given, though a page about that quarter has it (`overlooked.py`) | Meesho `order_book` |
 
-Replayed free on the 41 saved reports with answers (`python evals/replay_consistent.py`): 5 of 649 answers changed, all five of them the faults above, and no false alarm. The sixth is a pasted sentence that the rule now refuses.
+Replayed free on the 41 saved reports with answers (`python evals/replay_consistent.py`): 7 of 649 answers changed, all seven of them the faults above, and no false alarm. The eighth is a pasted sentence that the rule now refuses.
 
-**What this does not show.** The rules were written from these faults and found nothing in the 36 older reports, so they are safe but not proven on new companies. Saved reports are not rewritten. Not covered: Coforge `latest_results` (growth from an acquisition), Meesho `order_book` (figures on pages it cites elsewhere), and the two judgement calls. Coforge's answer still does not say the sellers were paid in shares.
+One trap found on the way: a page sets Coforge's 3.8% organic growth, which is on the quarter before, beside 53.6% on the year. So code states what the 3.8% is against and does not quote that page.
+
+**What this does not show.** The rules were written from these faults and found nothing in the 36 older reports, so they are safe but not proven on new companies. Saved reports are not rewritten. Not covered: the two judgement calls. Coforge's answer still does not say the sellers were paid in shares.

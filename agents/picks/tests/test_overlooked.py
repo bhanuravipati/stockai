@@ -4,7 +4,7 @@ from sentiment_agent.contract import Answer
 from sentiment_agent.sources import SourceRegistry
 
 from picks_agent.guards import finish
-from picks_agent.overlooked import add, later_figure as _later, unseen_target
+from picks_agent.overlooked import add, later_figure as _later, notes, unseen_target
 
 NAME, TODAY = "Alpha Finance Limited", "2026-12-23"
 OLD = "Assets under management reached Rs 401 billion as on 30 June 2026 (Q1 FY27)."
@@ -196,3 +196,67 @@ def test_another_banks_profit_on_a_page_titled_with_the_companys_name_is_not_tak
     line = "Q2 FY27 was a steady quarter with 13% loan growth and PAT of INR 622 crores."
     a = answer(STALE, "latest_results", 2)
     assert add(a, pages(("Alpha Finance Q3", "x"), ("Alpha Finance Q2 FY27 Results", line)), NAME, TODAY) == a
+
+
+# Coforge and Meesho, the paid run of 25 December 2026.
+GREW = "Revenue was INR 61,708 Mn in Q2 FY27, up 53.6% YoY, and profit rose 56.5%."
+ORGANIC = "Growth in organic constant currency was 3.8%, because the reported rise also reflects the consolidation of Encora."
+BOUGHT = f"Revenue rose 53.6% from a year earlier. {ORGANIC}"
+
+
+def last(reason, registry, qid="latest_results"):
+    return add(answer(reason, qid, 2), registry, NAME, TODAY)
+
+
+def test_growth_that_came_with_an_acquisition_is_shown_without_it():
+    registry = pages((Q2, GREW), ("Alpha Finance share price", BOUGHT))
+    got = last(GREW, registry)
+    assert got.reason == f"{GREW} Not all of that growth is its own: without what it bought, growth was 3.8% though the page does not say against which period."
+    assert got.source_ids == ["s1", "s2"] and got.score == 2 and add(got, registry, NAME, TODAY) == got
+    assert "3.8%" in notes(answer(GREW, "latest_results"), registry, NAME, TODAY)[0]
+
+
+def test_growth_on_the_quarter_before_is_not_set_beside_growth_on_the_year():
+    """One page left out that the 3.8% is on the quarter before; the company's own release says so."""
+    release = "Revenue rose 53.6% YoY. The 40.1% YoY growth, a 3.8% sequential organic cc growth, and eight large deals."  # and no word of the acquisition
+    got = last(GREW, pages((Q2, GREW), ("Alpha Finance share price", BOUGHT), ("Alpha Finance release", release)))
+    assert got.reason.endswith("growth was 3.8% against the quarter before.") and got.source_ids == ["s1", "s3"]
+
+
+@pytest.mark.parametrize("reason,title,text", [
+    (f"{GREW} Part of it came from the Encora acquisition.", "Alpha Finance news", BOUGHT),  # already said
+    (GREW, "Alpha Finance news", f"{BOUGHT} Before that, organic growth was 5.2%."),  # which of the two?
+    (GREW, "Alpha Finance news", "Revenue rose 53.6%. Organic growth was 50.1%."),  # no page says it bought anything
+    (GREW, "Alpha Finance news", ORGANIC),  # nothing ties it to this quarter's growth
+    (GREW, "Beta Capital news", BOUGHT),  # another company
+    (GREW, "Alpha Finance news", "Revenue rose 53.6%. Jefferies expects organic growth of 14% a year."),  # a hope
+    (GREW, "Alpha Finance news", "Revenue rose 53.6%. Organic growth was 53.6%."),  # all its own
+    (GREW, "Alpha Finance news", "Revenue rose 53.6%. Sales of organic food rose 12% after it acquired a farm."),  # food
+])
+def test_growth_is_left_alone(reason, title, text):
+    assert last(reason, pages((Q2, GREW), (title, text))).reason == reason
+
+
+NOT_GIVEN = "Management did not give a GMV, NMV or order-count figure on the Q2 FY27 call."
+GIVEN = "Orders placed rose 17 per cent to 819 million, while net merchandise value (NMV) increased 23 per cent to Rs 12,911 crore."
+
+
+def test_a_figure_the_answer_says_was_not_given_is_quoted_from_the_page_that_has_it():
+    registry = pages((Q2, "Festive sales were good."), ("Alpha Finance results", f"Loss narrowed in Q2 FY27. {GIVEN}"))
+    got = last(NOT_GIVEN, registry, "order_book")
+    assert got.reason == f'{NOT_GIVEN} But a page read does give it: "{GIVEN}"'
+    assert got.source_ids == ["s1", "s2"] and add(got, registry, NAME, TODAY) == got
+    assert "819 million" in notes(answer(NOT_GIVEN), registry, NAME, TODAY)[0]
+
+
+@pytest.mark.parametrize("reason,title,text", [
+    (NOT_GIVEN, "Alpha Finance results", f"Loss narrowed in Q1 FY27. {GIVEN}"),  # another quarter
+    (NOT_GIVEN, "Alpha Finance results", f"Q2 FY27 was good. In Q1 FY27 NMV rose 23% to Rs 11,000 crore."),
+    (NOT_GIVEN, "Beta Capital results", f"Loss narrowed in Q2 FY27. {GIVEN}"),  # another company
+    (NOT_GIVEN, "Alpha Finance results", "In Q2 FY27 it expects NMV to reach Rs 15,000 crore."),  # a hope
+    (NOT_GIVEN, "Alpha Finance results", "In Q2 FY27 server costs were 2% of NMV."),  # NMV only as a base
+    ("Management did not give NMV.", "Alpha Finance results", f"Loss narrowed in Q2 FY27. {GIVEN}"),  # no period to match
+    ("NMV rose 23% in Q2 FY27, not a surprise.", "Alpha Finance results", f"Q2 FY27 was good. {GIVEN}"),  # nothing is denied
+])
+def test_a_figure_not_given_is_left_alone(reason, title, text):
+    assert last(reason, pages((Q2, "x"), (title, text)), "order_book").reason == reason
