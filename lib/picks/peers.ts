@@ -16,9 +16,15 @@ const NAMES: Record<Measure, string> = { earnings: "P/E", enterprise: "EV/EBITDA
 const positive = (n: number | undefined): number | null => (n !== undefined && Number.isFinite(n) && n > 0 ? n : null);
 const measuresFor = (company: PeerFetchResult): Measure[] => ["earnings", isFinancial(company.sector) ? "book" : "enterprise"];
 
+/** From its parts where they are known: Yahoo's own ratio divides rupees by dollars for companies such as Infosys. */
+function evToEbitda({ enterpriseValue, ebitda, evToEbitda: given }: PeerFetchResult): number | null {
+  const [whole, earned] = [positive(enterpriseValue), positive(ebitda)];
+  return whole !== null && earned !== null ? whole / earned : positive(given);
+}
+
 /** `past`: compare past earnings with past earnings, when the company has no forecast. */
 function multiple(company: PeerFetchResult, measure: Measure, past: boolean): number | null {
-  if (measure === "enterprise") return positive(company.evToEbitda);
+  if (measure === "enterprise") return evToEbitda(company);
   if (measure === "book") return positive(company.priceToBook);
   return positive(past ? company.peRatio : company.forwardPE);
 }
@@ -72,7 +78,7 @@ export function peerViews(symbol: string, rows: PeerFetchResult[]): { industry: 
       const against = compare(c, table.filter((t) => t !== c));
       return {
         symbol: c.symbol, name: c.name, forwardPe: positive(c.forwardPE) ?? positive(c.peRatio),
-        evToEbitda: isFinancial(c.sector) ? null : positive(c.evToEbitda), gap: against && Math.round((against.ratio - 1) * 1e9) / 1e9,
+        evToEbitda: isFinancial(c.sector) ? null : evToEbitda(c), gap: against && Math.round((against.ratio - 1) * 1e9) / 1e9,
       };
     }),
   };

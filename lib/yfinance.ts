@@ -1335,6 +1335,9 @@ export async function assemblePeerMetrics(
     const fxRate = await getFxRateToInr(fd?.financialCurrency);
     const toInr = (v?: number): number | undefined => (v == null || fxRate == null ? undefined : v * fxRate);
 
+    // Yahoo divides a value in rupees by sales or EBITDA in the reporting currency, so Infosys would show an EV/EBITDA of 895.
+    const overInr = (v?: number): number | undefined => (v == null || fxRate == null ? undefined : v / fxRate);
+
     return {
       symbol: ticker.replace(/\.(NS|BO)$/i, ""),
       name: quote.longName || quote.shortName || ticker,
@@ -1347,10 +1350,10 @@ export async function assemblePeerMetrics(
       forwardPE: sd?.forwardPE ?? ks?.forwardPE,
       priceToBook: ks?.priceToBook,
       pegRatio: ks?.pegRatio,
-      priceToSales: sd?.priceToSalesTrailing12Months,
+      priceToSales: overInr(sd?.priceToSalesTrailing12Months),
       enterpriseValue: ks?.enterpriseValue,
-      evToEbitda: ks?.enterpriseToEbitda,
-      evToRevenue: ks?.enterpriseToRevenue,
+      evToEbitda: overInr(ks?.enterpriseToEbitda),
+      evToRevenue: overInr(ks?.enterpriseToRevenue),
       beta: sd?.beta ?? ks?.beta,
       roe: fd?.returnOnEquity,
       roa: fd?.returnOnAssets,

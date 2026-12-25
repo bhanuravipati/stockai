@@ -65,3 +65,9 @@ test("each top company is compared with the others in the table", () => {
 test("a company missing from the snapshot has nothing to compare", () => {
   assert.deepEqual(peerViews("NOPE", four), { industry: null, leaders: null, top: [] });
 });
+
+test("EV/EBITDA comes from its parts, as Yahoo divides rupees by dollars for some companies", () => {
+  const infosys = row("X", { forwardPE: undefined, peRatio: undefined, enterpriseValue: 1000, ebitda: 100, evToEbitda: 895 });
+  assert.equal(peerViews("X", [infosys, ...four]).industry?.price, 180); // 10 against 18
+  assert.equal(peerViews("A", [infosys, ...four]).top.find((t) => t.symbol === "X")?.evToEbitda, 10);
+});
