@@ -11,7 +11,7 @@ import pytest
 import retrieval
 
 EVALS = Path(retrieval.__file__).parent
-FLOORS = {"retrieval": 20, "holdout": 20, "breadth": 28, "plainwords": 22, "plainwords2": 18}
+FLOORS = {"retrieval": 21, "holdout": 20, "breadth": 28, "plainwords": 24, "plainwords2": 21}
 
 
 @pytest.mark.parametrize("name", FLOORS)

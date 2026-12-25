@@ -25,7 +25,7 @@ from sentiment_agent.tools import untrusted
 
 from .wording import report_words
 
-PASSAGE, OVERLAP, SHOWN = 1500, 250, 12  # evals/retrieval.py: 8 found 33 of 44 answers, 12 found 35
+PASSAGE, OVERLAP, SHOWN = 1500, 250, 14  # evals/retriever.py: 12 found 108 of 134 answers, 14 found 114, for a tenth more text
 EACH_KIND = 3  # places kept for each kind of document, so a long report cannot crowd out a call
 GLOSSARY = 0.7  # weight of the glossary's phrases beside the analyst's own: 1.0 lost two known questions, 0.7 none
 GROUP = 3  # places kept for the group's accounts, whose notes read almost like the parent's

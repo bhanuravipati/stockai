@@ -7,7 +7,7 @@ from langchain_core.callbacks import BaseCallbackHandler
 from scripted import ScriptedModel, calls, results
 from sentiment_agent.sources import SourceRegistry
 
-from picks_agent.knowledge import Asked, Knowledge, ask, knowledge_tools
+from picks_agent.knowledge import SHOWN, Asked, Knowledge, ask, knowledge_tools
 
 FILLER = "The company held its annual general meeting and thanked every employee for the year. " * 30
 PAGES = [
@@ -151,7 +151,7 @@ def test_a_long_report_does_not_crowd_out_the_call():
     registry.add_passage(call, "We keep our guidance of 2,400 crore for the year. " + "Thank you all for joining. " * 20)
     kinds[call] = "transcript"
     found = Knowledge(registry, kinds).find(["guidance", "target"], ("annual_report", "transcript"))
-    assert call in [p.page_id for p in found] and len(found) == 12
+    assert call in [p.page_id for p in found] and len(found) == SHOWN
 
 
 def rewording(first_words, second):
@@ -323,7 +323,7 @@ def accounts(standalone=14, consolidated=2):
 
 def test_the_groups_accounts_are_shown_even_when_the_parents_match_better():
     found = Knowledge(*accounts()).find(["revenue from operations"], ("annual_report",))
-    assert sum("(consolidated accounts)" in p.title for p in found) >= 2 and len(found) <= 12
+    assert sum("(consolidated accounts)" in p.title for p in found) >= 2 and len(found) <= SHOWN
 
 
 def test_an_answer_from_the_parents_accounts_alone_says_so():
