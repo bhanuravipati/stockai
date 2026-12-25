@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ValuationFacts, ViewId } from "./score-types";
-import { forAgent, gapText, leadersNote, noteFits, valuation, valuationSentence, valuationShort } from "./valuation";
+import { basisOf, forAgent, gapText, leadersNote, noteFits, valuation, valuationSentence, valuationShort } from "./valuation";
 
 const IDS: ViewId[] = ["industry", "leaders", "past", "business"];
 const of = (...prices: number[]): ValuationFacts => ({
@@ -81,4 +81,12 @@ test("it says why the top companies are not one of the ways of looking", () => {
   assert.equal(leadersNote(of(130, 134)), null);
   assert.match(leadersNote(past)!, /fewer than three/);
   assert.match(leadersNote({ ...past, leaders: [leader, leader, leader] })!, /repeat/);
+});
+
+test("the page and the agent are both told how far another required return moves the business view", () => {
+  const facts: ValuationFacts = { ...of(130, 134, 136, 455), cashRange: { low: 394, high: 536 } };
+  const said = "At 14% it would be ₹394, at 12% ₹536.";
+  assert.ok(basisOf(facts.views[3], facts).endsWith(said));
+  assert.ok(!basisOf(facts.views[0], facts).includes("14%"));
+  assert.ok(forAgent(facts)!.views[3].text.endsWith(said));
 });

@@ -113,3 +113,47 @@ def test_a_locked_file_costs_only_the_explanation(tmp_path, monkeypatch):
     m = ScriptedModel(scripts={"value": lambda *_: calls(("NoteDraft", {"why": WHY, "couldBeWrong": DOUBT}))})
     state, output = finish(tmp_path, m, Budget())
     assert state == "done" and output.valuation_note is None
+
+
+BOUGHT = "Q2 revenue rose 53.6% to Rs 6,170.8 crore, and organic constant-currency growth was 3.8%. Part of the growth comes from an acquisition."
+GROWTH = {**CHECKED, "objections": [{"id": "objection_1", "text": BOUGHT, "sourceIds": []}]}
+
+
+def grown(*texts, checked=GROWTH):
+    """Coforge: both halves leaned on its growth, and neither said that almost all of it was bought."""
+    drafts = [{"why": WHY, "couldBeWrong": {"title": "The other side", "text": t, "basedOn": ["objection_1", "guidance"]}} for t in texts]
+    m = ScriptedModel(scripts={"value": lambda messages, turn: calls(("NoteDraft", drafts[min(turn, len(drafts) - 1)]))})
+    return m, explain_value(about(), "2026-12-25", checked, m, [])["valuationNote"]
+
+
+def test_growth_is_not_told_without_the_part_that_was_not_bought():
+    whole = "Revenue rose 53.6%, but only 3.8% without acquisitions."
+    m, note = grown("Revenue rose 53.6% in the quarter.", whole)
+    assert note["couldBeWrong"]["text"] == whole
+    asked = m.seen["value"][1][-1].text
+    assert "3.8%" in asked and "objection_1" in asked
+    assert grown("Revenue rose 53.6% in the quarter.")[1] is None, "it is left out when the second try hides it too"
+
+
+@pytest.mark.parametrize("text", ["The order book is Rs 900 crore.", "The price needs free cash flow growth that is hard to reach."])
+def test_a_note_that_does_not_lean_on_its_growth_need_not_mention_it(text):
+    m, note = grown(text)
+    assert note and len(m.seen["value"]) == 1
+
+
+@pytest.mark.parametrize("fact", ["Revenue rose 53.6%, helped by inorganic growth of 40%.", "Organic growth was not disclosed. Margin was 16%."])
+def test_no_figure_without_acquisitions_means_nothing_to_ask_for(fact):
+    m, note = grown("Revenue grew quickly.", checked={**CHECKED, "objections": [{"id": "objection_1", "text": fact, "sourceIds": []}]})
+    assert note and len(m.seen["value"]) == 1
+
+
+FOUR = {**VALUATION, "views": [{"id": f"view_{n}", "text": f"{n}: 29.0 against 17.9."} for n in ("industry", "leaders", "past", "business")]}
+
+
+def test_the_fair_price_is_not_counted_as_a_way_of_looking():
+    """Two of three real notes said "four of the five ways of looking agree". There are four; the fifth was their middle."""
+    five = {**WHY, "text": "Four of the five ways of looking agree."}
+    right = {**WHY, "text": "All four ways of looking agree."}
+    m, note = explain({"why": five, "couldBeWrong": DOUBT}, {"why": right, "couldBeWrong": DOUBT}, valued=about(valuation=FOUR))
+    assert note["why"]["text"] == right["text"] and "only 4 ways" in m.seen["value"][1][-1].text
+    assert "the middle of 4 ways of looking, not one of them" in m.seen["value"][0][-1].text

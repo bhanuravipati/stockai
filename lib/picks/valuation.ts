@@ -82,13 +82,17 @@ export function valuationSentence(facts: ValuationFacts | undefined): string {
   }
 }
 
+/** What a viewpoint rests on, with how far another required return would move it. */
+export const basisOf = ({ id, basis }: ValuationFacts["views"][number], { cashRange }: ValuationFacts): string =>
+  id === "business" && cashRange ? `${basis} At 14% it would be ${rupees(cashRange.low)}, at 12% ${rupees(cashRange.high)}.` : basis;
+
 /** What the agent that explains it is given: the page's own words, so the two cannot differ. */
 export function forAgent(facts: ValuationFacts): CompanyInput["valuation"] {
   const { label, fair } = valuation(facts);
   if (label === "unknown") return undefined;
   return {
     label, fair, price: facts.price, summary: valuationSentence(facts), assumes: facts.assumes,
-    views: facts.views.map((v) => ({ id: `view_${v.id}`, text: `${VIEW_LABELS[v.id]}: ${rupees(v.price)}, ${gapText(v.price / facts.price - 1)}. ${v.basis}` })),
+    views: facts.views.map((v) => ({ id: `view_${v.id}`, text: `${VIEW_LABELS[v.id]}: ${rupees(v.price)}, ${gapText(v.price / facts.price - 1)}. ${basisOf(v, facts)}` })),
   };
 }
 

@@ -1,6 +1,6 @@
 import { CheckIcon, MinusIcon, XIcon } from "lucide-react";
 import type { InvestorCheck, ValuationFacts } from "@/lib/picks/score-types";
-import { gapText, leadersNote, rupees, valuation, valuationSentence, VIEW_LABELS } from "@/lib/picks/valuation";
+import { basisOf, gapText, leadersNote, rupees, valuation, valuationSentence, VIEW_LABELS } from "@/lib/picks/valuation";
 import { cn } from "@/lib/utils";
 
 const INVESTORS: Record<InvestorCheck["id"], string> = { graham: "Benjamin Graham", lynch: "Peter Lynch", buffett: "Warren Buffett" };
@@ -66,8 +66,7 @@ export function ValuationPanel({ facts }: { facts: ValuationFacts | undefined })
                       </span>
                       <div className="col-span-2 sm:col-span-1"><Spread price={view.price} now={facts.price} max={max} /></div>
                       <p className="col-span-2 text-xs text-muted-foreground break-words sm:order-2 sm:col-span-3">
-                        {view.basis}
-                        {view.id === "business" && facts.cashRange && ` At 14% it would be ${rupees(facts.cashRange.low)}, at 12% ${rupees(facts.cashRange.high)}.`}
+                        {basisOf(view, facts)}
                       </p>
                     </li>
                   ))}
