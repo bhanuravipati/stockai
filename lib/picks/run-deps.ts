@@ -7,13 +7,18 @@ import { runAllowed } from "@/lib/sentiment/run-access";
 import { readCompanyOutput, runsRoot } from "./disk";
 import { prepareCompany } from "./prepare";
 import { PICK_QUESTIONS } from "./questions";
+import { hasRequired } from "./document-slots";
 import { createRuns, type RunDeps, type StartCompany } from "./run";
 import { runStore } from "./run-store";
+import { listUploads, uploadsRoot } from "./uploads";
 
 const sample = agentRunner("picks", "picks_agent", 10);
 const research = agentRunner("picks", "picks_agent", 120, ["research"]);
 
+export const hasAnnualReport = async (symbol: string) => hasRequired(await listUploads(uploadsRoot(), symbol));
+
 const deps: RunDeps = {
+  hasAnnualReport,
   // The pause lets the sample's run screen be watched.
   spawn: (mode) => (mode === "research" ? research : (stdin, onLine) => { process.env.PICKS_SAMPLE_DELAY ??= "1.5"; return sample(stdin, onLine); }),
   today: () => todayInIndia(),

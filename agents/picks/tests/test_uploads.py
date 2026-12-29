@@ -5,7 +5,7 @@ from datetime import date, datetime
 
 import pytest
 from make_docs import make_xlsx
-from test_documents import NAME, PORTRAIT, TODAY, Backend, lines, make_pdf, of, pdf, report, transcript
+from test_documents import NAME, PORTRAIT, TODAY, lines, make_pdf, of, pdf, report, transcript
 from sentiment_agent.sources import SourceRegistry
 
 from picks_agent.documents import check_upload, find
@@ -55,26 +55,16 @@ def test_a_scan_or_a_damaged_file_is_unreadable_in_plain_words(tmp_path, body):
     assert got["status"] == "unreadable" and got["reason"] and "x.pdf" not in got["reason"]
 
 
-def test_added_files_come_first_and_are_not_searched_for(tmp_path):
-    folder = tmp_path / "uploads" / "ALPHA" / "annual_report"
-    folder.mkdir(parents=True)
-    (folder / "mine.pdf").write_bytes(report())
-    registry = SourceRegistry()
-    backend = Backend({"https://a.example/ar.pdf": ("Alpha Industries Annual Report 2025-26", report())})
-    result = find("ALPHA", NAME, TODAY, backend, tmp_path / "out", tmp_path / "cache", tmp_path / "none", registry, uploads=tmp_path / "uploads")
-    [used] = of(result, "used", "annual_report")
-    assert used["title"] == "mine.pdf" and "annual_report" not in result["missing"]
-    assert json.loads((tmp_path / "out" / "pages.json").read_text())[registry.all()[0].id] == "annual_report"
-
-
 def test_a_file_already_read_is_not_parsed_again(tmp_path, monkeypatch):
     from picks_agent import documents
 
-    backend = Backend({"https://a.example/ar.pdf": ("Alpha Industries Annual Report 2025-26", report())})
-    args = (NAME, TODAY, backend, tmp_path / "out", tmp_path / "cache", tmp_path / "none")
-    first = find("ALPHA", *args, SourceRegistry())
+    folder = tmp_path / "uploads" / "ALPHA" / "annual_report"
+    folder.mkdir(parents=True)
+    (folder / "mine.pdf").write_bytes(report())
+    args = ("ALPHA", NAME, TODAY, tmp_path / "out", tmp_path / "cache", tmp_path / "none")
+    first = find(*args, SourceRegistry(), uploads=tmp_path / "uploads")
     monkeypatch.setattr(documents, "parse_pdf", lambda *_: 1 / 0)
-    assert of(find("ALPHA", *args, SourceRegistry()), "used") == of(first, "used")
+    assert of(find(*args, SourceRegistry(), uploads=tmp_path / "uploads"), "used") == of(first, "used") != []
 
 
 def test_the_command_checks_one_file(tmp_path):
@@ -91,8 +81,7 @@ def test_two_undated_transcripts_are_both_kept(tmp_path):
     folder.mkdir(parents=True)
     for n in (1, 2):
         (folder / f"{n}.pdf").write_bytes(pdf(NAME, "Transcript of the Earnings Conference Call", f"Call number {n}, welcome."))
-    backend = Backend({"https://a.example/t.pdf": ("Alpha Industries earnings call transcript", transcript())})
-    result = find("ALPHA", NAME, TODAY, backend, tmp_path / "out", tmp_path / "cache", tmp_path / "none", SourceRegistry(), uploads=tmp_path / "uploads")
+    result = find("ALPHA", NAME, TODAY, tmp_path / "out", tmp_path / "cache", tmp_path / "none", SourceRegistry(), uploads=tmp_path / "uploads")
     assert sorted(d["title"] for d in of(result, "used", "transcript")) == ["1.pdf", "2.pdf"]
 
 
@@ -130,7 +119,7 @@ def test_an_added_excel_file_reaches_the_agent_as_text(tmp_path):
     folder.mkdir(parents=True)
     (folder / "holders.xlsx").write_bytes(make_xlsx({"Sheet1": [[NAME], *HOLDERS]}))
     out = tmp_path / "out"
-    got = find("ALPHA", NAME, TODAY, Backend({}), out, tmp_path / "cache", tmp_path / "none", SourceRegistry(), uploads=tmp_path / "uploads")
+    got = find("ALPHA", NAME, TODAY, out, tmp_path / "cache", tmp_path / "none", SourceRegistry(), uploads=tmp_path / "uploads")
     assert [d["title"] for d in got["documents"] if d["status"] == "used"] == ["holders.xlsx"]
     text = (out / "docs" / "shareholding" / "p001.md").read_text(encoding="utf-8")
     assert "Promoters | 61.2 | 60.9" in text and "Category | Jun 2026 | Sep 2026" in text
@@ -146,5 +135,5 @@ def test_a_page_says_whether_it_is_of_the_whole_group_or_the_parent_alone(tmp_pa
     (folder / "mine.pdf").write_bytes(make_pdf([(PORTRAIT, lines(50, 60, *(p + ["More words about the business of the company."] * 5))) for p in pages]))
     for _ in range(2):  # the second time from the kept pages
         registry = SourceRegistry()
-        find("ALPHA", NAME, TODAY, Backend({}), tmp_path / "out", tmp_path / "cache", tmp_path / "none", registry, uploads=tmp_path / "uploads")
+        find("ALPHA", NAME, TODAY, tmp_path / "out", tmp_path / "cache", tmp_path / "none", registry, uploads=tmp_path / "uploads")
         assert [s.title.split("page ")[1] for s in registry.all()] == ["1", "2 (standalone accounts)", "3 (consolidated accounts)"]

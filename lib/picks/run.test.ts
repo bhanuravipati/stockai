@@ -38,6 +38,7 @@ function world(over: Partial<RunDeps> = {}) {
     spawn,
     today: () => "2026-12-22",
     questions: [{ id: "news_flow", domain: "news", text: "q" }],
+    hasAnnualReport: async () => true,
     prepare: async (c) => ({ input: { ...c, evidence: [], headlines: [] } }) as unknown as Prepared,
     readOutput: async (id, symbol) => files.get(`${id}/${symbol}`) ?? null,
     store: {
@@ -301,6 +302,34 @@ test("a run keeps how its companies were chosen", async () => {
   await settled();
   assert.deepEqual((await view(w, r.id)).funnel, funnel);
   assert.deepEqual(w.rows.get(r.id)?.view.funnel, funnel);
+});
+
+test("a company without an annual report is not researched, and the others are", async () => {
+  const w = world({ hasAnnualReport: async (symbol) => symbol !== "AAA" });
+  const id = await started(w);
+  assert.deepEqual(w.agent.calls[0].input.companies.map((c) => c.symbol), ["BBB"]);
+  assert.deepEqual([(await view(w, id)).companies[0].state, (await view(w, id)).companies[0].error], ["failed", "Add the annual report of A Ltd. Research cannot start without it."]);
+});
+
+test("research already paid for is kept though its annual report has been removed since", async () => {
+  const w = world({ hasAnnualReport: async () => false });
+  w.fresh.set("AAA", output("AAA"));
+  const id = await started(w);
+  assert.equal(w.agent.calls.length, 0);
+  assert.deepEqual((await view(w, id)).companies.map((c) => c.state), ["done", "failed"]);
+});
+
+test("a stopped run whose documents were already read carries on without asking again", async () => {
+  let there = true;
+  const w = world({ hasAnnualReport: async () => there });
+  const id = await started(w);
+  w.agent.say({ company: "AAA", step: "documents", state: "done" });
+  w.agent.end(1, "Research failed: away");
+  await settled();
+  there = false;
+  await w.runs.resume(id);
+  await settled();
+  assert.deepEqual(w.agent.calls[1].input.companies.map((c) => c.symbol), ["AAA"]);
 });
 
 test("the log says what happened, in order, and keeps counting after old lines are dropped", async () => {

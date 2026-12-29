@@ -4,6 +4,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { failure, type Spawn } from "@/lib/agents/run-agent";
+import { needsAnnualReport } from "./document-slots";
 import { parsePickLine, parsePickLog, type PickLog, type PickProgress } from "./progress";
 import { COMPANY_STEPS, STEP_LABELS, type RunCompany, type RunFunnel, type RunView } from "./run-view";
 import type { Judgement, PriceFacts, RiskFacts, ScoredItem, ValuationFacts } from "./score-types";
@@ -59,6 +60,8 @@ export interface RunDeps {
   spawn(mode: RunMode): Spawn;
   today(): string;
   questions: RunInput["questions"];
+  /** Whether the person has added one. */
+  hasAnnualReport(symbol: string): Promise<boolean>;
   /** Null when Yahoo has no price for the company. */
   prepare(company: StartCompany): Promise<Prepared | null>;
   /** The agent's finished file for one company, or null when there is none it can trust. */
@@ -191,7 +194,8 @@ export function createRuns(deps: RunDeps) {
         const written = await deps.readOutput(run.id, company.symbol);
         if (written) return await take(company, written);
         const fresh = await deps.store.freshResearch(company, run.keys[company.symbol]);
-        if (fresh) await take(company, fresh.output, fresh.researchedAt);
+        if (fresh) return await take(company, fresh.output, fresh.researchedAt);
+        if (!entry(company.symbol).done.includes("documents") && !(await deps.hasAnnualReport(company.symbol))) fail(view, entry(company.symbol), needsAnnualReport([company.name]));
       } catch (error) {
         fail(view, entry(company.symbol), message(error, "Its figures could not be read."));
       } finally {

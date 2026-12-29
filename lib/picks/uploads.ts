@@ -2,25 +2,15 @@ import { copyFile, mkdir, readdir, rename, stat, unlink } from "node:fs/promises
 import path from "node:path";
 import { checkUpload, safeFileName } from "@/lib/equity/documents";
 import { isSymbol } from "@/lib/portfolio/symbols";
+import { DOCUMENT_ORDER, type AddedFile } from "./document-slots";
 import type { DocumentKind } from "./documents-view";
 
 export { safeFileName };
 
-export const DOCUMENT_KINDS = [
-  "annual_report",
-  "transcript",
-  "presentation",
-  "shareholding",
-] as const satisfies readonly DocumentKind[];
+const DOCUMENT_KINDS = DOCUMENT_ORDER.map((d) => d.kind);
 
 const MAX_SHEET_BYTES = 5 * 1024 * 1024;
 const VALID_KINDS: ReadonlySet<string> = new Set(DOCUMENT_KINDS);
-
-export interface UploadedFile {
-  kind: DocumentKind;
-  name: string;
-  size: number;
-}
 
 export const uploadsRoot = (env: Record<string, string | undefined> = process.env): string =>
   path.resolve(process.cwd(), env.PICKS_UPLOADS_DIR || "agents/picks/uploads");
@@ -28,7 +18,7 @@ export const uploadsRoot = (env: Record<string, string | undefined> = process.en
 export const isDocumentKind = (value: unknown): value is DocumentKind =>
   typeof value === "string" && VALID_KINDS.has(value);
 
-export const kindLimit = (kind: DocumentKind): number => (kind === "transcript" ? 2 : 1);
+export const kindLimit = (kind: DocumentKind): number => DOCUMENT_ORDER.find((d) => d.kind === kind)!.limit;
 
 /** People keep the shareholding pattern as a spreadsheet; every other document must be a PDF. */
 const allowedName = (kind: DocumentKind, name: string): boolean =>
@@ -70,9 +60,9 @@ export function uploadFilePath(root: string, symbol: string, kind: DocumentKind,
   return assertInside(root, path.join(folder, cleaned));
 }
 
-export async function listUploads(root: string, symbol: string): Promise<UploadedFile[]> {
+export async function listUploads(root: string, symbol: string): Promise<AddedFile[]> {
   if (!isSymbol(symbol)) throw new Error("Invalid company symbol.");
-  const files: UploadedFile[] = [];
+  const files: AddedFile[] = [];
   for (const kind of DOCUMENT_KINDS) {
     const folder = uploadFolder(root, symbol, kind);
     const names = await readdir(folder).catch(() => [] as string[]);
@@ -103,7 +93,7 @@ export async function storeUpload(
   kind: DocumentKind,
   tempPath: string,
   originalName: string
-): Promise<UploadedFile[]> {
+): Promise<AddedFile[]> {
   const folder = uploadFolder(root, symbol, kind);
   const destination = uploadFilePath(root, symbol, kind, originalName);
   const targetName = path.basename(destination);
@@ -133,7 +123,7 @@ export async function removeUpload(
   symbol: string,
   kind: DocumentKind,
   name: string
-): Promise<UploadedFile[]> {
+): Promise<AddedFile[]> {
   const filePath = uploadFilePath(root, symbol, kind, name);
   await unlink(filePath).catch((error: NodeJS.ErrnoException) => {
     if (error.code !== "ENOENT") throw error;

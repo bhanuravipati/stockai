@@ -31,8 +31,8 @@ test("uploadsRoot defaults under agents/picks/uploads and honors PICKS_UPLOADS_D
   assert.equal(uploadsRoot({ PICKS_UPLOADS_DIR: "/custom/uploads" }), path.resolve("/custom/uploads"));
 });
 
-test("isDocumentKind and kindLimit match the four kinds", () => {
-  for (const kind of ["annual_report", "transcript", "presentation", "shareholding"] as const) {
+test("isDocumentKind and kindLimit match the five kinds", () => {
+  for (const kind of ["annual_report", "transcript", "presentation", "shareholding", "other_document"] as const) {
     assert.equal(isDocumentKind(kind), true);
   }
   assert.equal(isDocumentKind("brochure"), false);
@@ -40,6 +40,7 @@ test("isDocumentKind and kindLimit match the four kinds", () => {
   assert.equal(kindLimit("annual_report"), 1);
   assert.equal(kindLimit("presentation"), 1);
   assert.equal(kindLimit("shareholding"), 1);
+  assert.equal(kindLimit("other_document"), 3);
 });
 
 test("uploadFolder and uploadFilePath enforce symbol, kind, safe filename, and root containment", async () => {

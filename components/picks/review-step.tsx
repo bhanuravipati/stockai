@@ -8,6 +8,7 @@ import { ArrowLeftIcon, LinkIcon, Loader2Icon, PlayIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { RankedRow } from "@/lib/picks/types";
 import type { RunFunnel } from "@/lib/picks/run-view";
+import { needsAnnualReport } from "@/lib/picks/document-slots";
 import { settingsQuery, type PickState } from "@/lib/picks/url";
 import { formatPeerValue } from "@/lib/peer-columns";
 import { fetcher } from "@/lib/swr-fetcher";
@@ -206,8 +207,12 @@ export function ReviewStep({ state, selected, instructions, funnel, onBack, onCo
           </Button>
         </div>
 
-        {researchEnabled && !documents.ready && (
-          <p className="text-xs text-muted-foreground">Add your documents or let us find them first. Then research can start.</p>
+        {researchEnabled && !documents.ready && !documents.loadError && (
+          <p className="text-xs text-muted-foreground">
+            {documents.lacking.length > 0
+              ? needsAnnualReport(chosen.filter((c) => documents.lacking.includes(c.symbol)).map((c) => c.name))
+              : "Reading your saved files."}
+          </p>
         )}
 
         {!researchEnabled && (
@@ -220,7 +225,6 @@ export function ReviewStep({ state, selected, instructions, funnel, onBack, onCo
           <div className="space-y-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
             <p className="text-foreground">
               This uses AI credit. Companies researched in the last 7 days with the same instructions and documents are reused free.{" "}
-              {documents.missing > 0 && `${documents.missing} ${documents.missing === 1 ? "document is" : "documents are"} still missing; research will look for them once more. `}
               <span className="text-muted-foreground">{estimateText}</span>
             </p>
             <div className="flex flex-wrap items-center gap-2">

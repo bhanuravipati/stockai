@@ -17,7 +17,7 @@ from .budget import COMPANY_SECONDS, Budget, tokens
 from .cash import cash_answer
 from .challenge import challenge
 from .company import Context, Step, write_json
-from .documents import find
+from .documents import REQUIRED, WANTED, find
 from .team import research
 from .value import explain_value
 from .write import write_story
@@ -70,11 +70,14 @@ class Research:
         registry = SourceRegistry()
         company = context.company
         report = find(
-            company.symbol, company.name, date.fromisoformat(context.run.today), self.web, context.folder / "documents",
+            company.symbol, company.name, date.fromisoformat(context.run.today), context.folder / "documents",
             self.cache / "documents", self.user_docs, registry, uploads=self.uploads,
         )
         write_json(context.folder / "sources.json", registry.dump())
-        gaps = [f"No {kind.replace('_', ' ')} was found among this company's documents." for kind in report["missing"]]
+        if REQUIRED in report["missing"]:  # before any AI step, so nothing is spent
+            refused = next((d["reason"] for d in report["documents"] if d["kind"] == REQUIRED), None)
+            raise ValueError(f"its annual report cannot be used. {refused}" if refused else "no annual report was added. Add it on the Ready to Buy page, then try again.")
+        gaps = [f"No {WANTED[kind][1]} was added." for kind in report["missing"] if kind != "other_document"]
         return {"documents": report["documents"], "gaps": gaps}
 
     def team(self, context: Context, registry: SourceRegistry, callbacks: list) -> dict:

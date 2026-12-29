@@ -67,6 +67,7 @@ const DOC_KIND_LABELS: Record<string, string> = {
   transcript: "Transcript",
   presentation: "Presentation",
   shareholding: "Shareholding",
+  other_document: "Other document",
 };
 
 function isSafeHttpUrl(url: string | null): url is string {

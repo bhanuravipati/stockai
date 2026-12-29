@@ -262,23 +262,27 @@ One economy brief per run, and one per industry in the run.
 - **Cache:** `cache/briefs/<slug>.json`. Economy lasts 3 days, industry 7.
 - A failed brief doesn't stop the run. Companies get "no industry brief available" and the gap is shown.
 
-### 9.2 Documents: find them without the user
+### 9.2 Documents: the person adds them
 
-For each company, look for: the latest annual report, the two latest earnings-call transcripts, the latest investor presentation, and the latest shareholding pattern.
+**Changed on 29 Dec 2026, at the person's request: nothing is searched for any more.** The free web search found 14 of 19 annual reports, 12 of 20 transcripts, 8 of 19 presentations and 3 of 22 shareholding patterns, and once took a German parent's report for the Indian company's. Notes elsewhere in this document about searching for documents describe the time before. The team still searches the web for news.
 
-1. **The user's own files first.** `find_documents` in `equity_agent.ingestion.local_docs`.
-2. **Search** with fixed queries, for example `"<name>" annual report <year> pdf`. Work out the latest reported quarter from today's date, using the Indian financial year.
-3. **Pick:** code keeps PDF results that name the company. One small model call assigns results to document types, or none.
-4. **Download:** the current `DuckDuckGoBackend.fetch` refuses PDFs, so add `fetch_bytes(url, max_bytes)` beside it. Check `is_public_url` on every redirect. Limit 30 MB and 60 seconds.
-5. **Read** with `parse_pdf` from `equity_agent.ingestion.parser`. Scanned PDFs raise `NoTextLayer`: skip and report.
-6. **Prove it's the right one.** The opening pages must name the company, and the period must match. If not, drop it and say so. Wrong documents are worse than none.
-7. **Split** into page files of at most 7,500 characters (`SourceRegistry` keeps only 8,000 of a page). Register each as a source with address `<pdf url>#page=7`, store the text with `add_passage`, and call `mark_read` so the checker uses the stored text instead of downloading it again. Local files have no web address, and `SourceRegistry.add` accepts only http(s): extend it to accept `file:` labels for local documents, shown as plain text and never as links.
+| Document | | Files |
+|---|---|---|
+| Annual report | **Required** | 1 PDF |
+| Earnings call transcript | Optional | 2 PDFs |
+| Investor presentation | Optional | 1 PDF |
+| Shareholding pattern | Optional | 1 PDF, Excel (.xlsx) or CSV |
+| Other documents, such as a rating report | Optional | 3 PDFs |
 
-Finding nothing is normal for smaller companies. The run goes on and evidence strength drops.
+`lib/picks/document-slots.ts` and `WANTED` in `documents.py` hold this list; change both. A sample run needs no files.
 
-**Ask the user for documents first, then search** (asked for on 22 Dec 2026). After the list is submitted, `components/picks/documents-step.tsx` shows the four documents of every company with "Add PDF". One button then searches for only the missing ones. Research unlocks when each company is complete or searched for, or the person skips the step. The shareholding pattern is optional: it never counts as missing, and it may be an Excel (.xlsx), CSV or PDF file. Searches and file checks beyond two at once wait their turn (`lib/picks/take-turns.ts`).
+1. **Adding.** `components/picks/documents-step.tsx` shows the places for every chosen company. Files are kept in `agents/picks/uploads/<symbol>/<kind>/`. Checks beyond two at once wait their turn (`lib/picks/take-turns.ts`).
+2. **Checking** (`check_upload`). A file is refused if it names another company, is another kind of document, was made by a broker or an AI tool, is a foreign parent's annual report, or can't be read. An old date, a cover that names nobody or a very short annual report is accepted with a note. Other documents are never refused for their kind.
+3. **No annual report, no research.** The button stays off, `POST /api/picks/run` refuses, and `run.ts` fails a company that has none, also on resume and retry. The agent's documents step stops the company before any AI step if the report is missing or can't be used. Research already paid for is still reused.
+4. **Reading** with `parse_pdf` from `equity_agent.ingestion.parser`. Files in the person's own folder (`PICKS_DOCS_DIR`) are read too, but the page only counts files added on it.
+5. **Splitting** into page files of at most 7,500 characters (`SourceRegistry` keeps only 8,000 of a page), each registered under a `file:` address, shown as plain text and never as a link. `mark_read` makes the checker use the stored text.
 
-**When a document isn't found, ask again.** The Confirm step shows "Add PDF" beside each missing kind. Files are kept in `agents/picks/uploads/<symbol>/<kind>/` and used before anything else. An added file is refused if it names another company, is another kind of document, or can't be read. An old date, or a cover that names nobody, is accepted with a note. Adding a file is always optional.
+An optional document that wasn't added is said as a gap in the report, and evidence strength drops.
 
 ### 9.3 The team: one Deep Agent per company
 
@@ -739,7 +743,7 @@ None of these blocks phases 1 to 3.
 
 - **Most industries are small (measured 22 Dec 2026).** In the 500-company snapshot, 59 of 94 industries have fewer than 5 companies, holding 125 companies. With the screen `ROE > 15`, 69 of 236 matches were compared with their sector for at least one figure. The rule in section 7 therefore applies often. Whether to lower the limit of 5, or widen the snapshot, is for the user to decide.
 - **Free search finds only some documents (measured 22 Dec 2026, rules only).** Of 5 companies (INFY, IIFL, MUTHOOTFIN, HEXT, CGCL): call transcript 3 (Hexaware's was for Q3 FY26, three quarters back, the oldest allowed), annual report 3 and presentation 3 (one of each was the user's own Muthoot file, not found by search), shareholding pattern 0. Broker notes, a sister company's report, a meeting notice and a third party's AI-made transcript were refused. Results change between runs, because the search service sometimes answers with nothing. The rule was to discuss exchange filings before phase 5 if fewer than 3 of 5 transcripts were found.
-- **Document faults found on 25 Dec 2026 and fixed:** a foreign parent's report, an incomplete certificate chain, a slow site. See `docs/superpowers/research/2026-12-25-car-parts-companies.md`.
+- **Document faults found on 25 Dec 2026 and fixed:** a foreign parent's report (an incomplete certificate chain and a slow site too, until downloads were removed on 29 Dec). See `docs/superpowers/research/2026-12-25-car-parts-companies.md`.
 - **A long annual report is slow to read.** IIFL Finance's 533 pages took about two of the four minutes its search took. Pages are now kept in `cache/documents/pages`, so this happens once per file.
 - **Weights are judgement, not evidence.** Phase 8 is how they can be tested.
 - **Real time and cost for this team are unknown** until phase 5.
