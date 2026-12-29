@@ -127,7 +127,7 @@ def test_whole_pages_are_rationed():
     _, open_page = knowledge_tools(model(), registry, kinds, ("annual_report", "transcript"))
     shown = [open_page.invoke({"page_id": "s3"}) for _ in range(4)]
     assert "order book" in shown[2] and "order book" not in shown[3]
-    assert knowledge_tools(model(), registry, kinds, ("shareholding",)) == []
+    assert knowledge_tools(model(), registry, {}, ("shareholding",)) == [], "a company without documents"
 
 
 def test_the_page_label_travels_with_every_passage_and_quote():
@@ -151,7 +151,7 @@ def test_a_long_report_does_not_crowd_out_the_call():
     registry.add_passage(call, "We keep our guidance of 2,400 crore for the year. " + "Thank you all for joining. " * 20)
     kinds[call] = "transcript"
     found = Knowledge(registry, kinds).find(["guidance", "target"], ("annual_report", "transcript"))
-    assert call in [p.page_id for p in found] and len(found) == 12
+    assert call in [p.page_id for p in found] and len(found) == 14
 
 
 def rewording(first_words, second):
@@ -323,7 +323,7 @@ def accounts(standalone=14, consolidated=2):
 
 def test_the_groups_accounts_are_shown_even_when_the_parents_match_better():
     found = Knowledge(*accounts()).find(["revenue from operations"], ("annual_report",))
-    assert sum("(consolidated accounts)" in p.title for p in found) >= 2 and len(found) <= 12
+    assert sum("(consolidated accounts)" in p.title for p in found) >= 2 and len(found) <= 14
 
 
 def test_an_answer_from_the_parents_accounts_alone_says_so():
@@ -452,3 +452,105 @@ def test_a_companys_own_report_need_not_name_it_on_every_page():
         registry.add_passage(registry.add(f"https://a.example/{n}", f"Page {n}"), text)
     base = Knowledge(registry, {"s1": "annual_report", "s2": "annual_report"})
     assert base.spread(["net cash"], "", ("annual_report",), _named("Alpha Finance Limited"), 2)[0].page_id == "s1"
+
+
+def two_kinds():
+    """What is asked for is in the annual report, and only the call is in this analyst's own list."""
+    registry, kinds = SourceRegistry(), {}
+    for n, (kind, text) in enumerate([("transcript", "We thank everyone for joining and expect a good year ahead."), ("annual_report", "The consolidated order book stood at 1,336 crore on 31 March 2026.")], 1):
+        page = registry.add(f"https://a.example/{kind}.pdf#page={n}", f"{kind}, page {n}")
+        registry.add_passage(page, text)
+        kinds[page] = kind
+    return registry, kinds
+
+
+def finds_it_on_s2(messages, turn):
+    if "[s2]" in messages[-1].text:
+        return calls(("Found", {"found": True, "answer": "It was 1,336 crore.", "quotes": [{"pageId": "s2", "text": "order book stood at 1,336 crore"}]}))
+    return calls(("Found", {"found": False, "tryWords": ["order book"]}))
+
+
+def growth_tools(m, registry, kinds, log, mine=("transcript", "presentation")):
+    return {t.name: t for t in knowledge_tools(m, registry, kinds, mine, log=log)}
+
+
+def test_a_second_search_looks_in_every_document():
+    """Zen Technologies, 29 Dec 2026: its order book was "not found", as the growth analyst could never open the annual report."""
+    m, log = ScriptedModel(scripts={"answerer": finds_it_on_s2}), []
+    tools = growth_tools(m, *two_kinds(), log)
+    text = tools["ask_documents"].invoke({"question": "How large is the good order book?", "words": ["good year"]})
+    assert "1,336 crore" in text and log[0]["result"] == "answered" and len(m.seen["answerer"]) == 2
+    assert "1,336" in tools["open_page"].invoke({"page_id": "s2"}), "a page an answer came from can be opened"
+
+
+def test_a_document_named_in_the_question_is_searched_at_once():
+    m, log = ScriptedModel(scripts={"answerer": finds_it_on_s2}), []
+    growth_tools(m, *two_kinds(), log)["ask_documents"].invoke({"question": "What order book does the annual report give?", "words": ["order book"], "kind": "transcript"})
+    assert len(m.seen["answerer"]) == 1 and log[0]["result"] == "answered"
+
+
+def test_an_analyst_without_its_own_documents_reads_the_others():
+    """Only the annual report must be added, and then the growth analyst had no documents at all."""
+    registry, kinds = two_kinds()
+    del kinds["s1"]
+    m, log = ScriptedModel(scripts={"answerer": finds_it_on_s2}), []
+    growth_tools(m, registry, kinds, log)["ask_documents"].invoke({"question": "How large is it?", "words": ["order book"]})
+    assert log[0]["result"] == "answered"
+    assert knowledge_tools(m, registry, kinds, ()) == [], "one that is given no documents still gets none"
+
+
+def test_one_page_cannot_take_more_than_two_places():
+    registry, kinds = one_page("\n".join(["order book order book " + "word " * 60] * 60), ["order book " + "other " * 250] * 13)
+    found = [p.page_id for p in Knowledge(registry, kinds).find(["order book"], ("annual_report",))]
+    assert found.count("s1") == 2 and len(set(found)) == 13
+
+
+SPLIT = "By July 2026 the company was taking the combined order book visibility to over\nRs. 9,600 crore.\nIt also won a new agreement with its largest customer"
+
+
+def test_a_sentence_the_pdf_broke_over_two_lines_still_proves_its_figure():
+    text, log = told("The combined order book visibility is over Rs. 9,600 crore.", "won a new agreement with its largest customer", text=SPLIT + "\nmargin")
+    assert log["result"] == "answered" and "9,600 crore" in text
+
+
+@pytest.mark.parametrize("page", [
+    "Inventories of finished goods | Mar-26: 500.00\nTrade receivables | Mar-26: 23.90\nterm loan margin",
+    "Inventories of finished goods 500.00 410.00\n23.90 21.10\nterm loan margin",
+    "Inventories of finished goods\n23.90\nterm loan margin",
+])
+def test_the_label_of_the_next_table_row_does_not_prove_a_figure(page):
+    text, log = told("Inventories of finished goods were 23.90.", "Inventories of finished goods", text=page)
+    assert log["result"] != "answered" and "were 23.90" not in text
+
+
+@pytest.mark.parametrize("word", ["margin 48.37%", "declined 48.37%", "separate 48.37%"])
+def test_a_word_that_starts_like_a_month_does_not_make_a_date(word):
+    text, log = told(f"EBITDA {word} in the year.", f"EBITDA {word} in the year", text=f"EBITDA {word} in the year\nMargin notes")
+    assert log["result"] == "answered" and "48.37%" in text
+
+
+def test_a_short_year_is_proved_by_the_same_year_written_out():
+    page = "The term loan was 500.00 crore on 31 March 2026"
+    assert told("The FY26 term loan was 500.00 crore.", page, text=page)[1]["result"] == "answered"
+    assert told("The FY25 term loan was 500.00 crore.", page, text=page)[1]["result"] != "answered"
+
+
+def test_a_row_with_one_figure_does_not_borrow_the_label_above_it():
+    page = "Inventories of finished goods 500.00\nTrade receivables 23.90\nterm loan margin"
+    text, log = told("Inventories of finished goods were 23.90.", "Inventories of finished goods 500.00", text=page)
+    assert "were 23.90" not in text
+
+
+def test_a_word_such_as_during_is_not_a_shared_subject():
+    page = "Options cancelled during the year 1,41,500 1,000\nmargin systems were deployed in the field"
+    text, log = told("It shipped 1,000 systems during the operation.", "systems were deployed in the field", text=page)
+    assert "shipped" not in text and "Options" not in text
+
+
+def test_the_closing_step_still_reads_four_pages_whole():
+    """Three cost it 3 of 100 figures: 271 graded answers in evals/retriever.py."""
+    from picks_agent.closing import evidence
+    long = "word " * 400
+    registry, kinds = one_page(f"order book 5 crore {long} end of page 1", [f"order book {n} crore {long} end of page {n}" for n in range(2, 7)])
+    shown = evidence(registry, Knowledge(registry, kinds), Knowledge(registry, {}), ["order book"], "", "Alpha Finance Limited")
+    assert sum("crore word" in p.text and "end of page" in p.text for p in shown) == 4

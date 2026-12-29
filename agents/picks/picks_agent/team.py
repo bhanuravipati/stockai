@@ -33,10 +33,10 @@ from .second_look import second_look
 SKILLS = Path(__file__).resolve().parents[1] / "skills"
 ANALYSTS: dict[str, Domain] = {f"{d}-analyst": d for d in ("business", "growth", "news", "impact", "crowd")}
 READS = {
-    "business": ("annual_report", "transcript", "shareholding"),
-    "growth": ("transcript", "presentation"),
+    "business": ("annual_report", "transcript", "shareholding", "other_document"),
+    "growth": ("transcript", "presentation", "other_document"),
     "news": (),
-    "impact": ("annual_report",),
+    "impact": ("annual_report", "other_document"),
     "crowd": (),
 }
 FOCUS = {
@@ -51,7 +51,8 @@ MAX_GAPS = 4
 LATEST = 6  # results kept of each search for the latest news
 CROWD_DAYS, CROWD_PAGES, CROWD_SITES = 90, 3, 2
 # Risks any kind of company can have. Code asks these before the analysts start, so none can be forgotten:
-# id, question, words to search by, and what marks a later question as the same subject.
+# id, question, words to search by, and what marks a later question as the same subject. Without a mark the answer only
+# serves the same question again, as for the last two, whose subject is wide.
 CHECKS = [
     (
         "concentration",
@@ -79,7 +80,32 @@ CHECKS = [
         ["independent auditor's report opinion", "true and fair view", "basis for qualified opinion"],
         audit.ABOUT,
     ),
+    (  # Sigma, 29 Dec 2026: Rs 260 crore of a profit of Rs 268 crore was one-off, its report said so, and ours did not
+        "one_off",
+        "How much of the latest full year's profit came from one-off or exceptional items, such as the sale of land, property, a business or an investment?",
+        ["one-off gains", "exceptional items", "profit on sale of land building", "gain on sale of investments subsidiary"],
+        r"one.?off|one.?time|exceptional (?:item|gain)|non.?recurring",
+    ),
+    (
+        "penalties",
+        "Which fines, penalties, show-cause notices or regulatory orders does the company report, how large are they, and is any still open?",
+        ["fine levied by BSE and NSE", "penalty imposed", "show cause notice", "penalties and strictures imposed by stock exchange SEBI"],
+        None,
+    ),
+    (
+        "latest_quarter",
+        "What were revenue from operations, operating margin and net profit in the latest quarter, each against the same quarter a year earlier?",
+        ["revenue from operations quarter growth", "profit after tax quarter year on year", "EBITDA margin quarter"],
+        None,
+    ),
 ]
+ONLY_IN = {"latest_quarter": ("transcript", "presentation", "other_document")}  # an annual report has no latest quarter
+# Who is told what. The news analyst opens no documents, so what they say of trouble and results is read for it.
+TOLD = {
+    "business": ("concentration", "pledge", "claims", "audit", "one_off"),
+    "growth": ("latest_quarter",),
+    "news": ("claims", "one_off", "penalties", "latest_quarter"),
+}
 _ON_OPINION, _LEFT = re.compile(r"opinion|qualif|modif|adverse|true and fair", re.I), re.compile(r"resign|removed|stepped down|left", re.I)
 QUIET = "There is not enough recent public discussion to judge."
 FORUMS = re.compile(
@@ -387,16 +413,17 @@ def standing_checks(model, registry: SourceRegistry, base: Knowledge, kinds: tup
 
     def one(check) -> dict:
         name, question, words, about = check
+        places = tuple(k for k in kinds if k in ONLY_IN.get(name, kinds))
         if name == "audit" and (opinion := audit.audit_opinion(registry, base.page_kinds)):
             earlier.add(question, kinds, opinion.text, "answered", about)
             return {"id": name, "question": question, "answer": opinion.text, "result": "clean" if opinion.clean else "not clean"}
-        passages, went = base.find([*words, question], kinds), []
-        text = ask(model, registry, question, passages, went, lambda other, read: base.find(other, kinds, passages, read))
+        passages, went = base.find([*words, question], places), []
+        text = ask(model, registry, question, passages, went, lambda other, read: base.find(other, places, passages, read))
         log.extend(went)
-        earlier.add(question, kinds, text, went[0]["result"], about)
+        earlier.add(question, places, text, went[0]["result"], about)
         return {"id": name, "question": question, "answer": text, "result": went[0]["result"]}
 
-    return RunnableLambda(one).batch(CHECKS, {"callbacks": callbacks})
+    return RunnableLambda(one).batch([c for c in CHECKS if set(kinds) & set(ONLY_IN.get(c[0], kinds))], {"callbacks": callbacks})
 
 
 def _from_opinion(opinion: audit.Opinion) -> Answer:
@@ -408,8 +435,9 @@ def _from_opinion(opinion: audit.Opinion) -> Answer:
     )
 
 
-def checks_text(checks: list[dict]) -> str:
-    """For the business analyst and for whoever argues the case against."""
+def checks_text(checks: list[dict], reader: str | None = None) -> str:
+    """For one analyst what TOLD names, and all of it for whoever argues the case against."""
+    checks = [c for c in checks if reader is None or c["id"] in TOLD[reader]]
     if not checks:
         return ""
     return "\nRisks checked in the documents for every company. Use what matters, and do not ask these again:\n" + "\n".join(f"{c['question']}\n{c['answer']}" for c in checks) + "\n"
@@ -432,12 +460,12 @@ def research(
     has_report = "annual_report" in page_kinds.values() and not partial
     earlier = Asked()
     checks = standing_checks(reader_model or model, registry, base, tuple(dict.fromkeys(page_kinds.values())), callbacks, asks, earlier)
-    background = {"business": checks_text(checks), "news": _headlines(company, registry) + (_latest(company, registry, web, today) if any(q.domain == "news" for q in questions) else ""), "impact": _briefs(briefs, registry)}
+    background = {"business": checks_text(checks, "business"), "growth": checks_text(checks, "growth"), "news": checks_text(checks, "news") + _headlines(company, registry) + (_latest(company, registry, web, today) if any(q.domain == "news" for q in questions) else ""), "impact": _briefs(briefs, registry)}
 
     def analyst(name: str, domain: Domain) -> dict:
         mine = [q for q in questions if q.domain == domain]
         tools = knowledge_tools(reader_model or model, registry, page_kinds, READS[domain], base, asks, earlier)
-        # The documents settle business questions; the web is for a company whose report was not found.
+        # The documents settle business questions; the web is for a company whose report comes without its accounts.
         if domain != "business" or not has_report:
             search, fetch = make_tools(registry, web, Limits(max_tool_calls_per_agent=WEB_CALLS), logs[domain])
             # A forum thread is judged as a whole, by its tone and dates, so the crowd analyst reads its few pages itself.

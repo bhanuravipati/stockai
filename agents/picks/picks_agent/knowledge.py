@@ -25,12 +25,13 @@ from sentiment_agent.tools import untrusted
 
 from .wording import report_words
 
-PASSAGE, OVERLAP, SHOWN = 1500, 250, 12  # evals/retrieval.py: 8 found 33 of 44 answers, 12 found 35
+# evals/retriever.py, 29 Dec 2026: 14 places, two a page and three pages whole found 115 of 134; 12, no limit and four found 108 for the same reading.
+PASSAGE, OVERLAP, SHOWN, EACH_PAGE = 1500, 250, 14, 2
 EACH_KIND = 3  # places kept for each kind of document, so a long report cannot crowd out a call
 GLOSSARY = 0.7  # weight of the glossary's phrases beside the analyst's own: 1.0 lost two known questions, 0.7 none
 GROUP = 3  # places kept for the group's accounts, whose notes read almost like the parent's
 CONSOLIDATED, STANDALONE = "(consolidated accounts)", "(standalone accounts)"  # as documents.py names a page
-WHOLE, WHOLE_CHARS = 4, 9000  # best pages shown entire, so a table keeps all its rows; a longer page stays in parts
+WHOLE, WHOLE_CHARS = 3, 9000  # best pages shown entire, so a table keeps all its rows; a longer page stays in parts
 MAX_PHRASES, MAX_QUOTES, QUOTE_CHARS = 5, 3, 400
 SAME_WORDS, SAME_SHARE = 3, 0.6  # shared words that make two questions one
 ASKS, OPENS = 14, 3  # for each analyst
@@ -38,6 +39,8 @@ MIN_QUOTE_WORDS = 3
 ADDED_QUOTES = 4  # lines code may add for figures the reader gave but did not quote
 ANSWERED = ("answered", "answered in part", "quotes only")
 UNSURE = 0.5  # weight of a passage that has no figure, and of one whose web page never names the company
+# A document a question names is searched even when the analyst chose another.
+_SAYS = {"annual_report": r"annual report", "transcript": r"transcript|(?:earnings|conference|analyst) call", "presentation": r"presentation"}
 _AMOUNT = re.compile(r"\d[\d,]*\.?\d*\s?(?:%|per cent|crore|cr\b|lakh|billion|million)", re.I)
 SMOOTH = 10  # how much being first for one phrase counts against being good for several
 
@@ -153,7 +156,11 @@ class Knowledge:
         if not allowed:
             return []
         total = self._total([*((w, 1) for w in words[:MAX_PHRASES]), *((w, GLOSSARY) for w in report_words(words))], allowed)
-        best = sorted(total, key=lambda i: (-total[i], i))
+        best, taken = [], Counter()
+        for i in sorted(total, key=lambda i: (-total[i], i)):
+            taken[page := self._all[i][1].page_id] += 1
+            if taken[page] <= EACH_PAGE:  # more of one page would only keep another page out
+                best.append(i)
         sure = [i for kind in dict.fromkeys(kinds) for i in [i for i in best if self._all[i][0] == kind][:EACH_KIND]]
         if any(STANDALONE in self._all[i][1].title for i in best[:SHOWN]):
             sure = list(dict.fromkeys([*sure, *[i for i in best if CONSOLIDATED in self._all[i][1].title][:GROUP]]))
@@ -182,7 +189,8 @@ def _plain(text: str) -> str:
     return f" {' '.join(re.findall(r'[^\W_]+', text.lower()))} "
 
 
-_MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
+# Months in full or as printed short: "margin 48.37%" and "declined 8.2%" are no dates.
+_MONTH = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
 _DATE = re.compile(rf"\b\d{{1,2}}(?:st|nd|rd|th)?\s+{_MONTH}\b|\b{_MONTH}\s+\d{{1,2}}\b(?!,\d{{3}})|\bFY\s?'?\d{{2,4}}(?:-\d{{2}})?\b|\b[QH]\d\b|\b(?:19|20)\d{{2}}(?:-\d{{2}})?\b(?![,.]\d)", re.I)
 
 
@@ -196,26 +204,47 @@ _NAMED = re.compile(
     r"\b(?:notes?|sections?|forms?|rules?|clauses?|annexures?|schedules?|regulations?|stage|ind as|pages?|no\.)\s*(?:no\.?\s*)?(?:[A-Z]+-)?\d+[A-Z]?(?:\(\w+\))*"
     r"|\b(?!(?:INR|USD|EUR|Rs|FY|Q|H)\d)[A-Z]+\d+[A-Z]*\b", re.I)
 _SENTENCE = re.compile(r"(?<!\bMr\.)(?<!\bMs\.)(?<!\bDr\.)(?<!\bMrs\.)(?<!\bNo\.)(?<!\bRs\.)(?<!\bLtd\.)(?<=[.!?])\s+(?=[A-Z₹])")
+_SHORT_YEAR = re.compile(r"\bFY\s?'?(\d\d)\b", re.I)
+_GOES_ON = re.compile(r"(?:[a-z]|₹|(?:Rs|INR|USD)\b)")  # how the second line of a broken sentence starts, and a table row does not
+_ROW = re.compile(r"\||\d[\d,.]*[)%]?\s+\(?\d")
+_LINKING = set(_words("about above across after against also before below between during into more most no not only other over per since such than through under until up down upon while within"))
 _UNITS = set(_words("inr rs usd crore crores lakh lakhs million mn bn billion cr percent per cent"))
+
+
+def _printed(lines: list[str], at: int) -> list[str]:
+    """A line, and it joined to the one before or after when the PDF broke one sentence over both."""
+    def joined(first: int) -> list[str]:
+        if not 0 <= first < len(lines) - 1:
+            return []
+        one, two = lines[first].strip(), lines[first + 1].strip()
+        broken = one and one[-1] not in ".!?:" and _GOES_ON.match(two) and not _ROW.search(one) and not _ROW.search(two)
+        return [f"{one} {two}"] if broken else []
+
+    return [lines[at].strip(), *joined(at - 1), *joined(at)]
 
 
 def _line_for(missing: set[float], sentence: str, passages: list[Passage], quoted: set[str]) -> Quote | None:
     """The printed line with most of these figures that speaks of the same thing, so that code can quote what the reader forgot to."""
-    about, best = _subject(_NAMED.sub(" ", sentence)) - _UNITS, None
+    about, best = _subject(_NAMED.sub(" ", sentence)) - _UNITS - _LINKING, None
     for p in passages:
-        for line in p.text.split("\n"):
-            if not (has := missing & _numbers(line)) or len(_plain(line).split()) < MIN_QUOTE_WORDS:
+        lines = p.text.split("\n")
+        for at, line in enumerate(lines):
+            if not missing & _numbers(line):
                 continue
-            same = {w for w in about & set(_words(line)) if not w.isdigit()}
-            rank = (len(has), len(same), p.page_id in quoted, STANDALONE not in p.title)
-            if same and (best is None or rank > best[0]):
-                best = (rank, Quote(page_id=p.page_id, text=line.strip()))
+            for n, text in enumerate(_printed(lines, at)):
+                has, same = missing & _numbers(text), {w for w in about & set(_words(text)) if not w.isdigit()}
+                # Two lines say more, so one shared word is not enough for them.
+                if len(_plain(text).split()) < MIN_QUOTE_WORDS or len(same) < (2 if n else 1):
+                    continue
+                rank = (len(has), not n, len(same), p.page_id in quoted, STANDALONE not in p.title)
+                if best is None or rank > best[0]:
+                    best = (rank, Quote(page_id=p.page_id, text=text))
     return best and best[1]
 
 
-def shown_to_reader(registry: SourceRegistry, passages: list[Passage]) -> list[Passage]:
+def shown_to_reader(registry: SourceRegistry, passages: list[Passage], most: int | None = None) -> list[Passage]:
     """Small pieces are best to search and whole pages best to read: the first few pages entire, then the other pieces."""
-    whole = {i for i in list(dict.fromkeys(p.page_id for p in passages))[:WHOLE] if len(registry.passage(i)) <= WHOLE_CHARS}
+    whole = {i for i in list(dict.fromkeys(p.page_id for p in passages))[: most or WHOLE] if len(registry.passage(i)) <= WHOLE_CHARS}
     shown: dict[tuple[str, str], Passage] = {}
     for p in passages:
         text = registry.passage(p.page_id) if p.page_id in whole else p.text
@@ -346,6 +375,7 @@ def check(registry: SourceRegistry, passages: list[Passage], found: Found, notes
 
     def unproved(sentence: str) -> set[float]:
         figures, dates = _figures_and_dates(_NAMED.sub(" ", sentence))
+        dates -= {year for year in map(float, _SHORT_YEAR.findall(sentence)) if 2000 + year in dated}  # FY26 where the page prints 2026
         return (figures - backed) | (dates - dated)
 
     kept = [x for x in sentences if not unproved(x)]
@@ -361,14 +391,19 @@ def check(registry: SourceRegistry, passages: list[Passage], found: Found, notes
 
 
 def knowledge_tools(model, registry: SourceRegistry, page_kinds: dict[str, str], kinds: tuple[str, ...], base: Knowledge | None = None, log: list | None = None, earlier: Asked | None = None) -> list[BaseTool]:
-    """Asking, and a few whole pages for when an answer is not enough. No tools when the company has none of `kinds`."""
-    titles = {s.id for s in registry.all()}
-    mine = {i for i, kind in page_kinds.items() if kind in kinds and i in titles}
-    if not mine:
+    """Asking, and a few whole pages for when an answer is not enough. `kinds` are where an
+    analyst's first search looks; a second one looks in every document, and so does the first when the company has none of
+    them. No tools for an analyst given no kinds, or a company without documents."""
+    known = {s.id for s in registry.all()}
+    pages = {i for i, kind in page_kinds.items() if i in known}
+    everything = tuple(dict.fromkeys(page_kinds[i] for i in page_kinds if i in pages))
+    if not kinds or not pages:
         return []
+    kinds = tuple(k for k in kinds if k in everything) or everything
+    everything = tuple(dict.fromkeys([*kinds, *everything]))
     base = base or Knowledge(registry, page_kinds)
     earlier = earlier or Asked()
-    held = ", ".join(sorted({page_kinds[i] for i in mine}))
+    held = ", ".join(sorted(kinds))
     left = {"asks": ASKS, "opens": OPENS}
 
     @tool(description=(
@@ -379,13 +414,14 @@ def knowledge_tools(model, registry: SourceRegistry, page_kinds: dict[str, str],
     def ask_documents(question: str, words: list[str], kind: str = "any") -> str:
         if left["asks"] <= 0:
             return "You have asked all the questions you may. Save what you have."
-        wanted = (kind,) if kind in kinds else kinds
+        named = [k for k, says in _SAYS.items() if k in everything and re.search(says, question, re.I)]
+        wanted = tuple(dict.fromkeys([*((kind,) if kind in everything else kinds), *named]))
         if (known := earlier.same(question, wanted)) is not None:
             return f"This was already asked. The answer then:\n{known}\nDo not ask it again. If you meant something else, ask that alone."
         left["asks"] -= 1
         passages, went = base.find([*words, question], wanted), []
         text = ask(
-            model, registry, question, passages, went, lambda other, read: base.find(other, wanted, passages, read),
+            model, registry, question, passages, went, lambda other, read: base.find(other, everything, passages, read),
             lambda: base.find([*words, question], wanted, group=True),
         )
         earlier.add(question, wanted, text, went[0]["result"])
@@ -396,7 +432,7 @@ def knowledge_tools(model, registry: SourceRegistry, page_kinds: dict[str, str],
     @tool(description=f"Read one whole page by its id, when an answer lacks what you need around it. At most {OPENS} pages, as each is long.")
     def open_page(page_id: str) -> str:
         page_id = page_id.strip("[] ")
-        if page_id not in mine:
+        if page_id not in pages:
             return "There is no such page. Use an id that ask_documents returned."
         if left["opens"] <= 0:
             return "You have opened all the pages you may. Use ask_documents."

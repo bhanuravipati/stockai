@@ -1,0 +1,314 @@
+[
+ {
+  "symbol": "ICICIBANK",
+  "folder": "runs/19ea6b62-183e-4831-93ec-ab0b5da27e9d/ICICIBANK",
+  "question": "What is the NIM, credit cost, or cost-to-income in the Q2 FY27 investor presentation?",
+  "words": [
+   "Key ratios",
+   "Net interest margin (%)",
+   "Cost to income (%)",
+   "Net interest income and spread analysis"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation"
+  ],
+  "expect": [
+   {
+    "page": "s520",
+    "text": "Net interest margin"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "ICICIBANK",
+  "folder": "runs/19ea6b62-183e-4831-93ec-ab0b5da27e9d/ICICIBANK",
+  "question": "What is the Q2 FY27 presentation's figure for gross NPA, credit cost, or unsecured or retail book growth, and does it show a year-on-year loan growth figure?",
+  "words": [
+   "Q2 FY27 investor presentation",
+   "gross NPA ratio",
+   "credit cost",
+   "unsecured book growth"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation"
+  ],
+  "expect": [
+   {
+    "page": "s525",
+    "text": "grew by 24.1% y-o-y"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "ICICIBANK",
+  "folder": "runs/19ea6b62-183e-4831-93ec-ab0b5da27e9d/ICICIBANK",
+  "question": "What is the net profit or profit after tax in the Q2 FY27 presentation, and its growth over the year-ago quarter?",
+  "words": [
+   "Q2 FY27 net profit",
+   "quarter ended September 30, 2026",
+   "profit after tax quarter",
+   "Q2 FY27 results presentation"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation"
+  ],
+  "expect": [
+   {
+    "page": "s515",
+    "text": "Profit after tax grew by 20.1%"
+   },
+   {
+    "page": "s519",
+    "text": "Profit after tax"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "MEESHO",
+  "folder": "runs/19ea6b62-183e-4831-93ec-ab0b5da27e9d/MEESHO",
+  "question": "How many active buyers and active resellers did the company report, and how did they change?",
+  "words": [
+   "active buyers",
+   "active resellers",
+   "transacting users and sellers",
+   "ATU and sellers count"
+  ],
+  "kinds": [
+   "annual_report",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s12",
+    "text": "264.29 million annual transacting users"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "MEESHO",
+  "folder": "runs/19ea6b62-183e-4831-93ec-ab0b5da27e9d/MEESHO",
+  "question": "What did management say about the number of transacting users, orders, or the number of resellers on the platform?",
+  "words": [
+   "LTM ATU",
+   "annual transacting users",
+   "number of sellers",
+   "orders delivered"
+  ],
+  "kinds": [
+   "annual_report",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s12",
+    "text": "264.29 million annual transacting users"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "QPOWER",
+  "folder": "runs/19ea6b62-183e-4831-93ec-ab0b5da27e9d/QPOWER",
+  "question": "What is the Q2 FY27 revenue and profit, and how do they compare with the same quarter last year or the previous quarter?",
+  "words": [
+   "quarter ended",
+   "Q2 FY27 results",
+   "unaudited financial results",
+   "three months ended"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation"
+  ],
+  "expect": [
+   {
+    "page": "s231",
+    "text": "Consolidated revenue grew by 38.7%"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "ZENTEC",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/ZENTEC",
+  "question": "Does the investor presentation or transcript give Q2 FY27 revenue, order book, or comments on defence orders or exports?",
+  "words": [
+   "Q2 FY27 results",
+   "investor presentation",
+   "order book",
+   "defence exports"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s263",
+    "text": "new order inflows"
+   },
+   {
+    "page": "s288",
+    "text": "1,375.70"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "ZENTEC",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/ZENTEC",
+  "question": "What were the FY26 consolidated revenue from operations and the year-end order book in the annual report?",
+  "words": [
+   "Revenue from operations",
+   "Order book as at 31 March 2026",
+   "Order book",
+   "Full year FY26"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s5",
+    "text": "₹1,336.04 crore"
+   },
+   {
+    "page": "s20",
+    "text": "₹1,336 crore"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "CGCL",
+  "folder": "runs/CGCL-haiku-test/CGCL",
+  "question": "What is the loan book or assets under management growth, and what is the disbursement or loan growth year on year?",
+  "words": [
+   "disbursements",
+   "loan book growth",
+   "AUM growth YoY",
+   "loan assets growth"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "shareholding"
+  ],
+  "expect": [
+   {
+    "page": "s29",
+    "text": "111% YoY growth"
+   },
+   {
+    "page": "s17",
+    "text": "AuM growth"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "APOLLOHOSP",
+  "folder": "runs/eval-10-2026-12-23/APOLLOHOSP",
+  "question": "What were the Hospitals and Pharmacy (Healthcare services / Pharmacy) segment revenues and EBITDA margins in the quarter?",
+  "words": [],
+  "kinds": [
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s14",
+    "text": "Total Revenues"
+   },
+   {
+    "page": "s34",
+    "text": "Total Revenues"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "ULTRACEMCO",
+  "folder": "runs/eval-10-2026-12-23/ULTRACEMCO",
+  "question": "Does the company report any cash flow or operating cash number for the half year or quarter, or a statement about free cash flow?",
+  "words": [
+   "cash flow from operations",
+   "free cash flow",
+   "net cash generated from operating activities",
+   "cash generated from operations"
+  ],
+  "kinds": [
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s49",
+    "text": "Operating cash flow"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "SUNPHARMA",
+  "folder": "runs/eval-5-2026-12-23/SUNPHARMA",
+  "question": "Specialty business revenue, growth and share of sales; US generics and India business",
+  "words": [
+   "specialty sales",
+   "US generics sales",
+   "India formulations revenue",
+   "revenue by geography"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation"
+  ],
+  "expect": [
+   {
+    "page": "s64",
+    "text": "Innovative Medicines sales"
+   },
+   {
+    "page": "s65",
+    "text": "India"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "BRITANNIA",
+  "folder": "runs/eval-5b-2026-12-23/BRITANNIA",
+  "question": "What does the company say about rural and urban demand, volume growth, and market share in the latest quarter?",
+  "words": [
+   "rural demand",
+   "volume growth",
+   "market share",
+   "quarter"
+  ],
+  "kinds": [
+   "annual_report",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s212",
+    "text": "only for Urban"
+   },
+   {
+    "page": "s206",
+    "text": "volume growth, 13%"
+   }
+  ],
+  "wording": "analyst"
+ }
+]

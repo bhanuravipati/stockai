@@ -699,6 +699,8 @@ Fourth full Haiku run on IIFL Finance (`agents/picks/runs/IIFL-haiku-test-4`, 20
 - New: `news_flow` and `clean_record` say the case is before the court but not that the court has stayed it. Only the objection does. (Fixed since, with the flag wording and the lost `policy` answer; see the research file, second round. Not yet tried on a paid run.)
 
 
+**Search reworked on 29 Dec 2026:** a second search looks in every document, one page takes at most two of 14 places, broken lines prove figures, and three more checks (one-off profit, penalties, latest quarter) run for every company. Why and measurements: `docs/superpowers/research/2026-12-29-document-search.md`.
+
 ### Phase 6: scoring and wiring (sections 11, 13, 14)
 - **Build:** migration, `score.ts`, `run.ts`, the run routes, the live progress page, reuse for 7 days.
 - **Done when:** a real 3-company run works from the browser; starting it again reuses all 3 without spending; Resume works after stopping the server.

@@ -21,6 +21,7 @@ from .contract import CompanyInput, Question
 from .knowledge import MIN_QUOTE_WORDS, Knowledge, Passage, Quote, _plain, answer_format, shown_to_reader
 
 EACH = 12  # passages from the documents, and as many from the web; evals/retriever.py: 7 showed too few of the right pages
+WHOLE = 4  # pages shown entire; the analysts' three showed 55% of the figures here, four 58%
 SIDE_BY_SIDE = 4
 CONDUCT, NEWS = "clean_record", "news_flow"
 
@@ -119,7 +120,7 @@ def evidence(registry: SourceRegistry, documents: Knowledge, web: Knowledge, wor
     company = guards._named(name)
     found = [base.spread(words, question, tuple(dict.fromkeys(base.page_kinds.values())), company, EACH) for base in (documents, web)]
     # Turn about, so that both kinds are among the few pages shown whole.
-    return shown_to_reader(registry, [p for n in range(EACH) for part in found for p in part[n : n + 1]])
+    return shown_to_reader(registry, [p for n in range(EACH) for part in found for p in part[n : n + 1]], WHOLE)
 
 
 def close(

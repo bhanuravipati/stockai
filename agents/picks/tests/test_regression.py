@@ -11,7 +11,8 @@ import pytest
 import retrieval
 
 EVALS = Path(retrieval.__file__).parent
-FLOORS = {"retrieval": 20, "holdout": 20, "breadth": 28, "plainwords": 22, "plainwords2": 18}
+# defence: two companies the search was never tuned on. elsewhere: what a paid run called "not found" and another document had.
+FLOORS = {"retrieval": 21, "holdout": 20, "breadth": 28, "plainwords": 25, "plainwords2": 21, "defence": 24, "elsewhere": 13}
 
 
 @pytest.mark.parametrize("name", FLOORS)
