@@ -95,7 +95,7 @@ function SlotRow({ symbol, slot, documents }: { symbol: string; slot: DocumentSl
   const locked = checking || !documents.loaded;
   const count = slot.files.length;
   const have = count > 0;
-  const action = !have ? (slot.kind === "shareholding" ? "Add file" : "Add PDF") : count < slot.limit ? "Add another" : slot.limit > 1 ? "Replace oldest" : "Replace";
+  const action = !have ? (slot.kind === "shareholding" ? "Add file" : slot.kind === "results_file" ? "Add XML" : "Add PDF") : count < slot.limit ? "Add another" : slot.limit > 1 ? "Replace oldest" : "Replace";
   return (
     <li className="space-y-1.5 py-2.5 text-xs">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
@@ -122,7 +122,7 @@ function SlotRow({ symbol, slot, documents }: { symbol: string; slot: DocumentSl
         <label className={cn(buttonVariants({ variant: slot.required && !have ? "default" : "outline", size: "xs" }), "shrink-0 cursor-pointer focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50", locked && "pointer-events-none opacity-60")}>
           <input
             type="file"
-            accept={slot.kind === "shareholding" ? ".xlsx,.csv,.pdf" : "application/pdf,.pdf"}
+            accept={slot.kind === "shareholding" ? ".xlsx,.csv,.pdf" : slot.kind === "results_file" ? ".xml" : "application/pdf,.pdf"}
             disabled={locked}
             className="sr-only"
             aria-label={`${action}: ${slot.label} of ${symbol}`}

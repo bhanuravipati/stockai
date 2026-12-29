@@ -20,12 +20,17 @@ export const isDocumentKind = (value: unknown): value is DocumentKind =>
 
 export const kindLimit = (kind: DocumentKind): number => DOCUMENT_ORDER.find((d) => d.kind === kind)!.limit;
 
-/** People keep the shareholding pattern as a spreadsheet; every other document must be a PDF. */
+/** People keep the shareholding pattern as a spreadsheet, and results are filed as XML; every other document must be a PDF. */
 const allowedName = (kind: DocumentKind, name: string): boolean =>
-  (kind === "shareholding" ? /\.(pdf|xlsx|csv)$/i : /\.pdf$/i).test(name);
+  (kind === "shareholding" ? /\.(pdf|xlsx|csv)$/i : kind === "results_file" ? /\.xml$/i : /\.pdf$/i).test(name);
 
 /** What is wrong with this upload before it is read, or null. */
 export function checkPickUpload(kind: DocumentKind, file: { name: string; bytes: Buffer; size?: number }): string | null {
+  if (kind === "results_file") {
+    if (!allowedName(kind, file.name)) return "Add the XBRL file, which ends in .xml.";
+    if (file.bytes.length === 0) return `${file.name} is empty.`;
+    return (file.size ?? file.bytes.length) > MAX_SHEET_BYTES ? `${file.name} is too large (the limit is 5 MB).` : null;
+  }
   if (kind !== "shareholding" || /\.pdf$/i.test(file.name)) return checkUpload(file, 0);
   if (/\.xls$/i.test(file.name)) return "This is an older Excel file. Open it and save it as .xlsx, then add that.";
   if (!allowedName(kind, file.name)) return "Add an Excel (.xlsx), CSV or PDF file.";

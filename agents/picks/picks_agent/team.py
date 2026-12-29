@@ -33,8 +33,8 @@ from .second_look import second_look
 SKILLS = Path(__file__).resolve().parents[1] / "skills"
 ANALYSTS: dict[str, Domain] = {f"{d}-analyst": d for d in ("business", "growth", "news", "impact", "crowd")}
 READS = {
-    "business": ("annual_report", "transcript", "shareholding", "other_document"),
-    "growth": ("transcript", "presentation", "other_document"),
+    "business": ("annual_report", "transcript", "shareholding", "results_file", "other_document"),
+    "growth": ("transcript", "presentation", "results_file", "other_document"),
     "news": (),
     "impact": ("annual_report", "other_document"),
     "crowd": (),
@@ -99,7 +99,7 @@ CHECKS = [
         None,
     ),
 ]
-ONLY_IN = {"latest_quarter": ("transcript", "presentation", "other_document")}  # an annual report has no latest quarter
+ONLY_IN = {"latest_quarter": ("results_file", "transcript", "presentation", "other_document")}  # an annual report has no latest quarter
 # Who is told what. The news analyst opens no documents, so what they say of trouble and results is read for it.
 TOLD = {
     "business": ("concentration", "pledge", "claims", "audit", "one_off"),

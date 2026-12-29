@@ -75,7 +75,7 @@ def test_an_added_annual_report_is_split_into_registered_pages(tmp_path):
     assert (tmp_path / "out" / "docs" / "annual_report" / "p001.md").exists()
     source = next(s for s in registry.all() if s.url == "file:annual_report/mine.pdf#page=1")
     assert "widgets" in registry.passage(source.id) and registry.was_read(source.id)
-    assert result["missing"] == ["transcript", "presentation", "shareholding", "other_document"]
+    assert result["missing"] == ["transcript", "presentation", "shareholding", "results_file", "other_document"]
 
 
 def test_nothing_added_is_nothing_read_and_nothing_searched_for(tmp_path):

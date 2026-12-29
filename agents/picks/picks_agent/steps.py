@@ -77,7 +77,7 @@ class Research:
         if REQUIRED in report["missing"]:  # before any AI step, so nothing is spent
             refused = next((d["reason"] for d in report["documents"] if d["kind"] == REQUIRED), None)
             raise ValueError(f"its annual report cannot be used. {refused}" if refused else "no annual report was added. Add it on the Ready to Buy page, then try again.")
-        gaps = [f"No {WANTED[kind][1]} was added." for kind in report["missing"] if kind != "other_document"]
+        gaps = [f"No {WANTED[kind][1]} was added." for kind in report["missing"] if kind not in ("other_document", "results_file")]
         return {"documents": report["documents"], "gaps": gaps}
 
     def team(self, context: Context, registry: SourceRegistry, callbacks: list) -> dict:

@@ -179,3 +179,13 @@ In 49 saved company runs it was asked 188 questions, about four a company: 90 se
 **Correction.** The "figures of the answer shown 58%" in `evals/retriever.py` replays this step's search over answers that were mostly written by the analysts. It is not the share of figures missing from this step's own answers.
 
 **Open.** `management_delivery` is the question most often left blank (17 of the 79). It needs a promise made earlier and its result, so probably an older call or report.
+
+## The results file filed with the exchange (29 December 2026)
+
+Sales, profit and growth of the latest quarter were read from PDF tables, where the quarter, the year and "group or parent" are easy to mix up. The XBRL (.xml) file a company files with NSE or BSE tags each figure with its period and says whose accounts it is.
+
+**Built.** An optional slot, "Results data file", two files a company. `results_file.py` reads it by code: the quarter, consolidated or standalone, sales, income, profit before tax, tax and net profit, in crore. It writes one page the readers can search and cite, with a table `basis.py` checks answers against. Growth is worked out by code, and only from a file of the same quarter a year earlier on the same basis. Left out: a segment's figures, and anything given twice with different values. A file with a DTD or entities is refused.
+
+**Where the format came from.** [nse-xbrl](https://github.com/innerkorehq/nse-xbrl) (its sample file), [jugaad-xbrl](https://pypi.org/project/jugaad-xbrl/) (amounts are full rupees), [the bank and insurer names](https://github.com/Pareshking/NSE-BSE-Insider-Tracker/pull/310), [where to download](https://www.tigzig.com/vigil/india-xbrl-filings). The name differs by layout (banks: `InterestEarned`, `ProfitLossForThePeriod`); prefixes differ too, so only the last part of a name counts.
+
+**Not proved yet.** No file downloaded from NSE or BSE has been read: the tests use files we wrote in that layout. Unknown: whether a real file also holds the year-ago quarter (it is used if so). Insurers' names were taken from that pull request, not from a file.
