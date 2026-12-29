@@ -263,10 +263,14 @@ def label_columns(text: str) -> str:
     return "\n".join(out)
 
 
+# "All amounts in crore", "(₹ in Mn)": the unit of a page, not the name of what stands below it.
+_UNIT_NOTE = re.compile(r"\W*(?:(?:all|amounts?|figures?|values?|are|is|in|inr|rs|usd|eur|₹|`|\$|mn|bn|cr|crores?|lakhs?|lacs?|millions?|billions?|thousands?|unless|otherwise|stated)\W*)+", re.IGNORECASE)
+
+
 def _names_the_next(lines: list[str], i: int) -> bool:
     """Whether the line above bare values is their name, wrapped onto a line of its own."""
     above = lines[i - 1] if i else ""
-    return bool(re.search(r"[A-Za-z]{3}", above)) and not find_periods(above) and not re.search(r"\d[\d,.]*\)?%?\s*$", above)
+    return bool(re.search(r"[A-Za-z]{3}", above)) and not _UNIT_NOTE.fullmatch(above) and not find_periods(above) and not re.search(r"\d[\d,.]*\)?%?\s*$", above)
 
 
 def _only_heading(line: str) -> bool:

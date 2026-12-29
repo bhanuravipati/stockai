@@ -21,7 +21,7 @@ from .tables import Table, declares_unit, money_unit, parse_workbook, read_sheet
 
 __all__ = ["NoTextLayer", "ParsedDoc", "Section", "UnsupportedDocument", "parse_document", "parse_docx", "parse_pdf", "parse_text", "parse_workbook"]
 
-PARSER_VERSION = 4  # raise it when the output changes, so kept results are not reused
+PARSER_VERSION = 5  # raise it when the output changes, so kept results are not reused
 MAX_CHARS = 12_000
 Basis = Literal["consolidated", "standalone"]
 T = TypeVar("T")

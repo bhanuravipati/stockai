@@ -14,7 +14,7 @@ from sentiment_agent.sources import SourceRegistry
 from . import consistent, guards
 from .agree import agree
 from .budget import COMPANY_SECONDS, Budget, tokens
-from .cash import cash_answer
+from .cash import cash_answer, says_little
 from .challenge import challenge
 from .company import Context, Step, write_json
 from .documents import REQUIRED, WANTED, find
@@ -85,9 +85,10 @@ class Research:
         briefs = [json.loads(Path(p).read_text(encoding="utf-8")) for p in context.briefs]
         wanted = [b for b in briefs if b["facts"] and b["topic"] in ("economy", context.company.industry)]
         about = context.company
+        years = [y.model_dump() for y in about.cash_years]
         cash = cash_answer(
-            [y.model_dump() for y in about.cash_years], about.name, f"{about.symbol}.{'BO' if about.exchange == 'BSE' else 'NS'}",
-            about.sector == "Financial Services", registry,
+            years, about.name, f"{about.symbol}.{'BO' if about.exchange == 'BSE' else 'NS'}",
+            says_little(about.sector, about.industry, years), registry,
         ) if any(q.id == "cash_backed" for q in context.run.questions) else None
         by_code = {cash.question_id: cash.model_dump(by_alias=True)} if cash else {}
         found = research(
@@ -136,8 +137,9 @@ class Research:
             text, ids = since(a.reason, a.source_ids) if a.score is not None else (a.reason, a.source_ids)
             final.append(a.model_copy(update={"reason": text, "source_ids": ids}).model_dump(by_alias=True))
         objections = []
+        market = guards.said_of_all([a["reason"] for a in final])
         for o in kept:
-            text, ids = since(by_id[o["id"]].reason, o["sourceIds"])
+            text, ids = since(guards.say_whose(by_id[o["id"]].reason, market), o["sourceIds"])
             most = 3
             if guards.CANCELLED in text:
                 most = 2

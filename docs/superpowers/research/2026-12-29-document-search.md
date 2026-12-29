@@ -57,8 +57,84 @@ From the Claude Cookbooks and the LangChain docs, read through Context7:
 - **The reader gives up on a question of several parts when one part is missing.** Three of Groww's own questions failed so with the figures in front of it. This is now the weakest step, not the search.
 - **Groww's fall under 65 comes from judgement:** "order book" and "current driver" went from 1 to 0.
 
+## After the search: reading and proof (same day, later)
+
+Tracing CDSL and Groww showed the page was usually found and the answer lost afterwards. One wrong figure had got through: CDSL's quarterly profit as Rs 129 crore (printed: 173.30), read from a chart line without a name.
+
+- `periods.py`: "All amounts in crore" is no longer taken as a chart's name. Page text is read again once (`parser.py` 5, `documents.py` -4).
+- `check` in `knowledge.py`: a nameless chart value proves nothing; a longer line needs two shared words for one figure; a figure may stand a few lines from its nearest name; a change, percentage or total is accepted when code works out the same; sales and turnover count as revenue, PAT as profit after tax.
+- The reader answers the parts it can and names the rest (`missing`), which alone is searched again. "Not found" shows the closest printed lines.
+- A reader that gives no answer object no longer stops the analyst.
+
+| | Before | After |
+|---|---|---|
+| Sentences with figures kept (`evals/proof.py`, free, only answers that had lost a part) | 54% | 57% |
+| Wrong figures let through there | 16% | 11% |
+| `answers.json`, 20 questions, one paid run each | 16 right | 20 right |
+| `parts.json`, 14 questions of several parts | mostly "not found" | 10 right, 2 partly, 1 silent, 1 marked wrong |
+
+- The answer marked wrong (Groww pledges) says truthfully that no pledge is printed; the key wanted silence.
+- `capri-bad-loans` counts as right but also holds a misread slide (gross 0.5%, net 0.8%) beside the right 1.2%.
+- The second search for a missing part ran 14 times and found something 5 times. The 20 questions read 312,000 tokens, against 211,000 in the first check of 20.
+- Slides whose numbers and names are drawn apart (Groww's highlights) are still the weakest spot.
+
+## The full run after that, and five fixes (same day)
+
+CDSL and Groww again (`cdsl-groww-reading-2026-12-29`, 3.40 million tokens read, 2.97 before). Lookups that found nothing: 16 of 107, from 19 of 105. Of the 11 answers that move the score, 7 were right, so the reports were not better. Scores: CDSL 55, Groww 72; the second is not to be relied on, as part of the rise is a neutral answer that went blank.
+
+| Mistake | Fix |
+|---|---|
+| Groww's summary said its users were falling; the figure is the whole NSE's, and another part of the same report said so | `said_of_all`, `not_said` and `say_whose` in `guards.py`: a figure one part marks as the industry's is refused in the summary and marked in the objections |
+| CDSL's "new accounts" were another chart's figures (issuers or ISINs) | `misnamed`: both names beside a slide's figures must share a word with the sentence |
+| CDSL counted as a lender, so its cash went unmarked | `says_little` in `cash.py`: outside banks, credit firms and insurers, the years themselves tell |
+| Nearly every answer named a missing detail and cost a second search | the reader's instructions, and `_worth_asking` |
+| Groww's answer on competition was refused whole | `set_aside` keeps "gives no ..." and ", so pressure is feared" from the checker |
+
+Replayed free on 62 saved runs: `misnamed` fires on two answers, both truly wrong; the industry rule on Groww alone. `_worth_asking` alone would have saved 15 of 69 second searches, and 4 of those 15 had found something; what the new instructions add is not measured. Whether the checker now keeps Groww's answer is not measured either.
+
+## Zen and Sigma, before the search work and after the five fixes (same day)
+
+Runs `55ceca78...` and `zen-sigma-fixes-2026-12-29`, same inputs. The 12 answers that move the score were checked by hand by the same rules, not blind.
+
+| | Before | After |
+|---|---|---|
+| Fully right | 9 of 12 | 9 of 12 |
+| Lookups that found nothing | 13 of 101 | 6 of 104 |
+| Blank answers of 36 | 2 | 0 |
+| Second searches | 17 | 67 |
+| Tokens read | 2.49 million | 3.45 million |
+| Score | Zen 65, Sigma 62 | Zen 66, Sigma 62 |
+
+- Partly right now: Sigma's latest results (a standalone 1382% from a web page, where another page gives 156%, and no group figure for a year earlier), Sigma's competition (a fall in margin from one quarter to the next given as FY26's), Zen's order book (the yearly change, 692 to 1,336 crore, is missed both times).
+- New and right: the debarment of a Zen subsidiary, missed before. It moves no points.
+- The instructions and `_worth_asking` hardly cut the second searches (76 of 107 lookups on the run before).
+
 ## Still open
 
 - The three checks add up to three small calls a company (six with a second search).
 - Broad questions still get all their pages only 39% of the time. Asking a fixed list of narrow questions first is an idea for later.
 - Customer concentration and promoter pledges are often not printed in an annual report.
+
+## Right number, wrong account: what others found, and four changes (29 December 2026)
+
+The Zen and Sigma run left one kind of mistake: the figure is on the page, but belongs to the parent alone, to one quarter, or stands without the year before.
+
+**What others found**
+
+- [NumTrace](https://arxiv.org/abs/2610.34887) checked three leading finance agents on US filings. Over 91% of figures were copied correctly on each type of filing tested; 67.5–81.8% of the failing claims were a right figure tied to the wrong company, item, period or unit. It checks value and meaning apart. It measures the fault and does not fix it.
+- [Calibrated Answer Repair](https://arxiv.org/abs/2611.05166): an open "check your work" damaged 6.7% of what was already right. Pointing at the exact line and allowing only a small edit damaged 2.1% and recovered more (14.6% against 8.1%). Three small open models, English benchmarks.
+- [FinGround](https://openreview.net/forum?id=U9ZRWo210y) splits an answer into claims, checks each kind its own way and rewrites only the failing ones: 68% fewer unsupported claims than its strongest baseline on the same pages. Read as a summary only.
+- A [developer's write-up](https://dev.to/bhattaraisubaleng/hybrid-rag-system-over-sec-filings-2gj8) on US filings keeps figures in tables labelled by length of period, and takes consolidated totals by default. No before/after accuracy given.
+- [Stop-RAG](https://arxiv.org/abs/2510.14337) and [Sufficient Context](https://openreview.net/forum?id=Jjr2Odj8DJ): more searching costs more and can distract; whether to search again should depend on whether the question is already covered.
+- NSE and BSE publish [results as tagged data](https://www.nseindia.com/static/companies-listing/xbrl-information). That would give the period and basis with every figure, which is the lasting cure. Not built: it needs a source we may use automatically, or a file the person adds.
+
+**What changed** (`basis.py`, `_worth_asking` in `knowledge.py`; no AI, marks never change)
+
+1. The latest quarter: a yearly growth given for the parent alone gets the whole group's figures beside it. A growth that the page's own figures contradict is replaced, or said to be in doubt.
+2. "from A to B in FY26", when the page lists it among quarterly changes and nothing yearly, becomes a change from one quarter to the next.
+3. The order book a year earlier is read from the company's chart, only when the report's words prove which bars are the newest two years.
+4. A second search for a part still open needs a main fact that the question asked for.
+
+**Replayed free on 64 saved runs:** three hits, all the known mistakes, no false one. The rules were written from those same mistakes, so this shows they do no harm; it does not show how many new ones they will catch. Tables are read only on pages whose title has the company's name, not its ticker alone.
+
+**Second searches:** in four runs (Zen, Sigma, CDSL, Groww) 134 were made, and three brought a page that an answer cited and no other question had found (an estimate: the log does not mark which pages came second). The new rule keeps 71 and two of the three; the one lost was a detail of related party amounts. The saving in tokens is not measured.

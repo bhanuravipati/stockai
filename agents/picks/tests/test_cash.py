@@ -2,7 +2,7 @@
 import pytest
 from sentiment_agent.sources import SourceRegistry
 
-from picks_agent.cash import cash_answer
+from picks_agent.cash import cash_answer, says_little
 
 
 def answer(*years, financial=False):
@@ -46,3 +46,16 @@ def test_a_loss_over_the_years_is_no_profit_to_compare():
 
 def test_more_cash_than_profit_is_not_called_most_of_it():
     assert "Most of" not in answer((4959, 8474), (12135, 9576), (14072, 10929), (12419, 11479))[0].reason
+
+
+@pytest.mark.parametrize("sector,industry,years,little", [
+    ("Financial Services", "Capital Markets", ((249, 276), (386, 419), (543, 527), (467, 456)), False),  # a depository
+    ("Financial Services", "Capital Markets", ((-21, 2083),), True),  # a broker: clients' money moves its cash
+    ("Financial Services", "Capital Markets", ((900, 100), (100, 100)), True),
+    ("Financial Services", "Banks - Regional", ((100, 100), (100, 100)), True),
+    ("Financial Services", "Insurance - Life", ((100, 100), (100, 100)), True),
+    ("Financial Services", None, ((100, 100), (100, 100)), True),
+    ("Industrials", "Pumps", ((-50, 100), (-20, 100)), False),
+])
+def test_only_finance_whose_cash_moves_with_loans_or_clients_money_is_left_unmarked(sector, industry, years, little):
+    assert says_little(sector, industry, [{"cash": c, "profit": p} for c, p in years]) is little

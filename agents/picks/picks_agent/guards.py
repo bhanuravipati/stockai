@@ -10,8 +10,8 @@ from sentiment_agent.contract import Answer
 from sentiment_agent.health import _numbers
 from sentiment_agent.sources import SourceRegistry
 
-from . import consistent, overlooked
-from .knowledge import _NAMED, _SENTENCE, _figures_and_dates
+from . import basis, consistent, overlooked
+from .knowledge import _CELLS, _NAMED, _SENTENCE, LABEL_WITHIN, _figures_and_dates, _roots
 
 SERIOUS_CRORE, GRAVE_CRORE = 10, 1000  # below the first a fine is routine; from the second it alone can stop a purchase
 SAME_AMOUNT = 0.01  # 9,291 and 9,292 crore are one matter
@@ -306,6 +306,53 @@ def nameless(reason: str, ids: list[str], registry: SourceRegistry) -> dict[str,
     return {s: sorted(bad) for s in _SENTENCE.split(reason.strip()) if (bad := _figures(s) & (unknown - named))}
 
 
+_AXIS = re.compile(r"\b(?:[QH]\d|9M)?\s?FY\s?\d{2,4}\b", re.I)  # a chart's row of periods names nothing
+
+
+def misnamed(reason: str, ids: list[str], registry: SourceRegistry) -> dict[str, list[tuple[float, str]]]:
+    """Sentences with figures whose only printed names, above and below them on a slide, share no word with the sentence."""
+    lines = [registry.passage(i).split("\n") for i in ids]
+    found = {}
+    for sentence in _SENTENCE.split(reason.strip()):
+        about, wrong = _roots(sentence), []
+        for figure in sorted(_figures(sentence)):
+            names, sure = [], True
+            for page in lines:
+                for at, line in enumerate(page):
+                    if figure not in _numbers(line):
+                        continue
+                    if not _CELLS.match(line):
+                        sure = False  # not a chart's row without a name: nothing certain can be said
+                        break
+                    for step in (-1, 1):
+                        near = (page[i] for i in range(at + step, at + step * (LABEL_WITHIN + 1), step) if 0 <= i < len(page))
+                        names += [n for n in near if _roots(_AXIS.sub(" ", n))][:1]
+            # A name that starts small or in brackets is the end of a longer one, whose start stands further up.
+            if sure and names and all(n.strip()[0].isupper() for n in names) and not any(about & _roots(n) for n in names):
+                wrong.append((figure, _flat(names[0])))
+        if wrong and about:
+            found[sentence] = wrong
+    return found
+
+
+_OF_ALL = re.compile(r"\(\s*(?:an?\s+|the\s+)?(?:whole\s+)?(?:industry|sector|market)(?:[- ]wide)?\s+(?:figure|number|total|count)s?\b", re.I)
+WHOLE_TRADE = "That is a figure for the whole industry, not for this company."
+
+
+def said_of_all(texts: list[str]) -> set[float]:
+    """Figures that some part of the report says are the whole industry's."""
+    return set().union(*(_figures(s) for t in texts for s in _SENTENCE.split(t.strip()) if _OF_ALL.search(s)))
+
+
+def not_said(text: str, market: set[float]) -> list[float]:
+    """Those of them that this text gives without saying so."""
+    return sorted(set().union(*(_figures(s) & market for s in _SENTENCE.split(text.strip()) if not _SAID.search(s))))
+
+
+def say_whose(text: str, market: set[float]) -> str:
+    return " ".join(f"{s} {WHOLE_TRADE}" if not_said(s, market) and WHOLE_TRADE not in text else s for s in _SENTENCE.split(text.strip())) if market else text
+
+
 _LENDER = re.compile(r"\bbank|credit services|mortgage financ|\blend", re.I)
 LENDING_IS_NORMAL = "Cash going out as new loans is normal for a lender, so this counts neither for nor against it."
 _OPERATING_CASH = re.compile(r"operating (?:cash|activities)|cash (?:from|used in) operat", re.I)
@@ -394,7 +441,7 @@ def fair_mark(answer: Answer, registry: SourceRegistry, name: str, industry: str
 
 def finish(answers: list[Answer], registry: SourceRegistry, name: str, industry: str | None, documents=(), today: str = "") -> list[Answer]:
     """Fair marks, then what was left out or overlooked. Safe to repeat."""
-    answers = [consistent.fix(a, registry) for a in answers]
+    answers = [basis.fix(consistent.fix(a, registry), registry, name) for a in answers]
     marked = complete([a if a.question_id == "crowd_mood" else fair_mark(a, registry, name, industry) for a in answers], registry, name, documents)
     return [overlooked.add(a, registry, name, today) for a in marked] if today else marked
 
@@ -453,10 +500,14 @@ def problems(answer: Answer, registry: SourceRegistry, name: str) -> list[str]:
         f"{answer.question_id}: {', '.join(f'{f:g}' for f in figures)} stand in a chart, and the page does not say which of its series they belong to. Use a figure with its name, or leave this out"
         for figures in nameless(answer.reason, answer.source_ids, registry).values()
     ]
+    rows += [
+        f'{answer.question_id}: {figure:g} stands on the slide by the name "{label}", which is not what you call it. Use its printed name, or leave it out'
+        for wrong in misnamed(answer.reason, answer.source_ids, registry).values() for figure, label in wrong
+    ]
     rows += [f'{answer.question_id}: "{change.strip(" ,()")}" is the wrong way round for the figures before it. Read the page again' for change in wrong_way(answer.reason)]
     rows += [f"{answer.question_id}: the page gives {figure}% as growth on the quarter before, not on a year earlier. Say so" for figure in wrong_basis(answer.reason, answer.source_ids, registry)]
     rows += [f"{answer.question_id}: {written} falls on another day of the week. The page's weekday makes it {meant}" for written, meant in wrong_days(answer.reason, answer.source_ids, registry)]
-    return rows + consistent.problems(answer, registry)
+    return [*rows, *consistent.problems(answer, registry), *basis.problems(answer, registry, name)]
 
 
 _IDS_IN_BRACKETS = re.compile(r"\s*[(\[](?:earlier|see|also|from|pages?|sources?|and|[\s,;/]|s\d+)*[)\]]")
@@ -479,6 +530,9 @@ def without_ids(text: str, registry: SourceRegistry) -> str:
 
 _PLAIN = r"(?:(?!\b(?:but|and|is|are|was|were)\b)[^.;,])*"  # one clause, so that no other fact rides along
 _NOT_FOUND = re.compile(rf"(?:no\b{_PLAIN}\b(?:was|were|is|are)|{_PLAIN}\b(?:was|were|is|are) not) (?:found|given|shown|disclosed|stated|available|quantified)\b{_PLAIN}[.;]?\s*$", re.I)
+# "Groww gives no competitor price in the pages read": the same remark with the company as its subject.
+_GIVES_NO = re.compile(rf"(?:\w+ ){{1,4}}(?:gives?|reports?|discloses?|states?|provides?) no\b{_PLAIN}[.;]?\s*$", re.I)
+_SO = re.compile(r",\s+so (?:the )?(?:pressure|risk|threat|effect|impact|outlook|picture)\b[^.;]*(?=[.;]?\s*$)", re.I)  # the analyst's own conclusion, which no page prints
 _WHERE_LOOKED = re.compile(r"\s+(?:in|on|from|by) the (?:passages?|pages?|sources?)(?: (?:read|seen|shown))?\b", re.I)
 _TURN_TO = re.compile(r",?\s+(?:but|though|although|and|yet|while)\s+(?=(?:no|the)\b)", re.I)
 # "No penalty was found" speaks for the company, so it has to be proved like any other fact.
@@ -494,16 +548,17 @@ def set_aside(text: str) -> tuple[str, str]:
             head, tail = piece[: turns[-1].start()], piece[turns[-1].end() :]
         if not _NOT_FOUND.match(tail):
             head, tail = "", piece
-        if not _NOT_FOUND.match(tail) or _numbers(tail) or is_trouble(tail) or _COMFORT.search(tail):
+        if not (_NOT_FOUND.match(tail) or (not head and _GIVES_NO.match(tail))) or _numbers(tail) or is_trouble(tail) or _COMFORT.search(tail):
             facts.append(piece)
             continue
         if head:
             facts.append(head)
         tail = _WHERE_LOOKED.sub("", tail).rstrip(" .")
         aside.append(f"{tail[0].upper()}{tail[1:]}.")
-    if not aside or not facts:
+    plain = [f if not (so := _SO.search(f)) or _numbers(so[0]) else f"{_SO.sub('', f).rstrip(' .')}." for f in facts]
+    if not facts or (not aside and plain == facts):
         return text, ""
-    return " ".join(f.rstrip(" .") + "." for f in facts), " ".join(aside)
+    return " ".join(f.rstrip(" .") + "." for f in plain), " ".join(aside)
 
 
 _OWN_MARK = re.compile(r",?\s+so (?:it|this|the (?:score|mark)) (?:is|was|gets|scores|stays)(?: \w+){0,3} (?:(?:score|mark) (?:of|at) )?[-+]?[0-2](?=\.(?:\s|$)|$)", re.I)
@@ -522,7 +577,7 @@ def settle(answer: Answer, registry: SourceRegistry, name: str) -> Answer:
     if off_subject(answer.question_id, answer.reason):
         return Answer(question_id=answer.question_id, score=None, reason="", source_ids=[])
     reason = _OWN_MARK.sub("", _pages_read(without_ids(answer.reason, registry)))
-    if wrong := {f.sentence for f in whose(reason, answer.source_ids, registry, name)} | set(nameless(reason, answer.source_ids, registry)):
+    if wrong := {f.sentence for f in whose(reason, answer.source_ids, registry, name)} | set(nameless(reason, answer.source_ids, registry)) | set(misnamed(reason, answer.source_ids, registry)):
         reason = " ".join(s for s in _SENTENCE.split(reason.strip()) if s not in wrong)
         if not reason:
             return Answer(question_id=answer.question_id, score=None, reason="", source_ids=[])

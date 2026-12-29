@@ -7,7 +7,8 @@ from langchain_core.callbacks import BaseCallbackHandler
 from scripted import ScriptedModel, calls, results
 from sentiment_agent.sources import SourceRegistry
 
-from picks_agent.knowledge import Asked, Knowledge, ask, knowledge_tools
+from picks_agent import knowledge
+from picks_agent.knowledge import Asked, Found, Knowledge, Passage, ask, check, knowledge_tools
 
 FILLER = "The company held its annual general meeting and thanked every employee for the year. " * 30
 PAGES = [
@@ -554,3 +555,95 @@ def test_the_closing_step_still_reads_four_pages_whole():
     registry, kinds = one_page(f"order book 5 crore {long} end of page 1", [f"order book {n} crore {long} end of page {n}" for n in range(2, 7)])
     shown = evidence(registry, Knowledge(registry, kinds), Knowledge(registry, {}), ["order book"], "", "Alpha Finance Limited")
     assert sum("crore word" in p.text and "end of page" in p.text for p in shown) == 4
+
+
+SLIDE = "₹721 Cr\nQ3 FY26\n₹604 Cr\nQ2 FY26\nEBITDA\n+60% YoY\nHeadcount of the group"
+
+
+def test_a_slide_figure_is_proved_by_its_name_on_the_next_lines_and_by_no_other_name():
+    assert "₹604 Cr Q2 FY26 EBITDA" in told("EBITDA was ₹604 Cr.", "Consolidated highlights of the EBITDA", text=f"{SLIDE}\nConsolidated highlights of the EBITDA\nmargin")[0]
+    text, log = told("Total income was ₹604 Cr.", "Consolidated highlights of the income", text=f"{SLIDE}\nConsolidated highlights of the income\nmargin")
+    assert "was ₹604" not in text and log["result"] != "answered"
+
+
+@pytest.mark.parametrize("said, stands", [
+    ("Total expenses were 19,919.94 against 15,964.86, up 24.8%.", True),
+    ("Total expenses were 19,919.94 against 15,964.86, up 3,955.08.", True),
+    ("Total expenses were 19,919.94 against 15,964.86, up 31.2%.", False),
+    ("Total expenses rose 24.8%.", False),  # nothing in the sentence to work it out from
+])
+def test_a_change_worked_out_from_printed_figures_stands_only_when_it_is_right(said, stands):
+    line = "Total expenses | FY26: 19,919.94 | FY25: 15,964.86"
+    assert (told(said, line, text=f"{line}\nmargin")[1]["result"] == "answered") is stands
+
+
+def test_a_chart_value_without_a_name_proves_nothing():
+    chart = "[Chart values; the file does not say what they measure] Q2 FY26: 115 | Q2 FY27: 129"
+    text, log = told("Net profit was 129 crore against 115 crore.", "Q2 FY26: 115 | Q2 FY27: 129", text=f"{chart}\nNet Profit\nmargin")
+    assert "Net profit was" not in text and log["result"] == "not proved"
+
+
+def reader(*replies):
+    """A reader that gives these answers in turn, and what it was asked."""
+    asked, left = [], list(replies)
+
+    def answer(model, registry, question, passages, notes):
+        asked.append(question)
+        return check(registry, passages, left.pop(0), notes)
+
+    return answer, asked
+
+
+def test_part_of_an_answer_is_kept_and_only_the_missing_part_is_asked_again(monkeypatch):
+    registry = SourceRegistry()
+    for n, text in enumerate(("Total income was 417.30 crore in the quarter", "Net profit was 173.30 crore in the quarter"), 1):
+        registry.add_passage(registry.add(f"file:p{n}", f"Page {n}"), text)
+    pages = [Passage(f"s{n}", f"Page {n}", registry.passage(f"s{n}")) for n in (1, 2)]
+    first = Found(found=True, answer="Total income was 417.30 crore.", quotes=[{"pageId": "s1", "text": "Total income was 417.30 crore"}], missing="net profit", try_words=["net profit"])
+    second = Found(found=True, answer="Net profit was 173.30 crore.", quotes=[{"pageId": "s2", "text": "Net profit was 173.30 crore"}])
+    answer, asked = reader(first, second)
+    monkeypatch.setattr(knowledge, "_ask", answer)
+    log = []
+    text = knowledge.ask(None, registry, "What were income and profit?", pages[:1], log, lambda words, read: pages[1:])
+    assert "417.30" in text and "173.30" in text and asked[1].startswith("net profit") and log[0]["missingFound"] == "answered"
+    # What was found stays when the second search finds nothing.
+    answer, _ = reader(first, Found(found=False))
+    monkeypatch.setattr(knowledge, "_ask", answer)
+    text = knowledge.ask(None, registry, "What were income and profit?", pages[:1], log := [], lambda words, read: pages[1:])
+    assert "417.30" in text and "Not in the pages read: net profit" in text and log[0]["result"] == "answered in part"
+
+
+def test_when_nothing_is_found_the_closest_printed_lines_are_shown_and_an_invented_one_is_not():
+    registry = SourceRegistry()
+    registry.add_passage(registry.add("file:p1", "Page 1"), "Total income was 417.30 crore in the quarter")
+    said = Found(found=False, quotes=[{"pageId": "s1", "text": "Total income was 417.30 crore"}, {"pageId": "s1", "text": "Total income was 999 crore"}])
+    text, result, *_ = check(registry, [Passage("s1", "Page 1", registry.passage("s1"))], said, {})
+    assert result == "not found" and "417.30" in text and "999" not in text and "may be about another period" in text
+
+
+def test_a_reader_that_gives_no_answer_at_all_does_not_end_the_analyst(monkeypatch):
+    class Silent:
+        def invoke(self, _):
+            return {"messages": [], "structured_response": None}
+
+    monkeypatch.setattr(knowledge, "create_agent", lambda *a, **k: Silent())
+    registry, kinds = one_page(NOTE)
+    text = ask(model("x"), registry, "What loans?", Knowledge(registry, kinds).find(["term loan"], ("annual_report",)), log := [])
+    assert "could not be answered just now" in text and log[0]["result"].startswith("failed")
+
+
+def test_a_row_of_sales_proves_revenue_and_a_row_of_pat_proves_profit():
+    table = "Sales | Q2 FY27: 345.13 | Q2 FY26: 173.57\nPAT | Q2 FY27: 89.54 | Q2 FY26: 59.40\nOperational margin of the group"
+    text, log = told("Revenue was 345.13. Profit after tax was 89.54.", "Sales | Q2 FY27: 345.13", text=table)
+    assert "Revenue was 345.13" in text and "Profit after tax was 89.54" in text and log["result"] == "answered"
+    assert "Revenue was 89.54" not in told("Revenue was 345.13. Revenue was 89.54.", "Sales | Q2 FY27: 345.13", text=table)[0]
+
+
+def test_a_missing_detail_is_told_but_costs_no_second_search(monkeypatch):
+    registry = SourceRegistry()
+    registry.add_passage(registry.add("file:p1", "Page 1"), "Total income was 417.30 crore in the quarter")
+    answer, asked = reader(Found(found=True, answer="Total income was 417.30 crore.", quotes=[{"pageId": "s1", "text": "Total income was 417.30 crore"}], missing="exact date of the results", try_words=["date"]))
+    monkeypatch.setattr(knowledge, "_ask", answer)
+    pages = [Passage("s1", "Page 1", registry.passage("s1"))]
+    text = knowledge.ask(None, registry, "What was total income?", pages, log := [], lambda words, read: pages)
+    assert len(asked) == 1 and log[0]["result"] == "answered" and "exact date" in text

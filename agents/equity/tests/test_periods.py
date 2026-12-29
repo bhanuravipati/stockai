@@ -101,3 +101,13 @@ def test_a_chart_of_several_series_is_marked_as_unnamed():
 ])
 def test_one_series_and_tables_are_not_mixed_charts(text):
     assert mixed_charts(text) == set()
+
+
+@pytest.mark.parametrize("note", ["All amounts in crore", "(₹ in Mn)", "All figures are in INR lakhs"])
+def test_a_note_on_units_is_not_the_name_of_a_charts_values(note):
+    text = label_columns(f"Q2FY26 Q3FY26 Q2FY27\nNet Profit\n{note}\n115 113 129")
+    assert text.split("\n")[-1].startswith(UNNAMED)
+
+
+def test_a_real_name_above_the_values_is_kept():
+    assert "[Chart" not in label_columns("Q2FY26 Q3FY26 Q2FY27\nNet Profit\n115 113 129")

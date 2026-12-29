@@ -494,3 +494,36 @@ def test_the_reader_never_sees_talk_of_the_mark(text, want):
     registry = SourceRegistry()
     registry.add_passage(registry.add("https://a.example/1", "A"), text)
     assert guards.settle(Answer(question_id="current_driver", score=1, reason=text, source_ids=["s1"]), registry, "Alpha Ltd").reason == want
+
+
+SLIDE = "44,011 46,271\nQ1FY27 Q2FY27\nNUMBER OF ISSUERS\nQ1 FY27: 1,33,364 | Q2 FY27: 1,39,495\nQ1FY27 Q2FY27\nNUMBER OF ISINS"
+
+
+def test_a_slide_figure_under_a_name_the_slide_does_not_give_it_is_taken_out():
+    said = "New accounts opened rose to 1,39,495 in Q2 FY27."
+    assert guards.misnamed(said, ["s1"], pages(SLIDE))
+    assert any("NUMBER OF" in p for p in problems(answer(said, "s1"), pages(SLIDE), NAME))
+    assert settle(answer(said, "s1"), pages(SLIDE), NAME).score is None
+
+
+def test_a_slide_figure_under_either_name_beside_it_or_named_elsewhere_stands():
+    assert not guards.misnamed("The number of ISINs rose to 1,39,495.", ["s1"], pages(SLIDE))
+    assert not guards.misnamed("The number of issuers rose to 1,39,495.", ["s1"], pages(SLIDE))
+    assert not guards.misnamed("New accounts were 1,39,495.", ["s1", "s2"], pages(SLIDE, "We opened 1,39,495 accounts."))
+    wrapped = "Purchase of property and intangible\nassets\nFY26: 205.57 | FY25: 374.85\nTotal"
+    assert not guards.misnamed("Capex was 205.57 in FY26.", ["s1"], pages(wrapped))
+
+
+def test_a_figure_one_part_gives_as_the_industrys_is_not_the_companys_in_another():
+    market = guards.said_of_all(["NSE active clients fell from 49.2 million to 45.7 million (industry figure).", "The P/E is 20.41 against an industry figure of 17.47."])
+    assert market == {49.2, 45.7}
+    assert guards.say_whose("Users fell to 45.7 million.", market).endswith(guards.WHOLE_TRADE)
+    fine = "Across the industry, users fell to 45.7 million."
+    assert guards.say_whose(fine, market) == fine
+
+
+def test_a_conclusion_and_a_remark_on_what_is_not_given_are_not_sent_to_the_checker():
+    facts, aside = guards.set_aside("Alpha gives no competitor price data in the pages read. Alpha has a 28% share, so pressure is feared.")
+    assert facts == "Alpha has a 28% share." and aside == "Alpha gives no competitor price data."
+    kept = "Alpha discloses no promoter pledge. Alpha has a 28% share."
+    assert guards.set_aside(kept) == (kept, "")

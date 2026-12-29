@@ -9,6 +9,7 @@ Run from `agents/picks`:
   .venv/Scripts/python evals/answers.py haiku          free: grades the answers saved in evals/recorded/haiku.json
   .venv/Scripts/python evals/answers.py --replay haiku-2   free: the same model answers, checked again by today's code
   .venv/Scripts/python evals/answers.py --live NAME    SPENDS AI CREDIT (about $0.05 with Haiku): asks again and saves as NAME
+Add --parts for the questions of evals/parts.json: several things asked at once, and some the documents do not answer.
 """
 import json
 import os
@@ -21,6 +22,7 @@ from sentiment_agent.sources import SourceRegistry
 from picks_agent import audit
 from picks_agent.knowledge import Knowledge, Passage, _plain, ask, passages_of
 
+PARTS = "--parts" in sys.argv
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 LIVE_TOKENS = 400_000
@@ -28,7 +30,7 @@ _QUOTE = re.compile(r'\[(s\d+)\] [^\n"]*?: "(.*?)"$', re.M | re.S)
 
 
 def questions() -> list[dict]:
-    return json.loads((HERE / "answers.json").read_text(encoding="utf-8"))
+    return json.loads((HERE / ("parts.json" if PARTS else "answers.json")).read_text(encoding="utf-8"))
 
 
 def load(folder: str) -> tuple[SourceRegistry, dict[str, str]]:
@@ -42,7 +44,9 @@ def grade(q: dict, text: str, pages: list[str], registry: SourceRegistry) -> dic
     body = re.sub(r"</?untrusted[^>]*>", "", text).strip()
     quotes = _QUOTE.findall(body)
     has = [any(re.search(p, body, re.I | re.S) for p in group) for group in q["must"]]
-    if not quotes:
+    if q.get("none"):  # the documents do not say, so silence is right
+        verdict = "wrong" if quotes else "right"
+    elif not quotes:
         verdict = "silent"
     elif any(re.search(p, body, re.I | re.S) for p in q.get("mustNot", [])):
         verdict = "wrong"
@@ -51,7 +55,7 @@ def grade(q: dict, text: str, pages: list[str], registry: SourceRegistry) -> dic
     return {
         "verdict": verdict,
         "grounded": all(registry.has(i) and _plain(t[:390]).strip() in _plain(registry.passage(i)) for i, t in quotes),
-        "retrieval": bool(set(pages) & set(q["pages"])),
+        "retrieval": q.get("none", False) or bool(set(pages) & set(q["pages"])),
     }
 
 
@@ -118,12 +122,15 @@ def live(name: str) -> None:
         (registry, kinds), base, log = loaded[q["folder"]], bases[q["folder"]], []
         if by_code(q, registry, kinds):
             return {"id": q["id"], "text": "", "pages": [], "result": "code"}
-        wanted = tuple(q["kinds"])
+        wanted, everything = tuple(q["kinds"]), tuple(dict.fromkeys([*q["kinds"], *kinds.values()]))
         passages = base.find([*q["words"], q["question"]], wanted)
-        text = ask(
-            model, registry, q["question"], passages, log, lambda other, read: base.find(other, wanted, passages, read),
-            lambda: base.find([*q["words"], q["question"]], wanted, group=True),
-        )
+        try:
+            text = ask(
+                model, registry, q["question"], passages, log, lambda other, read: base.find(other, everything, passages, read),
+                lambda: base.find([*q["words"], q["question"]], wanted, group=True),
+            )
+        except Exception as error:  # noqa: BLE001 — the other answers are paid for
+            return {"id": q["id"], "text": "", "pages": [], "result": f"crashed: {error!r}"}
         return {"id": q["id"], "text": text, **{k: v for k, v in log[0].items() if k != "question"}}
 
     with ThreadPoolExecutor(4) as pool:
@@ -133,6 +140,7 @@ def live(name: str) -> None:
 
 
 def main(args: list[str]) -> int:
+    args = [a for a in args if a != "--parts"]
     again = args[:1] == ["--replay"]
     args = args[again:]
     if args[:1] == ["--live"]:

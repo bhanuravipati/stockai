@@ -160,3 +160,10 @@ def test_a_note_that_does_not_lean_on_its_growth_need_not_mention_it(text):
 def test_no_figure_without_acquisitions_means_nothing_to_ask_for(fact):
     m, note = grown("Revenue grew quickly.", checked={**CHECKED, "objections": [{"id": "objection_1", "text": fact, "sourceIds": []}]})
     assert note and len(m.seen["value"]) == 1
+
+
+def test_a_story_may_not_give_the_industrys_figure_as_the_companys():
+    evidence = {"a": "NSE active clients fell to 45.7 million (industry figure).", "b": "Objection: NSE active clients fell to 45.7 million."}
+    from picks_agent.write import problem
+    assert "whole industry" in problem(Point(title="Users", text="Users are falling, to 45.7 million.", based_on=["b"]), evidence, set())
+    assert problem(Point(title="Users", text="Across the industry, clients fell to 45.7 million.", based_on=["b"]), evidence, set()) is None

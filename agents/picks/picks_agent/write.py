@@ -9,6 +9,7 @@ from sentiment_agent.contract import Wire, parse_json_text
 from sentiment_agent.health import _numbers, problem_with
 from sentiment_agent.tools import untrusted
 
+from . import guards
 from .contract import CompanyInput, Point, Story
 
 ATTEMPTS, STEPS, MOST = 2, 4, 3
@@ -55,6 +56,8 @@ class StoryDraft(Wire):
 def problem(point: Point, evidence: dict[str, str], always: set[float]) -> str | None:
     if ADVICE.search(f"{point.title} {point.text}"):
         return "it tells the reader what to do with the share"
+    if market := guards.not_said(point.text, guards.said_of_all(list(evidence.values()))):
+        return f"{', '.join(f'{f:g}' for f in market)} is the whole industry's figure, not this company's: say so, and do not call it the company's, or leave it out"
     return problem_with(point, evidence, always)
 
 
