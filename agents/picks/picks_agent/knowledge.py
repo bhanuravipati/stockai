@@ -197,7 +197,7 @@ def _plain(text: str) -> str:
 
 # Months in full or as printed short: "margin 48.37%" and "declined 8.2%" are no dates.
 _MONTH = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
-_DATE = re.compile(rf"\b\d{{1,2}}(?:st|nd|rd|th)?\s+{_MONTH}\b|\b{_MONTH}\s+\d{{1,2}}\b(?!,\d{{3}})|\bFY\s?'?\d{{2,4}}(?:-\d{{2}})?\b|\b[QH]\d\b|\b(?:19|20)\d{{2}}(?:-\d{{2}})?\b(?![,.]\d)", re.I)
+_DATE = re.compile(rf"\b\d{{1,2}}(?:st|nd|rd|th)?\s+{_MONTH}\b|\b{_MONTH}\s+\d{{1,2}}\b(?!,\d{{3}})|\bFY\s?'?\d{{2,4}}(?:-\d{{2}})?\b|\bF\s?['’]\s?\d\d\b|\b[QH]\d\b|\b(?:19|20)\d{{2}}(?:-\d{{2}})?\b(?![,.]\d)", re.I)
 
 
 def _figures_and_dates(text: str) -> tuple[set[float], set[float]]:
@@ -205,9 +205,41 @@ def _figures_and_dates(text: str) -> tuple[set[float], set[float]]:
     return _numbers(_DATE.sub(" ", text)), _numbers(" ".join(_DATE.findall(text)))
 
 
-# Numbers that name something and measure nothing: Note 17A, Section 188(1), Form AOC-2, M10R cells.
+def _dates_backed(sentence: str, text: str, covers: Callable[[], str]) -> set[float]:
+    """The numbers of a sentence's dates that `text`, the quoted pages and their titles, prints in another form, and of
+    the day a call was held, which only the first page of its file prints (`covers`). A balance date must stand on the page
+    itself: reports print old ones throughout."""
+    backed: set[float] = set()
+    for m in _YEARS.finditer(sentence):
+        end = int(m[1]) + 1
+        if f"{end % 100:02}" == m[2] and re.search(rf"\bFY\s?'?(?:20)?{m[2]}\b|\b{_MONTH}\s+\d{{1,2}},?\s+{end}\b|\b\d{{1,2}}\s+{_MONTH},?\s+{end}\b|\bMar-{m[2]}\b", text, re.I):
+            backed |= {float(m[1]), float(m[2])}
+    for m in _DAY.finditer(sentence):
+        day, month, year = int(m[1] or m[4]), (m[2] or m[3])[:3].lower(), int(m[5])
+        if quarter := _QUARTER_ENDS.get((day, month)):
+            if re.search(rf"\b{quarter}\s?FY\s?'?(?:20)?{(year + (month != 'mar')) % 100:02}\b", text, re.I):
+                backed |= {float(day), float(year)}
+        elif day < 31 and (day, month) not in _BALANCE_DAYS:
+            held = any((int(d[1] or d[4]), (d[2] or d[3])[:3].lower(), int(d[5])) == (day, month, year) for d in _DAY.finditer(covers()))
+            backed |= {float(day), float(year)} if held else set()
+    for m in _MONTH_YEAR.finditer(sentence):
+        if re.search(rf"\b{m[1][:3]}[a-z]*\.?\s*['’]\s?{m[2][2:]}\b", text, re.I):
+            backed.add(float(m[2]))
+    return backed
+
+
+_YEARS = re.compile(r"\b(20\d\d)-(\d\d)\b")
+_DAY = re.compile(rf"\b(?:(\d{{1,2}})(?:st|nd|rd|th)?\s+({_MONTH})|({_MONTH})\s+(\d{{1,2}})(?:st|nd|rd|th)?),?\s+(20\d\d)\b", re.I)
+_MONTH_YEAR = re.compile(rf"\b({_MONTH})\s+(20\d\d)\b", re.I)
+_BALANCE_DAYS = {(1, "apr"), (28, "feb"), (29, "feb"), (30, "apr"), (30, "jun"), (30, "sep"), (30, "nov")}  # and any 31st
+_QUARTER_ENDS = {(30, "jun"): "Q1", (30, "sep"): "Q2", (31, "dec"): "Q3", (31, "mar"): "Q4"}
+
+
+# Numbers that name something and measure nothing: Note 17A, Note 36.3, Section 188(1), Form AOC-2, M10R cells. Not the
+# amount in "the report notes 264.29 million users".
 _NAMED = re.compile(
-    r"\b(?:notes?|sections?|forms?|rules?|clauses?|annexures?|schedules?|regulations?|stage|ind as|pages?|no\.)\s*(?:no\.?\s*)?(?:[A-Z]+-)?\d+[A-Z]?(?:\(\w+\))*"
+    r"\b(?:notes?|sections?|forms?|rules?|clauses?|annexures?|schedules?|regulations?|stage|ind as|pages?|slides?|tables?|p\.|no\.)\s*(?:no\.?\s*)?(?:[A-Z]+-)?"
+    r"\d+(?:\.\d{1,2})*[A-Z]?(?:\(\w+\))*(?![.,]?\d)(?!\s?(?:%|(?:per ?cent|crores?|cr|lakhs?|lacs?|million|mn|billion|bn)\b))"
     r"|\b(?!(?:INR|USD|EUR|Rs|FY|Q|H)\d)[A-Z]+\d+[A-Z]*\b", re.I)
 _SENTENCE = re.compile(r"(?<!\bMr\.)(?<!\bMs\.)(?<!\bDr\.)(?<!\bMrs\.)(?<!\bNo\.)(?<!\bRs\.)(?<!\bLtd\.)(?<=[.!?])\s+(?=[A-Z₹])")
 _SHORT_YEAR = re.compile(r"\bFY\s?'?(\d\d)\b", re.I)
@@ -482,12 +514,21 @@ def check(registry: SourceRegistry, passages: list[Passage], found: Found, notes
     lines = [f'[{q.page_id}] {titles[q.page_id]}: "{q.text.strip()[:QUOTE_CHARS]}"' for q in proved]
     backed = set().union(*(_numbers(f"{q.text} {titles[q.page_id]}") - nameless[q.page_id] for q in proved))
     # A date may stand elsewhere on the page than the figure it belongs to.
-    dated = set().union(*(_numbers(f"{registry.passage(q.page_id)} {titles[q.page_id]}") for q in proved))
+    printed = " ".join(f"{registry.passage(q.page_id)} {titles[q.page_id]}" for q in proved)
+    dated = _numbers(printed)
+
+    def covers() -> str:
+        """The first page of each file quoted."""
+        files = {titles[q.page_id].partition(", page ")[0] for q in proved}
+        first = {name: s.id for s in reversed(registry.all()) if (name := s.title.partition(", page ")[0]) in files}
+        return " ".join(map(registry.passage, first.values()))
 
     def unproved(sentence: str) -> set[float]:
         figures, dates = _figures_and_dates(_NAMED.sub(" ", sentence))
         dates -= {year for year in map(float, _SHORT_YEAR.findall(sentence)) if 2000 + year in dated}  # FY26 where the page prints 2026
-        return (figures - backed - _worked_out(sentence, backed)) | (dates - dated)
+        if dates := dates - dated:
+            dates -= _dates_backed(sentence, printed, covers)
+        return (figures - backed - _worked_out(sentence, backed)) | dates
 
     kept = [x for x in sentences if not unproved(x)]
     result = "answered" if len(kept) == len(sentences) else "answered in part" if kept else "quotes only"
