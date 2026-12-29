@@ -94,7 +94,7 @@ CHECKS = [
     ),
     (
         "latest_quarter",
-        "What were revenue from operations, operating margin and net profit in the latest quarter, each against the same quarter a year earlier?",
+        "What were total income or revenue, and net profit, in the latest quarter, against the same quarter a year earlier? Give the margin too if one is printed; the answer stands without it.",
         ["revenue from operations quarter growth", "profit after tax quarter year on year", "EBITDA margin quarter"],
         None,
     ),

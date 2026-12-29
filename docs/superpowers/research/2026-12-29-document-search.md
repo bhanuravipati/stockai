@@ -39,8 +39,26 @@ From the Claude Cookbooks and the LangChain docs, read through Context7:
 - **Prompt caching for the reader**: its fixed part is only 2,215 characters, and a prefix is only cached above a minimum length for each model.
 - **Remembering a failed question**: only 21 of 1,348 were repeats, and 3 of those were answered the second time.
 
+## The paid check: CDSL and Groww again, same day, same figures
+
+`runs/cdsl-groww-search-2026-12-29` against `runs/76093fd1-e8aa-4366-88c0-8be16429be61`. One run of each, so a changed answer can be chance.
+
+| | CDSL before | CDSL after | Groww before | Groww after |
+|---|---|---|---|---|
+| Lookups "not found" | 10 of 59 | 7 of 56 | 14 of 61 | 12 of 70 |
+| Questions left blank, of 18 | 1 | 1 | 2 | 3 |
+| Claims the checker removed | 1 | 0 | 2 | 0 |
+| Tokens read by the team | 1.17M | 1.18M | 1.25M | 1.42M |
+| Score (worked out, not saved) | 54, wait | 57, wait | 67, top pick | 62, wait |
+
+- **Better:** CDSL's latest results went from an old quarter to the right one (revenue +23.7%, profit +24.0%), though from the web. "Clean record" is answered for CDSL. The penalties check found a Rs 3 crore SEBI charge in its annual report, but no analyst used it.
+- **Worse:** management's promises went blank for CDSL, news and the industry's future for Groww. Groww's Rs 5,000 late-filing penalty is no longer mentioned.
+- **The new "latest quarter" check failed for both.** The right pages were shown (CDSL's call, page 4; Groww's highlights). The question asked for an operating margin, which neither prints, so the reader said "not found". Reworded since, not tried on a paid run.
+- **The reader gives up on a question of several parts when one part is missing.** Three of Groww's own questions failed so with the figures in front of it. This is now the weakest step, not the search.
+- **Groww's fall under 65 comes from judgement:** "order book" and "current driver" went from 1 to 0.
+
 ## Still open
 
-- No paid run has used the new code. The three checks add up to three small calls (six with a second search).
+- The three checks add up to three small calls a company (six with a second search).
 - Broad questions still get all their pages only 39% of the time. Asking a fixed list of narrow questions first is an idea for later.
 - Customer concentration and promoter pledges are often not printed in an annual report.
