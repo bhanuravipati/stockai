@@ -213,6 +213,14 @@ export async function getPriceHistory(
   }
 }
 
+/** Share splits recorded after `since`. Throws when Yahoo does not answer: no answer is not "no split". */
+export async function getSplits(symbol: string, exchange: string, since: string): Promise<SplitEvent[]> {
+  const result = await withRetry(() =>
+    yahooFinance.chart(getYahooTicker(symbol, exchange), { period1: since, period2: new Date(), interval: "1d" }, withTimeout())
+  );
+  return result?.events?.splits ?? [];
+}
+
 /** The gaps in a weekly or monthly series, looked up in daily prices, as a month's own move would blur them. */
 async function gapsFromDaily(ticker: string, bars: StockHistory[], splits: SplitEvent[]): Promise<SplitGap[]> {
   const years = new Set(splits.map((s) => new Date(s.date).getUTCFullYear()));

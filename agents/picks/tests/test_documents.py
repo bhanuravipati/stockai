@@ -1,4 +1,5 @@
 import json
+import ssl
 from datetime import date
 
 import httpx
@@ -431,3 +432,71 @@ def test_a_report_without_accounts_gives_way_to_a_whole_one_and_is_said_to_be_pa
     assert used["url"].endswith("whole.pdf") and "without the accounts" not in used["reason"]
     [used] = of(search(tmp_path / "one", Backend({"https://a.example/part.pdf": (title, part)})), "used", "annual_report")
     assert "without the accounts" in used["reason"]
+
+
+# ---- found by the paid run on car-parts companies of 25 December 2026 ----
+
+EURO = f"{NAME} group sales revenue rose to 91.0 billion euros in 2025, and EBIT was 1.8 billion euros."
+RUPEE = f"{NAME} revenue from operations rose to Rs. 19,000 crore, against 18,087 crore the year before."
+
+
+def test_a_foreign_parents_report_is_refused_though_it_carries_the_name(tmp_path):
+    """Bosch Limited was judged on the annual report of its German parent, in euros."""
+    parent = book([NAME, "Annual Report 2025-26"], [EURO])
+    result = search(tmp_path, Backend({"https://a.example/ar.pdf": (f"{NAME} annual report", parent)}))
+    refused = of(result, kind="annual_report")[0]
+    assert refused["status"] == "wrong_company" and "euros, not rupees" in refused["reason"]
+    assert documents.check_upload(saved(tmp_path, parent), "ar.pdf", "annual_report", "ALPHA", NAME, TODAY)["status"] == "wrong_company"
+
+
+@pytest.mark.parametrize("inside", [RUPEE, f"{RUPEE} Exports were 200 million US dollars.", f"{NAME} had a good year, with new plants and people."])
+def test_a_report_in_rupees_or_with_no_money_in_words_is_not_taken_for_a_parents(tmp_path, inside):
+    path = saved(tmp_path, book([NAME, "Annual Report 2025-26"], [inside]))
+    assert documents.check_upload(path, "ar.pdf", "annual_report", "ALPHA", NAME, TODAY)["status"] == "used"
+
+
+def saved(tmp_path, data):
+    path = tmp_path / "upload.pdf"
+    path.write_bytes(data)
+    return path
+
+
+def test_a_certificate_python_cannot_complete_is_checked_by_the_computer_and_never_skipped(monkeypatch):
+    monkeypatch.setattr(search_backends, "is_public_url", lambda url: True)
+    asked = []
+
+    def client(**options):
+        asked.append(options.get("verify", True))
+
+        def handler(request):
+            if options.get("verify", True) is True:
+                raise httpx.ConnectError("[SSL: CERTIFICATE_VERIFY_FAILED] unable to get local issuer certificate")
+            return httpx.Response(200, content=b"%PDF-1")
+
+        return REAL_CLIENT(transport=httpx.MockTransport(handler))
+
+    REAL_CLIENT = httpx.Client
+    monkeypatch.setattr(search_backends.httpx, "Client", client)
+    assert search_backends.DuckDuckGoBackend().fetch_bytes("https://a.example/x.pdf", 100) == b"%PDF-1"
+    assert len(asked) == 2 and asked[1].verify_mode == ssl.CERT_REQUIRED and asked[1].check_hostname
+
+
+def test_another_connection_fault_is_not_tried_again(monkeypatch):
+    monkeypatch.setattr(search_backends, "is_public_url", lambda url: True)
+    tries = []
+
+    def handler(request):
+        tries.append(1)
+        raise httpx.ConnectError("refused")
+
+    with pytest.raises(httpx.ConnectError):
+        search_backends.DuckDuckGoBackend().fetch_bytes("https://a.example/x.pdf", 100, transport=httpx.MockTransport(handler))
+    assert len(tries) == 1
+
+
+def test_slow_sites_cannot_hold_up_a_company_for_ever(tmp_path, monkeypatch):
+    monkeypatch.setattr(documents, "SEARCH_SECONDS", -1)
+    backend = Backend({"https://a.example/ar.pdf": (f"{NAME} annual report", report())})
+    result = search(tmp_path, backend)
+    left = of(result, kind="annual_report")[0]
+    assert left["status"] == "unreadable" and "taken too long" in left["reason"]

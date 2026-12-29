@@ -144,3 +144,24 @@ def test_a_quarter_is_not_the_later_figure_of_a_whole_year():
     year = part("competition", "The FY26 consolidated net loss narrowed to Rs 1,357 crore from Rs 3,941 crore in FY25.", -1)
     line = "Q2 FY27 revenue rose 34% to Rs 4,131 crore and the consolidated net loss narrowed to Rs 132 crore."
     assert not _holds(Clash(about="competition", by="latest_results", quote=line, kind="later"), year, line, False)
+
+
+EXPECTS = "Management expects growth to moderate to a CAGR of 7-8% over the next two years, down from the current 17-20% pace."
+
+
+def test_one_answer_calls_a_target_the_only_one_and_another_has_a_second():
+    """SPR Auto, 25 December 2026: guidance gave order wins as the only target; two other answers gave the growth expected."""
+    only = 'Management\'s only verified forward target is mature-year order wins of "over 1,000 crores easily" (Q2 FY27 call), which is still pending.'
+    got = consistent.denied([part("guidance", only), part("latest_results", f"Income rose 61%. {EXPECTS}")])
+    assert got[0]["reason"] == f'{only} But elsewhere in this report: "{EXPECTS}"' and got[0]["score"] == 1
+    assert consistent.denied(got) == got
+
+
+@pytest.mark.parametrize("first,other", [
+    ("Management's only plant is in Pune.", EXPECTS),
+    ("The only target is margins of 20%.", "Analysts expect growth of 9% next year."),
+    ("The only target is margins of 20%.", "The government expects growth of 7% this year."),
+])
+def test_what_is_not_a_second_target(first, other):
+    parts = [part("guidance", first), part("demand", other)]
+    assert consistent.denied(parts) == parts

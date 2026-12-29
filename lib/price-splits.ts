@@ -22,7 +22,7 @@ interface Bar {
 }
 
 const CLOSE_ENOUGH = 0.06; // the share also moves on the day itself
-const MULTIPLES = [1, 2, 3, 4, 5, 10]; // a bonus given with the split, which Yahoo may leave out
+export const MULTIPLES = [1, 2, 3, 4, 5, 10]; // a bonus given with the split, which Yahoo may leave out
 const LATE_DAYS = 5;
 
 const day = (d: Date | string | number) => new Date(d).toISOString().slice(0, 10);

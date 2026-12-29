@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { inRupees, pastPERatios, profitGrowthYears, scoreNumbers, type NumbersInput, yearlyEps } from "./numbers";
+import { inRupees, pastPERatios, profitGrowthYears, scoreNumbers, splitSince, type NumbersInput, yearlyEps } from "./numbers";
 
 const good: NumbersInput = {
   sector: "Technology", price: 120, twoHundredDayAverage: 100,
@@ -173,4 +173,17 @@ test("a past year's earnings per share use that year's own share count", () => {
   assert.equal(eps(year(300, { dilutedEps: 7 }), [{ date: "2025-03-31", sharesOutstanding: 30 }]), 7);
   assert.equal(eps(year(300), [{ date: "2025-03-31", sharesOutstanding: 30 }], 93), 930);
   assert.equal(eps({ date: "2025-03-31" }, []), undefined);
+});
+
+test("a split after the last annual results restates the older share counts, and only when they are still the old ones", () => {
+  const five = [{ date: "2026-12-23", numerator: 5, denominator: 1 }];
+  const since = (then: number | undefined, now: number | undefined, splits = five) => splitSince({ date: "2026-03-31", shares: then }, now, splits);
+  assert.equal(since(29.5, 589.9), 20, "5 for 1 with a 3 for 1 bonus that Yahoo left out");
+  assert.equal(since(29.5, 147.5), 5);
+  assert.equal(since(147.5, 147.5), 1, "Yahoo has already restated the count");
+  assert.equal(since(100, 131, []), 1, "new shares, no split");
+  assert.equal(since(29.5, 589.9, [{ date: "2024-06-10", numerator: 5, denominator: 1 }]), 1, "before those results");
+  assert.equal(since(100, 720), null, "cannot be told");
+  assert.equal(since(undefined, 589.9), null);
+  assert.equal(since(29.5, undefined), null);
 });

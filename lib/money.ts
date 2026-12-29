@@ -45,6 +45,17 @@ export function toCrore(amount: number | string, { unit = "", usdToInr = null }:
 export const latestYearProfit = (rows: { date: string; periodType: string; netIncome?: number }[]): number | null =>
   rows.filter((r) => r.periodType === "annual" && Number.isFinite(r.netIncome)).sort((a, b) => a.date.localeCompare(b.date)).at(-1)?.netIncome ?? null;
 
+/** How far P/B may stand from P/E times return on equity, which it equals when all three are of the same date and shares. */
+const PB_FITS = 3;
+
+/** P/B, unless it cannot be right: just after a split Yahoo may still divide by the shares there were before it (Bosch: 1.1 instead of about 15). */
+export function trustedPb({ priceToBook: pb, peRatio: pe, roe }: { priceToBook?: number | null; peRatio?: number | null; roe?: number | null }): number | undefined {
+  if (!pb || !Number.isFinite(pb)) return undefined;
+  if (pb < 0 || !pe || pe <= 0 || !roe || roe <= 0) return pb;
+  const off = pb / (pe * roe);
+  return off > PB_FITS || off < 1 / PB_FITS ? undefined : pb;
+}
+
 /** Below this, a wrong currency label looks the same as an ordinary change in profit. */
 const CLEAR_RATE = 10;
 

@@ -1,4 +1,4 @@
-"""What the checks in picks_agent/consistent.py, and the last two in overlooked.py, would change in every saved report. Free, no AI. python evals/replay_consistent.py [RUN]"""
+"""What the checks in picks_agent/consistent.py, and the last three in overlooked.py, would change in every saved report. Free, no AI. python evals/replay_consistent.py [RUN]"""
 import json
 import sys
 from pathlib import Path
@@ -22,7 +22,7 @@ for at in sorted((HERE.parent / "runs").glob(f"{sys.argv[1] if len(sys.argv) > 1
 
     def again(a: dict) -> dict:
         fixed = consistent.fix(Answer.model_validate(a), registry)
-        for seen_on, words in ((overlooked.own_growth, "ORGANIC"), (overlooked.given_after_all, "GIVEN")):
+        for seen_on, words in ((overlooked.own_growth, "ORGANIC"), (overlooked.bought_growth, "BOUGHT"), (overlooked.given_after_all, "GIVEN")):
             if found := seen_on(fixed, registry, name):
                 fixed = fixed.model_copy(update={"reason": f'{fixed.reason} [{words}: "{found.line}" {registry.title(found.page) if hasattr(registry, "title") else found.page}]'})
         return fixed.model_dump(by_alias=True)

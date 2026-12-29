@@ -54,6 +54,11 @@ _PCT = re.compile(r"(\d+(?:\.\d+)?)\s?(?:%|per ?cent)", re.I)
 _ORGANIC = re.compile(r"\borganic(?:ally)?\s+(?:\w+\s+){0,2}?(?:growth|grew|revenue|cc|constant currency)\b|\b(?:growth|grew|rose)\s+(?:in\s+)?organic", re.I)
 _BOUGHT = re.compile(r"\borganic|\binorganic|\bacqui(?:red|sition)|\bmerge[rd]|\bconsolidation of\b", re.I)
 
+# Results that take in a company bought: not what the purchase cost, and not one still to come.
+_TAKES_IN = re.compile(r"\b(?:includ(?:e|es|ed|ing)|incorporat(?:e|es|ed|ing)|inclusion of|consolidat(?:e|es|ed|ing|ion of))\b", re.I)
+_A_PURCHASE = re.compile(r"\bacqui(?:red|sitions?)\b", re.I)
+_NOT_SALES = re.compile(r"\b(?:costs?|expenses?|charges?|items?|interest|debt|funding|provisions?|goodwill|one-?offs?|will|would|once|expected)\b|\?", re.I)
+
 # Sizes of a pipeline that go by a name of their own, so that a page can be searched for them.
 _NAMED_SIZE = {
     "NMV": r"\bNMV\b|net merchandise value", "GMV": r"\bGMV\b|gross merchandise value", "orders": r"\border[- ]counts?\b|\borders placed\b|\bplaced orders\b",
@@ -223,6 +228,20 @@ def own_growth(answer: Answer, registry: SourceRegistry, name: str) -> Seen | No
     return Seen(f"Not all of that growth is its own: without what it bought, growth was {figure}% {against}.", page)
 
 
+def bought_growth(answer: Answer, registry: SourceRegistry, name: str) -> Seen | None:
+    """A page that gives this quarter's growth and says a company it bought is in it, when no page gives the growth without."""
+    from .guards import _flat, _named
+
+    if answer.question_id != "latest_results" or answer.score is None or _BOUGHT.search(answer.reason) or own_growth(answer, registry, name):
+        return None
+    said, company, found = {n for n in _PCT.findall(answer.reason) if "." in n}, _named(name), []
+    for source in registry.all():
+        text = _flat(registry.passage(source.id))
+        if company.search(source.title) and said & set(_PCT.findall(text)):
+            found += [Seen(s, source.id) for s in _SENTENCE.split(text) if len(s) <= 300 and _TAKES_IN.search(s) and _A_PURCHASE.search(s) and not _NOT_SALES.search(s)]
+    return min(found, key=lambda f: len(f.line), default=None)
+
+
 def given_after_all(answer: Answer, registry: SourceRegistry, name: str) -> Seen | None:
     """A size the answer says was not given for a quarter, on a page about that quarter."""
     if answer.score is None:
@@ -257,6 +276,8 @@ def notes(answer: Answer, registry: SourceRegistry, name: str, today: str) -> li
         rows.append(f'{answer.question_id} says there is no target, but a page already read gives one: "{target.line}" [{target.page}]. Correct it, and weigh it in the score')
     if own := own_growth(answer, registry, name):
         rows.append(f'{answer.question_id}: {own.line} Say so, and what each growth is measured against [{own.page}]')
+    if bought := bought_growth(answer, registry, name):
+        rows.append(f'{answer.question_id}: a company it bought is in this growth: "{bought.line}" [{bought.page}]. Say so, and give the growth without it if a page has it')
     if given := given_after_all(answer, registry, name):
         rows.append(f'{answer.question_id} says a figure was not given, but a page already read gives it: "{given.line}" [{given.page}]. Use it, and weigh it in the score')
     return rows
@@ -284,4 +305,9 @@ def add(answer: Answer, registry: SourceRegistry, name: str, today: str) -> Answ
             answer = answer.model_copy(update={"reason": f'{answer.reason.rstrip()} {words}: "{found.line}"', "source_ids": list(dict.fromkeys([*answer.source_ids, found.page]))})
     if own := own_growth(answer, registry, name):
         answer = answer.model_copy(update={"reason": f"{answer.reason.rstrip()} {own.line}", "source_ids": list(dict.fromkeys([*answer.source_ids, own.page]))})
+    if bought := bought_growth(answer, registry, name):
+        answer = answer.model_copy(update={
+            "reason": f'{answer.reason.rstrip()} Not all of that growth is its own, and the growth without what it bought was not found: "{bought.line}"',
+            "source_ids": list(dict.fromkeys([*answer.source_ids, bought.page])),
+        })
     return answer

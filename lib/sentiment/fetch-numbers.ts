@@ -7,9 +7,10 @@ import {
   getPeerComparison,
   getPriceHistory,
   getQuote,
+  getSplits,
 } from "@/lib/yfinance";
-import { latestYearProfit, statementRate } from "@/lib/money";
-import { inRupees, pastPERatios, profitGrowthYears, yearlyEps, type NumbersInput } from "./numbers";
+import { latestYearProfit, statementRate, trustedPb } from "@/lib/money";
+import { inRupees, pastPERatios, profitGrowthYears, SAME_SHARES, splitSince, yearlyEps, type NumbersInput } from "./numbers";
 
 /** Year-end P/Es for the last five years; empty when either history is unavailable. */
 export async function history(
@@ -29,7 +30,15 @@ export async function history(
     ]);
     const rate = statementRate({ rate: labelledRate, profit: latestYearProfit(statements), expectedProfit }) ?? labelledRate;
     const years = statements.filter((s) => s.periodType === "annual");
-    const annual = yearlyEps(years, balance, { sharesNow: shares, rate });
+    const last = balance.filter((b) => b.periodType === "annual" && b.sharesOutstanding).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+    const change = shares && last?.sharesOutstanding ? shares / last.sharesOutstanding : 1;
+    // Only a changed share count is worth another request.
+    const splits = last && (change >= SAME_SHARES || change <= 1 / SAME_SHARES) ? await getSplits(symbol, exchange, last.date) : [];
+    const times = splitSince({ date: last?.date ?? "", shares: last?.sharesOutstanding }, shares, splits);
+    // An EPS reported before the split is on the old shares too, so it is worked out again from the profit.
+    const restated = times === 1 ? years : years.map((y) => ({ ...y, dilutedEps: undefined, basicEps: undefined }));
+    const counts = times === 1 ? balance : balance.map((b) => ({ ...b, sharesOutstanding: b.sharesOutstanding && times ? b.sharesOutstanding * times : undefined }));
+    const annual = times === null ? [] : yearlyEps(restated, counts, { sharesNow: shares, rate });
     const growth = profitGrowthYears(years.map((s) => ({ date: s.date, netIncome: s.netIncome ?? undefined })));
     return {
       pastPERatios: pastPERatios(annual, prices.map((p) => ({ date: p.date.slice(0, 10), close: p.close }))),
@@ -71,7 +80,7 @@ export async function fetchNumbers(symbol: string, exchange: string): Promise<Nu
     debtToEquity: ratios.debtToEquity,
     recommendationMean: ratios.recommendationMean,
     analystCount: ratios.numberOfAnalystOpinions,
-    priceToBook: ratios.priceToBook,
+    priceToBook: trustedPb(ratios),
     roe: ratios.roe,
     dividendYield: ratios.dividendYield,
     targetMeanPrice: ratios.targetMeanPrice,

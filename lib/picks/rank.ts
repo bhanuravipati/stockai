@@ -1,3 +1,4 @@
+import { trustedPb } from "@/lib/money";
 import { isFinancial } from "@/lib/portfolio/figures";
 import type { PeerFetchResult } from "@/lib/yfinance";
 import type { PartId, RankedRow } from "./types";
@@ -41,7 +42,7 @@ const FIGURES: FigureSpec[] = [
   { id: "revenueGrowth", read: (c) => finite(c.revenueGrowth) },
   { id: "earningsGrowth", read: (c) => finite(c.earningsGrowth) },
   { id: "peRatio", lowerIsBetter: true, read: (c) => positive(c.peRatio) },
-  { id: "priceToBook", lowerIsBetter: true, read: (c) => positive(c.priceToBook) },
+  { id: "priceToBook", lowerIsBetter: true, read: (c) => positive(trustedPb(c)) },
   // Below zero means the company owes more than it owns, which is not low debt.
   { id: "debtToEquity", lowerIsBetter: true, read: (c) => ((c.debtToEquity ?? 0) < 0 ? null : finite(c.debtToEquity)) },
   {

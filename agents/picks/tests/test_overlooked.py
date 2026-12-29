@@ -260,3 +260,32 @@ def test_a_figure_the_answer_says_was_not_given_is_quoted_from_the_page_that_has
 ])
 def test_a_figure_not_given_is_left_alone(reason, title, text):
     assert last(reason, pages((Q2, "x"), (title, text)), "order_book").reason == reason
+
+
+# ---- found by the paid run on car-parts companies of 25 December 2026 ----
+
+CARS_GREW = "Q2 FY27 consolidated revenue was INR 7,655 crore, up 28.2% on the year."
+INCLUDES = "The quarter's numbers include Beta Systems, which the company acquired as a wholly-owned subsidiary."
+
+
+def test_growth_that_includes_a_company_it_bought_says_so_when_no_page_gives_the_rest():
+    from picks_agent.overlooked import notes
+    registry = pages(("Alpha Finance Q2 results", f"Revenue rose 28.2% to Rs 7,655 crore. {INCLUDES} Shares rose."))
+    given = answer(CARS_GREW, "latest_results")
+    got = add(given, registry, NAME, TODAY)
+    assert got.reason.endswith(f'Not all of that growth is its own, and the growth without what it bought was not found: "{INCLUDES}"')
+    assert got.score == given.score and add(got, registry, NAME, TODAY) == got
+    assert INCLUDES in notes(given, registry, NAME, TODAY)[0]
+
+
+@pytest.mark.parametrize("title,text", [
+    ("Alpha Finance Q2 results", "Revenue rose 28.2%. Finance costs include Rs 23 crore for the acquisition of Beta Systems."),  # a cost, not sales
+    ("Alpha Finance Q2 results", "Revenue rose 28.2%. One-offs included acquisition related items."),
+    ("Alpha Finance Q2 results", "Revenue rose 28.2%. Will results include the acquisition of Beta?"),
+    ("Alpha Finance Q2 results", "Revenue rose 28.2%. The results will include Beta once the acquisition closes."),  # not yet
+    ("Alpha Finance results", f"Revenue rose 11.4%. {INCLUDES}"),  # another quarter's page
+    ("Gamma results", f"Revenue rose 28.2%. {INCLUDES}"),  # another company
+])
+def test_what_does_not_show_bought_growth(title, text):
+    given = answer(CARS_GREW, "latest_results")
+    assert add(given, pages((title, text)), NAME, TODAY) == given

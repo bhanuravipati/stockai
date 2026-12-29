@@ -1,4 +1,5 @@
 /** What similar companies say a share is worth, from the market snapshot. Pure, no AI. */
+import { trustedPb } from "@/lib/money";
 import { isFinancial } from "@/lib/portfolio/figures";
 import { median } from "@/lib/sentiment/numbers";
 import type { PeerFetchResult } from "@/lib/yfinance";
@@ -25,7 +26,7 @@ function evToEbitda({ enterpriseValue, ebitda, evToEbitda: given }: PeerFetchRes
 /** `past`: compare past earnings with past earnings, when the company has no forecast. */
 function multiple(company: PeerFetchResult, measure: Measure, past: boolean): number | null {
   if (measure === "enterprise") return evToEbitda(company);
-  if (measure === "book") return positive(company.priceToBook);
+  if (measure === "book") return positive(trustedPb(company));
   return positive(past ? company.peRatio : company.forwardPE);
 }
 

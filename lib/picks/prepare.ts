@@ -1,4 +1,5 @@
 /** Everything code can say about one company, fetched before any AI is used. Server only. */
+import { trustedPb } from "@/lib/money";
 import { fetchFigures } from "@/lib/portfolio/fetch-figures";
 import { isFinancial } from "@/lib/portfolio/figures";
 import { history } from "@/lib/sentiment/fetch-numbers";
@@ -42,15 +43,16 @@ export async function prepareCompany(company: StartCompany): Promise<Prepared | 
     readUniverse(),
   ]);
   const usual = industryMedians(
-    rows.map((r) => ({ symbol: r.symbol, industry: r.industry ?? null, sector: r.sector ?? null, peRatio: r.peRatio ?? null, priceToBook: r.priceToBook ?? null })),
+    rows.map((r) => ({ symbol: r.symbol, industry: r.industry ?? null, sector: r.sector ?? null, peRatio: r.peRatio ?? null, priceToBook: trustedPb(r) ?? null })),
     { symbol, industry, sector }
   );
   const pe = known(ratios.peRatio);
+  const pb = known(trustedPb(ratios));
   const latestProfit = data.figures.fiscal.at(-1)?.profit ?? null;
   const pricedAt = new Date();
   const valuation = valuationFacts({
     symbol, sector, price: data.price, pricedAt, marketCap: data.marketCap, rows,
-    pe, pb: known(ratios.priceToBook), roe: known(ratios.roe), debtToEquity: known(ratios.debtToEquity), dividendYield: known(ratios.dividendYield),
+    pe, pb, roe: known(ratios.roe), debtToEquity: known(ratios.debtToEquity), dividendYield: known(ratios.dividendYield),
     pastPe: past.pastPERatios ?? [], profitGrowth: past.profitGrowthYears ?? null,
     freeCash: cash.filter((c) => c.periodType === "annual").map((c) => (rate === null || c.freeCashFlow === undefined ? null : c.freeCashFlow * rate)),
     latestProfit, industryPe: usual.pe,
@@ -72,7 +74,7 @@ export async function prepareCompany(company: StartCompany): Promise<Prepared | 
     record: record.map(({ id, label, text, score }) => ({ id, label, text, score })),
     priceFacts: {
       pe,
-      pb: known(ratios.priceToBook),
+      pb,
       // Yahoo gives no P/E for a loss. A P/E means the last twelve months made a profit.
       lossMaking: pe === null && latestProfit !== null && latestProfit < 0,
       industryPe: usual.pe,

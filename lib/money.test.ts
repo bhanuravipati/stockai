@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { statementRate, toCrore } from "./money";
+import { statementRate, toCrore, trustedPb } from "./money";
 
 const near = (actual: number | null, expected: number) => assert.ok(actual !== null && Math.abs(actual - expected) < 1e-6 * Math.max(1, Math.abs(expected)), `${actual} is not ${expected}`);
 
@@ -61,4 +61,13 @@ test("without a profit to compare, the label is trusted", () => {
 
 test("a rate too close to 1 cannot be told from a change in profit", () => {
   assert.equal(statementRate({ rate: 0.6, profit: 1e11, expectedProfit: 1e11 }), 0.6);
+});
+
+test("P/B is left out when it cannot be right beside the P/E and the return on equity", () => {
+  assert.equal(trustedPb({ priceToBook: 1.12, peRatio: 63, roe: 0.233 }), undefined, "still on the shares before a split");
+  assert.equal(trustedPb({ priceToBook: 60, peRatio: 20, roe: 0.15 }), undefined);
+  assert.equal(trustedPb({ priceToBook: 4.32, peRatio: 42.8, roe: 0.133 }), 4.32);
+  assert.equal(trustedPb({ priceToBook: 4.32 }), 4.32, "nothing to compare with");
+  assert.equal(trustedPb({ priceToBook: 4.32, peRatio: 40, roe: -0.1 }), 4.32);
+  assert.equal(trustedPb({ priceToBook: undefined, peRatio: 40, roe: 0.1 }), undefined);
 });

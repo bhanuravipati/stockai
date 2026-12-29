@@ -158,6 +158,9 @@ _DENIALS = [
      re.compile(r"\b(?:order intake|order inflows?|orders? (?:worth|of)|deal wins?|TCV)\b[^.;]{0,40}(?:US\$|\$|₹|\bRs\.?|\bINR)\s*\d", re.I)),
     (re.compile(rf"{_NONE_OF}(?:\s+(?:any|clear|explicit|specific|numeric|numerical|give|given))*\s+targets?\b", re.I),
      re.compile(r"^(?:The company|The group|The bank|Management|It|(?:The )?[A-Z]\w+ (?:JV|joint venture))\s+(?:has |is )?(?:targets?|targeting|guid\w+)\b[^.;]{0,30}\d[\d.]*\s?%[^.;]{0,30}\b(?:revenue|sales|profit|margin|growth|loan)", re.I)),
+    # "Its only target is order wins", when another answer has the growth it expects.
+    (re.compile(r"\bonly\s+(?:\w+\s+){0,2}(?:targets?|guidance)\b", re.I),
+     re.compile(r"^(?:The company|The group|The bank|Management|It)\s+expects?\b[^.;\d]{0,40}\b(?:revenue|sales|profit|margins?|growth)\b[^.;\d]{0,40}\d[\d.]*(?:\s?[-–]\s?\d[\d.]*)?\s?%", re.I)),
 ]
 
 
@@ -172,7 +175,7 @@ def denied(answers: list[dict]) -> list[dict]:
             denial = next((s for s in _SENTENCE.split(a["reason"]) if no.search(s) and not re.search(r"\b(?:earlier|past|previous)\b", s, re.I)), None)
             if not denial:
                 continue
-            years = set(_COMING.findall(denial))
+            years = set(_COMING.findall(_QUARTER.sub(" ", denial)))  # "(Q2 FY27 call)" says when it was said, not for which year
             line, by = next(((s.strip(), b) for b in scored if b is not a for s in _SENTENCE.split(b["reason"]) if yes.search(s) and (not years or years & set(_COMING.findall(s)))), (None, None))
             if line and line not in a["reason"]:
                 changed[a["questionId"]] = {**a, "reason": f'{a["reason"].rstrip()} {ELSEWHERE} "{line}"', "sourceIds": list(dict.fromkeys([*a["sourceIds"], *by["sourceIds"]]))}

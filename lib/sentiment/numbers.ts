@@ -1,3 +1,4 @@
+import { MULTIPLES, type SplitEvent } from "@/lib/price-splits";
 import { formatINR } from "@/lib/format";
 import type { Answer, AnswerScore, Source } from "./types";
 
@@ -168,6 +169,23 @@ export function yearlyEps(
     const eps = dilutedEps ?? basicEps ?? (netIncome != null && shares ? netIncome / shares : undefined);
     return { date, eps: eps === undefined ? undefined : eps * rate };
   });
+}
+
+/** Share counts closer than this need no split to explain them. */
+export const SAME_SHARES = 1.15;
+
+/**
+ * What the share counts of past results must be multiplied by, because the prices already stand on the shares after a split.
+ * 1 when Yahoo has restated them, or nothing was split since; null when it cannot be told.
+ */
+export function splitSince(last: { date: string; shares: number | undefined }, sharesNow: number | undefined, splits: SplitEvent[]): number | null {
+  const size = splits.filter((s) => new Date(s.date).toISOString().slice(0, 10) > last.date).reduce((all, s) => (all * s.numerator) / s.denominator, 1);
+  if (size === 1) return 1;
+  if (!last.shares || !sharesNow || !Number.isFinite(size) || size <= 0) return null;
+  const ratio = sharesNow / last.shares;
+  if (ratio < SAME_SHARES && ratio > 1 / SAME_SHARES) return 1;
+  // Yahoo may record the split and leave out a bonus given with it.
+  return MULTIPLES.map((m) => (size > 1 ? size * m : size / m)).find((f) => Math.abs(ratio / f - 1) <= 0.06) ?? null;
 }
 
 /** Year-end P/E for each of the last five annual results: the close on or before that date / its EPS. */

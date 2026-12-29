@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import sys
+import time
 from collections import Counter
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -36,6 +37,7 @@ WANTED = {
 }
 TRIES_PER_DOCUMENT = 3  # so a search full of wrong files costs a few downloads, not dozens
 MAX_BYTES = 30_000_000
+SEARCH_SECONDS = 600  # downloads for one company, all together
 PAGE_CHARS = 7500  # SourceRegistry keeps only 8,000 of a page
 PUBLISH_DAYS = 45  # a quarter's results are out within about this long
 ANNUAL_DAYS = 120
@@ -62,6 +64,12 @@ SHEETS = (".xlsx", ".csv")
 _HOLDERS = re.compile(r"\b(?:promoters?|public|share\s*-?holders?|share\s*-?holding|FIIs?|DIIs?|category)\b", re.I)
 # Only the accounts have these. A board's report published alone passes every other test.
 _ACCOUNTS = re.compile(r"cash\s+flows?\s+(?:from|used\s+in|generated\s+from)\s*(?:/?\s*\(?used in\)?\s*)?operating\s+activities|(?:from|in)\)?\s+operating\s+activities", re.I)
+# An Indian company reports in rupees. Its foreign parent, which may share its name, does not.
+_IN_RUPEES = re.compile(r"₹|\bINR\b|\bRs\b|\brupees?\b|\bcrores?\b|\blakhs?\b", re.I)
+_FOREIGN = {
+    "euros": re.compile(r"€|\bEUR\b|\beuros?\b", re.I), "dollars": re.compile(r"\$|\bUSD\b|\bdollars?\b", re.I), "pounds": re.compile(r"£|\bGBP\b", re.I),
+    "yen": re.compile(r"¥|\bJPY\b|\byen\b", re.I), "Swiss francs": re.compile(r"\bCHF\b"), "won": re.compile(r"₩|\bKRW\b"), "kronor": re.compile(r"\bSEK\b"),
+}
 NO_ACCOUNTS = "It comes without the accounts"
 REPO = Path(__file__).resolve().parents[3]
 CACHE = Path(__file__).resolve().parents[1] / "cache"
@@ -163,6 +171,18 @@ def _is_its_report(inside: list[str], cover: str, symbol: str, name: str) -> boo
     others = Counter(_bare(n) for text in inside for n in {_JOB_TITLE.sub("", n) for n in company_names(text)} if not local_docs._EXCHANGE.search(n))
     others = [count for n, count in others.items() if not f" {_bare(name)}".endswith(f" {n}")]  # "Industries Limited" is the end of its own name
     return local_docs._belongs(cover, symbol, name) or ours >= max(others, default=0)
+
+
+def _foreign_money(inside: list[str]) -> str | None:
+    """The currency of a report that is not in rupees, or None. Rupees on even a few pages settle it: exporters name dollars all through."""
+    few = max(2, len(inside) / NAMED_ON_ONE_IN)
+    counts = {money: sum(bool(p.search(text)) for text in inside) for money, p in _FOREIGN.items()}
+    most = max(counts, key=counts.get)
+    return most if counts[most] >= few and sum(bool(_IN_RUPEES.search(text)) for text in inside) < few else None
+
+
+def _parents(money: str) -> str:
+    return f"Its figures are in {money}, not rupees, so it looks like the report of a foreign parent."
 
 
 def _year_inside(inside: list[str]) -> str:
@@ -380,6 +400,8 @@ def check_upload(path: Path, title: str, kind: str, symbol: str, name: str, toda
     shown = _first_kind(cover, _CALL_OPENING)
     if shown in WANTED and shown != kind:
         return result("wrong_kind", f"This looks like the {WANTED[shown][2]}. Add it there instead.")
+    if kind == "annual_report" and (money := _foreign_money(_look_inside(path))):
+        return result("wrong_company", _parents(money))
     period = _period(cover, kind)
     notes = [] if belongs else ["it does not name the company, so please make sure it is the right one"]
     if problem := _period_problem(kind, period, today):
@@ -449,6 +471,7 @@ def find(
     if wanted := [kind for kind, (count, _, _) in WANTED.items() if len(used[kind]) < count]:
         grouped = _assign(_search(name, today, wanted, backend, notes), model)
         known = _remembered(cache, symbol)
+        started = time.monotonic()
         strays: dict[str, list[dict]] = {kind: [] for kind in WANTED}  # found while looking for another kind
 
         def fill(kind: str, candidates: list[dict], earlier: list[dict]) -> None:
@@ -465,6 +488,8 @@ def find(
                     tries += 1
                 url, title = candidate["url"], candidate["title"] or urlsplit(candidate["url"]).path.rsplit("/", 1)[-1]
                 try:
+                    if time.monotonic() - started > SEARCH_SECONDS:
+                        raise ValueError("this company's downloads had already taken too long")
                     path = _download(url, backend, cache)
                     cover = read_cover(path)
                     # The document must say itself whose it is, what it is and when: the search result is not proof.
@@ -480,6 +505,10 @@ def find(
                     if not (_is_its_report(inside, cover, symbol, name) if inside else _is_company(cover, symbol, name)):
                         _forget(cache, symbol, url)
                         record(kind, title, None, "wrong_company", "It is not this company's own document." if inside else "The opening pages do not name this company.", url)
+                        continue
+                    if money := _foreign_money(inside):
+                        _forget(cache, symbol, url)
+                        record(kind, title, None, "wrong_company", _parents(money), url)
                         continue
                     period = _period(cover, kind)
                     if inside and period == local_docs.UNKNOWN_PERIOD:
