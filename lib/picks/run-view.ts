@@ -1,12 +1,29 @@
 /** What the run screen is told. No server code, so client code can import it. */
 import type { ExclusionReason } from "./finalists";
-import type { PickStep } from "./progress";
+import type { LogKind, PickLog, PickStep } from "./progress";
 import type { Judgement } from "./score-types";
 
 export type RunStepState = "waiting" | "working" | "done" | "failed";
 
 /** The six saved steps, in order. */
 export const COMPANY_STEPS = ["documents", "team", "challenge", "check", "write", "value"] as const satisfies readonly PickStep[];
+
+export const STEP_LABELS: Record<PickStep, string> = {
+  briefs: "Background reading",
+  documents: "Documents",
+  team: "Research team",
+  challenge: "Challenge",
+  check: "Fact check",
+  write: "Write-up",
+  value: "Valuation",
+  output: "Report",
+};
+
+/** One line of the run's log. `n` counts up, so a line keeps its identity when the oldest are dropped. */
+export interface RunLog extends PickLog {
+  n: number;
+  at: string;
+}
 
 export interface RunCompany {
   symbol: string;
@@ -46,6 +63,12 @@ export interface RunView {
   companies: RunCompany[];
   /** Missing on older runs, and on a new try of failed companies. */
   funnel?: RunFunnel;
+  /** When this run was started, or last carried on. Missing on older runs. */
+  startedAt?: string;
+  /** The newest lines of what happened, oldest first. Missing on runs from before there was a log. */
+  log?: RunLog[];
+  /** How often each kind of line was written, dropped lines included. */
+  counts?: Partial<Record<LogKind, number>>;
   /** Why a stopped run stopped. */
   error: string | null;
   /** Stopped with companies unfinished: carrying on pays only for the steps that are missing. */

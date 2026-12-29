@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parsePickLine, PICK_STEPS } from "./progress";
+import { parsePickLine, parsePickLog, PICK_STEPS } from "./progress";
 
 test("parses every valid step and state for a company", () => {
   for (const step of PICK_STEPS) {
@@ -63,4 +63,13 @@ test("rejects unknown steps, unknown states, and junk without throwing", () => {
   for (const line of bad) {
     assert.equal(parsePickLine(line), null, `expected null for ${JSON.stringify(line)}`);
   }
+});
+
+test("reads log lines, and never takes one for a change of step", () => {
+  const line = 'PROGRESS {"company":"ABC","step":"team","log":{"kind":"search","text":"Searching the web: ABC orders"}}';
+  assert.deepEqual(parsePickLog(line), { company: "ABC", step: "team", kind: "search", text: "Searching the web: ABC orders" });
+  assert.equal(parsePickLine(line), null);
+  assert.equal(parsePickLog('PROGRESS {"company":"ABC","step":"team","state":"done"}'), null);
+  assert.equal(parsePickLog('PROGRESS {"step":"team","log":{"kind":"other","text":"x"}}'), null);
+  assert.equal(parsePickLog("PROGRESS null"), null);
 });

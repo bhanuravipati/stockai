@@ -12,6 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from .activity import about, log_line, summary
 from .contract import CompanyInput, CompanyOutput, RunInput
 
 STEPS = ("documents", "team", "challenge", "check", "write", "value")
@@ -127,7 +128,11 @@ def research_company(context: Context, steps: dict[str, Step], previous: Path | 
                 _copy(earlier, target)
                 continue
             progress({"company": symbol, "step": current, "state": "working"})
-            write_json(target, steps[current](context))
+            with about(symbol, current, progress):
+                result = steps[current](context)
+            write_json(target, result)
+            for text in summary(current, result):
+                progress(log_line(symbol, current, "note", text))
             previous = None  # from here on this run has its own pages, which older steps know nothing of
             progress({"company": symbol, "step": current, "state": "done"})
         current = "output"

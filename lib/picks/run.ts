@@ -4,8 +4,8 @@
  */
 import { randomUUID } from "node:crypto";
 import { failure, type Spawn } from "@/lib/agents/run-agent";
-import { parsePickLine, type PickProgress } from "./progress";
-import { COMPANY_STEPS, type RunCompany, type RunFunnel, type RunView } from "./run-view";
+import { parsePickLine, parsePickLog, type PickLog, type PickProgress } from "./progress";
+import { COMPANY_STEPS, STEP_LABELS, type RunCompany, type RunFunnel, type RunView } from "./run-view";
 import type { Judgement, PriceFacts, RiskFacts, ScoredItem, ValuationFacts } from "./score-types";
 import type { CompanyInput, CompanyOutput, RunInput, Technicals } from "./types";
 
@@ -77,26 +77,53 @@ async function eachOf<T>(items: T[], work: (item: T) => Promise<void>): Promise<
   }));
 }
 
+const LOG_KEPT = 500;
+
+function note(view: SavedRun["view"], line: PickLog): void {
+  const log = (view.log ??= []);
+  log.push({ ...line, n: (log.at(-1)?.n ?? 0) + 1, at: new Date().toISOString() });
+  if (log.length > LOG_KEPT) log.shift();
+  const counts = (view.counts ??= {});
+  counts[line.kind] = (counts[line.kind] ?? 0) + 1;
+}
+
+/** Takes in one line from the agent. Log lines only add to the log; the rest move the run along. */
+function hear(view: SavedRun["view"], text: string): PickProgress | null {
+  const said = parsePickLog(text);
+  if (said) {
+    note(view, said);
+    return null;
+  }
+  const line = parsePickLine(text);
+  if (line) apply(view, line);
+  return line;
+}
+
 /** Moves a view along. "output done" is left to the caller, who still has the result to save. */
 function apply(view: SavedRun["view"], line: PickProgress): void {
   if (line.step === "briefs") {
-    if (line.state !== "failed") view.briefs = line.state;
+    if (line.state !== "failed") {
+      view.briefs = line.state;
+      note(view, { company: null, step: "briefs", kind: line.state === "done" ? "done" : "step", text: line.state === "done" ? "Economy and industry background ready" : "Reading up on the economy and the industry" });
+    }
     return;
   }
   const company = view.companies.find((c) => c.symbol === line.company);
   if (!company || company.state === "done" || company.state === "failed") return;
-  if (line.state === "failed") fail(company, line.error ?? "This company failed.");
+  if (line.state === "failed") fail(view, company, line.error ?? "This company failed.");
   else if (line.step === "output") company.done = [...COMPANY_STEPS];
   else {
     company.state = "working";
     company.step = line.step;
     if (line.state === "done" && !company.done.includes(line.step)) company.done.push(line.step);
+    note(view, { company: company.symbol, step: line.step, kind: line.state === "done" ? "done" : "step", text: `${STEP_LABELS[line.step]} ${line.state === "done" ? "finished" : "started"}` });
   }
 }
 
-function fail(company: RunCompany, error: string) {
+function fail(view: SavedRun["view"], company: RunCompany, error: string) {
   company.state = "failed";
   company.error = error;
+  note(view, { company: company.symbol, step: company.step ?? "documents", kind: "fail", text: error });
 }
 
 function finish(company: RunCompany, judgement: Judgement | null, reused: boolean) {
@@ -128,11 +155,11 @@ export function createRuns(deps: RunDeps) {
       companies: run.companies.map((c) => ({ ...c, evidence: [], headlines: [] })),
     };
     const result = await deps.spawn("sample")(JSON.stringify(input), (text) => {
-      const line = parsePickLine(text);
-      if (!line) return;
-      apply(view, line);
-      const company = view.companies.find((c) => c.symbol === line.company);
-      if (company && line.step === "output" && line.state === "done") finish(company, null, false);
+      const line = hear(view, text);
+      const company = view.companies.find((c) => c.symbol === line?.company);
+      if (!company || line?.step !== "output" || line.state !== "done") return;
+      finish(company, null, false);
+      note(view, { company: company.symbol, step: "output", kind: "done", text: "Sample finished" });
     });
     if (result.code === 0) view.status = "done";
     else stop(view, failure(result.stderr, result.code));
@@ -147,13 +174,16 @@ export function createRuns(deps: RunDeps) {
     async function take(company: StartCompany, output: CompanyOutput, reusedFrom?: Date) {
       const researchedAt = reusedFrom ?? (await deps.store.saveResearch(company, run.keys[company.symbol], output));
       const reused = !!reusedFrom;
-      finish(entry(company.symbol), await deps.store.saveReport(run, company, ready.get(company.symbol)!, output, { researchedAt, reused }), reused);
+      const judgement = await deps.store.saveReport(run, company, ready.get(company.symbol)!, output, { researchedAt, reused });
+      finish(entry(company.symbol), judgement, reused);
+      note(view, { company: company.symbol, step: "output", kind: "done", text: reused ? "Recent research used again, no credit spent" : "Report ready" });
     }
 
     await eachOf(run.companies.filter((c) => entry(c.symbol).state === "waiting"), async (company) => {
       try {
+        note(view, { company: company.symbol, step: "documents", kind: "read", text: "Reading prices and figures from Yahoo Finance" });
         const prepared = await deps.prepare(company);
-        if (!prepared) return fail(entry(company.symbol), "Yahoo Finance has no price for this company, so it was not researched.");
+        if (!prepared) return fail(view, entry(company.symbol), "Yahoo Finance has no price for this company, so it was not researched.");
         ready.set(company.symbol, prepared);
         // Once its documents have been read, what it was read with stays; until then a newly added PDF counts.
         if (!run.keys[company.symbol] || !entry(company.symbol).done.length) run.keys[company.symbol] = await deps.store.researchKey(company, run.instructions);
@@ -163,7 +193,7 @@ export function createRuns(deps: RunDeps) {
         const fresh = await deps.store.freshResearch(company, run.keys[company.symbol]);
         if (fresh) await take(company, fresh.output, fresh.researchedAt);
       } catch (error) {
-        fail(entry(company.symbol), message(error, "Its figures could not be read."));
+        fail(view, entry(company.symbol), message(error, "Its figures could not be read."));
       } finally {
         void save();
       }
@@ -177,23 +207,22 @@ export function createRuns(deps: RunDeps) {
       };
       let taking = Promise.resolve();
       const result = await deps.spawn("research")(JSON.stringify(input), (text) => {
-        const line = parsePickLine(text);
-        if (!line) return;
-        apply(view, line);
+        const line = hear(view, text);
+        if (!line) return; // a log line is saved with the next change, not one by one
         const company = todo.find((c) => c.symbol === line.company);
         if (company && line.step === "output" && line.state === "done") {
           taking = taking.then(async () => {
             const output = await deps.readOutput(run.id, company.symbol);
             if (!output) throw new Error("The finished research could not be read.");
             await take(company, output);
-          }).catch((error) => fail(entry(company.symbol), message(error, "The result could not be saved."))).then(() => void save());
+          }).catch((error) => fail(view, entry(company.symbol), message(error, "The result could not be saved."))).then(() => void save());
         }
         void save();
       });
       await taking;
       if (result.code !== 0) return stop(view, failure(result.stderr, result.code));
       for (const company of view.companies) {
-        if (company.state === "waiting" || company.state === "working") fail(company, "The research agent gave no result for this company.");
+        if (company.state === "waiting" || company.state === "working") fail(view, company, "The research agent gave no result for this company.");
       }
     }
     view.briefs = "done";
@@ -237,7 +266,7 @@ export function createRuns(deps: RunDeps) {
     return {
       id, instructions, previousRunId, companies, keys: {},
       view: {
-        id, status: "running", sample: mode === "sample", briefs: "waiting", error: null, ...(funnel && { funnel }),
+        id, status: "running", sample: mode === "sample", briefs: "waiting", error: null, startedAt: new Date().toISOString(), ...(funnel && { funnel }),
         companies: companies.map(({ symbol, name, industry }) => ({
           symbol, name, industry, state: "waiting", step: null, done: [], error: null, reused: false, judgement: null,
         })),
@@ -263,6 +292,7 @@ export function createRuns(deps: RunDeps) {
       if (!run || !canResume(run)) return null;
       if (active) return { busy: active };
       run.view.status = "running";
+      run.view.startedAt = new Date().toISOString();
       run.view.error = null;
       try {
         return await begin(run);

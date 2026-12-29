@@ -17,7 +17,7 @@ export function RunView({ runId }: { runId: string }) {
       revalidateOnFocus: false,
       shouldRetryOnError: false,
       refreshInterval: (latest) =>
-        latest?.status === "running" ? (latest.sample ? 1000 : 3000) : 0,
+        latest?.status === "running" ? (latest.sample ? 1000 : 1500) : 0,
     }
   );
 

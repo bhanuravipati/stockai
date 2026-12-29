@@ -36,6 +36,7 @@ def real_run(run_input: RunInput, root: Path) -> list[dict]:
     from dotenv import load_dotenv
     from sentiment_agent.search_backends import DuckDuckGoBackend
 
+    from .activity import about
     from .briefs import get_brief
     from .budget import DEFAULT_MAX_INPUT_TOKENS, Budget, tokens
     from .documents import CACHE, uploads_folder, user_folder
@@ -59,7 +60,8 @@ def real_run(run_input: RunInput, root: Path) -> list[dict]:
 
     def brief(topic, today):
         # At the limit this gives no brief; each company then stops by itself and says why.
-        made = get_brief(topic, today, model, web, callbacks=budget.callbacks())
+        with about(None, "briefs", report):
+            made = get_brief(topic, today, model, web, callbacks=budget.callbacks())
         with saving:
             write_json(spent_file, {"inputTokens": before + tokens(budget.usage)[0]})
         return made

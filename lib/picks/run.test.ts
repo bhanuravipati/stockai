@@ -302,3 +302,17 @@ test("a run keeps how its companies were chosen", async () => {
   assert.deepEqual((await view(w, r.id)).funnel, funnel);
   assert.deepEqual(w.rows.get(r.id)?.view.funnel, funnel);
 });
+
+test("the log says what happened, in order, and keeps counting after old lines are dropped", async () => {
+  const w = world();
+  const id = await started(w);
+  w.agent.say({ company: "AAA", step: "team", state: "working" });
+  for (let i = 0; i < 600; i++) w.agent.say({ company: "AAA", step: "team", log: { kind: "search", text: `search ${i}` } });
+  w.agent.say({ company: "AAA", step: "output", state: "failed", error: "away" });
+  const { log = [], counts, companies: [a] } = await view(w, id);
+  assert.equal(log.length, 500);
+  assert.equal(counts?.search, 600);
+  assert.deepEqual([log.at(-1)?.kind, log.at(-1)?.text, log.at(-2)?.text], ["fail", "away", "search 599"]);
+  assert.ok(log.every((l, i) => i === 0 || l.n === log[i - 1].n + 1));
+  assert.equal(a.state, "failed");
+});

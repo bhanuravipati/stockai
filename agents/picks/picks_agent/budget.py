@@ -5,6 +5,8 @@ import time
 from equity_agent.agents.limits import RunTimedOut
 from langchain_core.callbacks import BaseCallbackHandler, UsageMetadataCallbackHandler
 
+from .activity import listeners
+
 DEFAULT_MAX_INPUT_TOKENS = 15_000_000
 COMPANY_SECONDS = 15 * 60
 
@@ -30,8 +32,8 @@ class Budget:
             raise CreditSpent("stopped to save credit: this run reached its limit")
 
     def callbacks(self, deadline: float = math.inf) -> list[BaseCallbackHandler]:
-        """Pass these to every agent: they count what it uses and stop it in time."""
-        return [_Guard(self, deadline), self.usage]
+        """Pass these to every agent: they count what it uses, stop it in time and tell the run page what it does."""
+        return [_Guard(self, deadline), self.usage, *listeners()]
 
 
 class _Guard(BaseCallbackHandler):
