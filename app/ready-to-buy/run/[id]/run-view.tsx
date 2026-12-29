@@ -4,6 +4,7 @@ import Link from "next/link";
 import useSWR from "swr";
 import { AlertTriangleIcon, ArrowLeftIcon, RefreshCwIcon } from "lucide-react";
 import { extractErrorMessage, fetcher, FetchError } from "@/lib/swr-fetcher";
+import { AskDocuments } from "@/components/picks/ask-documents";
 import { RunProgress, type RunViewWithCards } from "@/components/picks/run-progress";
 import { Winners } from "@/components/picks/winners";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -88,6 +89,7 @@ export function RunView({ runId }: { runId: string }) {
     return (
       <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 md:px-6">
         <Winners runId={runId} cards={data.cards} funnel={data.funnel} />
+        <AskDocuments runId={runId} />
         <details className="rounded-lg border bg-card px-4 py-3" open={unfinished > 0}>
           <summary className="cursor-pointer text-sm font-medium">
             How this run was done

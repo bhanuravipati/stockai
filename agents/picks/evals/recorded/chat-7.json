@@ -1,0 +1,268 @@
+{
+ "price-change": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "CDSL",
+     "name": "Central Depository Services (India) Limited",
+     "parts": [
+      {
+       "question": "What did the company's management say about the price change of April 2026?",
+       "status": "answered",
+       "answer": "Management said the pricing change introduced from 1 April 2026 was largely taken care of by higher volumes of records created and fetched. After the change, creation fell to INR5 (a 75% reduction) and fetch fell to INR28 (a 20% reduction); these are rack rates, and the blended rate is not disclosed.",
+       "quotes": [
+        {
+         "pageId": "s362",
+         "title": "cdsl_transcript.pdf, Q2 FY27, page 6",
+         "kind": "transcript",
+         "text": "To, to a large extent, it has taken care of the pricing impact, which was which was introduced from 1st April 2026."
+        },
+        {
+         "pageId": "s362",
+         "title": "cdsl_transcript.pdf, Q2 FY27, page 6",
+         "kind": "transcript",
+         "text": "After the pricing change, see for creation, it has come down to INR5. And for fetching it has come down to INR28. So, for creation, it was reduced by 75% and for fetch, it was reduced by 20%."
+        },
+        {
+         "pageId": "s364",
+         "title": "cdsl_transcript.pdf, Q2 FY27, page 8",
+         "kind": "transcript",
+         "text": "The, the rates which I had indicated are the rack rates. On the blended rates, we do not discuss it in the public domain for obvious reasons."
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "price change",
+        "pricing revision",
+        "fee change",
+        "tariff revision"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 5,
+  "tokens": 12379
+ },
+ "order-books": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "ZENTEC",
+     "name": "Zen Technologies Limited",
+     "parts": [
+      {
+       "question": "How big was its order book around March or April 2026?",
+       "status": "part",
+       "answer": "The consolidated order book was ₹1,336.04 crore at the close of FY26, per the Chairman's message in the FY26 annual report. Neither is dated March or April 2026. The FY26 year-end figure is the nearest to that period. The consolidated order book as at 31 March 2026 was ₹1,336.04 crore (the annual report's \"Order book as at 31 March 2026\" figure; the \"~₹1,336 Crore\" headline and \"approximately ₹1,336 crore\" in the MD&A are the same figure rounded).",
+       "quotes": [
+        {
+         "pageId": "s5",
+         "title": "zen_annual.pdf, FY26, page 6",
+         "kind": "annual_report",
+         "text": "We closed the year with a consolidated order book of ₹1,336.04 crore,"
+        },
+        {
+         "pageId": "s2",
+         "title": "zen_annual.pdf, FY26, page 3",
+         "kind": "annual_report",
+         "text": "1,336.04\nOrder book as at 31 March 2026"
+        },
+        {
+         "pageId": "s20",
+         "title": "zen_annual.pdf, FY26, page 21",
+         "kind": "annual_report",
+         "text": "As at 31 March 2026 its consolidated order book stood at approximately ₹1,336 crore"
+        }
+       ],
+       "missing": "The April 2026 figure is not given; the 31 March 2026 figure is the closest available.",
+       "notes": [
+        "A part was left out: its figures could not be matched to a printed line."
+       ],
+       "words": [
+        "order book",
+        "unexecuted orders",
+        "order backlog",
+        "order book value",
+        "order book as at 31 March 2026",
+        "closing order book FY26"
+       ]
+      }
+     ]
+    },
+    {
+     "symbol": "SIGMAADV",
+     "name": "Sigma Advanced Systems Limited",
+     "parts": [
+      {
+       "question": "How big was its order book around March or April 2026?",
+       "status": "answered",
+       "answer": "The order book was about Rs. 8,000 Crore as of April 2026, per the FY26 Annual Report's \"Our order book\" page.",
+       "quotes": [
+        {
+         "pageId": "s26",
+         "title": "sigma_annual.pdf, FY26, page 26",
+         "kind": "annual_report",
+         "text": "8,000\nRs. Crore, as on April 2026"
+        },
+        {
+         "pageId": "s21",
+         "title": "sigma_annual.pdf, FY26, page 21",
+         "kind": "annual_report",
+         "text": "Approximately 75% of the company’s order book of around Rs. 8,000 Crore as of April 2026 is linked to aerospace."
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "order book",
+        "unexecuted orders",
+        "order backlog",
+        "order book value"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 6,
+  "tokens": 32831
+ },
+ "new-biggest-customer": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "EMMVEE",
+     "name": "Emmvee Photovoltaic Power Limited",
+     "parts": [
+      {
+       "question": "How much of the company's sales come from its biggest customer?",
+       "status": "answered",
+       "answer": "The biggest customer (Customer B) accounted for 40.73% of the standalone revenue in the year ended 31 March 2026, up from 19.44% in the year ended 31 March 2025. In the Q2 FY27 investor presentation, the largest customer's revenue share was 44%.",
+       "quotes": [
+        {
+         "pageId": "s142",
+         "title": "emmvee.pdf, FY26, page 118",
+         "kind": "annual_report",
+         "text": "Customer B | Mar-26: 40.73% | Mar-25: 19.44%"
+        },
+        {
+         "pageId": "s172",
+         "title": "immvee_transcipt.pdf, Q2 FY27, page 13",
+         "kind": "transcript",
+         "text": "the revenue share for the largest customer has increased to 44% in Q2 versus 19% in FY26"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "largest customer share of revenue",
+        "top customer concentration",
+        "single customer percentage of sales",
+        "major customer revenue contribution"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 14184
+ },
+ "new-raise-money": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "PREMIERENE",
+     "name": "Premier Energies Limited",
+     "parts": [
+      {
+       "question": "Is the company about to raise money by selling new shares?",
+       "status": "answered",
+       "answer": "No. In the Q2 FY27 earnings call, Chiranjeev Saluja (Managing Director) said there is no QIP planned in the near future; the QIP item was only an enabling resolution, and the company has enough cash flow from operations to fund its capex plans. He also said there is no block planned by promoters, even in the next couple of quarters or years.",
+       "quotes": [
+        {
+         "pageId": "s325",
+         "title": "premier_transcript.pdf, Q2 FY27, page 12",
+         "kind": "transcript",
+         "text": "it was just an enabling resolution. We have enough\ncash flow from operations to fund our capex plans, which we have announced. There is no QIP\nplanned in the near future."
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "fund raise",
+        "equity issue",
+        "QIP or preferential issue",
+        "new share issuance"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 11522
+ },
+ "new-no-loan-book": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "PREMIERENE",
+     "name": "Premier Energies Limited",
+     "parts": [
+      {
+       "question": "How big is the company' loan book?",
+       "status": "part",
+       "answer": "The documents print: “Aggregate of loans repayable on demand 12.95 12.95”.",
+       "quotes": [
+        {
+         "pageId": "s135",
+         "title": "premier_annuka.pdf, FY26, page 136",
+         "kind": "annual_report",
+         "text": "Aggregate of loans\nrepayable on demand\n12.95 12.95"
+        },
+        {
+         "pageId": "s134",
+         "title": "premier_annuka.pdf, FY26, page 135",
+         "kind": "annual_report",
+         "text": "- Subsidiaries 3,745.94 2,464.00 -"
+        },
+        {
+         "pageId": "s134",
+         "title": "premier_annuka.pdf, FY26, page 135",
+         "kind": "annual_report",
+         "text": "- Subsidiaries 17,49 0.72 2,645.45 3,689.70"
+        }
+       ],
+       "missing": "A single consolidated total of loans the company has lent out at March 31, 2026.",
+       "notes": [
+        "A part was left out: its figures could not be matched to a printed line."
+       ],
+       "words": [
+        "loan book",
+        "loan portfolio",
+        "outstanding loans",
+        "total borrowings"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 15456
+ }
+}

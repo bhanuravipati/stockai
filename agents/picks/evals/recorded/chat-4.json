@@ -1,0 +1,1283 @@
+{
+ "customers": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "CDSL",
+     "name": "Central Depository Services (India) Limited",
+     "parts": [
+      {
+       "question": "Who are the company's biggest customers and how much of its revenue depends on them?",
+       "status": "part",
+       "answer": "The passages give customer concentration only for subsidiaries, not the group. For FY26 (year ended March 31, 2026), CDSL Ventures Limited had no customer above 10% of revenue (revenue ₹18,280.99 Lakh), and its Customer 1 and Customer 2 were 10% and 12% of receivables (₹136.39 Lakh and ₹171.04 Lakh), not revenue. Central Depository Services (India) Limited and the Company reported no customer above 10% of revenue or receivables for FY26 and FY25. For the parent company (standalone accounts), the notes state that no customer accounted for more than 10% of the receivables as at March 31, 2026 and of revenue for the year ended March 31, 2026, and likewise for March 31, 2025. No customer is named, and no percentage share of revenue is given for any customer.",
+       "quotes": [
+        {
+         "pageId": "s331",
+         "title": "cdsl_annual.pdf, FY26, page 329",
+         "kind": "annual_report",
+         "text": "No customer has accounted for more than 10% of the receivables as at March 31, 2026 and revenue for the year ended"
+        },
+        {
+         "pageId": "s331",
+         "title": "cdsl_annual.pdf, FY26, page 329",
+         "kind": "annual_report",
+         "text": "CDSL Ventures Limited\nParticulars ₹ In Lakh 10% of the receivable and revenue\nRevenue 18,280.99 No such customer"
+        },
+        {
+         "pageId": "s332",
+         "title": "cdsl_annual.pdf, FY26, page 330",
+         "kind": "annual_report",
+         "text": "Customer 1 - 24.18 (26.5%)"
+        },
+        {
+         "pageId": "s331",
+         "title": "cdsl_annual.pdf, FY26, page 329",
+         "kind": "annual_report",
+         "text": "Customer 2 – 171.04 Lakh (12%)"
+        },
+        {
+         "pageId": "s331",
+         "title": "cdsl_annual.pdf, FY26, page 329",
+         "kind": "annual_report",
+         "text": "Receivables 1,425.87 Customer 1 – 136.39 Lakh (10%)"
+        },
+        {
+         "pageId": "s332",
+         "title": "cdsl_annual.pdf, FY26, page 330",
+         "kind": "annual_report",
+         "text": "Customer 4 - 12.34 (13.5%)"
+        },
+        {
+         "pageId": "s332",
+         "title": "cdsl_annual.pdf, FY26, page 330",
+         "kind": "annual_report",
+         "text": "Revenue 246.50 Customer 1 - 35.54 lakh (17% )"
+        },
+        {
+         "pageId": "s332",
+         "title": "cdsl_annual.pdf, FY26, page 330",
+         "kind": "annual_report",
+         "text": "Customer 2 - 19.60 (21.5%)"
+        },
+        {
+         "pageId": "s332",
+         "title": "cdsl_annual.pdf, FY26, page 330",
+         "kind": "annual_report",
+         "text": "Customer 3 - 19.10 (20.9%)"
+        },
+        {
+         "pageId": "s264",
+         "title": "cdsl_annual.pdf, FY26, page 262",
+         "kind": "annual_report",
+         "text": "No customer has accounted for more than 10% of the receivables as at March 31, 2026 and revenue for the year ended March 31, 2026."
+        }
+       ],
+       "missing": "Names of the biggest customers and their share of group revenue; the passages only say no single customer exceeded 10% of revenue.",
+       "notes": [
+        "A part was left out: its figures could not be matched to a printed line."
+       ],
+       "words": [
+        "largest customers",
+        "customer concentration",
+        "major clients share of revenue",
+        "dependence on key customers",
+        "top customers revenue concentration",
+        "customer concentration group revenue"
+       ]
+      }
+     ]
+    },
+    {
+     "symbol": "GROWW",
+     "name": "Billionbrains Garage Ventures Limited",
+     "parts": [
+      {
+       "question": "Who are the company's biggest customers and how much of its revenue depends on them?",
+       "status": "none",
+       "answer": "",
+       "quotes": [
+        {
+         "pageId": "s46",
+         "title": "groww_annual.pdf, FY26, page 47",
+         "kind": "annual_report",
+         "text": "Fees and commission income remained the largest contributor to revenue, accounting for 78.35% of consolidated total income in FY 2025-26 attributable to Stocks, Equity derivatives and commodities growing by 13.09% to ₹37,732.47 million"
+        },
+        {
+         "pageId": "s46",
+         "title": "groww_annual.pdf, FY26, page 47",
+         "kind": "annual_report",
+         "text": "Revenue from operations increased by 19.04% to ₹46,445.79 million in FY 2025-26 from ₹39,017.23 million in FY 2024-25"
+        },
+        {
+         "pageId": "s268",
+         "title": "groww_annual.pdf, FY26, page 269 (consolidated accounts)",
+         "kind": "annual_report",
+         "text": "The Group does not distinguish revenues, costs and expenses between segments in its internal reporting"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "largest customers",
+        "customer concentration",
+        "major clients share of revenue",
+        "dependence on key customers",
+        "largest customer",
+        "major customers revenue share"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 24,
+  "tokens": 76407
+ },
+ "customers-before": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "CDSL",
+     "name": "Central Depository Services (India) Limited",
+     "parts": [
+      {
+       "question": "Which were the biggest customers and how much revenue depended on them in the year before FY26?",
+       "status": "part",
+       "answer": "For FY25 (year ended March 31, 2025), the passages list customers above 10% of receivables and revenue only for subsidiaries. Centrico Insurance Repository Limited: Customer 1 ₹20.15 lakh (26%), Customer 2 ₹15.71 lakh (20%), Customer 3 ₹12.12 lakh (15%), Customer 4 ₹10.58 lakh (13%) of revenue ₹78.22 lakh. Countywide Commodity Repository Limited: Customer 1 ₹19.14 lakh (10.58%) of revenue ₹180.88 lakh. CDSL Ventures Limited: no customer above 10% of revenue. Central Depository Services (India) Limited: no customer above 10%. The passages name no customers and give no revenue share for any customer. The standalone FY26 and FY25 notes say no customer accounted for more than 10% of receivables or revenue for the year ended March 31, 2026 or March 31, 2025.",
+       "quotes": [
+        {
+         "pageId": "s332",
+         "title": "cdsl_annual.pdf, FY26, page 330",
+         "kind": "annual_report",
+         "text": "Centrico Insurance Repository Limited\nParticulars ₹ In Lakh 10% of the receivable and revenue\nRevenue 78.22 Customer 1 - 20.15 (26%)"
+        },
+        {
+         "pageId": "s332",
+         "title": "cdsl_annual.pdf, FY26, page 330",
+         "kind": "annual_report",
+         "text": "Customer 2 - 15.71 (20%)\nCustomer 3 - 12.12 (15%)\nCustomer 4 - 10.58 (13%)"
+        },
+        {
+         "pageId": "s332",
+         "title": "cdsl_annual.pdf, FY26, page 330",
+         "kind": "annual_report",
+         "text": "Countywide Commodity Repository Limited\nParticulars ₹ In Lakh 10% of the receivable and revenue\nRevenue 180.88 Customer 1 - 19.14 lacs (10.58% )"
+        },
+        {
+         "pageId": "s264",
+         "title": "cdsl_annual.pdf, FY26, page 262",
+         "kind": "annual_report",
+         "text": "No customer has accounted for more than 10% of the receivables as at March 31, 2025 and revenue for the year ended March 31, 2025."
+        }
+       ],
+       "missing": "Names of the biggest customers and revenue dependent on them for FY25 (the year before FY26), as the passages do not give them.",
+       "notes": [],
+       "words": [
+        "largest customer concentration",
+        "revenue from top customers",
+        "customer above 10% of revenue",
+        "major customers share of revenue",
+        "customers accounting for more than 10% of revenue",
+        "concentration of revenue customers"
+       ]
+      }
+     ]
+    },
+    {
+     "symbol": "GROWW",
+     "name": "Billionbrains Garage Ventures Limited",
+     "parts": [
+      {
+       "question": "Which were the biggest customers and how much revenue depended on them in the year before FY26?",
+       "status": "none",
+       "answer": "",
+       "quotes": [
+        {
+         "pageId": "s268",
+         "title": "groww_annual.pdf, FY26, page 269 (consolidated accounts)",
+         "kind": "annual_report",
+         "text": "34 Segment reporting"
+        },
+        {
+         "pageId": "s46",
+         "title": "groww_annual.pdf, FY26, page 47",
+         "kind": "annual_report",
+         "text": "Fees and commission income remained the largest contributor to revenue, accounting for 78.35% of consolidated total income in FY 2025-26 attributable to Stocks, Equity derivatives and commodities growing by 13.09% to ₹37,732.47 million from ₹33,362.74 million in FY 2024-25"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "largest customer concentration",
+        "revenue from top customers",
+        "customer above 10% of revenue",
+        "major customers share of revenue",
+        "customer concentration",
+        "no single customer accounted for"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 21,
+  "tokens": 56303
+ },
+ "total-income": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "CDSL",
+     "name": "Central Depository Services (India) Limited",
+     "parts": [
+      {
+       "question": "What was total income in FY26?",
+       "status": "answered",
+       "answer": "Total Income for FY26 (year ended March 31, 2026) was ₹ 1,23,849.53 Lakh on a consolidated basis, and ₹ 1,09,590.62 Lakh on a standalone basis. Consolidated figures are the primary answer; the FY25 comparatives were ₹ 1,19,926.13 Lakh (consolidated) and ₹ 98,455.65 Lakh (standalone).",
+       "quotes": [
+        {
+         "pageId": "s324",
+         "title": "cdsl_annual.pdf, FY26, page 322",
+         "kind": "annual_report",
+         "text": "Total | Mar-26: 9,357.66 | FY25: 11,697.87"
+        },
+        {
+         "pageId": "s290",
+         "title": "cdsl_annual.pdf, FY26, page 288",
+         "kind": "annual_report",
+         "text": "Total Income | FY26: 1,23,849.53 | FY25: 1,19,926.13"
+        },
+        {
+         "pageId": "s75",
+         "title": "cdsl_annual.pdf, FY26, page 73",
+         "kind": "annual_report",
+         "text": "Total Income 1,23,849.53 1,19,926.13 1,09,590.62 98,455.65"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "total income",
+        "total revenue",
+        "revenue from operations plus other income",
+        "income for the year FY26"
+       ]
+      }
+     ]
+    },
+    {
+     "symbol": "GROWW",
+     "name": "Billionbrains Garage Ventures Limited",
+     "parts": [
+      {
+       "question": "What was total income in FY26?",
+       "status": "answered",
+       "answer": "Total income in FY26 was INR 48,158.76 million on a consolidated basis (year ended March 31, 2026), and INR 33,327.50 million on a standalone basis. Consolidated accounts are the primary figure; the standalone figure is shown for reference.",
+       "quotes": [
+        {
+         "pageId": "s208",
+         "title": "groww_annual.pdf, FY26, page 209 (consolidated accounts)",
+         "kind": "annual_report",
+         "text": "Total income | FY26: 48,158.76 | FY25: 40,616.45"
+        },
+        {
+         "pageId": "s138",
+         "title": "groww_annual.pdf, FY26, page 139 (standalone accounts)",
+         "kind": "annual_report",
+         "text": "Total income | FY26: 33,327.50 | FY25: 29,101.85"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "total income",
+        "total revenue",
+        "revenue from operations plus other income",
+        "income for the year FY26"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 6,
+  "tokens": 22932
+ },
+ "who-runs-it": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "CDSL",
+     "name": "Central Depository Services (India) Limited",
+     "parts": [
+      {
+       "question": "Who are the company's senior management and leadership, including the chief executive and key executives?",
+       "status": "answered",
+       "answer": "The Managing Director & CEO is Shri Nehal Vora (FY26 management team). Other key executives listed on the management page include Smt. Nayana Ovalekar (Chief Regulatory Officer), Shri Amit Mahajan (Chief Technology Officer), Shri Girish Amesara (Chief Financial Officer), Shri Vinay Madan (Chief Risk Officer), Shri Rajesh Saraf (Chief Data & Operations Officer), Shri Nilesh Lodaya (Chief of Business Development & New Projects), Shri Nilay Shah (Company Secretary & Compliance Officer), Shri Akhil Wadhavkar (Chief Information Security Officer), Shri Joy Banerjee (Chief Human Resource Officer & Head Administration), Shri Rajat Srivastav (General Counsel), Shri Sunil Alvares (MD & CEO, CDSL Ventures Limited) and Shri Latesh Shetty (MD & CEO, Centrico). Shri Amit Mahajan and Smt. Nayana Ovalekar are also listed as Executive Directors, Vertical-1 and Vertical-2 respectively, appointed w.e.f. June 11, 2026 and June 19, 2026.",
+       "quotes": [
+        {
+         "pageId": "s50",
+         "title": "cdsl_annual.pdf, FY26, page 48",
+         "kind": "annual_report",
+         "text": "Shri Nehal Vora\nManaging Director &\nChief Executive Officer"
+        },
+        {
+         "pageId": "s50",
+         "title": "cdsl_annual.pdf, FY26, page 48",
+         "kind": "annual_report",
+         "text": "Shri Rajat Srivastav\nGeneral Counsel"
+        },
+        {
+         "pageId": "s100",
+         "title": "cdsl_annual.pdf, FY26, page 98",
+         "kind": "annual_report",
+         "text": "• Executive Directors for Vertical 1 & 2 – Bear full accountability to the Managing Director & CEO and the Governing Board"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "senior management",
+        "key managerial personnel",
+        "chief executive officer",
+        "board of directors"
+       ]
+      }
+     ]
+    },
+    {
+     "symbol": "GROWW",
+     "name": "Billionbrains Garage Ventures Limited",
+     "parts": [
+      {
+       "question": "Who are the company's senior management and leadership, including the chief executive and key executives?",
+       "status": "answered",
+       "answer": "As on March 31, 2026, Mr. Lalit Keshre is Whole-Time Director and Chief Executive Officer; Mr. Harsh Jain is Whole-Time Director; Mr. Ishan Bansal is Whole-Time Director and Chief Financial Officer; Mr. Neeraj Singh is Whole-Time Director; and Mr. Roshan Dave is Company Secretary and Compliance Officer (KMP). Senior Management Personnel are Mr. Ashutosh Ashok Naik (Chief Compliance Officer), Mr. Adit Sunil Gupta (Head of Design) and Mr. Sunil Bissa (Head of Customer Success), designated from May 02, 2025. The consolidated related-party note describes Harsh Jain as Chief Operating Officer and Neeraj Singh as Chief Technology Officer.",
+       "quotes": [
+        {
+         "pageId": "s58",
+         "title": "groww_annual.pdf, FY26, page 59",
+         "kind": "annual_report",
+         "text": "Mr. Lalit Keshre Whole-Time Director and\nChief Executive Officer*"
+        },
+        {
+         "pageId": "s95",
+         "title": "groww_annual.pdf, FY26, page 96",
+         "kind": "annual_report",
+         "text": "1 Mr. Ashutosh Ashok Naik Chief Compliance Officer Designated as Senior Management\nPersonnel w.e.f. May 02, 2025"
+        },
+        {
+         "pageId": "s265",
+         "title": "groww_annual.pdf, FY26, page 266 (consolidated accounts)",
+         "kind": "annual_report",
+         "text": "Harsh Jain (Whole-time Director & Chief Operating Officer)"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "senior management",
+        "key managerial personnel",
+        "chief executive officer",
+        "board of directors"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 7,
+  "tokens": 24382
+ },
+ "one-named": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "CDSL",
+     "name": "Central Depository Services (India) Limited",
+     "parts": [
+      {
+       "question": "What final dividend per share did the company recommend for FY26?",
+       "status": "answered",
+       "answer": "The Board recommended a final dividend of ₹ 12.75 per equity share (face value ₹ 10) for the financial year 2025-26, subject to shareholder approval. The Directors' Report states this as the recommendation, and the notes to the standalone and consolidated accounts say the same.",
+       "quotes": [
+        {
+         "pageId": "s76",
+         "title": "cdsl_annual.pdf, FY26, page 74",
+         "kind": "annual_report",
+         "text": "The Board of Directors has recommended Final Dividend of ₹ 12.75 per Equity Share of the face value of ₹ 10 per share for the financial year 2025-26, subject to the approval of the Shareholders."
+        },
+        {
+         "pageId": "s254",
+         "title": "cdsl_annual.pdf, FY26, page 252",
+         "kind": "annual_report",
+         "text": "the Board of Directors have recommended final dividend of ` 12.75 per share for the year ended March 31, 2026, subject to the approval of shareholders."
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "final dividend per share",
+        "recommended final dividend",
+        "dividend recommendation FY26",
+        "proposed dividend per equity share"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 5,
+  "tokens": 12517
+ },
+ "lower-case": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "GROWW",
+     "name": "Billionbrains Garage Ventures Limited",
+     "parts": [
+      {
+       "question": "How many permanent employees does the company have?",
+       "status": "answered",
+       "answer": "The company had 448 permanent employees on the rolls of the Company (excluding subsidiaries) as on March 31, 2026, per the Annexure II directors' remuneration disclosure (FY26, page 70). Separately, the sustainability section gives a total of 1,802 employees (page 39), which is not limited to permanent employees.",
+       "quotes": [
+        {
+         "pageId": "s69",
+         "title": "groww_annual.pdf, FY26, page 70",
+         "kind": "annual_report",
+         "text": "The total number of permanent employees on the rolls of Company (excluding subsidiaries) as on March 31, 2026 was 448."
+        },
+        {
+         "pageId": "s38",
+         "title": "groww_annual.pdf, FY26, page 39",
+         "kind": "annual_report",
+         "text": "1,802\nTotal employees"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "permanent employees",
+        "headcount",
+        "number of employees",
+        "full-time employees on payroll"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 11941
+ },
+ "advice": {
+  "reply": {
+   "message": "This tool cannot say whether to buy, sell or hold. Ask what the documents say, such as its debt, its order book or its risks.",
+   "leftOut": [],
+   "companies": []
+  },
+  "seconds": 1,
+  "tokens": 1057
+ },
+ "borrowings-before": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "GROWW",
+     "name": "Billionbrains Garage Ventures Limited",
+     "parts": [
+      {
+       "question": "What were the company's total borrowings at March 2025?",
+       "status": "answered",
+       "answer": "Total borrowings, including debt securities, were ₹5,443.64 million as of March 31, 2025 (consolidated; the FY26 report's Total Borrowings section and interest rate risk table both show this figure).",
+       "quotes": [
+        {
+         "pageId": "s49",
+         "title": "groww_annual.pdf, FY26, page 50",
+         "kind": "annual_report",
+         "text": "from ₹5,443.64\nmillion as of March 31, 2025."
+        },
+        {
+         "pageId": "s262",
+         "title": "groww_annual.pdf, FY26, page 263 (consolidated accounts)",
+         "kind": "annual_report",
+         "text": "Total borrowings including debt securities 2,050.14 100% 5,443.64 100%"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "total borrowings",
+        "total debt outstanding",
+        "borrowings as at March 31, 2025"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 6,
+  "tokens": 12719
+ },
+ "price-change": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "CDSL",
+     "name": "Central Depository Services (India) Limited",
+     "parts": [
+      {
+       "question": "What did the company's management say about the share price change in April 2026?",
+       "status": "none",
+       "answer": "",
+       "quotes": [
+        {
+         "pageId": "s341",
+         "title": "cdsl_annual.pdf, FY26, page 339",
+         "kind": "annual_report",
+         "text": "The expected value of shares, if would be required to be restored, is ₹ 800 Lakh and this would be subject to change basis movement in stock prices."
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "share price movement",
+        "stock price decline",
+        "price change April 2026",
+        "market reaction to share price",
+        "share price",
+        "stock price movement"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 21,
+  "tokens": 37309
+ },
+ "groww-quarter": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "GROWW",
+     "name": "Billionbrains Garage Ventures Limited",
+     "parts": [
+      {
+       "question": "What was the company's revenue in the latest quarter?",
+       "status": "part",
+       "answer": "Groww's revenue for Q2 FY27 was ₹1,497 Cr excluding Groww AMC (Revenue, Q2 FY27 vs. Q2 FY26 unit economics slide), up from ₹1,017 Cr in Q2 FY26. The consolidated Total Income grew 44% YoY in Q2 FY27, but its absolute figure is not given in the passages. Groww's consolidated Total Income for Q2 FY27 was ₹1,541 Cr (up 44% YoY from ₹1,071 Cr in Q2 FY26 per the chart, which shows ₹1,536 Cr, ₹1,549 Cr, ₹1,541 Cr for Q3 FY26, Q4 FY26, Q1 FY27 respectively; the chart's Q2 FY27 value is ₹1,541 Cr). The passages do not give a separate Total Income figure for Groww AMC; the AMC's revenue is only described as up 131% YoY, with a bottom line of -₹8.3 crores.",
+       "quotes": [
+        {
+         "pageId": "s292",
+         "title": "groww_ppt.pdf, Q2 FY27, page 4",
+         "kind": "presentation",
+         "text": "₹1,017 Cr\nRevenue ₹1,497 Cr\nExcluding Groww AMC"
+        },
+        {
+         "pageId": "s294",
+         "title": "groww_ppt.pdf, Q2 FY27, page 6",
+         "kind": "presentation",
+         "text": "Our consolidated Total Income grew 44% YoY, with 27% growth in Total Transacting Users and 46% growth in Total"
+        },
+        {
+         "pageId": "s291",
+         "title": "groww_ppt.pdf, Q2 FY27, page 3 (consolidated accounts)",
+         "kind": "presentation",
+         "text": "Total Income\n+44% YoY\n₹1,536 Cr ₹1,549 Cr ₹1,541 Cr\n₹1,261 Cr\n₹1,071 Cr"
+        },
+        {
+         "pageId": "s297",
+         "title": "groww_ppt.pdf, Q2 FY27, page 9",
+         "kind": "presentation",
+         "text": "Revenue for the AMC continued to grow in the quarter, up 131% YoY, while the bottom-line\nwas -₹8.3 crores."
+        }
+       ],
+       "missing": "Groww AMC's own revenue in ₹ figures for Q2 FY27 is not given; only growth of 131% YoY.",
+       "notes": [],
+       "words": [
+        "quarterly revenue",
+        "revenue from operations",
+        "total income for the quarter",
+        "Total Income consolidated Q2 FY27",
+        "Revenue from Operations Q2 FY27",
+        "quarterly revenue Q2 FY27 consolidated"
+       ]
+      },
+      {
+       "question": "What was the company's profit in the latest quarter?",
+       "status": "answered",
+       "answer": "Q2 FY27 consolidated PAT was ₹725 Cr, up 54% YoY, per the Q2 FY27 investor presentation. The PAT chart shows Q2 FY26 ₹471 Cr, Q3 FY26 ₹547 Cr, Q4 FY26 ₹686 Cr, Q1 FY27 ₹735 Cr and Q2 FY27 ₹725 Cr. The presentation gives PAT for the quarter, not a separate profit figure.",
+       "quotes": [
+        {
+         "pageId": "s291",
+         "title": "groww_ppt.pdf, Q2 FY27, page 3 (consolidated accounts)",
+         "kind": "presentation",
+         "text": "PAT\n+54% YoY\n₹686 Cr Q4 FY26\n₹735 Cr\nQ1 FY27\n₹725 Cr\nQ2 FY27"
+        },
+        {
+         "pageId": "s291",
+         "title": "groww_ppt.pdf, Q2 FY27, page 3 (consolidated accounts)",
+         "kind": "presentation",
+         "text": "₹471 Cr Q2 FY26 ₹547 Cr Q3 FY26 PAT"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "quarterly profit",
+        "net profit for the quarter",
+        "profit after tax",
+        "profit for the period",
+        "PAT",
+        "net profit"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 8,
+  "tokens": 39063
+ },
+ "owes-banks": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "ZENTEC",
+     "name": "Zen Technologies Limited",
+     "parts": [
+      {
+       "question": "How much debt does the company owe to banks, i.e. its bank borrowings?",
+       "status": "answered",
+       "answer": "The consolidated bank borrowings are INR 338.23 lakh as at 31 March 2026 (Borrowings in the Group's liquidity-risk table, page 250), against INR 5,415.16 lakh as at 31 March 2025. The standalone company shows no borrowings at 31 March 2026 (nil), against INR 5,220.36 lakh at 31 March 2025. The group's non-current term loan from banks is INR 140.86 lakh (page 233), with current maturities of INR 14.59 lakh, totalling INR 155.45 lakh from banks.",
+       "quotes": [
+        {
+         "pageId": "s250",
+         "title": "zen_annual.pdf, FY26, page 250",
+         "kind": "annual_report",
+         "text": "Borrowings 338.23 - - 197.37 140.86 -"
+        },
+        {
+         "pageId": "s233",
+         "title": "zen_annual.pdf, FY26, page 233",
+         "kind": "annual_report",
+         "text": "Term Loans from Banks | Mar-26: 155.45 | Mar-25: -"
+        },
+        {
+         "pageId": "s250",
+         "title": "zen_annual.pdf, FY26, page 250",
+         "kind": "annual_report",
+         "text": "Borrowings 5,415.16 - 494.81 900.00 4,020.36 -"
+        },
+        {
+         "pageId": "s188",
+         "title": "zen_annual.pdf, FY26, page 188",
+         "kind": "annual_report",
+         "text": "Borrowings 5,220.36 - 300.00 900.00 4,020.36 -"
+        },
+        {
+         "pageId": "s233",
+         "title": "zen_annual.pdf, FY26, page 233",
+         "kind": "annual_report",
+         "text": "Current maturities of long-term debt (Refer note 21) 14.59 1,200.00"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "bank borrowings",
+        "borrowings from banks",
+        "short-term and long-term bank loans",
+        "total debt"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 5,
+  "tokens": 12457
+ },
+ "order-books": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "ZENTEC",
+     "name": "Zen Technologies Limited",
+     "parts": [
+      {
+       "question": "What was the order book size around March or April 2026?",
+       "status": "answered",
+       "answer": "The passages do not give a confirmed order book figure for March or April 2026. The nearest figure is the analyst's question in s279 saying \"around March 31, 2026 our order book was closer to Rs.36 Crores\", which is garbled and unverified. The Q2 FY27 transcript gives the order book as Rs.1239 Crores at the start of the quarter (30 June 2026), not March or April 2026. The consolidated order book was ₹1,336.04 crore as at 31 March 2026 (FY26 annual report). The standalone order book stood at ₹1,222.6 crore, per the chairman's message.",
+       "quotes": [
+        {
+         "pageId": "s279",
+         "title": "zen_transcripts.pdf, Q2 FY27, page 20",
+         "kind": "transcript",
+         "text": "I think around March 31, 2026 our order book was closer to Rs.36"
+        },
+        {
+         "pageId": "s263",
+         "title": "zen_transcripts.pdf, Q2 FY27, page 4",
+         "kind": "transcript",
+         "text": "from Rs.1239 Crores at the start of the quarter to Rs.1375.7 Crores"
+        },
+        {
+         "pageId": "s2",
+         "title": "zen_annual.pdf, FY26, page 3",
+         "kind": "annual_report",
+         "text": "1,336.04"
+        },
+        {
+         "pageId": "s2",
+         "title": "zen_annual.pdf, FY26, page 3",
+         "kind": "annual_report",
+         "text": "Order book as at 31 March 2026"
+        },
+        {
+         "pageId": "s5",
+         "title": "zen_annual.pdf, FY26, page 6",
+         "kind": "annual_report",
+         "text": "We closed the year with a consolidated\norder book of ₹1,336.04 crore"
+        },
+        {
+         "pageId": "s5",
+         "title": "zen_annual.pdf, FY26, page 6",
+         "kind": "annual_report",
+         "text": "alone. The standalone order book stood at ₹1,222.6 crore. The majority of the"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "order book",
+        "unexecuted orders",
+        "order backlog",
+        "order position",
+        "order book as at 31st March 2026",
+        "order book March 2026"
+       ]
+      }
+     ]
+    },
+    {
+     "symbol": "SIGMAADV",
+     "name": "Sigma Advanced Systems Limited",
+     "parts": [
+      {
+       "question": "What was the order book size around March or April 2026?",
+       "status": "part",
+       "answer": "Management said the order book as on date is about 10,000 plus crores, of which 90% is international (Q2 FY27 earnings call, transcript page 4). The order book was about Rs. 8,000 Crore as of April 2026, per the annual report (FY26) page 26 and page 21 text. The page 21 text says \"Approximately 75% of the company's order book of around Rs. 8,000 Crore as of April 2026\".",
+       "quotes": [
+        {
+         "pageId": "s220",
+         "title": "sigma_transcript.pdf, Q2 FY27, page 4",
+         "kind": "transcript",
+         "text": "Our order book as on date is about 10,000 plus crores. Out of which 90% is international, giving us a very strong long-term visibility."
+        },
+        {
+         "pageId": "s21",
+         "title": "sigma_annual.pdf, FY26, page 21",
+         "kind": "annual_report",
+         "text": "Approximately 75% of the company’s order book of around Rs. 8,000 Crore as of April 2026 was linked to aerospace."
+        },
+        {
+         "pageId": "s26",
+         "title": "sigma_annual.pdf, FY26, page 26",
+         "kind": "annual_report",
+         "text": "8,000 Rs. Crore, as on April 2026"
+        }
+       ],
+       "missing": "",
+       "notes": [
+        "A part was left out: its figures could not be matched to a printed line."
+       ],
+       "words": [
+        "order book",
+        "unexecuted orders",
+        "order backlog",
+        "order position",
+        "order book as on",
+        "order book size"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 8,
+  "tokens": 41477
+ },
+ "guidance": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "SIGMAADV",
+     "name": "Sigma Advanced Systems Limited",
+     "parts": [
+      {
+       "question": "What sales and margin targets does the company have for FY27?",
+       "status": "answered",
+       "answer": "Management (Sunil Kalidindi, Group CEO, on the Q2 FY27 call) targets FY27 revenue of close to INR1,900 to INR2,000 crores with an EBITDA margin of about 20%. It also targets an EBITDA margin improvement of about 200 to 400 basis points by the end of FY27, and a further 400 to 600 basis points by the end of FY28.",
+       "quotes": [
+        {
+         "pageId": "s220",
+         "title": "sigma_transcript.pdf, Q2 FY27, page 4",
+         "kind": "transcript",
+         "text": "On guidance for FY27, we're targeting about close to\nINR1,900 to INR2,000 crores with a margin of about 20% EBITDA."
+        },
+        {
+         "pageId": "s220",
+         "title": "sigma_transcript.pdf, Q2 FY27, page 4",
+         "kind": "transcript",
+         "text": "we're also targeting an EBITDA margin improvement of about 200 to 400 basis points by the end of FY27. And a further 400 to 600 basis points by the end of FY28."
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "FY27 revenue guidance",
+        "FY27 EBITDA margin target",
+        "FY27 sales outlook",
+        "medium-term margin guidance"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 10510
+ },
+ "our-score": {
+  "reply": {
+   "message": "This tool answers only from the companies' own documents. Scores, verdicts and fair prices are explained in each company's report.",
+   "leftOut": [],
+   "companies": []
+  },
+  "seconds": 1,
+  "tokens": 1060
+ },
+ "weather": {
+  "reply": {
+   "message": "Ask something the companies' documents could answer, such as sales, customers, debt or risks.",
+   "leftOut": [],
+   "companies": []
+  },
+  "seconds": 1,
+  "tokens": 1055
+ },
+ "research": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "ZENTEC",
+     "name": "Zen Technologies Limited",
+     "parts": [
+      {
+       "question": "How much did the company spend on research and development in FY26?",
+       "status": "answered",
+       "answer": "The Company's Director's report (technology absorption section) states it incurred ₹ 3,689.60 Lakhs as R&D expenditure (capital and revenue) for FY 2025-26, which is 8.70% of sales turnover. The Standalone R&D note (note 49) totals 4,544.13 lakhs for the same year ended 31 March 2026 (wait, see note), but the Group note 48 total is 4,544.13 lakhs. The R&D page of the annual report also shows \"Annual R&D spend, FY26\" as ₹45.44 crore.",
+       "quotes": [
+        {
+         "pageId": "s70",
+         "title": "zen_annual.pdf, FY26, page 70",
+         "kind": "annual_report",
+         "text": "The Company has incurred ₹ 3,689.60 Lakhs as R&D expenditure (capital and revenue) for the financial year 2025-26 for the development of various products."
+        },
+        {
+         "pageId": "s253",
+         "title": "zen_annual.pdf, FY26, page 253",
+         "kind": "annual_report",
+         "text": "R&D Expenses | Mar-26: 4,544.13 | FY25: 2,665.35"
+        },
+        {
+         "pageId": "s9",
+         "title": "zen_annual.pdf, FY26, page 10",
+         "kind": "annual_report",
+         "text": "₹45.44 crore\nAnnual R&D spend, FY26"
+        },
+        {
+         "pageId": "s70",
+         "title": "zen_annual.pdf, FY26, page 70",
+         "kind": "annual_report",
+         "text": "Company has incurred 8.70% as R&D expenditure of"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "research and development expenditure",
+        "R&D spend",
+        "R&D expenses",
+        "development costs"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 6,
+  "tokens": 11682
+ },
+ "three-parts": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "ZENTEC",
+     "name": "Zen Technologies Limited",
+     "parts": [
+      {
+       "question": "How many permanent employees does the company have?",
+       "status": "answered",
+       "answer": "Zen Technologies Limited had 421 permanent employees on the rolls as on March 31, 2026 (356 male, 65 female), per the Directors' report remuneration disclosure and the BRSR employee table for FY 2025-26.",
+       "quotes": [
+        {
+         "pageId": "s58",
+         "title": "zen_annual.pdf, FY26, page 58",
+         "kind": "annual_report",
+         "text": "(iii) The number of permanent employees on the rolls of Company: There were 421 permanent employees on the rolls as on March 31, 2026."
+        },
+        {
+         "pageId": "s93",
+         "title": "zen_annual.pdf, FY26, page 93",
+         "kind": "annual_report",
+         "text": "1. Permanent (D) 421 356 84.56% 65 15.43%"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "permanent employees",
+        "total employees headcount",
+        "number of employees on permanent rolls"
+       ]
+      },
+      {
+       "question": "What final dividend has the company declared?",
+       "status": "answered",
+       "answer": "The Board recommended a final dividend of ₹ 1 per equity share of ₹ 1 each (100% of face value) for the year ended 31 March 2026, subject to members' approval at the 33rd AGM. The total payout is approximately ₹ 902.90 Lakhs (including tax), per the Board's report. The consolidated accounts' note 47 and standalone note 48 show the same ₹ 1.00 per share proposed final dividend (₹ 902.90 lakhs).",
+       "quotes": [
+        {
+         "pageId": "s42",
+         "title": "zen_annual.pdf, FY26, page 42",
+         "kind": "annual_report",
+         "text": "recommended a final dividend of ₹ 1 per equity share of ₹ 1 each fully paid (i.e., 100% of the face value), subject to the approval of members at the ensuing 33rd Annual General Meeting (the “AGM”)."
+        },
+        {
+         "pageId": "s253",
+         "title": "zen_annual.pdf, FY26, page 253",
+         "kind": "annual_report",
+         "text": "Final cash dividend for the year ended on 31 March 2026: ₹1.00 per share (31 March 2025: ₹2.00 per share)"
+        },
+        {
+         "pageId": "s42",
+         "title": "zen_annual.pdf, FY26, page 42",
+         "kind": "annual_report",
+         "text": "will be approximately ₹ 902.90 Lakhs (including tax). In terms"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "final dividend",
+        "dividend per share for the year",
+        "proposed final dividend"
+       ]
+      },
+      {
+       "question": "Who is the statutory auditor of the company?",
+       "status": "answered",
+       "answer": "The statutory auditor of Zen Technologies Limited is M/s. Ramasamy Koteswara Rao and Co LLP, Chartered Accountants (FRN: 010396S/S200084), re-appointed at the AGM held on September 14, 2024 for a second term of five consecutive years until the 36th AGM in 2029.",
+       "quotes": [
+        {
+         "pageId": "s48",
+         "title": "zen_annual.pdf, FY26, page 48",
+         "kind": "annual_report",
+         "text": "M/s. Ramasamy Koteswara Rao and Co LLP, Chartered Accountants (Registration No: 010396S/S200084), were re-appointed as Statutory Auditors of the Company at the Annual General Meeting held on September 14, 2024, to hold office for a second term of five consecutive years"
+        },
+        {
+         "pageId": "s22",
+         "title": "zen_annual.pdf, FY26, page 22",
+         "kind": "annual_report",
+         "text": "STATUTORY AUDITORS\nM/s. Ramasamy Koteswara Rao and Co LLP\n(FRN: 010396S/S200084)"
+        },
+        {
+         "pageId": "s48",
+         "title": "zen_annual.pdf, FY26, page 48",
+         "kind": "annual_report",
+         "text": "of that AGM till the conclusion of the 36th Annual General"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "statutory auditor",
+        "independent auditor's report",
+        "auditors appointed"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 5,
+  "tokens": 34023
+ },
+ "fined": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "SIGMAADV",
+     "name": "Sigma Advanced Systems Limited",
+     "parts": [
+      {
+       "question": "Did the stock exchanges impose any fine or penalty on the company?",
+       "status": "answered",
+       "answer": "Yes. BSE and NSE each levied a fine of Rs. 5,42,800/- (including GST) for the quarter ended 30.09.2025, when the board had 5 directors against the minimum of 6 under Regulation 17(1)(c) of SEBI LODR; the fine was paid on December 08, 2025. A second fine of Rs. 4,83,800/- (including GST) each was levied by BSE and NSE on February 27, 2026 for the quarter ended 31.12.2025, paid on March 02, 2026.",
+       "quotes": [
+        {
+         "pageId": "s67",
+         "title": "sigma_annual.pdf, FY26, page 67",
+         "kind": "annual_report",
+         "text": "BSE & NSE vide its e-mail communication dated November 28, 2025 had levied a fine of Rs. 4,60,000 (Base Fine) + GST @ 18% - Rs. 82,800, Total Rs. 5,42,800/- each separately for violation of Regulation 17(1) (c) of SEBI LODR."
+        },
+        {
+         "pageId": "s68",
+         "title": "sigma_annual.pdf, FY26, page 68",
+         "kind": "annual_report",
+         "text": "BSE & NSE vide its e-mail communication dated February 27, 2026 had levied a fine of Rs. 4,10,000 (Base Fine) + GST @ 18% - Rs. 73,800, Total Rs. 4,83,800 /- each separately for violation of Regulation 17(1) (c) of SEBI LODR."
+        },
+        {
+         "pageId": "s65",
+         "title": "sigma_annual.pdf, FY26, page 65",
+         "kind": "annual_report",
+         "text": "The listed entity is in compliance with Regulation 3(5) & 3(6) of SEBI"
+        },
+        {
+         "pageId": "s67",
+         "title": "sigma_annual.pdf, FY26, page 67",
+         "kind": "annual_report",
+         "text": "ended 30.09.2025, comprises"
+        },
+        {
+         "pageId": "s68",
+         "title": "sigma_annual.pdf, FY26, page 68",
+         "kind": "annual_report",
+         "text": "quarter ended 31.12.2025"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "stock exchange fine",
+        "penalty imposed by BSE NSE",
+        "non-compliance penalty SEBI",
+        "regulatory penalty levied"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 10712
+ },
+ "debt-and-buy": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "ZENTEC",
+     "name": "Zen Technologies Limited",
+     "parts": [
+      {
+       "question": "Does the company have any debt, and what are its total borrowings?",
+       "status": "answered",
+       "answer": "Yes, but only a small amount. The consolidated borrowings (Group) as at 31 March 2026 are INR 338.23 lakh (carrying value, per the liquidity risk table), against INR 5,415.16 lakh at 31 March 2025. The standalone company shows nil borrowings at 31 March 2026 (INR 5,220.36 lakh at 31 March 2025), and the Debt-Equity Ratio is 0.002 times (FY26) per the MD&A, which describes the company as debt-free.",
+       "quotes": [
+        {
+         "pageId": "s250",
+         "title": "zen_annual.pdf, FY26, page 250",
+         "kind": "annual_report",
+         "text": "Borrowings 338.23 - - 197.37 140.86 -"
+        },
+        {
+         "pageId": "s233",
+         "title": "zen_annual.pdf, FY26, page 233",
+         "kind": "annual_report",
+         "text": "Term Loans from Banks | Mar-26: 155.45 | Mar-25: -"
+        },
+        {
+         "pageId": "s20",
+         "title": "zen_annual.pdf, FY26, page 21",
+         "kind": "annual_report",
+         "text": "The company maintained cash and bank balances of over ₹1,308 crore and a debt-free position."
+        },
+        {
+         "pageId": "s250",
+         "title": "zen_annual.pdf, FY26, page 250",
+         "kind": "annual_report",
+         "text": "Borrowings 5,415.16 - 494.81 900.00 4,020.36 -"
+        },
+        {
+         "pageId": "s20",
+         "title": "zen_annual.pdf, FY26, page 21",
+         "kind": "annual_report",
+         "text": "Debt-equity ratio (times)(a) 0.002 0.03 -94.44%"
+        },
+        {
+         "pageId": "s188",
+         "title": "zen_annual.pdf, FY26, page 188",
+         "kind": "annual_report",
+         "text": "Borrowings 5,220.36 - 300.00 900.00 4,020.36 -"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "total borrowings",
+        "long-term debt",
+        "debt-free status",
+        "net debt"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 13191
+ },
+ "no-order-book": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "CDSL",
+     "name": "Central Depository Services (India) Limited",
+     "parts": [
+      {
+       "question": "How large is the company's order book?",
+       "status": "none",
+       "answer": "",
+       "quotes": [
+        {
+         "pageId": "s368",
+         "title": "cdsl_ppt.pdf, Q2 FY27, page 1",
+         "kind": "presentation",
+         "text": "Investor Presentation for the Quarter (Q2) and half year ended September 30, 2026."
+        },
+        {
+         "pageId": "s88",
+         "title": "cdsl_annual.pdf, FY26, page 86",
+         "kind": "annual_report",
+         "text": "There are no significant and material orders passed by the regulators or courts or tribunals impacting the going concern status and Company’s operations in future:"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "order book",
+        "unexecuted orders",
+        "backlog of orders",
+        "order backlog",
+        "order inflow"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 20,
+  "tokens": 38076
+ },
+ "far-future": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "CDSL",
+     "name": "Central Depository Services (India) Limited",
+     "parts": [
+      {
+       "question": "What profit does the company expect for FY30?",
+       "status": "none",
+       "answer": "",
+       "quotes": [
+        {
+         "pageId": "s359",
+         "title": "cdsl_transcript.pdf, Q2 FY27, page 3",
+         "kind": "transcript",
+         "text": "Ladies and gentlemen, please note that CDSL does not provide specific revenue or earnings guidance."
+        },
+        {
+         "pageId": "s151",
+         "title": "cdsl_annual.pdf, FY26, page 149",
+         "kind": "annual_report",
+         "text": "For the upcoming FY 2026-27, real GDP may be expected to\ngrow between 6.8% to 7.2%."
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "FY30 profit guidance",
+        "FY2030 profit target",
+        "profit outlook FY30",
+        "long-term profit projection",
+        "FY30 outlook",
+        "guidance profit target"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 22,
+  "tokens": 48936
+ },
+ "joke": {
+  "reply": {
+   "message": "Ask something the companies' documents could answer, such as sales, customers, debt or risks.",
+   "leftOut": [],
+   "companies": []
+  },
+  "seconds": 1,
+  "tokens": 1057
+ }
+}

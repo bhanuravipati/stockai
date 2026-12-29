@@ -1,0 +1,1653 @@
+{
+ "plainwords-14": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "INFY",
+     "name": "INFY",
+     "parts": [
+      {
+       "question": "How much cash did the IT company spend buying buildings, computers and software tools?",
+       "status": "part",
+       "answer": "The documents print: “(Refer to note 2.2) (2,727) (2,237)”.",
+       "quotes": [
+        {
+         "pageId": "s300",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 294",
+         "kind": "annual_report",
+         "text": "Expenditure on property, plant and equipment and intangibles, net of sale proceeds"
+        },
+        {
+         "pageId": "s300",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 294",
+         "kind": "annual_report",
+         "text": "(Refer to note 2.2) (2,727) (2,237)"
+        }
+       ],
+       "missing": "Separate cash spent on buildings, computers and software tools alone; the cash flow line covers property, plant and equipment and intangibles together.",
+       "notes": [
+        "A part was left out: its figures could not be matched to a printed line."
+       ],
+       "words": [
+        "purchase of property, plant and equipment",
+        "capital expenditure",
+        "cash used in purchase of fixed assets",
+        "investing activities outflow"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 5,
+  "tokens": 12770
+ },
+ "breadth-29": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "INFY",
+     "name": "INFY",
+     "parts": [
+      {
+       "question": "What is the external auditor's opinion on the standalone and consolidated financial statements?",
+       "status": "answered",
+       "answer": "Deloitte Haskins & Sells LLP's opinion on both sets of statements is unmodified: the standalone statements give a true and fair view of Infosys Limited's state of affairs as at March 31, 2026, and the consolidated statements give a true and fair view of the Group's consolidated state of affairs as at March 31, 2026, each for the year ended on that date, in conformity with Ind AS.",
+       "quotes": [
+        {
+         "pageId": "s200",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 195",
+         "kind": "annual_report",
+         "text": "the aforesaid Standalone Financial Statements give the information required by the Companies Act, 2013 (the “Act”) in the manner so required and give a true and fair view in conformity with the Indian Accounting Standards prescribed under section 133 of the Act"
+        },
+        {
+         "pageId": "s282",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 276",
+         "kind": "annual_report",
+         "text": "give a true and fair view in conformity with the Indian Accounting Standards prescribed under section 133 of the Act, (“Ind AS”) and other accounting principles generally accepted in India, of the consolidated state of affairs of the Group as at March 31, 2026"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "auditor's report",
+        "independent auditor opinion",
+        "unmodified opinion on standalone and consolidated financial statements"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 10447
+ },
+ "holdout-19": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "INFY",
+     "name": "INFY",
+     "parts": [
+      {
+       "question": "What policy governs how much free cash flow is returned to shareholders?",
+       "status": "answered",
+       "answer": "The Capital Allocation Policy: the Company expects to return approximately 85% of the free cash flow cumulatively over a 5-year period through a combination of semi-annual dividends and/or share buyback/special dividends, subject to applicable laws and requisite approvals. This policy was effective from fiscal 2025 and was reviewed and approved on April 18, 2024.",
+       "quotes": [
+        {
+         "pageId": "s40",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 36",
+         "kind": "annual_report",
+         "text": "returning approximately 85% of the free cash flow cumulatively over a five-year period through a combination of semi-annual dividends and / or share buyback / special dividends, subject to applicable laws and requisite approvals, if any."
+        },
+        {
+         "pageId": "s84",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 80",
+         "kind": "annual_report",
+         "text": "Refer to the Board’s report in this Integrated Annual Report for details on our Capital Allocation Policy, reviewed and approved on April 18, 2024."
+        },
+        {
+         "pageId": "s247",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 242",
+         "kind": "annual_report",
+         "text": "cumulatively over a 5-year period through a combination of"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "capital allocation policy",
+        "free cash flow payout policy",
+        "dividend and buyback policy",
+        "shareholder return policy"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 5,
+  "tokens": 13380
+ },
+ "plainwords-9": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "CGCL",
+     "name": "Capri Global Capital Limited",
+     "parts": [
+      {
+       "question": "Which other businesses does the lender own and control directly?",
+       "status": "answered",
+       "answer": "As at March 31, 2026, the Company has five wholly-owned subsidiaries: Capri Global Housing Finance Limited (CGHFL), Capri Loans Car Platform Private Limited (CLCPPL), Capri Global Capital Markets Private Limited (CGCMPL), Capri Global Securities Private Limited (CGSPL) and Capri Global Insurance Brokers Private Limited (CGIBPL). Of these, only CGHFL is a material subsidiary.",
+       "quotes": [
+        {
+         "pageId": "s66",
+         "title": "Building a Brighter, FY26, page 65",
+         "kind": "annual_report",
+         "text": "As on March 31, 2026, your Company has five wholly-owned subsidiaries, namely Capri Global Housing Finance Limited (“CGHFL”), Capri Loans Car Platform Private Limited (“CLCPPL”), Capri Global Capital Markets Private Limited (“CGCMPL”) (Formerly known as Capri Global Financial Services Private Limited), Capri Global Securities Private Limited (“CGSPL”) (Formerly known as Capri Global Wealth Managem"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "subsidiaries",
+        "wholly owned subsidiaries",
+        "group companies",
+        "holding structure"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 14787
+ },
+ "plainwords-26": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "PREMIERENE",
+     "name": "PREMIERENE",
+     "parts": [
+      {
+       "question": "How much cash do customers still owe the solar maker for sales already made?",
+       "status": "answered",
+       "answer": "Trade receivables considered good, net of allowance for expected credit loss, are INR 9,827.83 million as at March 31, 2026 (consolidated); before the allowance of INR 692.17 million, the unsecured amount considered good is INR 10,520.00 million.",
+       "quotes": [
+        {
+         "pageId": "s246",
+         "title": "premier_annuka.pdf, FY26, page 247",
+         "kind": "annual_report",
+         "text": "Unsecured - considered good* | Mar-26: 10,520.00 | Mar-25: 8,494.58"
+        },
+        {
+         "pageId": "s246",
+         "title": "premier_annuka.pdf, FY26, page 247",
+         "kind": "annual_report",
+         "text": "Trade receivable considered good - Unsecured | Mar-26: 9,827.83 | Mar-25: 8,009.40"
+        },
+        {
+         "pageId": "s246",
+         "title": "premier_annuka.pdf, FY26, page 247",
+         "kind": "annual_report",
+         "text": "Less : allowance for expected credit loss | Mar-26: (692.17) | Mar-25: (485.18)"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "accounts receivable",
+        "trade receivables",
+        "amounts owed by customers",
+        "outstanding customer balances"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 3,
+  "tokens": 15818
+ },
+ "holdout-8": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "PREMIERENE",
+     "name": "PREMIERENE",
+     "parts": [
+      {
+       "question": "What borrowing grades did rating agencies assign to the company's bank facilities?",
+       "status": "answered",
+       "answer": "CRISIL Ratings Limited (letter dated June 24, 2025) upgraded the bank facilities to Crisil A/Positive for long-term and Crisil A1 for short-term, from Crisil A-/Positive and Crisil A2+. CARE Ratings Limited (letter dated 3 December 2025) assigned CARE A+; Stable for long-term and CARE A1+ for short-term bank facilities. Both are for FY 2025-26, from the Board's Report.",
+       "quotes": [
+        {
+         "pageId": "s38",
+         "title": "premier_annuka.pdf, FY26, page 39",
+         "kind": "annual_report",
+         "text": "CRISIL Ratings Limited Long Term Bank Facilities Crisil A/Positive (Upgraded from Crisil A-/ Positive)"
+        },
+        {
+         "pageId": "s38",
+         "title": "premier_annuka.pdf, FY26, page 39",
+         "kind": "annual_report",
+         "text": "CARE Ratings Limited, vide its rating communication letter dated 3 December 2025, assigned the credit ratings for"
+        },
+        {
+         "pageId": "s38",
+         "title": "premier_annuka.pdf, FY26, page 39",
+         "kind": "annual_report",
+         "text": "CRISIL Ratings Limited Long Term Bank Facilities CARE A+; Stable (Assigned)"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "credit rating on bank facilities",
+        "borrowing grade",
+        "facility rating",
+        "agency rating of loans"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 14309
+ },
+ "elsewhere-4": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "MEESHO",
+     "name": "MEESHO",
+     "parts": [
+      {
+       "question": "How many active buyers and active resellers did the company report, and how did they change?",
+       "status": "part",
+       "answer": "Meesho reported 264.29 million annual transacting users (buyers) and 960,069 annual transacting sellers for Fiscal 2026. The page gives no prior-year figures, so no change can be stated.",
+       "quotes": [
+        {
+         "pageId": "s12",
+         "title": "MEESHO LIMITED (Formerly known as Meesho Private Limited and ..., FY26, page 12",
+         "kind": "annual_report",
+         "text": "with 264.29 million annual transacting users and 960,069 annual transacting sellers on the platform."
+        }
+       ],
+       "missing": "The exact terms \"active buyers\" and \"active resellers\" do not appear; the nearest figures are annual transacting users and annual transacting sellers. The change from the prior year is not given.",
+       "notes": [
+        "Found on a second look, by searching the pages for patterns."
+       ],
+       "words": [
+        "active buyers",
+        "active resellers",
+        "annual transacting users",
+        "monthly transacting users",
+        "transacting users",
+        "transacting sellers"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 14,
+  "tokens": 41203
+ },
+ "breadth-2": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "IIFL",
+     "name": "IIFL Finance Limited",
+     "parts": [
+      {
+       "question": "What were the lender's gross non-performing asset ratio?",
+       "status": "answered",
+       "answer": "The gross NPA ratio was 1.5% in FY 2025–26, improved from 2.2% in the previous year (MD&A, IIFL Finance Limited).",
+       "quotes": [
+        {
+         "pageId": "s167",
+         "title": "YEARS OF TRUST AND EXCELLENCE, FY26, page 166",
+         "kind": "annual_report",
+         "text": "Gross NPA (GNPA) improved to\n1.5% from 2.2% in the previous year"
+        },
+        {
+         "pageId": "s10",
+         "title": "YEARS OF TRUST AND EXCELLENCE, FY26, page 10",
+         "kind": "annual_report",
+         "text": "Integrated Annual Report 2025-26 IIFL FINANCE LIMITED"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "gross NPA ratio",
+        "gross non-performing assets",
+        "GNPA ratio",
+        "gross NPA percentage"
+       ]
+      },
+      {
+       "question": "What were the lender's net non-performing asset ratio?",
+       "status": "answered",
+       "answer": "The lender's Net NPA ratio was 0.7% in FY 2025–26 (as at March 31, 2026), down from 1.0% in FY 2024–25. The consolidated ratio is 0.70% versus 1.05% in March '25 per the key ratios table.",
+       "quotes": [
+        {
+         "pageId": "s167",
+         "title": "YEARS OF TRUST AND EXCELLENCE, FY26, page 166",
+         "kind": "annual_report",
+         "text": "Net NPA (NNPA)\ndeclined to 0.7% from 1.0%"
+        },
+        {
+         "pageId": "s168",
+         "title": "YEARS OF TRUST AND EXCELLENCE, FY26, page 167",
+         "kind": "annual_report",
+         "text": "NNPA (%) 0.70% 1.05% (33.33%) Same as above"
+        },
+        {
+         "pageId": "s343",
+         "title": "YEARS OF TRUST AND EXCELLENCE, FY26, page 342",
+         "kind": "annual_report",
+         "text": "(i) Net NPAs to Net Advances (%) | Mar-26: 0.59% | Mar-25: 0.69%"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "net NPA ratio",
+        "net non-performing assets",
+        "NNPA ratio",
+        "net NPA percentage"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 26046
+ },
+ "defence-19": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "SIGMAADV",
+     "name": "SIGMAADV",
+     "parts": [
+      {
+       "question": "What is the current capacity utilisation in India?",
+       "status": "quotes",
+       "answer": "",
+       "quotes": [
+        {
+         "pageId": "s224",
+         "title": "sigma_transcript.pdf, Q2 FY27, page 8",
+         "kind": "transcript",
+         "text": "Current aerospace capacity utilization in India is about 15%, right? And that will rapidly grow."
+        },
+        {
+         "pageId": "s224",
+         "title": "sigma_transcript.pdf, Q2 FY27, page 8",
+         "kind": "transcript",
+         "text": "And even from a shells perspective, it's about ammunition, rather, it's about 20%."
+        },
+        {
+         "pageId": "s225",
+         "title": "sigma_transcript.pdf, Q2 FY27, page 9",
+         "kind": "transcript",
+         "text": "By end of FY28, I think we'll achieve about 50 to 60% capacity utilization."
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "capacity utilisation India",
+        "capacity utilization India",
+        "utilisation rate India plant"
+       ]
+      },
+      {
+       "question": "What is the target for capacity utilisation in India?",
+       "status": "part",
+       "answer": "Defence electronics in India is running a single shift. Management targets about 50 to 60% capacity utilisation for Sri City Phase 1 by end of FY28 (transcript, Q2 FY27 call). This is a management target for the Sri City facility, not a national India figure. The documents print: “Current aerospace capacity utilization in India is about 15%, right? And that will rapidly grow.”; “By end of FY28, I think we'll achieve about 50 to 60% capacity utilization.”.",
+       "quotes": [
+        {
+         "pageId": "s224",
+         "title": "sigma_transcript.pdf, Q2 FY27, page 8",
+         "kind": "transcript",
+         "text": "Current aerospace capacity utilization in India is about 15%, right? And that will rapidly grow."
+        },
+        {
+         "pageId": "s225",
+         "title": "sigma_transcript.pdf, Q2 FY27, page 9",
+         "kind": "transcript",
+         "text": "By end of FY28, I think we'll achieve about 50 to 60% capacity utilization."
+        },
+        {
+         "pageId": "s225",
+         "title": "sigma_transcript.pdf, Q2 FY27, page 9",
+         "kind": "transcript",
+         "text": "Jai Mendiratta: All right. Understood. And so, Sri City Phase 1 was live. So what utilization do you expect by"
+        }
+       ],
+       "missing": "A capacity utilisation target for India as a whole is not given.",
+       "notes": [
+        "A part was left out: its figures could not be matched to a printed line."
+       ],
+       "words": [
+        "capacity utilisation target India",
+        "utilisation target India",
+        "target capacity utilization India",
+        "capacity utilization target India",
+        "utilisation by end of FY28",
+        "Sri City capacity utilization"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 7,
+  "tokens": 32798
+ },
+ "holdout-5": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "EMMVEE",
+     "name": "EMMVEE",
+     "parts": [
+      {
+       "question": "What were the total borrowing and interest charges for the year?",
+       "status": "answered",
+       "answer": "Total finance costs for the year ended 31 March 2026 were INR 15,466.19 lakhs in the consolidated accounts (INR 811.83 lakhs in the standalone accounts). Total finance costs for the year ended 31 March 2025 were INR 10,787.73 lakhs (consolidated) and INR 2,657.97 lakhs (standalone).",
+       "quotes": [
+        {
+         "pageId": "s94",
+         "title": "emmvee.pdf, FY26, page 78",
+         "kind": "annual_report",
+         "text": "Total finance costs | FY26: 15,466.19 | FY25: 10,787.73"
+        },
+        {
+         "pageId": "s137",
+         "title": "emmvee.pdf, FY26, page 113",
+         "kind": "annual_report",
+         "text": "Total finance costs | FY26: 811.83 | FY25: 2,657.97"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "total borrowings",
+        "interest expense",
+        "finance costs",
+        "interest charges"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 3,
+  "tokens": 19560
+ },
+ "defence-21": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "SIGMAADV",
+     "name": "SIGMAADV",
+     "parts": [
+      {
+       "question": "What guarantees has the group given?",
+       "status": "answered",
+       "answer": "The group's contingent liabilities for guarantees stand at Rs. 6,132.55 lakhs as at 31 March 2026 (Rs. 6.08 lakhs as at 31 March 2025), within total contingent liabilities of Rs. 6,174.20 lakhs (consolidated accounts, Note 39). The company's guarantees given to its subsidiary total Rs. 6,126.47 lakhs in the year to 31 March 2026, with a balance outstanding of Rs. 6,159.16 lakhs as at 31 March 2026 (standalone, page 105).",
+       "quotes": [
+        {
+         "pageId": "s191",
+         "title": "sigma_annual.pdf, FY26, page 191 (consolidated accounts)",
+         "kind": "annual_report",
+         "text": "Guarantees | Mar-26: 6,132.55 | FY25: 6.08"
+        },
+        {
+         "pageId": "s105",
+         "title": "sigma_annual.pdf, FY26, page 105",
+         "kind": "annual_report",
+         "text": "Subsidiary 6,126.47 Nil 40,137.59"
+        },
+        {
+         "pageId": "s105",
+         "title": "sigma_annual.pdf, FY26, page 105",
+         "kind": "annual_report",
+         "text": "Subsidiary 6,159.16 Nil 27,721.79"
+        },
+        {
+         "pageId": "s191",
+         "title": "sigma_annual.pdf, FY26, page 191 (consolidated accounts)",
+         "kind": "annual_report",
+         "text": "Total | Mar-26: 6,174.20 | FY25: 29.13"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "guarantees given",
+        "financial guarantees",
+        "guarantee commitments",
+        "contingent liabilities guarantees"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 5,
+  "tokens": 15487
+ },
+ "defence-3": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "ZENTEC",
+     "name": "ZENTEC",
+     "parts": [
+      {
+       "question": "How dependent is the company on a few customers?",
+       "status": "answered",
+       "answer": "Three customers each contributed more than 10% of the company's revenue, together 74.41% of revenue for the year ended 31 March 2026 (31 March 2025: three customers contributing 63.77%). This is the standalone company figure; the group's three customers contributed 56.94% for the year ended 31 March 2026, and one customer 60.96% for the year ended 31 March 2025.",
+       "quotes": [
+        {
+         "pageId": "s184",
+         "title": "zen_annual.pdf, FY26, page 184",
+         "kind": "annual_report",
+         "text": "Three customers individually contributed more than 10% of the company’s revenue, together contributing 74.41% of the revenue for the year ended 31 March 2026 (31 March 2025: three customers contributing 63.77%)."
+        },
+        {
+         "pageId": "s247",
+         "title": "zen_annual.pdf, FY26, page 247",
+         "kind": "annual_report",
+         "text": "There are three customers individually contributing more than 10% of Group’s revenue and these customers contribute 56.94% of the revenue for the year ended on 31 March 2026. For the year ended 31 March 2025 there is one customer contributing 60.96%"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "customer concentration",
+        "largest customers share of revenue",
+        "dependence on key customers",
+        "major customer percentage of sales"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 14520
+ },
+ "breadth-21": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "INFY",
+     "name": "INFY",
+     "parts": [
+      {
+       "question": "What branded software suite does the IT company sell for generative and agentic AI services?",
+       "status": "answered",
+       "answer": "Infosys Topaz is the branded generative and agentic AI suite. Infosys describes it as \"our industry-leading generative and agentic AI suite, Infosys Topaz™\" (FY26 Integrated Annual Report).",
+       "quotes": [
+        {
+         "pageId": "s22",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 23",
+         "kind": "annual_report",
+         "text": "harnessing the power of our industry-leading generative and agentic AI\nsuite, Infosys Topaz™."
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "branded AI software suite",
+        "generative AI platform",
+        "agentic AI offering",
+        "AI services product suite"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 3,
+  "tokens": 12912
+ },
+ "plainwords2-14": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "INFY",
+     "name": "INFY",
+     "parts": [
+      {
+       "question": "How much actual cash did running the IT business bring in during the year?",
+       "status": "none",
+       "answer": "",
+       "quotes": [
+        {
+         "pageId": "s84",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 80",
+         "kind": "annual_report",
+         "text": "Segmental operating income"
+        },
+        {
+         "pageId": "s300",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 294",
+         "kind": "annual_report",
+         "text": "Net cash generated by operating activities 33,986 35,694"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "net cash from operating activities",
+        "cash generated from operations",
+        "operating cash flow",
+        "segment cash flow",
+        "segment information cash",
+        "operating cash flow by segment"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 13,
+  "tokens": 47878
+ },
+ "plainwords-23": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "EMMVEE",
+     "name": "EMMVEE",
+     "parts": [
+      {
+       "question": "How big was the solar maker's yearly wage bill for all its workers and staff?",
+       "status": "answered",
+       "answer": "The consolidated total employee benefits expenses for the year ended 31 March 2026 were INR 13,668.04 lakhs, which includes salaries, wages and bonus of INR 12,088.92 lakhs. For the year ended 31 March 2025 the consolidated total was INR 6,646.22 lakhs.",
+       "quotes": [
+        {
+         "pageId": "s94",
+         "title": "emmvee.pdf, FY26, page 78",
+         "kind": "annual_report",
+         "text": "Total employee benefits expenses | FY26: 13,668.04 | FY25: 6,646.22"
+        },
+        {
+         "pageId": "s94",
+         "title": "emmvee.pdf, FY26, page 78",
+         "kind": "annual_report",
+         "text": "Salaries, wages and bonus | FY26: 12,088.92 | FY25: 5,795.29"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "employee costs",
+        "total staff costs",
+        "wages and salaries",
+        "personnel expenses"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 20574
+ },
+ "retrieval-24": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "PREMIERENE",
+     "name": "PREMIERENE",
+     "parts": [
+      {
+       "question": "How does the company describe its domestic market position among integrated solar manufacturers?",
+       "status": "answered",
+       "answer": "The company describes itself as \"one of India's leading integrated solar manufacturers\" (FY26 Annual Report, page 28). Its investor presentation says it is the \"Largest cell-module integrated manufacturer in the country\" (Q2 FY27 presentation, page 5).",
+       "quotes": [
+        {
+         "pageId": "s27",
+         "title": "premier_annuka.pdf, FY26, page 28",
+         "kind": "annual_report",
+         "text": "Premier Energies has established itself as one of\nIndia’s leading integrated solar manufacturers."
+        },
+        {
+         "pageId": "s338",
+         "title": "premier_investir.pdf, Q2 FY27, page 5",
+         "kind": "presentation",
+         "text": "Largest cell-module integrated manufacturer in the country"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "domestic market position",
+        "market share in the United States",
+        "leading integrated solar manufacturer",
+        "competitive position at home"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 14674
+ },
+ "breadth-18": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "CGCL",
+     "name": "Capri Global Capital Limited",
+     "parts": [
+      {
+       "question": "What share of the lender's loans is originated with partner banks?",
+       "status": "answered",
+       "answer": "Co-lending AuM is 21% of consolidated AuM in FY 25-26, across 11 active bank partnerships (Annual Report FY 2025-26, page 11). Management expects to keep co-lending at 20-25% of total AuM.",
+       "quotes": [
+        {
+         "pageId": "s11",
+         "title": "Building a Brighter, FY26, page 11",
+         "kind": "annual_report",
+         "text": "constituting 21% of the consolidated AuM across 11 active bank partnerships"
+        },
+        {
+         "pageId": "s11",
+         "title": "Building a Brighter, FY26, page 11",
+         "kind": "annual_report",
+         "text": "to maintain co-lending at 20-25%"
+        }
+       ],
+       "missing": "Share of loans originated with partner banks specifically; the passages give the share of AuM, not of loans originated.",
+       "notes": [],
+       "words": [
+        "co-lending share of loans",
+        "loans originated with partner banks",
+        "co-lending partnership portfolio",
+        "partner bank originated loans"
+       ]
+      },
+      {
+       "question": "How much of the loans originated with partner banks does the lender retain?",
+       "status": "answered",
+       "answer": "Capri Global retains 20-30% of loans originated under co-lending with partner banks, while the co-lending partners retain the balance (Q2 FY27 corporate presentation). The annual report's notes show retention of beneficial economic interest at 20% / 30% as at March 31, 2026 and March 31, 2025.",
+       "quotes": [
+        {
+         "pageId": "s491",
+         "title": "Capri Global Capital Corporate Presentation, Q2 FY27, page 32",
+         "kind": "presentation",
+         "text": "CGCL retains 20-30% while co-lending partners (CLPs) retain the balance"
+        },
+        {
+         "pageId": "s322",
+         "title": "Building a Brighter, FY26, page 321",
+         "kind": "annual_report",
+         "text": "Retention of beneficial economic interest (%) 20% / 30% 20% / 30%"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "retained share of co-lending loans",
+        "retention of co-originated loans",
+        "risk retention in co-lending",
+        "portion retained on book"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 5,
+  "tokens": 24351
+ },
+ "holdout-7": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "EMMVEE",
+     "name": "EMMVEE",
+     "parts": [
+      {
+       "question": "What state-level capital subsidies or non-hard-cost items are part of the expansion budget?",
+       "status": "answered",
+       "answer": "The state-level item is a capital subsidy from the Government of Karnataka: the company received approval for a capital subsidy under the ESDM scheme, with a total grant receivable of INR 12,684.45 Lakhs (FY26 notes), of which INR 12,492.81 Lakhs is for plant & machinery and utility and INR 191.64 Lakhs is reimbursement of stamp duty and registration charges. The non-hard-cost items in the expansion budget are interest during construction, contingency and margin money for working capital, which together make up the INR 5,500 crore project cost beyond the INR 4,600 crore hard cost (Q2 FY27 call, as stated by management).",
+       "quotes": [
+        {
+         "pageId": "s83",
+         "title": "emmvee.pdf, FY26, page 67",
+         "kind": "annual_report",
+         "text": "Total grant receivable is INR 12,684.45 Lakhs, of which reimbursement towards stamp duty and registration charges is INR 191.64 Lakhs and capital subsidy towards plant & machinery and utility is INR 12,492.81 Lakhs."
+        },
+        {
+         "pageId": "s166",
+         "title": "immvee_transcipt.pdf, Q2 FY27, page 7",
+         "kind": "transcript",
+         "text": "the remaining cost is for your interest during construction, contingency, margin money for working capital for soft costs"
+        },
+        {
+         "pageId": "s167",
+         "title": "immvee_transcipt.pdf, Q2 FY27, page 8",
+         "kind": "transcript",
+         "text": "Suhas Manjunatha: I think what we have communicated is INR4,600 crores of the hard cost out of INR5,500 crores of"
+        }
+       ],
+       "missing": "The exact amounts of interest during construction, contingency and margin money for working capital are not given.",
+       "notes": [],
+       "words": [
+        "state capital subsidy",
+        "state government incentive",
+        "non-hard-cost items",
+        "soft costs in expansion budget"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 15368
+ },
+ "plainwords-2": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "IIFL",
+     "name": "IIFL Finance Limited",
+     "parts": [
+      {
+       "question": "How much did the lender owe the government in profit taxes for the year?",
+       "status": "answered",
+       "answer": "The lender's current tax expense (profit tax for the year) was INR 243.28 crores in FY 2025-26 (standalone), and INR 395.89 crores on a consolidated basis. Consolidated accounts are the primary figures, so the consolidated FY 2025-26 current tax of INR 395.89 crores is the answer; the standalone figure is INR 243.28 crores.",
+       "quotes": [
+        {
+         "pageId": "s373",
+         "title": "YEARS OF TRUST AND EXCELLENCE, FY26, page 372",
+         "kind": "annual_report",
+         "text": "(1) Current tax 36 395.89 365.76"
+        },
+        {
+         "pageId": "s245",
+         "title": "YEARS OF TRUST AND EXCELLENCE, FY26, page 244",
+         "kind": "annual_report",
+         "text": "(1) Current tax 36 243.28 77.39"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "income tax expense",
+        "provision for tax",
+        "current tax liability",
+        "tax expense for the year"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 13109
+ },
+ "breadth-3": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "IIFL",
+     "name": "IIFL Finance Limited",
+     "parts": [
+      {
+       "question": "How much did the lender expense in its profit and loss statement for bad loan provisions?",
+       "status": "part",
+       "answer": "Impairment on financial instruments in the profit and loss statement was ₹ 705.59 crores for FY 2025-26 (standalone), against ₹ 456.50 crores for FY 2024-25. The documents print: “(iv) Impairment on financial instruments 31 705.59 456.50”; “Loans (refer note 8.3) 11.14 (21.34) (10.20) (120.47) (16.28) (136.75)”.",
+       "quotes": [
+        {
+         "pageId": "s245",
+         "title": "YEARS OF TRUST AND EXCELLENCE, FY26, page 244",
+         "kind": "annual_report",
+         "text": "(iv) Impairment on financial instruments 31 705.59 456.50"
+        },
+        {
+         "pageId": "s294",
+         "title": "YEARS OF TRUST AND EXCELLENCE, FY26, page 293",
+         "kind": "annual_report",
+         "text": "Loans (refer note 8.3) 11.14 (21.34) (10.20) (120.47) (16.28) (136.75)"
+        }
+       ],
+       "missing": "",
+       "notes": [
+        "A part was left out: its figures could not be matched to a printed line."
+       ],
+       "words": [
+        "provisions for bad loans",
+        "impairment on financial instruments",
+        "loan loss provisions expense",
+        "expected credit loss charge"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 13235
+ },
+ "breadth-25": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "INFY",
+     "name": "INFY",
+     "parts": [
+      {
+       "question": "What caused overall business-segment operating margins to fall?",
+       "status": "part",
+       "answer": "Overall segment profitability decreased primarily on account of lower utilization and investments in talent, AI, sales & marketing, partly offset by increased realization through pricing and productivity, improved onsite mix and foreign currency translation. The documents print: “Segmental operating margin (%) 2026 25.3 22.1 25.1 30.7 17.7 23.1 20.0 14.8 23.7”.",
+       "quotes": [
+        {
+         "pageId": "s84",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 80",
+         "kind": "annual_report",
+         "text": "Overall segment profitability has decreased primarily on account of lower utilization; and investments in talent, AI, sales & marketing,"
+        },
+        {
+         "pageId": "s84",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 80",
+         "kind": "annual_report",
+         "text": "which was partially offset by benefits arising from increased realization through pricing and productivity, improved onsite mix and\nforeign currency translation."
+        },
+        {
+         "pageId": "s84",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 80",
+         "kind": "annual_report",
+         "text": "Segmental operating margin (%) 2026 25.3 22.1 25.1 30.7 17.7 23.1 20.0 14.8 23.7"
+        }
+       ],
+       "missing": "",
+       "notes": [
+        "A part was left out: its figures could not be matched to a printed line."
+       ],
+       "words": [
+        "segment operating margin decline",
+        "operating margin decrease drivers",
+        "margin compression causes"
+       ]
+      },
+      {
+       "question": "Was staff utilization lower?",
+       "status": "answered",
+       "answer": "Yes. Segmental operating margin for fiscal 2026 fell to 23.7% from 24.1% in fiscal 2025, and the company said overall segment profitability decreased primarily on account of lower utilization.",
+       "quotes": [
+        {
+         "pageId": "s84",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 80",
+         "kind": "annual_report",
+         "text": "2025 24.6 19.3 28.1 32.3 17. 5 24.6 22.5 17. 2 24.1 Overall segment profitability has decreased primarily on account of lower utilization; and investments in talent, AI, sales & marketing,"
+        },
+        {
+         "pageId": "s84",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 80",
+         "kind": "annual_report",
+         "text": "Segmental operating margin (%) 2026 25.3 22.1 25.1 30.7 17.7 23.1 20.0 14.8 23.7"
+        }
+       ],
+       "missing": "A separate staff utilization figure for either year.",
+       "notes": [],
+       "words": [
+        "staff utilization rate",
+        "utilization decline",
+        "billable employees utilization"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 22190
+ },
+ "retrieval-10": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "EMMVEE",
+     "name": "EMMVEE",
+     "parts": [
+      {
+       "question": "Where does India remain dependent on China in solar raw materials and upstream inputs?",
+       "status": "answered",
+       "answer": "India remains import dependent on upstream solar inputs such as polysilicon and wafers, with limited domestic capacity there.",
+       "quotes": [
+        {
+         "pageId": "s206",
+         "title": "emmvee_tr.pdf, Q2 FY27, page 28",
+         "kind": "presentation",
+         "text": "Wafers / ingots barely ~2 GW and almost fully China-dependent - the next bottleneck to localise"
+        },
+        {
+         "pageId": "s206",
+         "title": "emmvee_tr.pdf, Q2 FY27, page 28",
+         "kind": "presentation",
+         "text": "Source:: JMK Research; Mercom - (State of Solar PV Manufacturing in India 1H 2026"
+        }
+       ],
+       "missing": "Explicit statement that India depends on China for polysilicon, but the passages say wafers/ingots are almost fully China-dependent.",
+       "notes": [],
+       "words": [
+        "China dependence",
+        "imports from China",
+        "upstream solar inputs",
+        "raw material sourcing"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 5,
+  "tokens": 17454
+ },
+ "holdout-15": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "INFY",
+     "name": "INFY",
+     "parts": [
+      {
+       "question": "What has been the staff departure rate across recent financial years?",
+       "status": "answered",
+       "answer": "Turnover rate (voluntary attrition for IT services excluding BPM, products and platforms) for permanent employees, total: 12.6% in fiscal 2026, 14.1% in fiscal 2025 and 12.6% in fiscal 2024.",
+       "quotes": [
+        {
+         "pageId": "s148",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 144",
+         "kind": "annual_report",
+         "text": "Permanent employees 13.2 11. 6 12.6 14.5 13.6 14.1 12.6 12.5 12.6"
+        },
+        {
+         "pageId": "s148",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 144",
+         "kind": "annual_report",
+         "text": "Turnover rate* for permanent employees and workers (Disclose trends for the past 3 years)"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "attrition rate",
+        "staff turnover",
+        "employee attrition",
+        "voluntary attrition"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 3,
+  "tokens": 12212
+ },
+ "defence-12": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "ZENTEC",
+     "name": "ZENTEC",
+     "parts": [
+      {
+       "question": "How was the money raised in the share placement used?",
+       "status": "answered",
+       "answer": "The QIP proceeds of ₹1,00,000 Lakhs were allocated to funding working capital requirements (₹41,000 Lakhs utilized), funding inorganic growth through acquisitions and other strategic initiatives (₹35,000 Lakhs allocated, ₹17,142 Lakhs utilized), general corporate purposes (₹21,951 Lakhs allocated, ₹12,234 Lakhs utilized), and issue expenses (₹2,049 Lakhs utilized). Total utilized was ₹72,425 Lakhs as on March 31, 2026.",
+       "quotes": [
+        {
+         "pageId": "s86",
+         "title": "zen_annual.pdf, FY26, page 86",
+         "kind": "annual_report",
+         "text": "Sr.\nNo.\nObject for which funds have been utilized Funds Allocated\n(₹ in Lakhs)\nFunds Utilized\n(₹ in Lakhs)\n1) Funding working capital requirements of the Company 41,000 41,000\n2) Funding inorganic growth through acquisitions and other strategic initiatives 35,000 17,142\n3) General corporate purposes 21,951 12,234\n4) Issue Expense 2,049 2,049\nTotal 1,00,000 72,425"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "share placement proceeds",
+        "use of proceeds from placement",
+        "placing net proceeds allocation",
+        "capital raised through placement used for"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 5,
+  "tokens": 15682
+ },
+ "holdout-4": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "EMMVEE",
+     "name": "EMMVEE",
+     "parts": [
+      {
+       "question": "How much stock on hand is held as finished products versus raw inputs?",
+       "status": "part",
+       "answer": "Consolidated inventories at 31 March 2026 (note 9, consolidated balance sheet): finished goods INR 80,522.34 lakhs plus finished goods in transit INR 782.02 lakhs, against raw materials INR 77,086.97 lakhs plus raw materials in transit INR 9,114.78 lakhs; stores and spares INR 3,549.31 lakhs. The documents print: “Finished goods | Mar-26: 80,522.34 | Mar-25: 11,551.43”; “Raw materials | Mar-26: 77,086.97 | Mar-25: 49,700.04”; “Finished goods | Mar-26: 2,819.48 | Mar-25: 2,496.02”; “Raw materials in transit | Mar-26: 9,114.78 | Mar-25: 6,622.13”; “Finished goods in transit | Mar-26: 782.02 | Mar-25: 6,132.22”; “Stores and spares | Mar-26: 3,549.31 | Mar-25: 1,830.73”; “Total inventories | Mar-26: 1,71,055.42 | Mar-25: 75,836.55”; “Raw materials in transit | Mar-26: 3,058.85 | Mar-25: 140.17”; “Finished goods in transit | Mar-26: 28.17 | Mar-25: 4,361.88”.",
+       "quotes": [
+        {
+         "pageId": "s85",
+         "title": "emmvee.pdf, FY26, page 69",
+         "kind": "annual_report",
+         "text": "Finished goods | Mar-26: 80,522.34 | Mar-25: 11,551.43"
+        },
+        {
+         "pageId": "s85",
+         "title": "emmvee.pdf, FY26, page 69",
+         "kind": "annual_report",
+         "text": "Raw materials | Mar-26: 77,086.97 | Mar-25: 49,700.04"
+        },
+        {
+         "pageId": "s130",
+         "title": "emmvee.pdf, FY26, page 106",
+         "kind": "annual_report",
+         "text": "Finished goods | Mar-26: 2,819.48 | Mar-25: 2,496.02"
+        },
+        {
+         "pageId": "s85",
+         "title": "emmvee.pdf, FY26, page 69",
+         "kind": "annual_report",
+         "text": "Raw materials in transit | Mar-26: 9,114.78 | Mar-25: 6,622.13"
+        },
+        {
+         "pageId": "s85",
+         "title": "emmvee.pdf, FY26, page 69",
+         "kind": "annual_report",
+         "text": "Finished goods in transit | Mar-26: 782.02 | Mar-25: 6,132.22"
+        },
+        {
+         "pageId": "s85",
+         "title": "emmvee.pdf, FY26, page 69",
+         "kind": "annual_report",
+         "text": "Stores and spares | Mar-26: 3,549.31 | Mar-25: 1,830.73"
+        },
+        {
+         "pageId": "s85",
+         "title": "emmvee.pdf, FY26, page 69",
+         "kind": "annual_report",
+         "text": "Total inventories | Mar-26: 1,71,055.42 | Mar-25: 75,836.55"
+        },
+        {
+         "pageId": "s130",
+         "title": "emmvee.pdf, FY26, page 106",
+         "kind": "annual_report",
+         "text": "Raw materials in transit | Mar-26: 3,058.85 | Mar-25: 140.17"
+        },
+        {
+         "pageId": "s130",
+         "title": "emmvee.pdf, FY26, page 106",
+         "kind": "annual_report",
+         "text": "Finished goods in transit | Mar-26: 28.17 | Mar-25: 4,361.88"
+        }
+       ],
+       "missing": "",
+       "notes": [
+        "A part was left out: its figures could not be matched to a printed line."
+       ],
+       "words": [
+        "inventory breakdown",
+        "finished goods",
+        "raw materials",
+        "stock on hand composition"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 19390
+ },
+ "breadth-15": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "CGCL",
+     "name": "Capri Global Capital Limited",
+     "parts": [
+      {
+       "question": "How strong is the lender's regulatory capital cushion relative to risk-weighted assets?",
+       "status": "answered",
+       "answer": "The lender's CRAR (capital to risk-weighted assets ratio) was 25.85% as at March 31, 2026, against 22.84% as at March 31, 2025, per the standalone notes; Tier I CRAR was 25.31% (March 31, 2026). The regulatory minimum is 15%, per the Company's disclosure.",
+       "quotes": [
+        {
+         "pageId": "s306",
+         "title": "Building a Brighter, FY26, page 305",
+         "kind": "annual_report",
+         "text": "1 Capital to risk-weighted assets ratio (CRAR) 25.85% 22.84% 13.2%"
+        },
+        {
+         "pageId": "s72",
+         "title": "Building a Brighter, FY26, page 71",
+         "kind": "annual_report",
+         "text": "the Company’s Capital Adequacy Ratio (CAR), stood at 25.85% of the aggregate Risk Weighted Assets on balance sheet and Risk Adjusted Value of the off-balance sheet items, which is well above the regulatory requirement (minimum of 15%)"
+        },
+        {
+         "pageId": "s307",
+         "title": "Building a Brighter, FY26, page 306",
+         "kind": "annual_report",
+         "text": "CRAR - Tier I capital (%) | Mar-26: 25.31% | Mar-25: 22.43%"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "capital adequacy ratio",
+        "CRAR capital to risk-weighted assets",
+        "Tier I capital ratio",
+        "risk-weighted assets capital buffer"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 5,
+  "tokens": 13933
+ },
+ "retrieval-12": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "EMMVEE",
+     "name": "EMMVEE",
+     "parts": [
+      {
+       "question": "How does the company describe its competitive standing and market share position in India?",
+       "status": "part",
+       "answer": "The company describes itself as one of India's leading integrated solar PV module and solar cell manufacturers and among the largest pure-play solar module and cell manufacturers in India. It says it stands among India's few integrated solar PV manufacturers combining cell and module production in Bengaluru.",
+       "quotes": [
+        {
+         "pageId": "s28",
+         "title": "emmvee.pdf, FY26, page 27",
+         "kind": "annual_report",
+         "text": "Emmvee Photovoltaic Power Limited (Emmvee) is a leading\nintegrated solar PV module and solar cell manufacturing\ncompany in India and among the largest pure-play solar module\nand cell manufacturers, with a strong focus on advanced\nphotovoltaic technologies."
+        },
+        {
+         "pageId": "s10",
+         "title": "emmvee.pdf, FY26, page 9",
+         "kind": "annual_report",
+         "text": "Emmvee stands among India’s few integrated\nsolar photovoltaic manufacturers, combining solar cell and module\nproduction within a consolidated manufacturing cluster in Bengaluru."
+        }
+       ],
+       "missing": "A quantified market share figure for India.",
+       "notes": [],
+       "words": [
+        "competitive position India",
+        "market share India",
+        "market leadership",
+        "competitive landscape",
+        "market share",
+        "market position"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 6,
+  "tokens": 29435
+ },
+ "breadth-9": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "IIFL",
+     "name": "IIFL Finance Limited",
+     "parts": [
+      {
+       "question": "What disputed income tax and indirect tax demands are disclosed as pending claims outside debt?",
+       "status": "answered",
+       "answer": "Under the consolidated contingent liabilities note, claims not acknowledged as debt are: income tax demands ₹ 345.09 crores (Mar-26) and ₹ 359.74 crores (Mar-25); service tax/GST demands, including interest accrued, ₹ 153.95 crores (Mar-26) and ₹ 131.21 crores (Mar-25). In the standalone note the figures are income tax ₹ 337.80 crores (Mar-26) and GST/service tax ₹ 136.28 crores (Mar-26).",
+       "quotes": [
+        {
+         "pageId": "s445",
+         "title": "YEARS OF TRUST AND EXCELLENCE, FY26, page 444",
+         "kind": "annual_report",
+         "text": "In respect of Income tax demands (refer note a and b) | Mar-26: 345.09 | Mar-25: 359.74"
+        },
+        {
+         "pageId": "s445",
+         "title": "YEARS OF TRUST AND EXCELLENCE, FY26, page 444",
+         "kind": "annual_report",
+         "text": "In respect of Service tax/ GST demands (including interest accrued and\nrefer note c)\nMar-26: 153.95 | Mar-25: 131.21"
+        },
+        {
+         "pageId": "s314",
+         "title": "YEARS OF TRUST AND EXCELLENCE, FY26, page 313",
+         "kind": "annual_report",
+         "text": "In respect of Income tax demands (refer note (a) and (b)) | Mar-26: 337.80 | Mar-25: 352.45"
+        },
+        {
+         "pageId": "s314",
+         "title": "YEARS OF TRUST AND EXCELLENCE, FY26, page 313",
+         "kind": "annual_report",
+         "text": "Mar-26: 136.28 | Mar-25: 113.97"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "disputed income tax demands",
+        "indirect tax demands pending",
+        "contingent liabilities tax claims",
+        "tax claims not recognised as debt"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 13715
+ },
+ "plainwords2-22": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "EMMVEE",
+     "name": "EMMVEE",
+     "parts": [
+      {
+       "question": "How much ready cash sits in the solar maker's bank accounts across both reports and deck?",
+       "status": "answered",
+       "answer": "Cash and cash equivalents in bank accounts: standalone (FY26 report) INR 811.79 Lakhs in current accounts, of which 4.03 Lakhs is cash on hand? Not that. Consolidated (FY26 report) total cash and cash equivalents INR 24,262.32 Lakhs at 31 March 2026, of which INR 2,807.67 Lakhs in current accounts. Quarterly deck (H1 FY27, INR Mn) shows cash and cash equivalents of INR 3,795 Mn.",
+       "quotes": [
+        {
+         "pageId": "s69",
+         "title": "emmvee.pdf, FY26, page 59",
+         "kind": "annual_report",
+         "text": "In current accounts* | FY26: 2,807.67 | FY25: 17,217.53"
+        },
+        {
+         "pageId": "s116",
+         "title": "emmvee.pdf, FY26, page 97",
+         "kind": "annual_report",
+         "text": "In current accounts* | FY26: 811.79 | FY25: 3,373.10"
+        },
+        {
+         "pageId": "s210",
+         "title": "emmvee_tr.pdf, Q2 FY27, page 32",
+         "kind": "presentation",
+         "text": "Cash & cash equivalents at end of the year | FY25: 2,186 | FY26: 2,426 | H1 FY27: 3,795"
+        },
+        {
+         "pageId": "s116",
+         "title": "emmvee.pdf, FY26, page 97",
+         "kind": "annual_report",
+         "text": "Cash on hand | FY26: 4.03 | FY25: 3.05"
+        },
+        {
+         "pageId": "s69",
+         "title": "emmvee.pdf, FY26, page 59",
+         "kind": "annual_report",
+         "text": "Cash and cash equivalents at the end of the year | FY26: 24,262.32 | FY25: 21,863.70"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "cash and cash equivalents",
+        "bank balances",
+        "cash in hand and at bank",
+        "liquid cash"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 17624
+ },
+ "plainwords-24": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "EMMVEE",
+     "name": "EMMVEE",
+     "parts": [
+      {
+       "question": "How much did the solar maker spend protecting its business against accidents, fire or damage?",
+       "status": "answered",
+       "answer": "Insurance expenses were INR 168.48 lakhs in FY26 (year ended 31 March 2026), down from INR 352.53 lakhs in FY25. This is from the standalone accounts' other expenses note. The consolidated \"Insurance\" line is INR 1,399.24 lakhs for FY26 (FY25: INR 813.58 lakhs).",
+       "quotes": [
+        {
+         "pageId": "s137",
+         "title": "emmvee.pdf, FY26, page 113",
+         "kind": "annual_report",
+         "text": "Insurance Expenses | FY26: 168.48 | FY25: 352.53"
+        },
+        {
+         "pageId": "s94",
+         "title": "emmvee.pdf, FY26, page 78",
+         "kind": "annual_report",
+         "text": "Insurance | FY26: 1,399.24 | FY25: 813.58"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "insurance premiums",
+        "insurance expense",
+        "premiums paid for fire and accident cover"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 22363
+ },
+ "plainwords2-15": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "INFY",
+     "name": "INFY",
+     "parts": [
+      {
+       "question": "Which parts of the world bring in most of the IT company's sales?",
+       "status": "part",
+       "answer": "North America brings in the most of Infosys's sales: ₹1,00,167 crore of consolidated revenue in FY2026 (year ended March 31, 2026), 56.1% of the total. The documents print: “Rest of the World 15,927 14,984”; “Rest of the World 8.9%”.",
+       "quotes": [
+        {
+         "pageId": "s340",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 334",
+         "kind": "annual_report",
+         "text": "North America 1,00,167 94,397"
+        },
+        {
+         "pageId": "s9",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 10",
+         "kind": "annual_report",
+         "text": "Regions 2025-26"
+        },
+        {
+         "pageId": "s9",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 10",
+         "kind": "annual_report",
+         "text": "North America 56.1%"
+        },
+        {
+         "pageId": "s340",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 334",
+         "kind": "annual_report",
+         "text": "Rest of the World 15,927 14,984"
+        },
+        {
+         "pageId": "s9",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 10",
+         "kind": "annual_report",
+         "text": "Rest of the World 8.9%"
+        },
+        {
+         "pageId": "s340",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 334",
+         "kind": "annual_report",
+         "text": "India 5,102 5,014"
+        },
+        {
+         "pageId": "s9",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 10",
+         "kind": "annual_report",
+         "text": "Europe 32.1%"
+        },
+        {
+         "pageId": "s9",
+         "title": "Integrated Annual Report 2025-26 - Infosys, FY26, page 10",
+         "kind": "annual_report",
+         "text": "India 2.9%"
+        }
+       ],
+       "missing": "",
+       "notes": [
+        "A part was left out: its figures could not be matched to a printed line."
+       ],
+       "words": [
+        "revenue by geography",
+        "geographic revenue mix",
+        "revenue by region",
+        "sales by country"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 13148
+ },
+ "plainwords-4": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "IIFL",
+     "name": "IIFL Finance Limited",
+     "parts": [
+      {
+       "question": "Which smaller sister companies does the lender own inside its group?",
+       "status": "answered",
+       "answer": "Its subsidiaries are IIFL Home Finance Limited, IIFL Samasta Finance Limited, IIFL Fintech Private Limited (formerly IIFL Open Fintech Private Limited), and the step-down subsidiary IIHFL Sales Limited, as on March 31, 2026.",
+       "quotes": [
+        {
+         "pageId": "s74",
+         "title": "YEARS OF TRUST AND EXCELLENCE, FY26, page 73",
+         "kind": "annual_report",
+         "text": "IIHFL Sales Limited, Step-Down Subsidiary Company"
+        },
+        {
+         "pageId": "s470",
+         "title": "YEARS OF TRUST AND EXCELLENCE, FY26, page 469",
+         "kind": "annual_report",
+         "text": "IIHFL Sales Limited"
+        }
+       ],
+       "missing": "Explicit identification of \"smaller sister companies\" as a group category; the passages list subsidiaries and a step-down subsidiary only.",
+       "notes": [],
+       "words": [
+        "subsidiaries",
+        "wholly owned subsidiary",
+        "group companies",
+        "associate companies"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": 4,
+  "tokens": 14557
+ }
+}

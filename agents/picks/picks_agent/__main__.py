@@ -1,6 +1,7 @@
 """`python -m picks_agent`: RunInput JSON on stdin, progress on stderr, each company's state on stdout.
 
 This uses free sample steps. `python -m picks_agent research` does the real research and SPENDS AI CREDIT.
+`python -m picks_agent ask` answers a person's question from a finished run's documents, and spends some too.
 """
 import json
 import os
@@ -84,6 +85,11 @@ def main() -> int:
     try:
         raw = sys.stdin.buffer.read().decode("utf-8")
         root = Path(os.environ.get("PICKS_RUNS_DIR") or RUNS)
+        if sys.argv[1:2] == ["ask"]:
+            from .chat import main as chat
+
+            sys.stdout.buffer.write(json.dumps(chat(raw, root)).encode("utf-8"))
+            return 0
         run_input = RunInput.model_validate_json(raw)
         if sys.argv[1:2] == ["research"]:
             finished = real_run(run_input, root)

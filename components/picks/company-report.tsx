@@ -16,6 +16,7 @@ import { settingsQuery } from "@/lib/picks/url";
 import { LessCertain } from "@/components/picks/less-certain";
 import type { Domain, PickPoint } from "@/lib/picks/types";
 import { useRunSettings } from "./run-settings";
+import { AskDocuments } from "./ask-documents";
 import { ScoreBreakdown } from "./score-breakdown";
 import { noteFits } from "@/lib/picks/valuation";
 import { ValuationPanel } from "./valuation-panel";
@@ -526,6 +527,8 @@ export function CompanyReport({
           </ul>
         )}
       </section>
+
+      <AskDocuments runId={runId} symbol={output.symbol} />
 
       <footer className="border-t pt-4 text-xs text-muted-foreground">
         Research to help you decide, not investment advice. Not from a SEBI-registered adviser.

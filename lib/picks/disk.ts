@@ -25,7 +25,7 @@ export const runsRoot = (env: Record<string, string | undefined> = process.env):
 export const isRunId = (id: unknown): id is string =>
   typeof id === "string" && RUN_ID_RE.test(id);
 
-function safeJoin(root: string, ...parts: string[]): string | null {
+export function safeJoin(root: string, ...parts: string[]): string | null {
   const resolvedRoot = path.resolve(root);
   const resolved = path.resolve(resolvedRoot, ...parts);
   const rel = path.relative(resolvedRoot, resolved);
@@ -33,7 +33,7 @@ function safeJoin(root: string, ...parts: string[]): string | null {
   return resolved;
 }
 
-async function readJson(filePath: string): Promise<{ ok: true; data: unknown } | { ok: false; missing: boolean }> {
+export async function readJson(filePath: string): Promise<{ ok: true; data: unknown } | { ok: false; missing: boolean }> {
   try {
     const text = await readFile(filePath, "utf8");
     return { ok: true, data: JSON.parse(text) };
@@ -43,7 +43,7 @@ async function readJson(filePath: string): Promise<{ ok: true; data: unknown } |
   }
 }
 
-async function readRunInput(root: string, id: string): Promise<RunInput | null> {
+export async function readRunInput(root: string, id: string): Promise<RunInput | null> {
   if (!isRunId(id)) return null;
   const inputPath = safeJoin(root, id, "input.json");
   if (!inputPath) return null;
