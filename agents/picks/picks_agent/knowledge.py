@@ -33,6 +33,7 @@ GLOSSARY = 0.7  # weight of the glossary's phrases beside the analyst's own: 1.0
 GROUP = 3  # places kept for the group's accounts, whose notes read almost like the parent's
 CONSOLIDATED, STANDALONE = "(consolidated accounts)", "(standalone accounts)"  # as documents.py names a page
 WHOLE, WHOLE_CHARS = 3, 9000  # best pages shown entire, so a table keeps all its rows; a longer page stays in parts
+SHORT_CHARS = 2 * PASSAGE - OVERLAP  # a page of two pieces is shown whole too: 4% more to read, and no table loses its top half
 MAX_PHRASES, MAX_QUOTES, QUOTE_CHARS = 5, 3, 400
 SAME_WORDS, SAME_SHARE = 3, 0.6  # shared words that make two questions one
 ASKS, OPENS = 14, 3  # for each analyst
@@ -51,7 +52,7 @@ PROMPT = """You answer one question about a company, only from the passages you 
 
 - found: true when the passages answer the question or any part of it, false only when they answer none of it. Many questions ask several things at once: answer each part the passages do answer. A near miss, such as another year or another company's figure, is not an answer to that part.
 - missing: what the question asks for and the passages do not give, in a few words. Empty when the main facts are answered: do not list an exact date, a reason, a breakdown or a wording that would only make the answer fuller, nor a thing the passages say does not exist.
-- A company's own name for a thing counts: revenue may be printed as total income, net sales or turnover, net profit as PAT or profit for the period. Use the printed name in your answer, so the reader sees which it is.
+- A company's own name for a thing counts: revenue may be printed as total income, net sales or turnover, net profit as PAT or profit for the period. Use the printed name in your answer, so the reader sees which it is. When both revenue from operations and total income are given, revenue is revenue from operations.
 - tryWords: always, for the missing parts first, and in case your answer does not stand: up to four short phrases for a second search of the same documents. Every company has its own wording, so think what this kind of company, a manufacturer, lender, IT firm or other, would print as the table heading or line for this, and use the style of the passages. Dividends may stand under "appropriation of profit", flats sold under "pre-sales". Not the words of the question.
 - answer: at most three short sentences: the fact, its figures exactly as written with their unit, and the period or date it belongs to. Say who claims it if it is a target or an opinion. Mention it when passages disagree.
 - Consolidated accounts cover the whole group, standalone accounts the parent company alone. Always say which one a figure is from when its page says so. When both are shown, answer from the consolidated accounts.
@@ -319,10 +320,14 @@ def _line_for(missing: set[float], sentence: str, passages: list[Passage], quote
 _WRITTEN = re.compile(r"(?<![\w.,])(\d[\d,]*(?:\.\d+)?)(\s?(?:%|per cent|percent))?")
 
 
+_TOTAL = re.compile(r"\b(?:total\w*|together|combined|sum)\b", re.I)
+
+
 def _worked_out(sentence: str, printed: set[float]) -> set[float]:
     """Figures no page prints but which follow from two or more printed ones in the same sentence: a change, its percentage, a total."""
     found = [(float(m[1].replace(",", "")), len(m[1].partition(".")[2]), bool(m[2])) for m in _WRITTEN.finditer(_NAMED.sub(" ", _DATE.sub(" ", sentence)))]
     known = list(dict.fromkeys(x for x, _, percent in found if x in printed and not percent))
+    shares = [x for x, places, percent in found if x in printed and percent and places]
     right = set()
     for x, places, percent in found:
         if x in printed or not x:
@@ -331,6 +336,8 @@ def _worked_out(sentence: str, printed: set[float]) -> set[float]:
         pairs = [(a, b) for a in known for b in known if a != b and b]
         if percent:
             fits = any(abs(abs(a - b) / b * 100 - x) <= off for a, b in pairs)
+            if not fits and _TOTAL.search(sentence):  # two customers' shares added up, when the sentence says so
+                fits = any(abs(sum(shares[i:j]) - x) <= 1e-6 for i in range(len(shares)) for j in range(i + 2, len(shares) + 1))
         else:
             totals = [sum(known[i:j]) for i in range(len(known)) for j in range(i + 2, len(known) + 1)]
             fits = any(abs(y - x) <= off for y in [*(abs(a - b) for a, b in pairs), *totals])
@@ -348,8 +355,10 @@ def _unnamed(text: str) -> set[float]:
 
 
 def shown_to_reader(registry: SourceRegistry, passages: list[Passage], most: int | None = None) -> list[Passage]:
-    """Small pieces are best to search and whole pages best to read: the first few pages entire, then the other pieces."""
+    """Small pieces are best to search and whole pages best to read: the first few pages and every short one entire, then the other pieces."""
     whole = {i for i in list(dict.fromkeys(p.page_id for p in passages))[: most or WHOLE] if len(registry.passage(i)) <= WHOLE_CHARS}
+    if most is None:  # not measured for the closing step, which sets its own number
+        whole |= {p.page_id for p in passages if len(registry.passage(p.page_id)) <= SHORT_CHARS}
     shown: dict[tuple[str, str], Passage] = {}
     for p in passages:
         text = registry.passage(p.page_id) if p.page_id in whole else p.text
@@ -435,12 +444,19 @@ def ask(
     return text
 
 
+def _with_months(title: str) -> str:
+    """A page's title with the months of its quarter. A company with a calendar year calls October to December its Q4, and a
+    question about the December quarter was answered from the call about September."""
+    months = {"1": ("April to June", -1), "2": ("July to September", -1), "3": ("October to December", -1), "4": ("January to March", 0)}
+    return re.sub(r"(?<=, )Q([1-4]) FY(\d\d)(?=, page )", lambda m: f"{m[0]} ({months[m[1]][0]} {2000 + int(m[2]) + months[m[1]][1]})", title)
+
+
 def _ask(model, registry: SourceRegistry, question: str, passages: list[Passage], notes: dict) -> tuple[str, str, list[str], set[str]]:
     """The text, how it went, words for a second search, and pages with part of the answer. `notes` gets what was not passed on."""
     if not passages:
         return "Nothing matches those words. Try the words a report would use.", "no passages", [], set()
     looked = ", ".join(dict.fromkeys(p.page_id for p in passages))
-    shown = "\n".join(f"[{p.page_id}]\n{untrusted(p.page_id, f'{p.title}\n{p.text}')}" for p in passages)
+    shown = "\n".join(f"[{p.page_id}]\n{untrusted(p.page_id, f'{_with_months(p.title)}\n{p.text}')}" for p in passages)
     # No callbacks are passed: called from a tool, this inherits the run's, and passing them would count it twice.
     agent = create_agent(
         model, [], system_prompt=PROMPT, middleware=[ModelCallLimitMiddleware(run_limit=2, exit_behavior="end")],
@@ -464,7 +480,7 @@ _FULLER = re.compile(r"\b(?:exact|explicit(?:ly)?|specific|separate|named|itemi[
 # The facts a report is marked on. Of 134 second searches for a part still open, on four companies, three gave an answer a page
 # that no other question had found. This keeps 71 of them, and two of the three.
 _MAIN = [re.compile(p, re.I) for p in (
-    r"\brevenues?\b|\bsales\b|\btotal income\b|\bturnover\b", r"\bprofits?\b|\bPAT\b|\bloss\b", r"\bmargins?\b|\bEBITDA\b",
+    r"\brevenues?\b|\bsales\b|\btotal income\b|\bturnover\b", r"\bprofits?\b|\bprofitab\w+|\bPAT\b|\bloss\b", r"\bmargins?\b|\bEBITDA\b",
     r"\border ?(?:book|inflow|intake)s?\b|\bAUM\b|\bloan book\b|\bpipeline\b", r"\bcash (?:flow|generated|used)\b|\boperating activities\b",
     r"\bdebt\b|\bborrowings?\b", r"\btargets?\b|\bguidance\b", r"\bpledg\w+|\bencumb\w+", r"\bcapex\b|\bcapacity\b|\bcommissioning\b",
     r"\b(?:largest|top|major) (?:\w+ ){0,3}customers?\b", r"\bcontingent\b", r"\brelated part(?:y|ies)\b", r"\bmarket share\b", r"\bGNPA\b|\bNPAs?\b|\bnet interest\b")]
@@ -473,6 +489,7 @@ _MAIN = [re.compile(p, re.I) for p in (
 def _worth_asking(missing: str, question: str | None = None) -> bool:
     """Whether a part still open is more than a detail and, where the question is known, a main fact it asked for."""
     asked = [m for m in _MAIN if m.search(question)] if question is not None else [re.compile(r"\S")]
+    missing = re.sub(r"\s*\([^()]*\)", "", missing)  # what was found instead, which says nothing of what is missing
     return any(not _FULLER.search(part) and any(m.search(part) for m in asked) for part in missing.split(";"))
 
 
@@ -483,6 +500,19 @@ def _on_page(registry: SourceRegistry, passages: list[Passage], quotes: list[Quo
         q for q in quotes
         if q.page_id in pages and len(_plain(q.text).split()) >= MIN_QUOTE_WORDS and _plain(q.text) in _plain(registry.passage(q.page_id))
     ][:MAX_QUOTES]
+
+
+_ASIDE = re.compile(r"\s*\([^()]*\)|,\s+(?:up|down|an? (?:rise|fall|increase|decrease|growth|decline|gain|drop) of)\b(?:[^,;.()]|[.,](?=\d))*", re.I)
+# An aside that says what the figure is, or is not, cannot go without changing what is said.
+_NEEDED = re.compile(r"\b(?:not|no|only|excl\w*|except|without|before|after|standalone|consolidated|group|parent|subsidiar\w*|target\w*|estimat\w*|provisional|loss|restated)\b", re.I)
+
+
+def _without_asides(sentence: str, unproved: Callable[[str], set[float]]) -> str | None:
+    """The sentence without the asides whose figures are not proved, when what is left stands by itself."""
+    for m in reversed(list(_ASIDE.finditer(sentence))):
+        if _figures_and_dates(_NAMED.sub(" ", m[0]))[0] & unproved(sentence) and not _NEEDED.search(m[0]):
+            sentence = sentence[: m.start()] + sentence[m.end():]
+    return sentence if not unproved(sentence) and _figures_and_dates(_NAMED.sub(" ", sentence))[0] else None
 
 
 def check(registry: SourceRegistry, passages: list[Passage], found: Found, notes: dict, question: str | None = None) -> tuple[str, str, list[str], set[str]]:
@@ -530,8 +560,8 @@ def check(registry: SourceRegistry, passages: list[Passage], found: Found, notes
             dates -= _dates_backed(sentence, printed, covers)
         return (figures - backed - _worked_out(sentence, backed)) | dates
 
-    kept = [x for x in sentences if not unproved(x)]
-    result = "answered" if len(kept) == len(sentences) else "answered in part" if kept else "quotes only"
+    kept = [short for x in sentences if (short := x if not unproved(x) else _without_asides(x, unproved))]
+    result = "answered" if kept == sentences else "answered in part" if kept else "quotes only"
     if kept:
         lines.insert(0, " ".join(kept) + ("" if result == "answered" else " (A part was left out, as its figures could not be matched to a printed line.)"))
     if result != "answered":
