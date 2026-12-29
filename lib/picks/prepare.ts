@@ -51,10 +51,11 @@ export async function prepareCompany(company: StartCompany): Promise<Prepared | 
   const latestProfit = data.figures.fiscal.at(-1)?.profit ?? null;
   const pricedAt = new Date();
   const valuation = valuationFacts({
-    symbol, sector, price: data.price, pricedAt, marketCap: data.marketCap, rows,
+    symbol, sector, industry, price: data.price, pricedAt, marketCap: data.marketCap, rows,
     pe, pb, roe: known(ratios.roe), debtToEquity: known(ratios.debtToEquity), dividendYield: known(ratios.dividendYield),
     pastPe: past.pastPERatios ?? [], profitGrowth: past.profitGrowthYears ?? null,
-    freeCash: cash.filter((c) => c.periodType === "annual").map((c) => (rate === null || c.freeCashFlow === undefined ? null : c.freeCashFlow * rate)),
+    freeCash: cash.filter((c) => c.periodType === "annual").map((c) => ({ year: `FY${c.date.slice(2, 4)}`, cash: rate === null || c.freeCashFlow === undefined ? null : c.freeCashFlow * rate })),
+    fiscal: data.figures.fiscal, quarter: { sales: known(ratios.revenueGrowth), profit: known(ratios.earningsGrowth) },
     latestProfit, industryPe: usual.pe,
     analysts: { target: known(ratios.targetMeanPrice), count: known(ratios.numberOfAnalystOpinions) },
   });

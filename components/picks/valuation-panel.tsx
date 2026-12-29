@@ -1,9 +1,13 @@
 import { CheckIcon, MinusIcon, XIcon } from "lucide-react";
-import type { InvestorCheck, ValuationFacts } from "@/lib/picks/score-types";
+import { growthSummary } from "@/lib/picks/growth";
+import type { GrowthCheck, InvestorCheck, ValuationFacts } from "@/lib/picks/score-types";
 import { basisOf, gapText, leadersNote, rupees, valuation, valuationSentence, VIEW_LABELS, whyPrice } from "@/lib/picks/valuation";
 import { cn } from "@/lib/utils";
 
 const INVESTORS: Record<InvestorCheck["id"], string> = { graham: "Benjamin Graham", lynch: "Peter Lynch", buffett: "Warren Buffett" };
+const GROWTH: Record<GrowthCheck["id"], string> = {
+  sales: "Sales growth", profit: "Profit growth", speed: "Growth speeding up", capital: "Return on capital", price: "Price against growth",
+};
 /** Name, scale and price in one line; on a phone the scale goes under the other two. */
 const ROW = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 sm:grid-cols-[13.5rem_minmax(0,1fr)_11rem]";
 const CELL = "px-1.5 py-2 first:pl-3 last:pr-3 sm:px-3";
@@ -12,6 +16,22 @@ const day = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "A
 function Outcome({ pass }: { pass: InvestorCheck["pass"] }) {
   const [Icon, word, tone] = pass === null ? [MinusIcon, "Not used", "text-muted-foreground"] : pass ? [CheckIcon, "Pass", "text-gain"] : [XIcon, "Fail", "text-loss"];
   return <span className={cn("flex shrink-0 items-center gap-1 font-medium", tone)}><Icon className="size-3.5" aria-hidden="true" />{word}</span>;
+}
+
+function Checks<Id extends string>({ checks, names, className }: { checks: { id: Id; pass: boolean | null; reason: string }[]; names: Record<Id, string>; className?: string }) {
+  return (
+    <ul className={cn("rounded-md border text-xs", className)}>
+      {checks.map((check) => (
+        <li key={check.id} className="space-y-0.5 px-3 py-2">
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-medium">{names[check.id]}</span>
+            <Outcome pass={check.pass} />
+          </div>
+          <p className="break-words text-muted-foreground">{check.reason}</p>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /** One fair price on the shared scale, joined to today's price by a line. The words beside it say the same. */
@@ -61,7 +81,7 @@ export function ValuationPanel({ facts }: { facts: ValuationFacts | undefined })
                 <ul className="divide-y text-sm">
                   {facts.views.map((view) => (
                     <li key={view.id} className={cn(ROW, "gap-y-1 py-2 sm:gap-y-0.5")}>
-                      <span className="font-medium">{VIEW_LABELS[view.id]}</span>
+                      <span className="font-medium">{VIEW_LABELS[view.id]}{view.id === "business" && facts.cashRange && " (DCF)"}</span>
                       <span className="text-right tabular-nums sm:order-1">
                         <span className="font-semibold">{rupees(view.price)}</span> <span className="block text-xs text-muted-foreground sm:inline">{gapText(view.price / facts.price - 1)}</span>
                       </span>
@@ -76,6 +96,7 @@ export function ValuationPanel({ facts }: { facts: ValuationFacts | undefined })
             </div>
           )}
 
+          {facts.businessNote && <p className="text-xs text-muted-foreground">{facts.businessNote}</p>}
           {leadersNote(facts) && <p className="text-xs text-muted-foreground">{leadersNote(facts)}</p>}
 
           {why.length > 0 && (
@@ -114,19 +135,22 @@ export function ValuationPanel({ facts }: { facts: ValuationFacts | undefined })
 
             <div className="space-y-2">
               <h3 className="text-sm font-semibold">Famous investors&apos; rules</h3>
-              <ul className="divide-y rounded-md border text-xs">
-                {facts.checks.map((check) => (
-                  <li key={check.id} className="space-y-0.5 px-3 py-2">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="font-medium">{INVESTORS[check.id]}</span>
-                      <Outcome pass={check.pass} />
-                    </div>
-                    <p className="break-words text-muted-foreground">{check.reason}</p>
-                  </li>
-                ))}
-              </ul>
+              <Checks checks={facts.checks} names={INVESTORS} className="divide-y" />
             </div>
           </div>
+
+          {facts.growth && (
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <h3 className="text-sm font-semibold">What growth investors look for</h3>
+                <p className="text-sm font-medium">{growthSummary(facts.growth)}</p>
+              </div>
+              <Checks checks={facts.growth} names={GROWTH} className="grid gap-x-6 py-1 sm:grid-cols-2" />
+              <p className="text-xs text-muted-foreground">Growth that came from buying other companies counts here too.</p>
+            </div>
+          )}
+
+          <p className="text-xs text-muted-foreground">The rules of famous and growth investors are for your own judgement. They do not change the score or the fair price.</p>
 
           {facts.analystTarget && <p className="text-xs text-muted-foreground">Analysts&apos; average 12-month target: {rupees(facts.analystTarget)}. That is their view, not ours.</p>}
         </>

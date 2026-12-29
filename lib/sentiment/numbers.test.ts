@@ -158,8 +158,16 @@ test("Lynch uses profit growth over several years when there is one, and says so
   assert.match(answerOf({ ...good, profitGrowthYears: undefined }, "lynch_value").reason, /latest quarter/);
 });
 
+test("Lynch shows the real growth when it counts only 50%, and is left out after a loss on the way", () => {
+  const fast = answerOf({ ...good, profitGrowthYears: { rate: 0.654, years: 3 } }, "lynch_value");
+  assert.match(fast.reason, /^Profit growth of 65\.4% a year over 3 years, counted as 50%, plus a/);
+  const uneven = answerOf({ ...good, profitGrowthYears: { rate: 2.12, years: 3, uneven: true } }, "lynch_value");
+  assert.deepEqual([uneven.score, uneven.notApplicable], [null, true]);
+});
+
 test("profit growth per year from annual profits, oldest to newest", () => {
   assert.deepEqual(profitGrowthYears([{ date: "2022", netIncome: 100 }, { date: "2023", netIncome: 50 }, { date: "2024", netIncome: 121 }]), { rate: 0.1, years: 2 });
+  assert.deepEqual(profitGrowthYears([{ date: "2022", netIncome: 100 }, { date: "2023", netIncome: -50 }, { date: "2024", netIncome: 121 }]), { rate: 0.1, years: 2, uneven: true });
   assert.equal(profitGrowthYears([{ date: "2023", netIncome: 100 }]), undefined);
   assert.equal(profitGrowthYears([{ date: "2022", netIncome: -10 }, { date: "2024", netIncome: 121 }]), undefined);
 });

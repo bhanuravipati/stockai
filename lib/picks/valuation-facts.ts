@@ -1,9 +1,10 @@
 /** Puts every viewpoint on one company's price together. Pure, no AI. */
 import { formatCr } from "@/lib/format";
 import { isFinancial } from "@/lib/portfolio/figures";
-import { median } from "@/lib/sentiment/numbers";
+import { median, type ProfitGrowth } from "@/lib/sentiment/numbers";
 import type { PeerFetchResult } from "@/lib/yfinance";
-import { bookValue, cashValue, growthAssumed, investorChecks, LONG_TERM_GROWTH, ownPast, REQUIRED_RETURN } from "./fair-price";
+import { bookValue, cashValue, growthAssumed, investorChecks, LONG_TERM_GROWTH, ownPast, REQUIRED_RETURN, worthItsBook } from "./fair-price";
+import { growthChecks, type GrowthInput } from "./growth";
 import { peerViews } from "./peers";
 import type { ValuationFacts, View } from "./score-types";
 
@@ -15,6 +16,7 @@ const pct = (n: number) => `${(n * 100).toFixed(Math.abs(n) < 0.1 ? 1 : 0)}%`;
 export interface ValuationInput {
   symbol: string;
   sector: string | null;
+  industry: string | null;
   price: number;
   pricedAt: Date;
   /** In rupees, as is all other money here. */
@@ -29,9 +31,12 @@ export interface ValuationInput {
   debtToEquity: number | null;
   dividendYield: number | null;
   pastPe: number[];
-  profitGrowth: { rate: number; years: number } | null;
+  profitGrowth: ProfitGrowth | null;
   /** Free cash flow of each financial year, oldest first; null where it is missing. */
-  freeCash: (number | null)[];
+  freeCash: { year: string; cash: number | null }[];
+  fiscal: GrowthInput["fiscal"];
+  /** The latest quarter against a year before; 0.15 means 15%. */
+  quarter: { sales: number | null; profit: number | null };
   latestProfit: number | null;
   industryPe: number | null;
   analysts: { target: number | null; count: number | null };
@@ -50,19 +55,36 @@ function assumption({ price, marketCap, industryPe, latestProfit }: ValuationInp
   return `Today's price is fair if its free cash flow ${growth < 0 ? "shrinks" : "grows"} ${pct(Math.abs(growth))} next year, with that rate ${ease}.`;
 }
 
+const CASH_YEARS = 3;
+const and = (parts: string[]) => (parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]);
+
+/** Why there is no value from the business itself. */
+function businessGap({ sector, industry, pb, roe, marketCap, freeCash }: ValuationInput): string {
+  if (isFinancial(sector)) {
+    if (!worthItsBook(industry)) return "The business itself is not valued: it is not a lender or an insurer, so its book value says little, and its cash flow can include clients' money.";
+    if (!pb || pb <= 0 || roe === null) return "The business itself is not valued: its book value or return on equity is not known.";
+    return `The business itself is not valued: its return on equity of ${pct(roe)} is not above the ${pct(LONG_TERM_GROWTH)} long-term growth this method allows for.`;
+  }
+  const last = freeCash.slice(-CASH_YEARS);
+  const bad = last.filter((y) => y.cash !== null && y.cash <= 0).map((y) => y.year);
+  if (bad.length) return `The business itself is not valued (DCF): that needs three straight years of positive free cash flow, and it was not positive in ${and(bad)}.`;
+  if (!marketCap || last.length < CASH_YEARS || last.some((y) => y.cash === null)) return "The business itself is not valued (DCF): Yahoo Finance does not have three straight years of free cash flow for it.";
+  return "The business itself is not valued.";
+}
+
 export function valuationFacts(input: ValuationInput): ValuationFacts {
   const { symbol, sector, price, pricedAt, marketCap, rows, pe, pb, roe, pastPe, profitGrowth, analysts } = input;
   const financial = isFinancial(sector);
   const shares = marketCap ? marketCap / price : null;
-  const cash = financial || !shares ? [] : input.freeCash.map((c) => (c === null ? NaN : c / shares));
+  const cash = financial || !shares ? [] : input.freeCash.map(({ cash: c }) => (c === null ? NaN : c / shares));
   const { industry, leaders, top } = peerViews(symbol, rows);
 
   const pastPrice = ownPast(pe ? price / pe : null, pastPe);
   const past: View | null = pastPrice === null ? null : { id: "past", price: pastPrice, basis: `P/E ${pe!.toFixed(1)} against its usual ${median(pastPe).toFixed(1)} over ${pastPe.length} years.` };
 
-  const growth = profitGrowth?.rate ?? LONG_TERM_GROWTH;
+  const growth = profitGrowth && !profitGrowth.uneven ? profitGrowth.rate : LONG_TERM_GROWTH;
   const cashPrice = cashValue({ yearly: cash, growth });
-  const bookPrice = financial ? bookValue(pb ? price / pb : null, roe) : null;
+  const bookPrice = financial && worthItsBook(input.industry) ? bookValue(pb ? price / pb : null, roe) : null;
   const business: View | null = bookPrice !== null
     ? { id: "business", price: bookPrice, basis: `Book value, given a ${pct(roe!)} return on equity where investors want ${pct(REQUIRED_RETURN)}.` }
     : cashPrice !== null
@@ -78,6 +100,11 @@ export function valuationFacts(input: ValuationInput): ValuationFacts {
       sector: sector ?? undefined, price, peRatio: pe ?? undefined, priceToBook: pb ?? undefined, roe: roe ?? undefined, debtToEquity: input.debtToEquity ?? undefined,
       dividendYield: input.dividendYield ?? undefined, profitGrowthYears: profitGrowth ?? undefined, peerPeRatios: [],
     }),
+    growth: growthChecks({
+      fiscal: input.fiscal, financial, quarterSales: input.quarter.sales, quarterProfit: input.quarter.profit,
+      pe, forwardPe: rows.find((r) => r.symbol === symbol)?.forwardPE ?? null,
+    }),
+    businessNote: business ? null : businessGap(input),
     assumes: financial && !(input.latestProfit !== null && input.latestProfit < 0) ? null : assumption(input, cash),
     analystTarget: analysts.target && (analysts.count ?? 0) >= MIN_ANALYSTS ? analysts.target : null,
     cashRange: cashPrice === null ? null : { low: cashValue({ yearly: cash, growth, required: REQUIRED_RETURN + 0.01 })!, high: cashValue({ yearly: cash, growth, required: REQUIRED_RETURN - 0.01 })! },

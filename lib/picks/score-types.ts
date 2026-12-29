@@ -114,6 +114,14 @@ export interface InvestorCheck {
   reason: string;
 }
 
+/** One thing growth investors look for. */
+export interface GrowthCheck {
+  id: "sales" | "profit" | "speed" | "capital" | "price";
+  /** Null when it cannot be checked. */
+  pass: boolean | null;
+  reason: string;
+}
+
 /** Everything the valuation is worked out from. The label is decided when it is shown. */
 export interface ValuationFacts {
   price: number;
@@ -122,6 +130,10 @@ export interface ValuationFacts {
   views: View[];
   leaders: Leader[];
   checks: InvestorCheck[];
+  /** Missing on reports from before 29 Dec 2026 until they are filled in. */
+  growth?: GrowthCheck[];
+  /** Why "the business itself" is not among the views, when it is not. */
+  businessNote?: string | null;
   /** What today's price takes for granted, in one sentence. */
   assumes: string | null;
   /** Set only when at least three analysts give one. */

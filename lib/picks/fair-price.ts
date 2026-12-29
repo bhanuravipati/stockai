@@ -56,6 +56,11 @@ export function growthAssumed(price: number, yearly: number[]): number | null {
   return (low + high) / 2;
 }
 
+/** Yahoo calls these financial too, but they live on fees or on what they hold, not on lending from their book. */
+const NOT_ON_BOOK = new Set(["Asset Management", "Capital Markets", "Financial Data & Stock Exchanges", "Insurance Brokers"]);
+/** For a financial company: whether book value says what it is worth, as it does for lenders and insurers. */
+export const worthItsBook = (industry: string | null) => !industry || !NOT_ON_BOOK.has(industry);
+
 /** For lenders, whose cash flow means little: book value is worth more the more it earns above long-term growth. */
 export function bookValue(bookPerShare: number | null, roe: number | null): number | null {
   if (!positive(bookPerShare) || roe === null || !(roe > LONG_TERM_GROWTH)) return null;

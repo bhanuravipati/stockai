@@ -4,6 +4,13 @@ import type { Answer, AnswerScore, Source } from "./types";
 
 const rupees = (n: number) => formatINR(n, { decimals: 0 });
 
+export interface ProfitGrowth {
+  rate: number;
+  years: number;
+  /** A year in between made a loss, so the rate says little. */
+  uneven?: boolean;
+}
+
 export interface NumbersInput {
   sector?: string;
   industry?: string;
@@ -26,7 +33,7 @@ export interface NumbersInput {
   /** Year-end P/Es over up to the last five years, oldest first. */
   pastPERatios?: number[];
   /** Yearly growth in annual profit across the statements on file. */
-  profitGrowthYears?: { rate: number; years: number };
+  profitGrowthYears?: ProfitGrowth;
 }
 
 // Rules of thumb behind the valuation lenses.
@@ -87,10 +94,12 @@ function lynchValue({ peRatio, earningsGrowth, dividendYield, profitGrowthYears:
   // Lynch meant long-run growth; one quarter's change is a noisy stand-in, used only when there is nothing better.
   const growth = years?.rate ?? earningsGrowth;
   if (growth == null) return missing("earnings growth figure");
+  if (years?.uneven) return doesNotApply("it made a loss on the way, so its yearly profit growth means little.");
   const growthPct = Math.min(growth * 100, LYNCH_GROWTH_CAP);
+  const capped = growth * 100 > LYNCH_GROWTH_CAP ? `, counted as ${LYNCH_GROWTH_CAP}%,` : "";
   const yieldPct = (dividendYield ?? 0) * 100;
   const ratio = (growthPct + yieldPct) / peRatio;
-  const which = years ? `Profit growth of ${growthPct.toFixed(1)}% a year over ${years.years} years` : `The latest quarter's earnings growth of ${growthPct.toFixed(1)}%`;
+  const which = years ? `Profit growth of ${pct(growth)} a year over ${years.years} years${capped}` : `The latest quarter's earnings growth of ${pct(growth)}${capped}`;
   return [
     atLeast(ratio, 2, 1.5, 1, 0.5),
     `${which} plus a ${yieldPct.toFixed(1)}% dividend yield, over a P/E of ${peRatio.toFixed(1)}, gives ${ratio.toFixed(2)}; Lynch called 2 or more excellent and under 1 poor.`,
@@ -283,13 +292,13 @@ export function inRupees(input: NumbersInput, rate: number | null): NumbersInput
 }
 
 /** Yearly profit growth from the oldest to the newest annual result; none unless both ends are profits. */
-export function profitGrowthYears(statements: { date: string; netIncome?: number }[]): { rate: number; years: number } | undefined {
+export function profitGrowthYears(statements: { date: string; netIncome?: number }[]): ProfitGrowth | undefined {
   const known = statements.filter((s) => s.netIncome != null).sort((a, b) => a.date.localeCompare(b.date));
   if (known.length < 2) return undefined;
   const first = known[0].netIncome!;
   const last = known.at(-1)!.netIncome!;
   if (first <= 0 || last <= 0) return undefined;
   const years = known.length - 1;
-  return { rate: Math.round(((last / first) ** (1 / years) - 1) * 1000) / 1000, years };
+  return { rate: Math.round(((last / first) ** (1 / years) - 1) * 1000) / 1000, years, ...(known.some((s) => s.netIncome! <= 0) && { uneven: true }) };
 }
 
