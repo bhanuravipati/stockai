@@ -189,3 +189,12 @@ Sales, profit and growth of the latest quarter were read from PDF tables, where 
 **Where the format came from.** [nse-xbrl](https://github.com/innerkorehq/nse-xbrl) (its sample file), [jugaad-xbrl](https://pypi.org/project/jugaad-xbrl/) (amounts are full rupees), [the bank and insurer names](https://github.com/Pareshking/NSE-BSE-Insider-Tracker/pull/310), [where to download](https://www.tigzig.com/vigil/india-xbrl-filings). The name differs by layout (banks: `InterestEarned`, `ProfitLossForThePeriod`); prefixes differ too, so only the last part of a name counts.
 
 **Not proved yet.** No file downloaded from NSE or BSE has been read: the tests use files we wrote in that layout. Unknown: whether a real file also holds the year-ago quarter (it is used if so). Insurers' names were taken from that pull request, not from a file.
+
+## A hundred questions with known answers (29 December 2026)
+
+`evals/hundred.py` and `evals/hundred.json`. The older sets (20 and 14 questions) were too small to tell a fix from luck. This one has 100 questions on 22 companies, with the answers read from the saved pages and written down before any run: 70 for tuning, and 30 held back on six companies the 70 never touch (BEL, Britannia, Eicher, Coforge, Tenneco, Oberoi). Those six were in earlier test runs of ours, so they are new to this test, not to the project.
+
+- Only the answer's own sentences are graded, in any unit. The older grader also read the quotes, so a wrong answer beside the right table could pass; scores from the two are not comparable.
+- The parent's figure given as the group's is wrong, not partly right. Six questions have no answer in the documents, and silence is right there.
+- `BEFORE AFTER` lists what a change fixed and broke, and how often luck alone would do that.
+- `check` proves every answer is on its named page. Claude wrote the questions and answers from those pages; no one else has reviewed them.
