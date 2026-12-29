@@ -2,13 +2,13 @@
  * Exports the screener's metric/sector vocabulary to a static JSON file
  * consumed by ai-service's screener agent prompt builder
  * (`ai-service/app/ai/screener_prompts.py`). Generated + committed — rerun
- * manually (`npm run export:vocab`) whenever PEER_COLUMNS/ALIASES/
+ * manually (`npm run export:vocab`) whenever SCREEN_COLUMNS/ALIASES/
  * INDUSTRY_SECTORS change. No runtime coupling between the two services.
  */
 
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { PEER_COLUMNS } from "../lib/peer-columns";
+import { SCREEN_COLUMNS } from "../lib/peer-columns";
 import { ALIASES, normalizeMetricName } from "../lib/screener/metrics";
 import { INDUSTRY_SECTORS } from "../lib/industry-sectors";
 import { OPERATOR_HELP } from "../lib/screener";
@@ -22,7 +22,7 @@ for (const [alias, key] of Object.entries(ALIASES)) {
   aliasesByKey.set(key as string, list);
 }
 
-const metrics = PEER_COLUMNS.map((column) => ({
+const metrics = SCREEN_COLUMNS.map((column) => ({
   key: column.key as string,
   label: column.label,
   group: column.group,
@@ -34,7 +34,7 @@ const metrics = PEER_COLUMNS.map((column) => ({
 // Sanity check: every metric must resolve back through normalizeMetricName
 // via its own label — if this ever fails, metrics.ts's lookup building
 // changed shape and this export needs to change with it.
-for (const column of PEER_COLUMNS) {
+for (const column of SCREEN_COLUMNS) {
   if (!normalizeMetricName(column.label)) {
     throw new Error(`Metric "${column.key}" has an unnormalizable label`);
   }

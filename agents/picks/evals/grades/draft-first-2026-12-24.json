@@ -1,0 +1,835 @@
+{
+ "note": "Draft-first test, 2026-12-24, six saved reports. Grades by Claude against the pages, after code took out talk of the draft. Only answers that changed grade are listed; right answers of 18, before and after.",
+ "right": {
+  "BEL": [
+   13,
+   13
+  ],
+  "BRITANNIA": [
+   12,
+   13
+  ],
+  "EICHERMOT": [
+   14,
+   12
+  ],
+  "SUNPHARMA": [
+   8,
+   9
+  ],
+  "KARURVYSYA": [
+   8,
+   9
+  ],
+  "IIFL": [
+   15,
+   16
+  ]
+ },
+ "worse": {
+  "BEL": [
+   "world",
+   "india"
+  ],
+  "BRITANNIA": [
+   "guidance"
+  ],
+  "EICHERMOT": [
+   "governance",
+   "news_flow",
+   "vision",
+   "guidance"
+  ],
+  "SUNPHARMA": [
+   "governance",
+   "india"
+  ],
+  "IIFL": [
+   "governance"
+  ]
+ },
+ "better": {
+  "BEL": [
+   "news_flow",
+   "industry_future"
+  ],
+  "BRITANNIA": [
+   "latest_results",
+   "india"
+  ],
+  "EICHERMOT": [
+   "current_driver",
+   "industry_future"
+  ],
+  "SUNPHARMA": [
+   "cash_backed",
+   "expansion",
+   "world"
+  ],
+  "KARURVYSYA": [
+   "cash_backed"
+  ],
+  "IIFL": [
+   "vision",
+   "competition"
+  ]
+ },
+ "answers": [
+  {
+   "symbol": "BEL",
+   "question": "cash_backed",
+   "result": "code",
+   "score": -1,
+   "reason": "Less than half of the profit arrived as cash. From FY23 to FY26 the group's operations brought in Rs 7,963 crore of cash against Rs 18,352 crore of net profit, or 43%. In FY26 it was Rs 1,541 crore against Rs 6,062 crore."
+  },
+  {
+   "symbol": "BEL",
+   "question": "management_delivery",
+   "result": "edit: nothing found",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "BEL",
+   "question": "governance",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "The auditor's report carries 'Nil' C&AG comments under Section 143(6)(b) on the standalone and consolidated statements for FY2025-26, and the annual report states that related-party transactions were on an arm's-length basis with no materially significant conflict with the company's interests. The largest related-party dealing in the consolidated notes is sales of goods of Rs 1,423 lakh to GE BE Private Limited (an associate), against Rs 2,547 lakh the prior year, and its receivables stand at Rs 322 lakh; this is small against group scale. Promoter pledges are not disclosed on any page provided. The Government of India, which holds 51.14% of shares, has no pledge disclosure in the pages; the Government of India holding is unencumbered as far as the pages show, but no pledge figure was found."
+  },
+  {
+   "symbol": "BEL",
+   "question": "advantage",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "BEL's edge is its nomination-based franchise in Indian defence electronics: the company says about 90% of its order book is on nomination basis (analyst question on the Q2 FY27 call, answered by CMD Manoj Jain, who said margins are similar in nomination and competitive bids). It is the sole production agency for QRSAM, which the CMD said is \"more than 99%\" certain to come to BEL, and its technology and indigenisation content are its stated reasons for winning. Nothing in the pages gives a market share figure for BEL."
+  },
+  {
+   "symbol": "BEL",
+   "question": "latest_results",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "BEL's consolidated net profit for the September 2026 quarter (Q2 FY27) rose 19.8% year on year to Rs 1,541 crore from Rs 1,286 crore, and revenue from operations rose 26.5% to Rs 7,291 crore from Rs 5,764 crore, per Financial Express. The results were good against a year earlier; against expectations, NDTV Profit reported a beat, but the source text is cut off so the size of that beat is not confirmed."
+  },
+  {
+   "symbol": "BEL",
+   "question": "news_flow",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "Over the last 90 days (about 24 September to 23 December 2026) the largest good item was the Q2 FY27 result on 30 October 2026: consolidated net profit rose 19.8% to Rs 1,541 crore from Rs 1,286 crore, with revenue up 26.5% to Rs 7,291 crore. The largest bad item was the delay of the roughly Rs 30,000 crore QRSAM order, which the 3 November 2026 earnings call said was pushed out by 7-8 months and now awaits CCS clearance with timing uncertain. On balance the news was mildly good for shareholders, since the profit gain is firm while the QRSAM delay is a large but unresolved timing risk."
+  },
+  {
+   "symbol": "BEL",
+   "question": "current_driver",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "BEL's H1 FY27 revenue was Rs 12,824 crore, up 25.97%, and PAT was Rs 2,589 crore, up 14.81%, per the Financial Express report of 30 October 2026. Since the 10 December news, no page reports the QRSAM order as signed, so its status is still pending; the NGC orders of about Rs 20,000 crore are the other large item, with 99% expected this fiscal."
+  },
+  {
+   "symbol": "BEL",
+   "question": "clean_record",
+   "result": "edit: not proved",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "BEL",
+   "question": "order_book",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "BEL",
+   "question": "expansion",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "BEL",
+   "question": "vision",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "BEL has no dated multi-year money or revenue target for a five-year-out product, but it does name growth areas customers will need: management says it will give three-year quantification at the April call, targets 15-20% growth in FY27, and cites cybersecurity as a growth area with INR400-500 crore of civilian cyber orders being executed. The Tamil Nadu Explosives owned for \"the next 30 years\" and the Network and Cyber Security SBU are real assets but are not a dated plan with figures. The company gives direction without a concrete dated target."
+  },
+  {
+   "symbol": "BEL",
+   "question": "guidance",
+   "result": "edit: nothing found",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "BEL",
+   "question": "world",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "Export sales were US$141.96 million in FY26, up 33.71% from US$106.17 million, so a stable tariff rate helps the export line."
+  },
+  {
+   "symbol": "BEL",
+   "question": "india",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "Rupee moves matter more: the group's foreign-currency net exposure is USD 704 lakh and a 5% rupee move changes profit by INR 3,368 lakh (parent-level figure is 3,368; consolidated also 3,368 for USD), and the consolidated rupee sensitivity for USD is shown on page 184."
+  },
+  {
+   "symbol": "BEL",
+   "question": "policy",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "BEL",
+   "question": "demand",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "Indian defence exports rose 62.66% to a record Rs 38,424 crore in FY 2025-26 from Rs 23,622 crore a year earlier, per the Ministry of Defence (PIB release, 2 April 2026), and the number of exporters rose to 145 from 128. This is an industry figure, not BEL's own, but it shows demand for Indian defence goods is growing fast. Its order inflow of about Rs 30,000 crore in FY26 and a budget of Rs 7.85 lakh crore for FY 2026-27 (up 15.19%) also point to a growing domestic market."
+  },
+  {
+   "symbol": "BEL",
+   "question": "competition",
+   "result": "edit: replaced",
+   "score": -1,
+   "reason": "Competition is rising but BEL's prices and margins have not shown a decline. The FY26 annual report warns that government policy to broaden the domestic supplier base and bring in private firms is leading to \"continuous increase in competition and potential impact on our market position in certain segments\". On the Q2 FY27 call (3 Nov 2026), management said nomination and competitive bids earn \"more or less similar margins\", and quarterly operating margin was 27.85% against 29.39% a year earlier (Univest data, consolidated), a dip of about 1.5 points. Private rivals such as Adani Defence are active in radars, electronic warfare and missiles, so the threat is real, but the margin slip is modest and not yet a sign of price pressure."
+  },
+  {
+   "symbol": "BEL",
+   "question": "industry_future",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "The pages give none for the defence electronics industry as a whole: the MoD budget rise of 15.19% for FY 2026-27 (company report, page 48) is a budget figure, not a forecast. Named industry growth rates exist only for sub-segments: unmanned systems at a CAGR of 10% globally and 20% in India by 2030, and the Indian cyber-security market at 18.33% a year to 2030 (company report, page 50 and page 49). These are a sector-level market view, but not for the whole defence electronics industry, and no page names a forecaster for it."
+  },
+  {
+   "symbol": "BRITANNIA",
+   "question": "cash_backed",
+   "result": "code",
+   "score": 2,
+   "reason": "Profit has been fully backed by cash. From FY23 to FY26 the group's operations brought in Rs 10,202 crore of cash against Rs 9,174 crore of net profit, or 111%. In FY26 it was Rs 2,612 crore against Rs 2,533 crore."
+  },
+  {
+   "symbol": "BRITANNIA",
+   "question": "management_delivery",
+   "result": "edit: replaced",
+   "score": -2,
+   "reason": "Britannia's FY26 annual report sets out ESG targets with dates and reports what happened: renewable electricity reached about 35% against a 56% target for FY 2025–26, and women in managerial roles reached 14.83% against a 20% target for FY 2026–27 (that target date is still ahead). Two other dated targets were also not met: women in the factory workforce was about 45% against 50% for FY 2026–27, and the plastic neutrality objective was delayed by changes to the CPCB reporting framework. So the record on its own stated goals is weak; the 3% water reduction target by FY 2026–27 was not reported on in the pages reviewed."
+  },
+  {
+   "symbol": "BRITANNIA",
+   "question": "governance",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "BRITANNIA",
+   "question": "advantage",
+   "result": "edit: not proved",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "BRITANNIA",
+   "question": "latest_results",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "Britannia's Q2 FY27 (July–September 2026) revenue from operations rose 16.6% year on year to INR5,542 crore, while profit after tax rose 10.2% (both per the company's earnings call on 6 November 2026, as summarised by GuruFocus). Profit grew well behind sales, with operating profit up only 8.5% YoY, and management said input costs are rising: palm oil up 17% YoY, laminate up 18%, milk up 16%, and fuel up 45%, with the 3.5% price rise covering only part of the cost inflation. Against expectations, the results were reported as healthy, but the margin squeeze and the gap between sales and profit growth mean the quarter was mixed rather than clearly good news."
+  },
+  {
+   "symbol": "BRITANNIA",
+   "question": "news_flow",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "Its quotes are also drawn from a page about the Q2 call and do not cover the full 90-day picture. Over the last 90 days (about 24 September to 23 December 2026), the largest good item was Q2 FY27 results on 5 November 2026: revenue from operations rose 16.6% YoY to INR5,542 crore and PAT rose 10.2% YoY, per the company call summary. The largest bad item was the 27 November 2026 resignation of CMO Puneet Das, effective 9 December 2026, which is a leadership loss but not a financial hit; the stronger negative in the window is the input-cost pressure flagged on the call (palm oil +17% YoY, milk +16% YoY, laminate +18% YoY) with further price hikes needed and shrinkflation lagging 1.5-2 months. On balance the news is mixed, leaning slightly positive on earnings but with margin and volume risk ahead."
+  },
+  {
+   "symbol": "BRITANNIA",
+   "question": "current_driver",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "BRITANNIA",
+   "question": "clean_record",
+   "result": "edit: not proved",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "BRITANNIA",
+   "question": "order_book",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "BRITANNIA",
+   "question": "expansion",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "Britannia's own filings show capacity additions that are already commissioned, but no page gives a new funded project with a launch date. The FY26 annual report lists completed FY25-26 installations: a Jhagadia sandwiching line, a Gwalior wafer line at the J B Mangharam subsidiary, and rooftop solar at 10 units totalling 10.4 MW. Capex was Rs 267.68 crore in FY25-26, against Rs 436.89 crore in FY24-25, and was funded from operations. The Q2 FY27 call gave no capex, capacity or timing for the new health and protein platforms, so those are not yet funded or dated."
+  },
+  {
+   "symbol": "BRITANNIA",
+   "question": "vision",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "Britannia has no dated five-year plan with numeric targets or money figures; management's Q2 FY27 call (6 Nov 2026) names direction only: a stronger core, adjacencies growing \"more than 20%\", healthier and Gen Z products, e-commerce (about 7% of sales) and premiumisation, with Rakshit Hargave saying there is \"no silver bullet or one golden answer\" for growth. Healthier products and premiumisation are the closest tie to what customers will need more of, but the company gave no target year or amount for either. Not found: any five-year target, capex or revenue goal for these areas."
+  },
+  {
+   "symbol": "BRITANNIA",
+   "question": "guidance",
+   "result": "edit: replaced",
+   "score": -1,
+   "reason": "The ESG page shows FY2025-26 targets were missed: renewable electricity was about 35% against a 56% target, women were about 45% of the factory workforce against a 50% FY2026-27 target, and women in managerial roles were 14.83% against 20%. The Q2 FY27 call gave qualitative goals only: a 3.5% price increase, e-commerce at 7% of sales with plans to grow it, and new health and protein platforms with no launch date."
+  },
+  {
+   "symbol": "BRITANNIA",
+   "question": "world",
+   "result": "edit: replaced",
+   "score": -1,
+   "reason": "Its outside-India revenue figures also show flat sales, which does not show the conflict's effect. The Q4 FY26 article reports that disruptions in the Strait of Hormuz from the West Asia conflict delayed shipments and raised freight costs in March. The annual report says the business is exposed to Middle East geopolitics, which raise input and freight costs. Commodity inflation is the larger effect: in the Q2 FY27 call, palm oil was up 17% year on year and milk 16%, with a 3.5% price rise covering only part of the cost increase. That pressure outweighs the small export business, so the net effect is somewhat bad."
+  },
+  {
+   "symbol": "BRITANNIA",
+   "question": "india",
+   "result": "edit: replaced",
+   "score": -1,
+   "reason": "Rising food and energy inflation is squeezing Britannia's input costs: on the Q2 FY27 call management said wheat flour was up 9% QoQ, refined palm oil up 17% YoY and sugar up 6% YoY, and a 3.5% price rise covered only part of the cost increase. The RBI's 50 bp repo hike to 6.00% on Dec 4, 2026 and a November CPI of 6.17% (food 9.04%) make further price rises and tighter credit likely, which weighs on margins; the company has borrowed working-capital loans of Rs 633.66 crore at T-Bill-linked rates, so higher rates also raise its finance cost."
+  },
+  {
+   "symbol": "BRITANNIA",
+   "question": "policy",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "BRITANNIA",
+   "question": "demand",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "The company's annual report (FY 2025-26) calls the packaged food industry's demand a gradual recovery after subdued FY 2023-24 and FY 2024-25, but it gives no industry growth percentage. A separate market report (Ken Research, July 2026) puts the India packaged food market at USD 142 billion in 2025, with a historical CAGR of 11.3% for 2020-2025 in value terms and a forecast CAGR of 11.0%; the report's own volume CAGR forecast is 7.3% to 2031. Because the Ken Research figures are estimates by a research firm for the whole market, they are not Britannia's own numbers."
+  },
+  {
+   "symbol": "BRITANNIA",
+   "question": "competition",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "Competition is real and named, but Britannia's own results show its margins and share holding up so far. In Q2 FY27 (quarter to September 2026), management said it had \"regained our shelf space\" and \"done better on the share\", and HDFC Securities noted \"sequential market share gains\"; however, EBITDA margin was 18.3%, down 150bps, driven by gross margin pressure of 200bps. Price increases of 3.5% covered only part of input inflation, and Nomura expects further hikes to keep pressuring near-term margins and volumes. Rivals named are Malkist (aggressive in crackers) and Reliance's entry into biscuits starting in Tamil Nadu, and the annual report says regional and unorganised players are pressing prices in value segments."
+  },
+  {
+   "symbol": "BRITANNIA",
+   "question": "industry_future",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "Ken Research forecasts the India packaged food market growing at a CAGR of 10.96% from 2025 to 2031, reaching USD 264 billion, which is an industry figure and not Britannia's own. Ken Research also notes a historical 11.3% growth rate for 2020-2025, and the outlook carries downside risks from food inflation and input costs."
+  },
+  {
+   "symbol": "EICHERMOT",
+   "question": "cash_backed",
+   "result": "code",
+   "score": 1,
+   "reason": "Most of the profit arrived as cash. From FY23 to FY26 the group's operations brought in Rs 15,332 crore of cash against Rs 17,164 crore of net profit, or 89%. In FY26 it was Rs 4,805 crore against Rs 5,515 crore."
+  },
+  {
+   "symbol": "EICHERMOT",
+   "question": "management_delivery",
+   "result": "edit: nothing found",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "EICHERMOT",
+   "question": "governance",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "The largest related-party item is bills discounted with VE Commercial Vehicles of INR 451.20 Cr at March 31, 2026 (INR 445.92 Cr a year earlier, within a INR 550 Cr sanction limit), a financing balance rather than a sales figure. Promoters hold 49.06% of shares, with no pledge disclosure in the pages; the 43.86% held by the Simran Siddhartha Tara Benefit Trust is the largest single block. Contingent liabilities from the joint venture rose to INR 301.58 Cr from INR 161.11 Cr, which deserves watching but is not an allegation. No pledge data was found in the pages."
+  },
+  {
+   "symbol": "EICHERMOT",
+   "question": "advantage",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "EICHERMOT",
+   "question": "latest_results",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "Eicher Motors' newest quarter, Q2 FY27 (reported 13 November 2026), was good news against a year earlier: consolidated revenue rose 20% to INR7,422 crore from INR6,172 crore, and profit after tax rose 15% to INR1,573 crore from INR1,369 crore, which includes INR186 crore of share of profits from the VECV joint venture. The worst point in the results was that EBITDA margins declined, and management flagged supply constraints that limited festive retail sales, channel stock of only 7-8 days against a normal 3-4 weeks, and commodity inflation with only about 50% recovered through price increases. The results beat analyst expectations only in the sense that CLSA and Jefferies raised target prices after the results; the page does not give a consensus figure to compare against."
+  },
+  {
+   "symbol": "EICHERMOT",
+   "question": "news_flow",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "Its GST item also gives Rs 1.41 crore without the Rs 1.28 crore tax and Rs 13 lakh penalty split, and it says 'notified' rather than received. The largest good item is the 25 Nov 2026 Rs 1,000 crore non-binding MoU with the Tamil Nadu Government over seven years, a proposal rather than a booked profit. The largest bad item is the 26 Nov 2026 GST demand of Rs 1.41 crore, which is small beside a company with Rs 1,573 crore quarterly profit. Taken together the news is clearly good for shareholders."
+  },
+  {
+   "symbol": "EICHERMOT",
+   "question": "current_driver",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "The main item is the Cheyyar brownfield expansion: Module 1 started production in Q2 FY27, taking capacity to 1.65 million units a year, and Module 2 is being brought forward to Q4 FY27 (targeting a January start) to reach 1.8 million, with Module 3 from Q2 FY28 taking total capacity to 2 million. These figures are Royal Enfield's own, and the capex is about Rs 1,050 crore for three modules per the Q2 call, versus Rs 958 crore in the annual report. Since the Q2 call already reported Module 1 running, the newest status is that it is running and Module 2 is being pulled forward."
+  },
+  {
+   "symbol": "EICHERMOT",
+   "question": "clean_record",
+   "result": "edit: not proved",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "EICHERMOT",
+   "question": "order_book",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "EICHERMOT",
+   "question": "expansion",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "Eicher is adding capacity at Cheyyar (Module 1 done, 1.65 million a year; Module 2 by Q4 FY27 to 1.8 million; Module 3 from Q2 FY28 to 2 million) on about INR1,050 crores, and an Andhra Pradesh greenfield plant adding 4.5 million a year (phase I approved at about INR1,225 crores, due 2029-2030)."
+  },
+  {
+   "symbol": "EICHERMOT",
+   "question": "vision",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "Eicher's stated long-term strategy is to \"Balance EV as a game changer along with ICE products\", with EV pace to be set by customers, regulation and infrastructure, and it has not set a dated EV target. The company does have dated, money-backed capacity plans for the mid-size motorcycles its customers still buy: capacity rises from about 1.5 million to 2 million per year by Q2 FY28 through the Cheyyar brownfield expansion (about INR1,050 crores), and a greenfield Andhra Pradesh plant adds 4.5 million per year by 2029-2030 (phase I board approval about INR1,225 crores). Management also said it is entering Brazil with a wholly-owned assembly facility operational in 2027. Its EV spending is a Rs 1,000 crore, seven-year MoU with the Tamil Nadu government, but the MoU is non-binding. Those figures are Royal Enfield's own, from the company's filings and calls."
+  },
+  {
+   "symbol": "EICHERMOT",
+   "question": "guidance",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "Management gave no formal numeric guidance for the coming year, though it did give a volume-direction signal and capacity timing. The chairman said \"We do not give the correct exact numbers as guidance\" but cited bookings growth of \"almost about 21% plus\" and that production was up \"almost 15% during this year compared to last year,\" and that retail \"was limited only by the supplies.\" Its one forward capacity target is about 2.5 million units a year from the new plant, expected by 2029-2030. Last year's targets were not found on these pages, so whether they were met is unknown."
+  },
+  {
+   "symbol": "EICHERMOT",
+   "question": "world",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "EICHERMOT",
+   "question": "india",
+   "result": "edit: not proved",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "EICHERMOT",
+   "question": "policy",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "Eicher Motors (Royal Enfield and VECV) faces a mixed policy picture: the FY26 annual report says government programmes including PLI and PM E-Drive are accelerating India's shift to clean mobility, and VECV's report cites enhanced PM e-Drive funding and expanded PLI schemes supporting fleet modernisation, with stricter scrappage norms and mandatory air-conditioned truck cabins from June 2025 expected to accelerate replacement demand. On the other side, the company flags rapid policy shifts and tighter BS VII emission norms, EPR obligations and carbon pricing as risks to petrol motorcycle sales and costs, and the RBI raised the repo rate by 50 bps to 6.00% on 4 December 2026, which raises borrowing costs. Royal Enfield also signed a non-binding Rs. 1,000 crore MoU with the Tamil Nadu government on 25 November 2026 for EV expansion, which is not yet a binding scheme. Net effect is mixed, with the policy tailwinds for CVs and the EV push offset by emissions and cost rules and tighter money."
+  },
+  {
+   "symbol": "EICHERMOT",
+   "question": "demand",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "EICHERMOT",
+   "question": "competition",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "Royal Enfield's share of the 250cc-and-above mid-size motorcycle segment slipped to 86.8% in FY26 from 87.1% in FY25, per the company's annual report, and the report says it faces \"intensifying competition\" under its RE-BALANCE strategy. Its own EBITDA margin, though, has not been shown to fall in the price or margin data the pages carry: the Q2 FY27 results show declining EBITDA margins, and the company's FY26 operating profit margin slipped to 24.7% from 25.0% (consolidated). Both points are small, so competition looks manageable rather than a threat to prices. Rival share figures for Bajaj, TVS and Hero are not in the filings, and a 250-350cc study puts Royal Enfield at 93% of that narrower band."
+  },
+  {
+   "symbol": "EICHERMOT",
+   "question": "industry_future",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "India's premium motorcycle market is projected to reach USD 5.8 billion by 2034, up from USD 2.4 billion in 2025, a growth rate of roughly 9% a year. The forecast comes from Fortune Business Insights, as cited in the company's annual report, and is a market-research estimate rather than an official projection; the report also says electric two-wheelers are gaining global acceptance, but gives no growth figure for them. Royal Enfield's own mid-size segment grew 26.4% in FY26 to 1.1 million units (SIAM data, cited by Whalesbook), but that is a past figure, not a forecast."
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "question": "cash_backed",
+   "result": "code",
+   "score": 1,
+   "reason": "Most of the profit arrived as cash. From FY23 to FY26 the group's operations brought in Rs 43,585 crore of cash against Rs 40,458 crore of net profit, or 108%. In FY26 it was Rs 12,419 crore against Rs 11,479 crore."
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "question": "management_delivery",
+   "result": "edit: filled",
+   "score": 0,
+   "reason": "Management has not yet been tested on its FY27 promise: it reiterated high single-digit revenue growth guidance for FY27 at the Q2 call, which is still ahead and so proves nothing yet. Its specific promise on Organon is also still open, since it said on track to close by Q4 FY27, which has not arrived. The record for the Ilumya recovery is weak: management said in late 2026 that it expected Ilumya to re-accelerate, yet Q2 showed a slowdown, and US formulation sales fell 8.2% to $455 million. Management also said R&D would catch up in the second half, having spent 4.8% of sales in Q2 against a plan that the chairman said was running lower; that is also a pending promise. Overall, the record so far is mixed with no finished, dated promise cleanly met."
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "question": "governance",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "The FY26 annex lists no non-arm's-length dealings, and the largest related-party dealing is with wholly-owned subsidiary Sun Pharma Laboratories Limited at ₹294,921.1 million for FY26, with no advances outstanding. The auditor's report (S R B C & CO LLP) gave an unmodified opinion per the annual report's governance section. Promoter pledges were 0.01% of promoter holding at September 2026 quarter, down from 1.65% in June 2026, per Trendlyne; the PositoAI yellow flag cites 1.65%, which is the older June 2026 figure. Pledges are small, so this is not a serious concern."
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "question": "advantage",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "question": "latest_results",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "Sun Pharma's newest quarter (Q2 FY27, July–September 2026) was weaker than a year earlier on profit and better on sales: consolidated net profit fell 36.2% to Rs 1,988.53 crore from Rs 3,117.95 crore, while revenue from operations rose 11.9% to Rs 16,198.71 crore from Rs 14,478.31 crore. The worst item was Rs 1,268.8 crore of exceptional charges, of which Rs 922.7 crore settled a US antitrust case and Rs 346.2 crore covered Organon acquisition costs; excluding these, adjusted net profit rose 1.4% to Rs 3,162 crore, and management said it would stick to its high single-digit revenue growth guidance. Against expectations, the reported profit was below the CNBC-TV18 poll of Rs 3,085 crore, while revenue beat the Rs 15,766.1 crore estimate, and US sales of $455 million matched the poll; the shares rose about 0.8% to 4% on the day. Management also admitted an Ilumya slowdown in the US and that US formulation sales fell 8.2%."
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "question": "news_flow",
+   "result": "edit: not proved",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "question": "current_driver",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "question": "clean_record",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "The US generic pricing antitrust case was settled in September 2026 by subsidiaries for Rs 922.7 crore, shown as an exceptional charge in Q2 FY27 (quarter to September 2026), which cut consolidated net profit 36.2% to Rs 1,988.53 crore; the Organon acquisition costs of Rs 346.2 crore were a separate part of the same charge. The FDA tracker shows no open warning letters and the latest Ahmednagar inspection classified NAI (no action indicated) on 11 Sep 2026."
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "question": "order_book",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "question": "expansion",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "Its own latest page (Business Standard, 30 Oct 2026) says the deal \"remains on track for closure in the fourth quarter of FY27\", approvals are \"secured in most regions\", and it booked Rs 346 crore of Organon deal costs in Q2 FY27 (including due diligence, legal and financing arrangement expenses). A December 4, 2026 report says the European Commission cleared the deal, and Nomura also calls the deal on track; the pages do not give the purchase price or how the money will be paid, so the answer is not fully funded on the evidence."
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "question": "vision",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "Q2 FY27 R&D was 4.8% of sales, with 32.4% of that for innovative medicines, and Ilumya is being soft-launched for psoriatic arthritis. The Q2 FY27 profit fall of 36.2% is a one-time charge, not a sign the pipeline has failed."
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "question": "guidance",
+   "result": "edit: nothing found",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "question": "world",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "The India-US interim trade deal, concluded 14 December 2026, keeps generic medicines and pharmaceutical ingredients duty-free entering the US, removing a tariff risk that hung over Indian generic makers during the US Section 232 review of medicines. Sun's US formulation sales were $455 million in Q2 FY27, down 8.2% from a year earlier and about 27% of its total, so the duty-free access protects a large share of its revenue. Net effect on Sun's profit has not been quantified in the pages."
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "question": "india",
+   "result": "edit: replaced",
+   "score": -1,
+   "reason": "The RBI raised the repo rate by 50 basis points to 6.00% on 4 December 2026 and projects headline CPI above or close to 6% for the next three quarters, while November CPI rose to 6.17% (food 9.04%), so borrowing costs and food-driven inflation are rising. This does not reach Sun Pharma's own accounts on the pages: none gives its debt cost or interest line, and its debt is only 0.04 times shareholders' money, so the rate rise should cost it little. The one link the pages do show is the RBI's view that rural demand is weak, which matters because the India formulations business grew 17% to Rs 5,552 crore in Q2 FY27 (34.5% of consolidated revenue). Rising inflation squeezes rural spending and could slow that growth, so on balance the current conditions are a modest negative for the company's domestic sales."
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "question": "policy",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "India's policy changes bear on Sun Pharma's generics and US trade. The India-US interim trade deal, reported 15–16 Dec 2026, keeps duty-free access for generic medicines and active ingredients into the US, a market of about $247 billion, removing a tariff risk that had hung over Indian generic makers. The same news pages say proposed patent-opposition and patent-term changes, reviewed by the commerce ministry in mid-December 2026, could restrict challenges and delay generic entry; these are proposals, not enacted rules. The RBI raised the repo rate by 50 bps to 6.00% on 4 Dec 2026, a rate-tightening that raises borrowing costs, though no page ties it to Sun's loans. The company's own debt is 0.04 times shareholders' money, so this is a small exposure. Net effect on the company is mixed."
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "question": "demand",
+   "result": "edit: nothing found",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "question": "competition",
+   "result": "edit: replaced",
+   "score": -1,
+   "reason": "Sun Pharma's Q2 FY27 (July–September 2026) EBITDA margin narrowed to 29.3% from 31.3% a year earlier, and its US formulation sales fell 8.2% to $455 million, so margins and the US share have slipped, not held. The pressure is mainly US generic pricing and competition, with the Rs 923 crore antitrust settlement charge hitting reported profit rather than operations; the India business grew 17.3% and the company's India share rose to 8.6%."
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "question": "industry_future",
+   "result": "edit: nothing found",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "KARURVYSYA",
+   "question": "cash_backed",
+   "result": "code",
+   "score": 0,
+   "reason": "This check says little about a bank or lender: the loans it gives out count as cash spent, so its cash flow turns negative when it grows. Its net profit in FY26 was Rs 2,510 crore."
+  },
+  {
+   "symbol": "KARURVYSYA",
+   "question": "management_delivery",
+   "result": "edit: filled",
+   "score": 1,
+   "reason": "Management's earlier promises were mostly kept: the Q1 FY27 call promised 50 new branches in FY27 with 25 by end of Q2, and the Q2 call reported 20 opened in H1 FY27; the Q2 FY27 call said the key indicators were in line with earlier guidance, and profit rose 37% YoY to ₹788 crore in Q2 FY27 (Businessworld, 16 Oct 2026). However, the NIM guidance was not met as stated: the Q1 call guided FY27 NIM at 3.7% to 3.8%, and the bank later raised it to above 4%, with Q2 NIM at 4.26%, which is a change in the bank's own outlook rather than a miss on a dated figure. Overall this is a mixed-to-good record: credit growth of 20% YoY in Q2 sits above the 18-20% target, and the branch count is on track, but the NIM guidance moved upward."
+  },
+  {
+   "symbol": "KARURVYSYA",
+   "question": "governance",
+   "result": "edit: filled",
+   "score": 0,
+   "reason": "The pages give no auditor's opinion, no promoter pledge figure and no related-party dealing figure for Karur Vysya Bank. The only promoter item is a 15 Dec 2026 request from a promoter member to be reclassified from 'Promoter' to 'Public', which is not a pledge. The bank's disclosed legal matters are favourable or immaterial tax orders: a Rs 40.34 crore ITAT order for AY 2022-23 (Sep 2026) and a Rs 160.33 crore demand for AY 2023-24 set aside (18 Dec 2026), both described by the bank as having no impact on its financials. Nothing on the pages shows a serious concern, but the three asked items cannot be confirmed from these pages."
+  },
+  {
+   "symbol": "KARURVYSYA",
+   "question": "advantage",
+   "result": "edit: filled",
+   "score": 1,
+   "reason": "Karur Vysya Bank's clearest edge in these pages is its branch and deposit franchise in semi-urban and rural areas, where 55% of its branches sit and it has 903 branches as of 30 June 2026 (the 2026 pages do not give a market share or rank figure). Rivals would need years to build a comparable physical network and gold-loan book, so this is a real but hard-to-quantify advantage; the pages give no figure for its share of low-cost deposits."
+  },
+  {
+   "symbol": "KARURVYSYA",
+   "question": "latest_results",
+   "result": "edit: not proved",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "KARURVYSYA",
+   "question": "news_flow",
+   "result": "edit: not proved",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "KARURVYSYA",
+   "question": "current_driver",
+   "result": "edit: nothing found",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "KARURVYSYA",
+   "question": "clean_record",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "The bank's largest open tax matter is a Rs 40.34 crore demand for AY 2022-23, which the Income Tax Appellate Tribunal set aside on 1 September 2026; the bank says there is no impact on its financials or operations."
+  },
+  {
+   "symbol": "KARURVYSYA",
+   "question": "order_book",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "KARURVYSYA",
+   "question": "expansion",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "Karur Vysya Bank plans about 50 new branches in FY27, with 20 opened in H1 and 26 more due by the end of Q3, all funded from internal resources. The network stood at 903 branches on 30 June 2026 and reached 932 by early December. It also omits the loan-against-mutual-funds launch, the second main capacity item in the question."
+  },
+  {
+   "symbol": "KARURVYSYA",
+   "question": "vision",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "KARURVYSYA",
+   "question": "guidance",
+   "result": "edit: nothing found",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "KARURVYSYA",
+   "question": "world",
+   "result": "edit: replaced",
+   "score": -1,
+   "reason": "Gold prices have fallen about 29% from their January 2026 peak, and the bank's gold loan book is exposed to that drop because loans are secured on pledged gold. The bank tracks accounts with a loan-to-value ratio of 70 to 80 percent, where a further fall would require margin calls, and its current average LTV is roughly 65 percent. The bank expects its net interest margin to stay above 4 percent in FY27, which partly offsets the risk. Lending to borrowers on gold is a world-price exposure that can weigh on the bank's loans and collateral values."
+  },
+  {
+   "symbol": "KARURVYSYA",
+   "question": "india",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "KARURVYSYA",
+   "question": "policy",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "Karur Vysya Bank's policy exposure is mainly through regulation and the rate cycle, not the drought package. The RBI raised the repo rate to 5.50% from 5.25% in early October 2026, and the bank raised its repo-linked lending rate from 8.55% to 8.80% effective October 8, 2026, which makes its floating-rate loans dearer for borrowers. Two dated rules affect the whole sector from April 1, 2027: the RBI's revised business-correspondent norms (BC-BT services, effective April 1, 2027) and the expected-credit-loss provisioning transition, which Crisil estimates could cut banks' CET1 ratios by up to 120 basis points on a net basis. The Maharashtra drought package and farm-loan restructuring deadline (April 30, 2027) matter only for banks with heavy Maharashtra farm exposure; the Karur Vysya Bank pages do not show its own agricultural exposure. The Supreme Court pension order (December 11, 2026) adds an estimated Rs 3,524 crore a year of pension outgo across banks, per ICRA, which is a sector figure, not the bank's own. Net effect is mixed: rate and capital rules weigh on margins and capital, while the bank's own filings show no quantified hit from these rules."
+  },
+  {
+   "symbol": "KARURVYSYA",
+   "question": "demand",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "Industry demand is shown by Tamil Nadu bank credit disbursements of Rs 9.80 lakh crore against a Rs 9.00 lakh crore target for FY26-27, as measured by the State Level Bankers' Committee (The Hindu, June 2026), and the state outlay was raised 12% to Rs 10.98 lakh crore. That covers the whole state's banking sector, not the bank's own growth, and it is a target-versus-achievement figure with no year-on-year industry growth rate."
+  },
+  {
+   "symbol": "KARURVYSYA",
+   "question": "competition",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "Competition is pressing on KVB's yields, and management says it may have to lower rates to keep customers, but its margins have not yet slipped. The net interest margin was 4.3% for Q2FY27 against 4.2% a year earlier (a 4.26% figure is also reported), and the yield on advances rose 8 basis points to 10.09%. Management flagged that competition from banks may reduce yields and that deposit costs rose 4 basis points sequentially. Small finance banks offer fixed deposit rates up to 8.25%, which raises funding pressure, but this is a rate table, not a KVB figure. Management also raised its full-year NIM guidance to above 4%, though it said margins may need protecting over the next three to six months."
+  },
+  {
+   "symbol": "KARURVYSYA",
+   "question": "industry_future",
+   "result": "edit: nothing found",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "IIFL",
+   "question": "cash_backed",
+   "result": "code",
+   "score": 0,
+   "reason": "This check says little about a bank or lender: the loans it gives out count as cash spent, so its cash flow turns negative when it grows. Its net profit in FY26 was Rs 1,661 crore."
+  },
+  {
+   "symbol": "IIFL",
+   "question": "management_delivery",
+   "result": "edit: replaced",
+   "score": -1,
+   "reason": ""
+  },
+  {
+   "symbol": "IIFL",
+   "question": "governance",
+   "result": "edit: replaced",
+   "score": -1,
+   "reason": "The auditors gave unmodified opinions on the FY26 consolidated and standalone accounts, and no promoter shares were pledged as at March 31, 2026. The largest related-party dealing is with IIFL Home Finance: total FY26 transactions of Rs 2,761.25 crore, of which Rs 1,300 crore was loans taken and returned, a fact that is plain from the company's own disclosures. The company denies the allegations, and the notice is not a final order; the Bombay High Court has reportedly stayed the penalty proceedings, and the share fell 12.40% on 21 December 2026 to Rs 458.30."
+  },
+  {
+   "symbol": "IIFL",
+   "question": "advantage",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "IIFL",
+   "question": "latest_results",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": "The newest quarter is Q2 FY27 (results filed 15 October 2026): consolidated PAT of Rs 804-805 crore rose 92-93% year on year, and revenue rose 28.5% year on year to Rs 4,246 crore. The worst item in the latest results was that gold loan gross NPAs rose 29-30 basis points quarter on quarter, with the 1-30 DPD bucket at 7.1% of the gold book, and management also flagged a possible 10-20% equity dilution."
+  },
+  {
+   "symbol": "IIFL",
+   "question": "news_flow",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "IIFL",
+   "question": "current_driver",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "IIFL",
+   "question": "clean_record",
+   "result": "edit: replaced",
+   "score": -1,
+   "reason": "The Income Tax Department's 130-page show-cause and penalty notice, dated December 13, 2026, alleges cash repayments of ₹9,291.84 crore split to avoid the ₹2 lakh limit under Section 269ST, which could bring a penalty of up to 100% under Section 271DA. IIFL Finance denies wrongdoing, says no penalty order or demand has been raised, and reports say the Bombay High Court stayed the penalty proceedings until the tribunal rules on the merits; the company filed that stay on the exchanges on December 23, 2026. The shares fell 12.40% to ₹458.30 on December 21, 2026, and the ₹5,000 crore Blackstone investment is part of a ₹6,414 crore raise that remains subject to statutory clearances and shareholder approval. Given the size of the open allegation, relative to the company's own net worth and profit, this is a serious open matter with a regulator."
+  },
+  {
+   "symbol": "IIFL",
+   "question": "order_book",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "IIFL",
+   "question": "expansion",
+   "result": "edit: not proved",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "IIFL",
+   "question": "vision",
+   "result": "edit: filled",
+   "score": 0,
+   "reason": "IIFL Finance has no dated long-term plan with figures aimed at a need customers will have in five years; the only concrete five-year item in its own pages is the government's PMAY-U 2.0 housing scheme, which is a national programme rather than a company target. The company's stated strategy is set out as six pillars (S1–S6) with no year or figures, and its nearer-term targets are gold loan AUM growth of 20–25% a year and 17–18% book growth, which are one-to-two-year goals rather than five-year ones. Investors should also note that the Income Tax show-cause notice of Rs 9,292 crore and the pending equity raise dominate the current outlook. This is a weak answer for a question about a five-year plan."
+  },
+  {
+   "symbol": "IIFL",
+   "question": "guidance",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "IIFL",
+   "question": "world",
+   "result": "edit: no better",
+   "score": null,
+   "reason": null
+  },
+  {
+   "symbol": "IIFL",
+   "question": "india",
+   "result": "edit: replaced",
+   "score": -1,
+   "reason": "The RBI raised its repo rate by 50 basis points to 6.00% on 4 December 2026, and November retail inflation rose to 6.17%, above the RBI's 6% ceiling, with food inflation at 9.04%. Higher rates raise IIFL's borrowing costs: at 31 March 2026, consolidated floating-rate borrowings were Rs 28,776.19 crore of Rs 68,950.64 crore (41.73%), and a 50 basis point rise would cut profit after tax by Rs 107.67 crore, per the group's sensitivity table. The strong gold-loan demand, supported by high gold prices, offsets part of this pressure, but the rate rise is a net cost to the company's earnings. The 107.67 crore sensitivity is a static estimate and the column headings in the source are unclear, so it is not confirmed as a FY26 figure."
+  },
+  {
+   "symbol": "IIFL",
+   "question": "policy",
+   "result": "edit: replaced",
+   "score": -1,
+   "reason": "The government and regulatory backdrop is mixed for IIFL Finance. The RBI Gold Loan Directions 2025 cap LTV at 75% on gold loans above Rs 5 lakh and at 80% for Rs 2.5–5 lakh (85% up to Rs 2.5 lakh), which the company's own report says may limit large bullet loans to about 63%–64% initial LTV, and cut yield through EMI-based shifts. Against that, the government's capital-expenditure push (Rs 11.21 lakh crore in FY 2025-26 Budget Estimates, rising to Rs 12.2 lakh crore proposed for FY 2026-27) supports the wider economy. The biggest live government matter is the Income Tax Department's show-cause notice over alleged cash splitting of Rs 9,292 crore in gold loan and small-business repayments, which breaches the Rs 2 lakh cash cap under Section 269ST and carries a potential penalty of up to 100% under Section 271DA; the Bombay High Court stayed the penalty proceedings on 23 December 2026, and the company is contesting the notice."
+  },
+  {
+   "symbol": "IIFL",
+   "question": "demand",
+   "result": "edit: replaced",
+   "score": 2,
+   "reason": "Gold loan industry disbursements rose 94% YoY to Rs 8.16 lakh crore in Oct–Dec 2025, measured by Equifax Retail Insights, and ICRA expects the organized gold loan market to reach about Rs 15 lakh crore by FY26. The industry's own growth points to strong demand, while the company's gold loan AUM growth of about 150% in FY26 (Rs 52,581 crore vs Rs 21,022 crore) is its own figure and does not answer the question."
+  },
+  {
+   "symbol": "IIFL",
+   "question": "competition",
+   "result": "edit: replaced",
+   "score": 0,
+   "reason": "Gold loan AUM rose to Rs 52,581 crore from Rs 21,022 crore (about 150%), and the consolidated net profit margin rose to 13.58% from 5.65% in FY26, so prices and margins have not visibly slipped. The report's sector table lists margin and share pressure from banks, fintechs and NBFCs as a threat, but it measures no share loss. The Q2 FY27 pages show gold loan GNPA rising to 0.90% from 0.61%, and JPMorgan's December 2026 downgrade is about the tax case, not competition."
+  },
+  {
+   "symbol": "IIFL",
+   "question": "industry_future",
+   "result": "edit: replaced",
+   "score": 1,
+   "reason": ""
+  }
+ ]
+}

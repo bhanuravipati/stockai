@@ -40,6 +40,12 @@ model Company {
   peerOf            PeerRelation[]      @relation("PeerOf")
   newsItems         NewsItem[]
   insights          AIInsight[]
+  sentimentReports  SentimentReport[]
+  equityReports     EquityReport[]
+  healthReports     HealthReport[]
+  pickResearch      PickResearch[]
+  pickReports       PickReport[]
+  sentimentProfile  CompanyProfile?
 
   @@index([sector])
   @@index([name])
@@ -321,4 +327,98 @@ model ScreenerMetric {
 
   @@index([marketCap(sort: Desc)])
   @@index([sector, marketCap(sort: Desc)])
+}
+
+// One saved sentiment verdict per analysis run. Kept as history so verdicts
+// can later be compared with what the share price did.
+model SentimentReport {
+  id             String   @id @default(cuid())
+  companyId      String
+  company        Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  verdict        String
+  score          Int?
+  confidence     String
+  priceAtVerdict Float?
+  report         Json
+  createdAt      DateTime @default(now())
+
+  @@index([companyId, createdAt])
+}
+
+// One saved equity research report per run, with its score out of 100.
+model EquityReport {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  score     Int?
+  band      String
+  evidence  String
+  status    String
+  report    Json
+  createdAt DateTime @default(now())
+
+  @@index([companyId, createdAt])
+}
+
+// One saved portfolio health check per run, with its sentiment.
+model HealthReport {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  health    Int?
+  sentiment String
+  report    Json
+  createdAt DateTime @default(now())
+
+  @@index([companyId, createdAt])
+}
+
+// What the sentiment agent established about a company, and the questions chosen for it.
+model CompanyProfile {
+  id        String   @id @default(cuid())
+  companyId String   @unique
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  data      Json
+  builtAt   DateTime
+}
+
+/// One "Ready to Buy" research run of up to 10 companies.
+model PickRun {
+  id         String       @id @default(cuid())
+  status     String // running | done | stopped
+  params     Json // { instructions, previousRunId, error }
+  items      Json // RunCompany[]
+  createdAt  DateTime     @default(now())
+  finishedAt DateTime?
+  reports    PickReport[]
+}
+
+/// The paid part. Reused for 7 days when the instructions and added files are the same.
+model PickResearch {
+  id              String   @id @default(cuid())
+  companyId       String
+  company         Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  instructionsKey String
+  output          Json
+  createdAt       DateTime @default(now())
+
+  @@index([companyId, instructionsKey, createdAt])
+}
+
+/// The result for one run: fresh prices and figures plus the research. Never edited, so it can be judged later.
+model PickReport {
+  id        String   @id @default(cuid())
+  runId     String
+  run       PickRun  @relation(fields: [runId], references: [id], onDelete: Cascade)
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  score     Int?
+  verdict   String
+  price     Float?
+  nifty     Float?
+  report    Json
+  createdAt DateTime @default(now())
+
+  @@unique([runId, companyId])
+  @@index([companyId, createdAt])
 }

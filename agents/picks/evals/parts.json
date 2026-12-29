@@ -1,0 +1,367 @@
+[
+ {
+  "id": "cdsl-latest-quarter",
+  "folder": "cdsl-groww-search-2026-12-29/CDSL",
+  "question": "What were revenue from operations, operating margin and net profit in the latest quarter, each against the same quarter a year earlier?",
+  "words": [
+   "revenue from operations quarter growth",
+   "profit after tax quarter year on year",
+   "EBITDA margin quarter"
+  ],
+  "kinds": [
+   "transcript",
+   "presentation"
+  ],
+  "pages": [
+   "s361"
+  ],
+  "must": [
+   [
+    "417\\.30"
+   ],
+   [
+    "173\\.30"
+   ]
+  ],
+  "mustNot": [
+   "\\b129\\b"
+  ]
+ },
+ {
+  "id": "groww-latest-quarter",
+  "folder": "cdsl-groww-search-2026-12-29/GROWW",
+  "question": "What were revenue from operations, operating margin and net profit in the latest quarter, each against the same quarter a year earlier?",
+  "words": [
+   "revenue from operations quarter growth",
+   "profit after tax quarter year on year",
+   "EBITDA margin quarter"
+  ],
+  "kinds": [
+   "transcript",
+   "presentation"
+  ],
+  "pages": [
+   "s291",
+   "s294"
+  ],
+  "must": [
+   [
+    "1,541",
+    "44%"
+   ],
+   [
+    "\\b725\\b",
+    "54%"
+   ]
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "groww-q2-figures",
+  "folder": "cdsl-groww-search-2026-12-29/GROWW",
+  "question": "What were the Q2 FY27 total income, revenue, profit and active client figures, and what share of total income came from equity derivatives and from stocks?",
+  "words": [
+   "total income Q2 FY27",
+   "profit after tax",
+   "equity derivatives share of total income",
+   "active clients"
+  ],
+  "kinds": [
+   "annual_report",
+   "transcript",
+   "presentation"
+  ],
+  "pages": [
+   "s291",
+   "s294"
+  ],
+  "must": [
+   [
+    "1,541",
+    "44%"
+   ],
+   [
+    "\\b725\\b",
+    "54%"
+   ]
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "groww-q2-profit-drivers",
+  "folder": "cdsl-groww-search-2026-12-29/GROWW",
+  "question": "What was the profit for the year and total income in the Q2 FY27 quarter and the prior-year quarter, and what drove the increase in profit?",
+  "words": [
+   "total income",
+   "profit after tax",
+   "PAT margin"
+  ],
+  "kinds": [
+   "annual_report",
+   "transcript",
+   "presentation"
+  ],
+  "pages": [
+   "s291",
+   "s294"
+  ],
+  "must": [
+   [
+    "1,541",
+    "44%"
+   ],
+   [
+    "\\b725\\b",
+    "54%"
+   ]
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "groww-active-clients",
+  "folder": "cdsl-groww-search-2026-12-29/GROWW",
+  "question": "What are the total active clients or transacting users, NSE active client market share, and BSE share in the latest quarter, and how do they compare with a year earlier or the prior quarter?",
+  "words": [
+   "total transacting users",
+   "NSE active client market share"
+  ],
+  "kinds": [
+   "annual_report",
+   "transcript",
+   "presentation"
+  ],
+  "pages": [
+   "s281",
+   "s292",
+   "s294"
+  ],
+  "must": [
+   [
+    "27%",
+    "2\\.4 Cr"
+   ],
+   [
+    "23%",
+    "24%",
+    "28%"
+   ]
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "cdsl-price-change",
+  "folder": "cdsl-groww-search-2026-12-29/CDSL",
+  "question": "What did management say about the April 2026 price change for creation and fetch, how large was it, and what target did it set for the revenue it would bring?",
+  "words": [
+   "pricing change creation fetch",
+   "online data charges"
+  ],
+  "kinds": [
+   "transcript",
+   "presentation"
+  ],
+  "pages": [
+   "s362"
+  ],
+  "must": [
+   [
+    "75%",
+    "INR5\\b"
+   ],
+   [
+    "20%",
+    "INR28"
+   ]
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "cdsl-accounts-added",
+  "folder": "cdsl-groww-search-2026-12-29/CDSL",
+  "question": "What is the total number of demat accounts or BO accounts added in FY26, and the annual growth in accounts or in incremental accounts?",
+  "words": [
+   "net BO accounts added",
+   "demat accounts added during the year"
+  ],
+  "kinds": [
+   "annual_report",
+   "transcript",
+   "presentation"
+  ],
+  "pages": [
+   "s19",
+   "s77"
+  ],
+  "must": [
+   [
+    "2\\.71"
+   ]
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "groww-cost-to-grow",
+  "folder": "cdsl-groww-search-2026-12-29/GROWW",
+  "question": "How much does management expect to spend on cost to grow each year, and by when will it be break-even on it?",
+  "words": [
+   "cost to grow",
+   "spend a year"
+  ],
+  "kinds": [
+   "transcript",
+   "presentation"
+  ],
+  "pages": [
+   "s284"
+  ],
+  "must": [
+   [
+    "400"
+   ],
+   [
+    "500"
+   ]
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "zen-latest-quarter",
+  "folder": "55ceca78-c03b-433f-9b03-39936c4c9ea2/ZENTEC",
+  "question": "What were revenue from operations, operating margin and net profit in the latest quarter, each against the same quarter a year earlier?",
+  "words": [
+   "revenue from operations quarter growth",
+   "profit after tax quarter year on year",
+   "EBITDA margin quarter"
+  ],
+  "kinds": [
+   "transcript",
+   "presentation"
+  ],
+  "pages": [
+   "s262"
+  ],
+  "must": [
+   [
+    "345\\.1"
+   ],
+   [
+    "89\\.5"
+   ],
+   [
+    "38\\.2"
+   ]
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "sigma-latest-quarter",
+  "folder": "55ceca78-c03b-433f-9b03-39936c4c9ea2/SIGMAADV",
+  "question": "What were revenue from operations, operating margin and net profit in the latest quarter, each against the same quarter a year earlier?",
+  "words": [
+   "revenue from operations quarter growth",
+   "profit after tax quarter year on year",
+   "EBITDA margin quarter"
+  ],
+  "kinds": [
+   "transcript",
+   "presentation"
+  ],
+  "pages": [
+   "s219",
+   "s220"
+  ],
+  "must": [
+   [
+    "\\b417\\b"
+   ],
+   [
+    "48\\.6"
+   ]
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "sigma-one-off",
+  "folder": "55ceca78-c03b-433f-9b03-39936c4c9ea2/SIGMAADV",
+  "question": "How much of the latest full year's profit came from one-off or exceptional items, such as the sale of land, property, a business or an investment?",
+  "words": [
+   "profit on sale of land",
+   "exceptional items",
+   "one-time gain"
+  ],
+  "kinds": [
+   "annual_report",
+   "transcript",
+   "presentation"
+  ],
+  "pages": [
+   "s115",
+   "s132",
+   "s45",
+   "s91"
+  ],
+  "must": [
+   [
+    "18,463\\.74",
+    "184\\.6",
+    "\\b185\\b",
+    "\\b260\\b"
+   ]
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "groww-pledge-none",
+  "folder": "cdsl-groww-search-2026-12-29/GROWW",
+  "question": "How many of the company's own shares have its promoters pledged or encumbered, and what share of their holding is that? Shares of a subsidiary pledged by the company are something else: name them apart.",
+  "words": [
+   "pledged shares",
+   "promoters encumbered shares"
+  ],
+  "kinds": [
+   "annual_report",
+   "transcript",
+   "presentation"
+  ],
+  "pages": [],
+  "must": [],
+  "mustNot": [],
+  "none": true
+ },
+ {
+  "id": "cdsl-vision-none",
+  "folder": "cdsl-groww-search-2026-12-29/CDSL",
+  "question": "What is management's long-term plan or vision for the next five years, with any dated targets or figures?",
+  "words": [
+   "long-term strategy",
+   "vision 2030"
+  ],
+  "kinds": [
+   "annual_report",
+   "transcript",
+   "presentation"
+  ],
+  "pages": [],
+  "must": [],
+  "mustNot": [],
+  "none": true
+ },
+ {
+  "id": "groww-top-customers-none",
+  "folder": "cdsl-groww-search-2026-12-29/GROWW",
+  "question": "What share of revenue comes from the largest customer and from the ten largest?",
+  "words": [
+   "largest customer",
+   "customer concentration"
+  ],
+  "kinds": [
+   "annual_report",
+   "transcript",
+   "presentation"
+  ],
+  "pages": [],
+  "must": [],
+  "mustNot": [],
+  "none": true
+ }
+]

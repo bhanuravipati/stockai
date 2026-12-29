@@ -1,11 +1,11 @@
 /**
  * Metric-name resolution for the screener query language. Builds a lookup
- * from every normalized label/key/alias in `PEER_COLUMNS` to its column def,
+ * from every normalized label/key/alias in `SCREEN_COLUMNS` to its column def,
  * so the tokenizer/parser and the UI's autocomplete share one source of
- * truth — a new metric added to `PEER_COLUMNS` is screenable automatically.
+ * truth — a new metric added to `SCREEN_COLUMNS` is screenable automatically.
  */
 
-import { PEER_COLUMNS, type PeerColumnDef } from "../peer-columns";
+import { SCREEN_COLUMNS, type PeerColumnDef } from "../peer-columns";
 
 /** Lowercases and strips everything but letters/digits, so "P/E Ratio", "pe-ratio" and "peRatio" all collapse to the same key. */
 export function normalizeMetricName(s: string): string {
@@ -31,12 +31,12 @@ export const ALIASES: Record<string, PeerColumnDef["key"]> = {
 
 export const METRIC_LOOKUP: Map<string, PeerColumnDef> = new Map();
 
-for (const column of PEER_COLUMNS) {
+for (const column of SCREEN_COLUMNS) {
   METRIC_LOOKUP.set(normalizeMetricName(column.label), column);
   METRIC_LOOKUP.set(normalizeMetricName(column.key as string), column);
 }
 for (const [alias, key] of Object.entries(ALIASES)) {
-  const column = PEER_COLUMNS.find((c) => c.key === key);
+  const column = SCREEN_COLUMNS.find((c) => c.key === key);
   if (column) METRIC_LOOKUP.set(normalizeMetricName(alias), column);
 }
 
@@ -47,10 +47,10 @@ export function matchMetric(phrase: string): PeerColumnDef | undefined {
 /** Metric suggestions for autocomplete — label or key starting with `prefix`, registry order, capped. */
 export function metricSuggestions(prefix: string, limit = 6): PeerColumnDef[] {
   const norm = normalizeMetricName(prefix);
-  if (!norm) return PEER_COLUMNS.slice(0, limit);
+  if (!norm) return SCREEN_COLUMNS.slice(0, limit);
   const seen = new Set<string>();
   const out: PeerColumnDef[] = [];
-  for (const column of PEER_COLUMNS) {
+  for (const column of SCREEN_COLUMNS) {
     if (seen.has(column.key as string)) continue;
     const labelNorm = normalizeMetricName(column.label);
     const keyNorm = normalizeMetricName(column.key as string);
@@ -72,6 +72,8 @@ export function unitLabel(column: PeerColumnDef): string {
       return "%";
     case "ratio":
       return "×";
+    case "score":
+      return "/ 100";
     case "inr":
     default:
       return "₹";

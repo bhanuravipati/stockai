@@ -1,0 +1,210 @@
+{
+ "customers": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "CDSL",
+     "name": "Central Depository Services (India) Limited",
+     "parts": [
+      {
+       "question": "Who are Groww's biggest customers, and how much revenue or dependence does Groww have on them?",
+       "status": "none",
+       "answer": "",
+       "quotes": [
+        {
+         "pageId": "s331",
+         "title": "cdsl_annual.pdf, FY26, page 329",
+         "kind": "annual_report",
+         "text": "No customer has accounted for more than 10% of the receivables as at March 31, 2026 and revenue for the year ended"
+        },
+        {
+         "pageId": "s264",
+         "title": "cdsl_annual.pdf, FY26, page 262",
+         "kind": "annual_report",
+         "text": "No customer has accounted for more than 10% of the receivables as at March 31, 2025 and revenue for the year ended"
+        },
+        {
+         "pageId": "s264",
+         "title": "cdsl_annual.pdf, FY26, page 262",
+         "kind": "annual_report",
+         "text": "No customer has accounted for more than 10% of the receivables as at March 31, 2026 and revenue for the year ended March 31, 2026."
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "largest customers",
+        "customer concentration",
+        "major clients",
+        "revenue from top customers",
+        "Groww customers",
+        "top customers revenue"
+       ]
+      }
+     ]
+    },
+    {
+     "symbol": "GROWW",
+     "name": "Billionbrains Garage Ventures Limited",
+     "parts": [
+      {
+       "question": "Who are Groww's biggest customers, and how much revenue or dependence does Groww have on them?",
+       "status": "none",
+       "answer": "",
+       "quotes": [
+        {
+         "pageId": "s24",
+         "title": "groww_annual.pdf, FY26, page 25",
+         "kind": "annual_report",
+         "text": "Over 80% of new customers acquired over the last five years have come organically without any paid marketing channels."
+        },
+        {
+         "pageId": "s25",
+         "title": "groww_annual.pdf, FY26, page 26",
+         "kind": "annual_report",
+         "text": "37% of Total Customer Assets were held by Affluent Users, up from 20% as of March 31, 2023."
+        },
+        {
+         "pageId": "s268",
+         "title": "groww_annual.pdf, FY26, page 269 (consolidated accounts)",
+         "kind": "annual_report",
+         "text": "The Group does not distinguish revenues, costs and expenses between segments in its internal reporting"
+        },
+        {
+         "pageId": "s222",
+         "title": "groww_annual.pdf, FY26, page 223 (consolidated accounts)",
+         "kind": "annual_report",
+         "text": "The subsidiary of the Company has been appointed as the\ninvestment manager to Groww Mutual Fund which receives\ninvestment management fees from the mutual fund"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "largest customers",
+        "customer concentration",
+        "major clients",
+        "revenue from top customers",
+        "no single customer accounted for",
+        "significant customers 10%"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "customers-before": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "CDSL",
+     "name": "Central Depository Services (India) Limited",
+     "parts": [
+      {
+       "question": "Who were the biggest customers, and how much did the company depend on them, in the year before the latest year?",
+       "status": "answered",
+       "answer": "The year before the latest (FY2025, year ended March 31, 2025) disclosures name customers only for the subsidiaries. CDSL Ventures Limited: Customer 1 at 212.88 Lakh (23%) of receivables of 923.28 Lakh; no customer above 10% of revenue of 23,183.80 Lakh. Centrico Insurance Repository Limited: four customers above 10% of revenue (Customer 1 20.15 (26%), Customer 2 15.71 (20%), Customer 3 12.12 (15%), Customer 4 10.58 (13%)). Countywide Commodity Repository Limited: Customer 1 at 19.14 lacs (10.58%) of revenue. Central Depository Services (India) Limited reports no customer above 10% for FY2025.",
+       "quotes": [
+        {
+         "pageId": "s332",
+         "title": "cdsl_annual.pdf, FY26, page 330",
+         "kind": "annual_report",
+         "text": "Following customers accounted for more than 10% of the trade receivables as at March 31, 2025 and revenue from operations"
+        },
+        {
+         "pageId": "s332",
+         "title": "cdsl_annual.pdf, FY26, page 330",
+         "kind": "annual_report",
+         "text": "Receivables 923.28 Customer 1 – 212.88 Lakh (23%)"
+        },
+        {
+         "pageId": "s332",
+         "title": "cdsl_annual.pdf, FY26, page 330",
+         "kind": "annual_report",
+         "text": "Customer 1 - 20.15 (26%)"
+        },
+        {
+         "pageId": "s332",
+         "title": "cdsl_annual.pdf, FY26, page 330",
+         "kind": "annual_report",
+         "text": "Revenue 23,183.80 No such customer"
+        },
+        {
+         "pageId": "s332",
+         "title": "cdsl_annual.pdf, FY26, page 330",
+         "kind": "annual_report",
+         "text": "Customer 2 - 15.71 (20%)"
+        },
+        {
+         "pageId": "s332",
+         "title": "cdsl_annual.pdf, FY26, page 330",
+         "kind": "annual_report",
+         "text": "Customer 3 - 12.12 (15%)"
+        },
+        {
+         "pageId": "s332",
+         "title": "cdsl_annual.pdf, FY26, page 330",
+         "kind": "annual_report",
+         "text": "Customer 4 - 10.58 (13%)"
+        },
+        {
+         "pageId": "s332",
+         "title": "cdsl_annual.pdf, FY26, page 330",
+         "kind": "annual_report",
+         "text": "Revenue 180.88 Customer 1 - 19.14 lacs (10.58% )"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "top customers prior year",
+        "customer concentration previous year",
+        "largest clients revenue share prior year",
+        "dependence on key customers earlier year"
+       ]
+      }
+     ]
+    },
+    {
+     "symbol": "GROWW",
+     "name": "Billionbrains Garage Ventures Limited",
+     "parts": [
+      {
+       "question": "Who were the biggest customers, and how much did the company depend on them, in the year before the latest year?",
+       "status": "none",
+       "answer": "",
+       "quotes": [
+        {
+         "pageId": "s23",
+         "title": "groww_annual.pdf, FY26, page 24",
+         "kind": "annual_report",
+         "text": "with 16.7 million Active Users and Total\ncustomer assets of ₹2,958 billion as of March 31, 2026."
+        },
+        {
+         "pageId": "s23",
+         "title": "groww_annual.pdf, FY26, page 24",
+         "kind": "annual_report",
+         "text": "our consolidated Revenue from Operations grew to ₹46,446 million, supported by higher customer activity, continued platform adoption, and growth across newer revenue streams."
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "top customers prior year",
+        "customer concentration previous year",
+        "largest clients revenue share prior year",
+        "dependence on key customers earlier year",
+        "customer concentration",
+        "largest customers revenue share"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

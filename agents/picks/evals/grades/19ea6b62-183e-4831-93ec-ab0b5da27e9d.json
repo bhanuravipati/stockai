@@ -1,0 +1,21 @@
+{
+ "note": "Five new companies, 2026-12-25, Haiku. Grades by Claude, same definitions as the other files. ONLY the answers that move the score were graded (latest_results, guidance, competition, order_book, current_driver, and cash_backed when code worked it out). The other answers and the objections were NOT graded, so do not run evals/report.py on this file: it would count them as right.",
+ "graded": ["latest_results", "guidance", "competition", "order_book", "current_driver"],
+ "companies": {
+  "ICICIBANK": {"answers": {
+   "latest_results": ["flawed", "misread: sets net interest income of Rs 253 billion against a profit estimate of Rs 143.65 billion"],
+   "current_driver": ["flawed", "answers another question: LIC buying shares does not lift the bank's profit (judgement call)"]}, "objections": {}},
+  "COFORGE": {"answers": {
+   "latest_results": ["flawed", "misses the main point: much of the 53.6% growth came from buying Encora, which it does not say; its own page gives 3.8% organic growth on the quarter"],
+   "current_driver": ["flawed", "contradicts another part: says no new contract value was found, but its order book answer gives US$1,040 million; also leaves out that the sellers were paid in shares"]}, "objections": {}},
+  "POWERINDIA": {"answers": {
+   "current_driver": ["flawed", "answers another question: projects that may come up for bidding, not work the company has won (judgement call)"],
+   "competition": ["flawed", "misread: the 16.6% margin is October-December 2025, shown as Q3 CY26"]}, "objections": {}},
+  "MEESHO": {"answers": {
+   "order_book": ["flawed", "misses the main point: orders up 17% to 819 million and sales value up 23% to Rs 12,911 crore are on pages the report cites"],
+   "competition": ["flawed", "unrelated comparison pasted in; marked down although it says the pressure is mainly on others"]}, "objections": {}},
+  "QPOWER": {"answers": {
+   "order_book": ["flawed", "misread: Rs 1,406 crore is Q4 FY26; a year earlier it was Rs 830 crore, so growth was about 142%, not 43%"],
+   "guidance": ["flawed", "contradicts another part: says no numeric targets, but its driver answer gives a 50% growth target for the Sukrut venture"]}, "objections": {}}
+ }
+}

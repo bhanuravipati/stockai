@@ -1,0 +1,64 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createJobs } from "./jobs";
+import { STEP_IDS, type OnProgress } from "./progress";
+
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+function deferred() {
+  let resolve!: () => void;
+  let reject!: (error: Error) => void;
+  const promise = new Promise<void>((a, b) => ((resolve = a), (reject = b)));
+  return { promise, resolve, reject };
+}
+
+test("a second start while one runs returns busy", async () => {
+  const jobs = createJobs(STEP_IDS);
+  const first = deferred();
+  jobs.start("tcs", () => first.promise);
+  assert.deepEqual(jobs.start("INFY", async () => {}), { busy: "TCS" });
+  first.resolve();
+  await settle();
+  assert.equal(jobs.get("TCS")?.state, "done");
+  assert.ok("job" in jobs.start("INFY", async () => {}));
+});
+
+test("progress shows on the job", () => {
+  const jobs = createJobs(STEP_IDS);
+  let report!: OnProgress;
+  jobs.start("TCS", (onProgress) => ((report = onProgress), new Promise(() => {})));
+  report("company", "working");
+  assert.equal(jobs.get("tcs")?.steps.company, "working");
+  assert.equal(jobs.get("tcs")?.steps.verdict, "waiting");
+});
+
+test("a failed job marks its working steps failed and frees the slot", async () => {
+  const jobs = createJobs(STEP_IDS);
+  jobs.start("TCS", async (onProgress) => {
+    onProgress("company", "done");
+    onProgress("outlook", "working");
+    throw new Error("search failed");
+  });
+  await settle();
+  const job = jobs.get("TCS")!;
+  assert.equal(job.state, "failed");
+  assert.equal(job.error, "search failed");
+  assert.equal(job.steps.company, "done");
+  assert.equal(job.steps.outlook, "failed");
+  assert.ok("job" in jobs.start("TCS", async () => {}));
+});
+
+test("a symbol never run has no job", () => {
+  assert.equal(createJobs(STEP_IDS).get("TCS"), null);
+});
+
+test("research and sentiment jobs keep separate steps and slots", async () => {
+  const sentiment = createJobs(STEP_IDS);
+  const research = createJobs(["documents", "report"] as const);
+  sentiment.start("TCS", () => new Promise(() => {}));
+  const started = research.start("TCS", async (onProgress) => onProgress("report", "working"));
+  assert.ok("job" in started);
+  await settle();
+  assert.deepEqual(research.get("TCS")?.steps, { documents: "waiting", report: "done" });
+  assert.equal(sentiment.get("TCS")?.state, "running");
+});

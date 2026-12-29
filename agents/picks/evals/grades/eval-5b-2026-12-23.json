@@ -1,0 +1,130 @@
+{
+ "note": "Grades by Claude, 2026-12-23, same definitions as eval-5-2026-12-23. The web search service was failing during this run (still failing when tested at the end of it), so Karur Vysya and Sun Pharma are not a fair test of the repairs. Anything not listed is right, or blank when it has no score.",
+ "companies": {
+  "KARURVYSYA": {
+   "answers": {
+    "india": [
+     "flawed",
+     "not about this company"
+    ]
+   },
+   "objections": {
+    "objection_1": [
+     "flawed",
+     "misread"
+    ],
+    "objection_2": [
+     "flawed",
+     "not about this company"
+    ]
+   }
+  },
+  "SUNPHARMA": {
+   "answers": {
+    "clean_record": [
+     "flawed",
+     "misses important news"
+    ],
+    "guidance": [
+     "flawed",
+     "misses important news"
+    ]
+   },
+   "objections": {
+    "objection_1": [
+     "flawed",
+     "misread"
+    ],
+    "objection_4": [
+     "flawed",
+     "not an objection"
+    ]
+   }
+  },
+  "BRITANNIA": {
+   "answers": {
+    "management_delivery": [
+     "flawed",
+     "judged on side targets"
+    ],
+    "news_flow": [
+     "flawed",
+     "misses important news"
+    ],
+    "industry_future": [
+     "flawed",
+     "answers another question"
+    ]
+   },
+   "objections": {}
+  },
+  "BEL": {
+   "answers": {
+    "cash_backed": [
+     "flawed",
+     "mark against its own evidence"
+    ],
+    "management_delivery": [
+     "flawed",
+     "misread"
+    ],
+    "governance": [
+     "flawed",
+     "misses the main point"
+    ],
+    "india": [
+     "flawed",
+     "not about this company"
+    ],
+    "industry_future": [
+     "flawed",
+     "answers another question"
+    ],
+    "news_flow": [
+     "flawed",
+     "misses important news"
+    ]
+   },
+   "objections": {
+    "objection_1": [
+     "flawed",
+     "not an objection"
+    ]
+   }
+  },
+  "EICHERMOT": {
+   "answers": {
+    "cash_backed": [
+     "wrong",
+     "another company's figures"
+    ],
+    "news_flow": [
+     "wrong",
+     "false figure"
+    ],
+    "expansion": [
+     "wrong",
+     "false figure"
+    ],
+    "advantage": [
+     "flawed",
+     "another company's figures"
+    ],
+    "policy": [
+     "flawed",
+     "misses the main point"
+    ]
+   },
+   "objections": {
+    "objection_1": [
+     "flawed",
+     "out of date"
+    ],
+    "objection_2": [
+     "flawed",
+     "out of date"
+    ]
+   }
+  }
+ }
+}

@@ -6,6 +6,7 @@
 import YahooFinance from "yahoo-finance2";
 import { PRICE_RANGES, type PriceRange } from "./price-range";
 import { PEER_COLUMNS } from "./peer-columns";
+import { applyGaps, splitGaps, type SplitEvent, type SplitGap } from "./price-splits";
 import { prisma } from "./db";
 import type { ScreenerMetric } from "./generated/prisma/client";
 
@@ -155,6 +156,27 @@ export async function getQuote(symbol: string, exchange?: string): Promise<Stock
   }
 }
 
+interface RawBar {
+  date: Date;
+  open: number | null;
+  high: number | null;
+  low: number | null;
+  close: number | null;
+  volume?: number | null;
+}
+
+/** Daily bars, oldest first. Yahoo sometimes leaves the newest day's close blank; only that day is dropped. */
+export function completeBars(bars: RawBar[]): StockHistory[] {
+  const round = (n: number) => Math.round(n * 100) / 100;
+  return bars
+    .flatMap(({ date, open, high, low, close, volume }) =>
+      open == null || high == null || low == null || close == null
+        ? []
+        : [{ date: new Date(date).toISOString().split("T")[0], open: round(open), high: round(high), low: round(low), close: round(close), volume: volume ?? undefined }]
+    )
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
 /**
  * Fetch historical price data (OHLCV) for the last year.
  */
@@ -170,8 +192,9 @@ export async function getPriceHistory(
     const startDate = new Date();
     startDate.setDate(endDate.getDate() - days);
 
+    // Not historical(): it throws the whole series away when a single day has a blank.
     const result = await withRetry(() =>
-      yahooFinance.historical(
+      yahooFinance.chart(
         ticker,
         {
           period1: startDate,
@@ -182,20 +205,35 @@ export async function getPriceHistory(
       )
     );
 
-    return (result || [])
-      .map((bar) => ({
-        date: new Date(bar.date).toISOString().split("T")[0],
-        open: Math.round(bar.open * 100) / 100,
-        high: Math.round(bar.high * 100) / 100,
-        low: Math.round(bar.low * 100) / 100,
-        close: Math.round(bar.close * 100) / 100,
-        volume: bar.volume,
-      }))
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    const bars = completeBars(result?.quotes ?? []);
+    return applyGaps(bars, splitGaps(bars, result?.events?.splits ?? []));
   } catch (error) {
     console.error(`Error fetching price history for ${symbol}:`, error);
     return [];
   }
+}
+
+/** Share splits recorded after `since`. Throws when Yahoo does not answer: no answer is not "no split". */
+export async function getSplits(symbol: string, exchange: string, since: string): Promise<SplitEvent[]> {
+  const result = await withRetry(() =>
+    yahooFinance.chart(getYahooTicker(symbol, exchange), { period1: since, period2: new Date(), interval: "1d" }, withTimeout())
+  );
+  return result?.events?.splits ?? [];
+}
+
+/** The gaps in a weekly or monthly series, looked up in daily prices, as a month's own move would blur them. */
+async function gapsFromDaily(ticker: string, bars: StockHistory[], splits: SplitEvent[]): Promise<SplitGap[]> {
+  const years = new Set(splits.map((s) => new Date(s.date).getUTCFullYear()));
+  // A split that was applied leaves no jump, so most companies need no second request.
+  const jumps = bars.filter((b, i) => {
+    const move = i ? bars[i - 1].close / b.close : 1;
+    return (move > 1.3 || move < 0.77) && (years.has(Number(b.date.slice(0, 4))) || years.has(Number(b.date.slice(0, 4)) + 1));
+  });
+  if (!jumps.length) return [];
+  const result = await withRetry(() =>
+    yahooFinance.chart(ticker, { period1: addDays(new Date(jumps[0].date), -45), period2: new Date(), interval: "1d" }, withTimeout())
+  );
+  return splitGaps(completeBars(result?.quotes ?? []), splits);
 }
 
 /**
@@ -239,7 +277,7 @@ export async function getPriceHistoryRange(
       bars = bars.filter((bar) => new Date(bar.date).toDateString() === lastDay);
     }
 
-    return bars
+    const history = bars
       .map((bar) => ({
         date: isIntraday ? new Date(bar.date).toISOString() : new Date(bar.date).toISOString().split("T")[0],
         open: Math.round(bar.open * 100) / 100,
@@ -249,10 +287,40 @@ export async function getPriceHistoryRange(
         volume: bar.volume ?? undefined,
       }))
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    const splits = result?.events?.splits ?? [];
+    if (isIntraday || !splits.length) return history;
+    return applyGaps(history, interval === "1d" ? splitGaps(history, splits) : await gapsFromDaily(ticker, history, splits));
   } catch (error) {
     console.error(`Error fetching ${range} price history for ${symbol}:`, error);
     return [];
   }
+}
+
+export interface MarketPoint {
+  date: string;
+  close: number;
+}
+
+/** Daily closes for index, currency and commodity tickers, used as given. A ticker that fails is null. */
+export async function getMarketSeries(tickers: string[], days: number): Promise<Record<string, MarketPoint[] | null>> {
+  const now = new Date();
+  const series = await Promise.all(
+    tickers.map(async (ticker) => {
+      try {
+        const result = await withRetry(() =>
+          yahooFinance.chart(ticker, { period1: addDays(now, -days), period2: now, interval: "1d" }, withTimeout())
+        );
+        const points = (result?.quotes ?? [])
+          .filter((bar) => bar.close != null)
+          .map((bar) => ({ date: new Date(bar.date).toISOString().slice(0, 10), close: bar.close as number }));
+        return points.length ? applyGaps(points, splitGaps(points, result?.events?.splits ?? [])) : null;
+      } catch (error) {
+        console.error(`Error fetching market series ${ticker}:`, error);
+        return null;
+      }
+    })
+  );
+  return Object.fromEntries(tickers.map((ticker, i) => [ticker, series[i]]));
 }
 
 export interface PriceCagr {
@@ -417,6 +485,8 @@ export interface IncomeStatementPeriod {
   periodType: "annual" | "quarterly";
   // Core metrics (already shown in UI)
   revenue?: number;
+  /** Yahoo's only top line for Indian companies. For lenders it is already after interest cost. */
+  operatingRevenue?: number;
   grossProfit?: number;
   operatingIncome?: number;
   netIncome?: number;
@@ -441,6 +511,22 @@ export interface IncomeStatementPeriod {
   totalUnusualItems?: number;
   totalExpenses?: number;
   netIncomeCommonStockholders?: number;
+}
+
+/** Lenders and insurers: Yahoo gives net interest income and never a cost of revenue. Judged over every period. */
+export function reportsNetRevenue(rows: Pick<IncomeStatementPeriod, "netInterestIncome" | "costOfRevenue" | "grossProfit">[]): boolean {
+  return (
+    rows.some((r) => r.netInterestIncome != null) && !rows.some((r) => r.costOfRevenue != null || r.grossProfit != null)
+  );
+}
+
+/**
+ * Yahoo no longer sends `totalRevenue` for Indian companies, only `operatingRevenue`. The two mean the same except for
+ * lenders, whose figure is after interest cost; theirs stays out of `revenue` so it is never read as gross sales.
+ */
+export function fillRevenue(rows: IncomeStatementPeriod[]): IncomeStatementPeriod[] {
+  if (reportsNetRevenue(rows)) return rows;
+  return rows.map((r) => ({ ...r, revenue: r.revenue ?? r.operatingRevenue }));
 }
 
 /**
@@ -487,6 +573,7 @@ export async function getIncomeStatement(
         date,
         periodType,
         revenue: el.totalRevenue ?? undefined,
+        operatingRevenue: el.operatingRevenue ?? undefined,
         grossProfit: el.grossProfit ?? undefined,
         operatingIncome: el.operatingIncome ?? undefined,
         netIncome: el.netIncome ?? undefined,
@@ -513,7 +600,7 @@ export async function getIncomeStatement(
       });
     }
 
-    return [...byDate.values()].sort(
+    return fillRevenue([...byDate.values()]).sort(
       (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
     );
   } catch (error) {
@@ -529,6 +616,8 @@ export interface BalanceSheetPeriod {
   totalAssets?: number;
   totalLiabilities?: number;
   stockholdersEquity?: number;
+  /** Shares at that year end. Yahoo adjusts them for later splits, as it does prices. */
+  sharesOutstanding?: number;
   // Additional metrics available from Yahoo Finance
   currentAssets?: number;
   cashAndCashEquivalents?: number;
@@ -597,6 +686,7 @@ export async function getBalanceSheet(
         totalAssets: stmt.totalAssets ?? undefined,
         totalLiabilities: stmt.totalLiabilitiesNetMinorityInterest ?? undefined,
         stockholdersEquity: stmt.stockholdersEquity ?? undefined,
+        sharesOutstanding: stmt.ordinarySharesNumber ?? stmt.shareIssued ?? undefined,
         currentAssets: stmt.currentAssets ?? undefined,
         cashAndCashEquivalents: stmt.cashAndCashEquivalents ?? undefined,
         inventory: stmt.inventory ?? undefined,
@@ -775,6 +865,24 @@ export async function getCompanyNews(
   }
 }
 
+/** Yahoo news found by a free-text query, such as a company's name, for symbols whose ticker search finds none. */
+export async function searchNews(query: string, limit: number = 10): Promise<CompanyNewsArticle[]> {
+  try {
+    const results = await withRetry(() => yahooFinance.search(query, { newsCount: limit, quotesCount: 0 }, withTimeout()));
+    return (results?.news ?? [])
+      .filter((article) => article.title && article.link)
+      .slice(0, limit)
+      .map((article) => ({
+        title: article.title,
+        link: article.link,
+        source: article.publisher || "Yahoo Finance",
+        publishedAt: new Date(article.providerPublishTime).toISOString(),
+      }));
+  } catch (error) {
+    console.error(`Error searching news for ${query}:`, error);
+    return [];
+  }
+}
 
 export interface StockRatios {
   // Valuation & leverage
@@ -809,6 +917,8 @@ export interface StockRatios {
   operatingCashflow?: number;
   totalCash?: number;
   totalDebt?: number;
+  /** Currency of the money figures; not always INR (Infosys reports in USD). */
+  financialCurrency?: string;
 }
 
 /**
@@ -867,10 +977,39 @@ export async function getFinancialRatios(
       operatingCashflow: fd?.operatingCashflow,
       totalCash: fd?.totalCash,
       totalDebt: fd?.totalDebt,
+      /** The currency of the money figures above; not always INR (Infosys reports in USD). */
+      financialCurrency: fd?.financialCurrency ?? undefined,
     };
   } catch (error) {
     console.error(`Error fetching ratios for ${symbol}:`, error);
     return {};
+  }
+}
+
+export interface Ownership {
+  /** Yahoo's insider holding; for Indian companies this is mostly the promoter group. A fraction. */
+  insidersPercentHeld?: number;
+  institutionsPercentHeld?: number;
+  institutionsCount?: number;
+}
+
+/** Who holds the shares, from Yahoo's majorHoldersBreakdown. Null when Yahoo has nothing. */
+export async function getOwnership(symbol: string, exchange?: string): Promise<Ownership | null> {
+  try {
+    const ticker = getYahooTicker(symbol, exchange);
+    const summary = await withRetry(() =>
+      yahooFinance.quoteSummary(ticker, { modules: ["majorHoldersBreakdown"] }, withTimeout())
+    );
+    const m = summary?.majorHoldersBreakdown;
+    if (!m) return null;
+    return {
+      insidersPercentHeld: m.insidersPercentHeld ?? undefined,
+      institutionsPercentHeld: m.institutionsPercentHeld ?? undefined,
+      institutionsCount: m.institutionsCount ?? undefined,
+    };
+  } catch (error) {
+    console.error(`Error fetching ownership for ${symbol}:`, error);
+    return null;
   }
 }
 
@@ -887,6 +1026,11 @@ export interface PeerMetrics {
   symbol: string;
   name: string;
   isCurrent?: boolean;
+  // From our newest saved report, only when a screen asks (lib/picks/report-metrics.ts)
+  confidenceScore?: number;
+  /** Fair price over today's price, less 1. */
+  fairPriceGap?: number;
+  reportedAt?: string;
   // Price & size
   price?: number;
   changePercent?: number;
@@ -962,7 +1106,7 @@ const fxRateCache = new Map<string, { promise: Promise<number | null>; expiresAt
 const FX_TTL_MS = 60 * 60 * 1000;
 const FX_FAILURE_TTL_MS = 60 * 1000;
 
-async function getFxRateToInr(currency?: string | null): Promise<number | null> {
+export async function getFxRateToInr(currency?: string | null): Promise<number | null> {
   if (!currency || currency === "INR") return 1;
   const cached = fxRateCache.get(currency);
   if (cached && cached.expiresAt > Date.now()) return cached.promise;
@@ -1204,6 +1348,9 @@ export async function assemblePeerMetrics(
     const fxRate = await getFxRateToInr(fd?.financialCurrency);
     const toInr = (v?: number): number | undefined => (v == null || fxRate == null ? undefined : v * fxRate);
 
+    // Yahoo divides a value in rupees by sales or EBITDA in the reporting currency, so Infosys would show an EV/EBITDA of 895.
+    const overInr = (v?: number): number | undefined => (v == null || fxRate == null ? undefined : v / fxRate);
+
     return {
       symbol: ticker.replace(/\.(NS|BO)$/i, ""),
       name: quote.longName || quote.shortName || ticker,
@@ -1216,10 +1363,10 @@ export async function assemblePeerMetrics(
       forwardPE: sd?.forwardPE ?? ks?.forwardPE,
       priceToBook: ks?.priceToBook,
       pegRatio: ks?.pegRatio,
-      priceToSales: sd?.priceToSalesTrailing12Months,
+      priceToSales: overInr(sd?.priceToSalesTrailing12Months),
       enterpriseValue: ks?.enterpriseValue,
-      evToEbitda: ks?.enterpriseToEbitda,
-      evToRevenue: ks?.enterpriseToRevenue,
+      evToEbitda: overInr(ks?.enterpriseToEbitda),
+      evToRevenue: overInr(ks?.enterpriseToRevenue),
       beta: sd?.beta ?? ks?.beta,
       roe: fd?.returnOnEquity,
       roa: fd?.returnOnAssets,

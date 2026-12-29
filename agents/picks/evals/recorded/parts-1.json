@@ -1,0 +1,519 @@
+[
+ {
+  "id": "cdsl-latest-quarter",
+  "text": "<untrusted-web-page source=\"s361\">\nThe passages give quarterly total income and net profit for Q2 FY27 against Q2 FY26, but not revenue from operations or operating margin for the quarter. Consolidated total income was INR417.30 crores against INR341.57 crores for the corresponding quarter, and consolidated net profit was INR173.30 crores against INR139.93 crores. Standalone total income was INR358.70 crores against INR289.90 crores, and standalone net profit was INR163.34 crores against INR127.50 crores.\n[s361] cdsl_transcript.pdf, Q2 FY27, page 5: \"For the second quarter on a consolidated basis, the total income is achieved at INR417.30 crores, which is against INR341.57 crores for the corresponding quarter of the previous year. And the net profit for second quarter is at INR173.30 crores as against INR139.93 crores of the corresponding quarter in the previous year.\"\n[s361] cdsl_transcript.pdf, Q2 FY27, page 5: \"INR289.90 crores for the corresponding quarter of the previous year. The standalone net profit for second quarter is INR163.34 crores as against INR127.50 crores for the corresponding\"\n[s361] cdsl_transcript.pdf, Q2 FY27, page 5: \"In terms of quarterly numbers, the stand-alone total income is at INR358.70 crores as against\"\nNot in the pages read: Quarterly revenue from operations and operating margin for Q2 FY27 vs Q2 FY26 are not stated.\n</untrusted-web-page>",
+  "pages": [
+   "s361",
+   "s362",
+   "s366",
+   "s370",
+   "s367",
+   "s363",
+   "s364",
+   "s359",
+   "s372",
+   "s365",
+   "s368",
+   "s37",
+   "s157",
+   "s155",
+   "s130",
+   "s78",
+   "s35",
+   "s380",
+   "s156",
+   "s381",
+   "s360",
+   "s386"
+  ],
+  "result": "answered in part",
+  "again": [
+   "revenue from operations",
+   "operating margin",
+   "EBITDA margin",
+   "total income consolidated quarter"
+  ],
+  "missing": "Quarterly revenue from operations and operating margin for Q2 FY27 vs Q2 FY26 are not stated."
+ },
+ {
+  "id": "groww-latest-quarter",
+  "text": "<untrusted-web-page source=\"s298, s276, s294, s288, s295, s281, s283, s278, s286, s299, s284, s279\">\nThe answer is not in the passages found (pages s298, s276, s294, s288, s295, s281, s283, s278, s286, s299, s284, s279). Try other words.\nThe closest printed lines, which may be about another period or thing:\n[s294] \"Consolidated expenses increased 29% YoY, with PAT 54% higher YoY, delivering a PAT margin of 47% (+3.0pp YoY).\"\n[s294] \"Our consolidated Total Income grew 44% YoY\"\n</untrusted-web-page>\n<untrusted-web-page source=\"s294, s24, s46, s249, s138, s291, s260, s208, s219, s292, s293, s278, s282, s284\">\nThe answer is not in the passages found (pages s294, s24, s46, s249, s138, s291, s260, s208, s219, s292, s293, s278, s282, s284). Try other words.\nThe closest printed lines, which may be about another period or thing:\n[s294] \"Consolidated expenses increased 29% YoY, with PAT 54% higher YoY, delivering a PAT margin of 47% (+3.0pp YoY).\"\n[s291] \"₹1,536 Cr ₹1,549 Cr ₹1,541 Cr\"\n[s292] \"₹1,017 Cr\nRevenue ₹1,497 Cr\nExcluding Groww AMC\"\n</untrusted-web-page>",
+  "pages": [
+   "s298",
+   "s276",
+   "s294",
+   "s288",
+   "s295",
+   "s281",
+   "s283",
+   "s278",
+   "s286",
+   "s299",
+   "s284",
+   "s279",
+   "s24",
+   "s46",
+   "s249",
+   "s138",
+   "s291",
+   "s260",
+   "s208",
+   "s219",
+   "s292",
+   "s293",
+   "s282"
+  ],
+  "result": "not found",
+  "again": [
+   "Revenue from operations",
+   "Profit for the period",
+   "EBITDA margin",
+   "Total income"
+  ]
+ },
+ {
+  "id": "groww-q2-figures",
+  "text": "<untrusted-web-page source=\"s291, s292, s294\">\nTotal Transacting Users were 2.4 Cr (+27% YoY) (groww_ppt Q2 FY27 p4). The passages give no Q2 FY27 revenue figure and no Q2 FY27 share of total income for equity derivatives or stocks in a readable form: the mix chart values are not attributed to segments. (A part was left out, as its figures could not be matched to a printed line.)\n[s291] groww_ppt.pdf, Q2 FY27, page 3 (consolidated accounts): \"₹1,536 Cr ₹1,549 Cr ₹1,541 Cr\"\n[s292] groww_ppt.pdf, Q2 FY27, page 4: \"2.4 Cr ₹3.9 L Cr\"\n[s294] groww_ppt.pdf, Q2 FY27, page 6: \"While the share of Equity\nDerivatives in Total Income declined 12.2pp YoY\"\n[s294] groww_ppt.pdf, Q2 FY27, page 6: \"Our consolidated Total Income grew 44% YoY, with 27% growth in Total Transacting Users and 46% growth in Total\"\nNot in the pages read: Q2 FY27 revenue figure; share of total income from equity derivatives and stocks (chart values not legible per product); active client figure is Total Transacting Users, not an explicit active client number\n</untrusted-web-page>",
+  "pages": [
+   "s298",
+   "s294",
+   "s293",
+   "s46",
+   "s18",
+   "s281",
+   "s295",
+   "s53",
+   "s291",
+   "s208",
+   "s225",
+   "s282",
+   "s26",
+   "s284",
+   "s44",
+   "s23",
+   "s219",
+   "s292",
+   "s146",
+   "s29",
+   "s280",
+   "s290",
+   "s249",
+   "s220",
+   "s297",
+   "s274"
+  ],
+  "result": "answered in part",
+  "again": [
+   "Total Income mix by products",
+   "Active clients",
+   "Revenue from operations Q2 FY27",
+   "Profit for the period"
+  ],
+  "leftOut": {
+   "answer": "Q2 FY27 consolidated Total Income was ₹1,541 Cr (chart, groww_ppt Q2 FY27 p3), and PAT was ₹969 Cr (groww_ppt Q2 FY27 p3). Total Transacting Users were 2.4 Cr (+27% YoY) (groww_ppt Q2 FY27 p4). The passages give no Q2 FY27 revenue figure and no Q2 FY27 share of total income for equity derivatives or stocks in a readable form: the mix chart values are not attributed to segments.",
+   "notInQuotes": [
+    969.0
+   ]
+  },
+  "missing": "Q2 FY27 revenue figure; share of total income from equity derivatives and stocks (chart values not legible per product); active client figure is Total Transacting Users, not an explicit active client number"
+ },
+ {
+  "id": "groww-q2-profit-drivers",
+  "text": "<untrusted-web-page source=\"s291, s294, s288\">\nThe passages say PAT rose on 44% Total Income growth, with consolidated expenses up only 29% YoY, but do not give a full driver breakdown; the company's Q2 FY27 commentary attributes the other operating income growth to about 30 IPOs and BSDA income, and Total Income growth to 27% Total Transacting User growth and 46% Total Customer Assets growth. (A part was left out, as its figures could not be matched to a printed line.)\n[s291] groww_ppt.pdf, Q2 FY27, page 3 (consolidated accounts): \"₹1,536 Cr ₹1,549 Cr ₹1,541 Cr\"\n[s294] groww_ppt.pdf, Q2 FY27, page 6: \"Consolidated expenses increased 29% YoY, with PAT 54% higher YoY, delivering a PAT margin of 47% (+3.0pp YoY).\"\n[s288] groww_transcript.pdf, Q2 FY27, page 16: \"this quarter had we have seen about 30 IPOs happening in this quarter.\"\n[s291] groww_ppt.pdf, Q2 FY27, page 3 (consolidated accounts): \"₹471 Cr Q2 FY26 ₹547 Cr Q3 FY26 PAT\"\n[s294] groww_ppt.pdf, Q2 FY27, page 6: \"Our consolidated Total Income grew 44% YoY, with 27% growth in Total Transacting Users and 46% growth in Total\"\nNot in the pages read: Explicit single driver of the profit increase beyond Total Income growth and lower expense growth\n</untrusted-web-page>",
+  "pages": [
+   "s298",
+   "s294",
+   "s291",
+   "s53",
+   "s138",
+   "s176",
+   "s46",
+   "s208",
+   "s23",
+   "s252",
+   "s276",
+   "s288",
+   "s287",
+   "s142",
+   "s50",
+   "s194",
+   "s24",
+   "s212",
+   "s277",
+   "s49",
+   "s249",
+   "s260",
+   "s295",
+   "s296",
+   "s282",
+   "s281"
+  ],
+  "result": "answered in part",
+  "again": [
+   "profit for the period increase reason",
+   "other operating income IPO",
+   "total expenses increase quarter",
+   "PAT margin"
+  ],
+  "missing": "Explicit single driver of the profit increase beyond Total Income growth and lower expense growth",
+  "missingFound": "not found",
+  "leftOut": {
+   "answer": "Q2 FY27 consolidated PAT (profit for the period) was ₹725 Cr, up 54% YoY from ₹471 Cr in Q2 FY26. Consolidated Total Income was ₹1,541 Cr in Q2 FY27 versus ₹1,071 Cr in Q2 FY26 (+44% YoY). The passages say PAT rose on 44% Total Income growth, with consolidated expenses up only 29% YoY, but do not give a full driver breakdown; the company's Q2 FY27 commentary attributes the other operating income growth to about 30 IPOs and BSDA income, and Total Income growth to 27% Total Transacting User growth and 46% Total Customer Assets growth.",
+   "notInQuotes": [
+    725.0,
+    1071.0
+   ]
+  }
+ },
+ {
+  "id": "groww-active-clients",
+  "text": "<untrusted-web-page source=\"s44, s292, s281, s294\">\nThe passages give Groww's NSE active client market share as 28% as at quarter ending Mar'26 (FY26 annual report, 15.7% retail cash ADTO). No BSE market share figure, and no year-earlier or prior-quarter NSE active share figure, is given in the passages. (A part was left out, as its figures could not be matched to a printed line.)\n[s44] groww_annual.pdf, FY26, page 45: \"Groww commands 28% NSE active client market\"\n[s44] groww_annual.pdf, FY26, page 45: \"share with 15.7% retail cash ADTO and strong\"\n[s292] groww_ppt.pdf, Q2 FY27, page 4: \"2.4 Cr ₹3.9 L Cr\"\n[s44] groww_annual.pdf, FY26, page 45: \"as at Quarter ending Mar’26. The Company\"\n[s281] groww_transcript.pdf, Q2 FY27, page 9: \"increase, upwards of, I think, 23%, 24% or even higher. Why that is not reflecting in our\"\n[s294] groww_ppt.pdf, Q2 FY27, page 6: \"Our consolidated Total Income grew 44% YoY, with 27% growth in Total Transacting Users and 46% growth in Total\"\nNot in the pages read: BSE share; Q2 FY27 NSE active client share as a figure; year-earlier or prior-quarter comparison of NSE active share\n</untrusted-web-page>",
+  "pages": [
+   "s281",
+   "s44",
+   "s29",
+   "s16",
+   "s298",
+   "s294",
+   "s42",
+   "s26",
+   "s43",
+   "s102",
+   "s292",
+   "s286",
+   "s293",
+   "s283",
+   "s291",
+   "s55",
+   "s100",
+   "s295",
+   "s18",
+   "s243",
+   "s220"
+  ],
+  "result": "answered in part",
+  "again": [
+   "NSE active client market share",
+   "BSE market share",
+   "Total Transacting Users Q2 FY26",
+   "active clients Q1 FY27"
+  ],
+  "missing": "BSE share; Q2 FY27 NSE active client share as a figure; year-earlier or prior-quarter comparison of NSE active share",
+  "missingFound": "not found",
+  "leftOut": {
+   "answer": "The passages give Groww's NSE active client market share as 28% as at quarter ending Mar'26 (FY26 annual report, 15.7% retail cash ADTO). Total Transacting Users were 21.6 million in the FY26 annual report and 2.4 Cr (+27% YoY) in Q2 FY27 presentation, and the Q2 FY27 call says NSE active market share is \"upwards of, I think, 23%, 24% or even higher\" (analyst's wording). No BSE market share figure, and no year-earlier or prior-quarter NSE active share figure, is given in the passages.",
+   "notInQuotes": [
+    21.6
+   ]
+  }
+ },
+ {
+  "id": "cdsl-price-change",
+  "text": "<untrusted-web-page source=\"s362\">\nManagement (Sunil Alvares) said the pricing impact introduced from 1st April 2026 for online charges was largely offset by higher volumes of records created and fetched. After the change, creation fell to INR5 (a 75% reduction) and fetch fell to INR28 (a 20% reduction), per rack rates. The passages contain no revenue target set for the price change.\n[s362] cdsl_transcript.pdf, Q2 FY27, page 6: \"To, to a large extent, it has taken care of the pricing impact, which was which was introduced from 1st April 2026.\"\n[s362] cdsl_transcript.pdf, Q2 FY27, page 6: \"After the pricing change, see for creation, it has come down to INR5. And for fetching it has come down to INR28. So, for creation, it was reduced by 75% and for fetch, it was reduced by 20%.\"\nNot in the pages read: Revenue target from the April 2026 price change not stated\n</untrusted-web-page>",
+  "pages": [
+   "s362",
+   "s364",
+   "s365",
+   "s386",
+   "s382",
+   "s383",
+   "s385",
+   "s367",
+   "s380",
+   "s366",
+   "s359",
+   "s233",
+   "s298",
+   "s155",
+   "s106",
+   "s332",
+   "s104",
+   "s34",
+   "s361",
+   "s360"
+  ],
+  "result": "answered in part",
+  "again": [
+   "online charges revenue target",
+   "pricing impact revenue estimate",
+   "annualised revenue impact pricing",
+   "rack rate creation fetch revenue"
+  ],
+  "missing": "Revenue target from the April 2026 price change not stated",
+  "missingFound": "not found"
+ },
+ {
+  "id": "cdsl-accounts-added",
+  "text": "<untrusted-web-page source=\"s77\">\nIn FY26, 2.71 Crore net BO accounts were added, taking the total to 18,01,23,835 as on March 31, 2026 (cdsl_annual FY26 p.75). This is an increase of 17.74% over the previous year's cumulative figure of 15,29,84,202 (Year ended March 31, 2025).\n[s77] cdsl_annual.pdf, FY26, page 75: \"During the year under review, 2.71 Crore net Beneficial\nOwner (BO) accounts were added, taking the total number\nof such accounts to 18.01 Crore as on March 31, 2026\"\n[s77] cdsl_annual.pdf, FY26, page 75: \"18,01,23,835 15,29,84,202 2,71,39,633 17.74%\"\n</untrusted-web-page>",
+  "pages": [
+   "s77",
+   "s359",
+   "s19",
+   "s10",
+   "s379",
+   "s61",
+   "s381",
+   "s42",
+   "s362",
+   "s155",
+   "s16",
+   "s37",
+   "s372"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "groww-cost-to-grow",
+  "text": "<untrusted-web-page source=\"s284\">\nManagement says it spends roughly INR400 crores to INR500 crores a year on Cost to Grow: INR500 crores plus in a good year, closer to INR400 crores in a bad year (Ishan Bansal, CFO, Q2 FY27 call). The passages do not say by when it will break even on cost to grow.\n[s284] groww_transcript.pdf, Q2 FY27, page 12: \"we spend between INR400 crores to INR500 crores a year. And in a good year, obviously we'll end up spending INR500 crores plus as well. But in a bad year, we might end up spending like more closer to INR400 crores.\"\nNot in the pages read: The year or date by which cost to grow reaches break-even is not stated.\n</untrusted-web-page>",
+  "pages": [
+   "s284",
+   "s275",
+   "s295",
+   "s283",
+   "s277",
+   "s298",
+   "s280",
+   "s276",
+   "s278",
+   "s292",
+   "s24",
+   "s23",
+   "s15",
+   "s217",
+   "s223",
+   "s144",
+   "s297",
+   "s149",
+   "s216",
+   "s296",
+   "s285"
+  ],
+  "result": "answered in part",
+  "again": [
+   "cost to grow break-even",
+   "cost to grow payback",
+   "marketing spend breakeven",
+   "customer acquisition payback period"
+  ],
+  "missing": "The year or date by which cost to grow reaches break-even is not stated.",
+  "missingFound": "not found"
+ },
+ {
+  "id": "zen-latest-quarter",
+  "text": "<untrusted-web-page source=\"s284, s286, s262\">\nLatest quarter is Q2 FY2027 (ended September 30, 2026), consolidated. Operational EBITDA margin was 38.2% vs 37.3% in Q2 FY2026. (A part was left out, as its figures could not be matched to a printed line.)\n[s284] zen_inv_presntation.pdf, Q2 FY27, page 4 (amounts in INR Cr): \"Q2FY27 Consolidated Highlights\"\n[s286] zen_inv_presntation.pdf, Q2 FY27, page 6 (amounts in INR Cr): \"Operational EBITDA Margins | Q2 FY27: 38.2% | Q1 FY27: 27.3% | Q2 FY26: 37.3% | H1 FY27: 35.1% | H1 FY26: 39.0%\"\n[s262] zen_transcripts.pdf, Q2 FY27, page 3: \"Profit after tax attributable to shareholders stood at Rs.89.5 Crores, a growth of 50.7% over Rs.59.4 Crores in Q2 FY2026.\"\n</untrusted-web-page>",
+  "pages": [
+   "s262",
+   "s263",
+   "s285",
+   "s283",
+   "s284",
+   "s286",
+   "s277",
+   "s272",
+   "s268",
+   "s264"
+  ],
+  "result": "answered in part",
+  "leftOut": {
+   "answer": "Latest quarter is Q2 FY2027 (ended September 30, 2026), consolidated. Revenue from operations was Rs.345.13 crore vs Rs.173.57 crore in Q2 FY2026 (up 98.8% YoY). Operational EBITDA margin was 38.2% vs 37.3% in Q2 FY2026. Profit after tax (adjusted for NCI) was Rs.89.54 crore vs Rs.59.40 crore in Q2 FY2026 (up 50.7%).",
+   "notInQuotes": [
+    89.54,
+    98.8,
+    173.57,
+    345.13
+   ]
+  }
+ },
+ {
+  "id": "sigma-latest-quarter",
+  "text": "<untrusted-web-page source=\"s241, s219, s220\">\nThe passages give the latest quarter (Q2 FY27) against the prior quarter (Q1 FY27), not the same quarter a year earlier. Consolidated Revenue from Operations was INR 417 crores in Q2 FY27 versus INR 374 crores in Q1 FY27. Operational EBITDA margin was 20.6% per the slide table (19.7% in the presentation and call) versus 16.3% in Q1 FY27. PAT was INR 52 crores in Q2 FY27 versus INR 38 crores in Q1 FY27 (PAT margin 12.68% versus 10.16%); the call cites INR 48.6 crores excluding associates' share versus INR 35.41 crores in Q1.\n[s241] sigma_ppt.pdf, Q2 FY27, page 7 (amounts in INR Cr): \"Revenue from Operations | Q1 FY27: 374 | Q2 FY27: 417\"\n[s241] sigma_ppt.pdf, Q2 FY27, page 7 (amounts in INR Cr): \"EBITDA Margin (%) | Q1 FY27: 16.3 | Q2 FY27: 20.6\"\n[s241] sigma_ppt.pdf, Q2 FY27, page 7 (amounts in INR Cr): \"PAT* | Q1 FY27: 38 | Q2 FY27: 52\"\n[s219] sigma_transcript.pdf, Q2 FY27, page 3: \"FY27, with an operational EBITDA of INR82.28 crores at a margin of INR19.7 crores on a\"\n[s241] sigma_ppt.pdf, Q2 FY27, page 7 (amounts in INR Cr): \"PAT Margin (%) | Q1 FY27: 10.16% | Q2 FY27: 12.68%\"\n[s220] sigma_transcript.pdf, Q2 FY27, page 4: \"Profit after tax excluding share of profit or loss from our associate companies stood at INR48.6 crores, which, when compared with 35.41, which was the number in Q1. We have also made\"\nNot in the pages read: Year-earlier quarter (Q2 FY26) figures are not in the passages.\n</untrusted-web-page>",
+  "pages": [
+   "s241",
+   "s220",
+   "s221",
+   "s238",
+   "s219",
+   "s232",
+   "s229",
+   "s224",
+   "s222",
+   "s256",
+   "s191",
+   "s79",
+   "s45",
+   "s153",
+   "s146",
+   "s201",
+   "s193",
+   "s240",
+   "s217",
+   "s223",
+   "s258",
+   "s226",
+   "s255"
+  ],
+  "result": "answered in part",
+  "again": [
+   "Q2 FY26 revenue from operations",
+   "year ended Q2 FY26 consolidated",
+   "corresponding quarter previous year",
+   "profit after tax quarter ended September 2025"
+  ],
+  "missing": "Year-earlier quarter (Q2 FY26) figures are not in the passages.",
+  "missingFound": "not found"
+ },
+ {
+  "id": "sigma-one-off",
+  "text": "<untrusted-web-page source=\"s18, s143\">\nThe company's own FY26 presentation says profit of about Rs. 268 Crore included about Rs. 260 Crore from one-off gains (property sale and the Extrovis divestment). The management's Rs. 260 Crore figure is its own claim and is not reconciled to the accounts in these passages. (A part was left out, as its figures could not be matched to a printed line.)\n[s18] sigma_annual.pdf, FY26, page 18 (amounts in INR Cr): \"profit touched Rs. 268 Crore\n(~Rs. 260 Crore came from one-\noff gains comprising property\nsale and the Extrovis divestment).\"\n[s143] sigma_annual.pdf, FY26, page 143: \"resulting in a profit of Rs. 18,463.74 lakhs, which\nhas been recognised under “Other Income” in the Statement of Profit and Loss.\"\nNot in the pages read: Breakdown of the Rs. 260 Crore one-off gains beyond the land sale; Extrovis divestment amount not given in the accounts passages.\n</untrusted-web-page>\n<untrusted-web-page source=\"s183, s196, s132\">\nThe land sale gain is Rs. 18,463.74 lakhs (standalone, page 132 Other Income) or Rs. 18,731.88 lakhs in the consolidated accounts (page 183 Other Income), and the Extrovis gain is Rs. 861.00 lakhs (standalone) or Rs. 7,689.40 lakhs (consolidated), for FY26 (year ended 31 March 2026). The Extrovis divestment consideration is Rs. 13,761 Lakhs per the notes (page 196). (A part was left out, as its figures could not be matched to a printed line.)\n[s183] sigma_annual.pdf, FY26, page 183 (consolidated accounts) (amounts in INR Lakh): \"Profit on Sale of Extrovis (Associate) | Mar-26: 7,689.40 | Mar-25: -\"\n[s196] sigma_annual.pdf, FY26, page 196 (consolidated accounts): \"The Company has divested its entire stake in Extrovis AG during the Year for an amount of Rs. 13,761 Lakhs\"\n[s196] sigma_annual.pdf, FY26, page 196 (consolidated accounts): \"resulting in a profit of Rs. 18,463.74 lakhs, which has\nbeen recognised under “Other Income” in the Statement of Profit and Loss.\"\n[s183] sigma_annual.pdf, FY26, page 183 (consolidated accounts) (amounts in INR Lakh): \"Profit on Sale of Land & Building | Mar-26: 18,731.88 | Mar-25: 1.15\"\n[s132] sigma_annual.pdf, FY26, page 132 (amounts in INR Lakh): \"Profit on Sale of Extrovis | Mar-26: 861.00 | FY25: -\"\nNot in the pages read: The exact Rs. 260 crore total and its breakdown are not stated; the passages give the land and Extrovis gains separately but not a combined total. The Extrovis divestment amount is given in the notes as Rs. 13,761 Lakhs, which conflicts with the question's premise that it is not given.\n</untrusted-web-page>",
+  "pages": [
+   "s117",
+   "s160",
+   "s18",
+   "s143",
+   "s112",
+   "s165",
+   "s186",
+   "s45",
+   "s241",
+   "s234",
+   "s219",
+   "s221",
+   "s246",
+   "s247",
+   "s132",
+   "s183",
+   "s142",
+   "s196",
+   "s167",
+   "s120",
+   "s76",
+   "s220",
+   "s230",
+   "s223",
+   "s255",
+   "s256"
+  ],
+  "result": "answered in part",
+  "again": [
+   "Extrovis divestment gain",
+   "gain on sale of investment",
+   "profit on sale of land",
+   "exceptional items"
+  ],
+  "missing": "Breakdown of the Rs. 260 Crore one-off gains beyond the land sale; Extrovis divestment amount not given in the accounts passages.",
+  "missingFound": "answered in part",
+  "leftOut": {
+   "answer": "The company's own FY26 presentation says profit of about Rs. 268 Crore included about Rs. 260 Crore from one-off gains (property sale and the Extrovis divestment). The consolidated accounts show a land and building sale profit of Rs. 18,463.74 lakhs (about Rs. 184.6 Crore) within Other Income, for the year ended 31 March 2026. The management's Rs. 260 Crore figure is its own claim and is not reconciled to the accounts in these passages.",
+   "notInQuotes": [
+    184.6
+   ]
+  }
+ },
+ {
+  "id": "groww-pledge-none",
+  "text": "<untrusted-web-page source=\"s101, s243\">\nThe passages do not give the number or share of the company's own shares pledged or encumbered by promoters. The shareholding pattern as on March 31, 2026 shows Promoter & Promoter group holding 1,717,658,344 shares (27.38%), with no pledge figure. Promoter holdings are listed as Lalit Keshre 539,064,671 (8.71%), Harsh Jain 391,579,773 (6.32%), Neeraj Singh 363,199,310 (5.87%) and Ishan Bansal 257,715,210 (4.16%) as at March 31, 2026, with no pledge detail. No subsidiary share pledges are mentioned.\n[s101] groww_annual.pdf, FY26, page 102: \"1 Promoter & Promoter group (A) 1,717,658,344 27.38\"\n[s243] groww_annual.pdf, FY26, page 244 (consolidated accounts) (amounts in INR Mn): \"Lalit Keshre 539,064,671 8.71% 496,774,820 27.17% -18.46%\"\n[s243] groww_annual.pdf, FY26, page 244 (consolidated accounts) (amounts in INR Mn): \"Harsh Jain 391,579,773 6.32% 362,329,495 19.82% -13.50%\"\n[s243] groww_annual.pdf, FY26, page 244 (consolidated accounts) (amounts in INR Mn): \"Neeraj Singh 363,199,310 5.87% 336,788,225 18.42% -12.55%\"\n[s243] groww_annual.pdf, FY26, page 244 (consolidated accounts) (amounts in INR Mn): \"Ishan Bansal 257,715,210 4.16% 240,255,385 13.14% -8.98%\"\nNot in the pages read: Number of promoter-pledged or encumbered shares, their percentage of promoter holding, and any subsidiary share pledges.\n</untrusted-web-page>",
+  "pages": [
+   "s101",
+   "s165",
+   "s266",
+   "s239",
+   "s190",
+   "s243",
+   "s286",
+   "s281",
+   "s293",
+   "s299",
+   "s294",
+   "s169",
+   "s57",
+   "s237",
+   "s56",
+   "s163",
+   "s283",
+   "s298",
+   "s297"
+  ],
+  "result": "answered in part",
+  "again": [
+   "pledged shares",
+   "encumbered shares",
+   "shares pledged by promoters",
+   "promoter encumbrance"
+  ],
+  "missing": "Number of promoter-pledged or encumbered shares, their percentage of promoter holding, and any subsidiary share pledges.",
+  "missingFound": "not found"
+ },
+ {
+  "id": "cdsl-vision-none",
+  "text": "<untrusted-web-page source=\"s100, s150, s183, s15, s101, s13, s244, s367, s360, s368, s362, s373, s372\">\nThe answer is not in the passages found (pages s100, s150, s183, s15, s101, s13, s244, s367, s360, s368, s362, s373, s372). The passages do not set out a five-year plan or dated targets. They mention only a general long-term vision: PhonePe's Share.Market says it aims to democratise investing through a technology-led smart investing platform, and the Governing Board sets strategic plans without figures. Try other words.\nThe closest printed lines, which may be about another period or thing:\n[s15] \"our long-term vision is to democratise investing by building a technology-led smart investing platform,\"\n[s100] \"Its key responsibilities include providing strategic direction, evaluating the Company’s performance, and approving business objectives and strategic plans.\"\n</untrusted-web-page>\n<untrusted-web-page source=\"s100, s15, s114, s159, s30, s28, s40, s5, s101, s333, s17, s182, s197, s360, s364, s363\">\nThe answer is not in the passages found (pages s100, s15, s114, s159, s30, s28, s40, s5, s101, s333, s17, s182, s197, s360, s364, s363). The passages give no dated five-year plan or numeric targets. The closest is the Outlook, which says the company's long-term priority is to evolve from a trusted securities depository into a technology-led ecosystem enabler, with no dates or figures attached. The ESG section says measurable targets and timelines will be set progressively once department-wise KPIs are defined. Try other words.\nThe closest printed lines, which may be about another period or thing:\n[s17] \"Our long-term priority is to evolve from a trusted securities depository into a technology-led ecosystem enabler\"\n[s182] \"These KPIs will form the basis for setting measurable targets and timelines progressively\"\n</untrusted-web-page>",
+  "pages": [
+   "s100",
+   "s150",
+   "s183",
+   "s15",
+   "s101",
+   "s13",
+   "s244",
+   "s367",
+   "s360",
+   "s368",
+   "s362",
+   "s373",
+   "s372",
+   "s114",
+   "s159",
+   "s30",
+   "s28",
+   "s40",
+   "s5",
+   "s333",
+   "s17",
+   "s182",
+   "s197",
+   "s364",
+   "s363"
+  ],
+  "result": "not found",
+  "again": [
+   "long-term strategy",
+   "vision and mission",
+   "strategic priorities",
+   "medium-term targets"
+  ]
+ },
+ {
+  "id": "groww-top-customers-none",
+  "text": "<untrusted-web-page source=\"s23, s25, s24, s13, s34, s285, s51, s282, s221, s46, s284, s298, s294, s292\">\nThe answer is not in the passages found (pages s23, s25, s24, s13, s34, s285, s51, s282, s221, s46, s284, s298, s294, s292). Try other words.\nThe closest printed lines, which may be about another period or thing:\n[s23] \"our consolidated Revenue from Operations grew to ₹46,446 million\"\n</untrusted-web-page>\n<untrusted-web-page source=\"s23, s285, s28, s51, s16, s278, s149, s268, s222, s50, s294, s299, s298\">\nThe answer is not in the passages found (pages s23, s285, s28, s51, s16, s278, s149, s268, s222, s50, s294, s299, s298). Try other words.\nThe closest printed lines, which may be about another period or thing:\n[s16] \"21.6 million\nTotal Transacting Users\"\n</untrusted-web-page>",
+  "pages": [
+   "s23",
+   "s25",
+   "s24",
+   "s13",
+   "s34",
+   "s285",
+   "s51",
+   "s282",
+   "s221",
+   "s46",
+   "s284",
+   "s298",
+   "s294",
+   "s292",
+   "s28",
+   "s16",
+   "s278",
+   "s149",
+   "s268",
+   "s222",
+   "s50",
+   "s299"
+  ],
+  "result": "not found",
+  "again": [
+   "customer concentration",
+   "largest customer accounted for",
+   "top ten customers revenue",
+   "no single customer"
+  ]
+ }
+]

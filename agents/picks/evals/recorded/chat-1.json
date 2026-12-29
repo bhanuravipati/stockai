@@ -1,0 +1,103 @@
+{
+ "customers": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "GROWW",
+     "name": "Billionbrains Garage Ventures Limited",
+     "parts": [
+      {
+       "question": "Who are the company's biggest customers, and how much revenue or business depends on them?",
+       "status": "none",
+       "answer": "",
+       "quotes": [
+        {
+         "pageId": "s46",
+         "title": "groww_annual.pdf, FY26, page 47",
+         "kind": "annual_report",
+         "text": "Fees and commission income remained the largest contributor to revenue, accounting for 78.35% of consolidated total income in FY 2025-26 attributable to Stocks, Equity derivatives and commodities growing by 13.09% to ₹37,732.47 million"
+        },
+        {
+         "pageId": "s24",
+         "title": "groww_annual.pdf, FY26, page 25",
+         "kind": "annual_report",
+         "text": "Over 80% of new customers acquired over the last five years have come organically without any paid marketing channels."
+        },
+        {
+         "pageId": "s46",
+         "title": "groww_annual.pdf, FY26, page 47",
+         "kind": "annual_report",
+         "text": "Fees and commission income remained the largest contributor to revenue, accounting for 78.35% of consolidated total income in FY 2025-26 attributable to Stocks, Equity derivatives and commodities growing by 13.09% to ₹37,732.47 million from ₹33,362.74 million in FY 2024-25"
+        },
+        {
+         "pageId": "s16",
+         "title": "groww_annual.pdf, FY26, page 17",
+         "kind": "annual_report",
+         "text": "21.6 million\nTotal Transacting Users"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "largest customers",
+        "customer concentration",
+        "major clients share of revenue",
+        "dependence on key customers",
+        "major customers",
+        "single customer",
+        "top customers"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "customers-before": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "GROWW",
+     "name": "Billionbrains Garage Ventures Limited",
+     "parts": [
+      {
+       "question": "Who were the biggest customers of Billionbrains Garage Ventures in the prior year, and how much did it depend on them?",
+       "status": "none",
+       "answer": "",
+       "quotes": [
+        {
+         "pageId": "s46",
+         "title": "groww_annual.pdf, FY26, page 47",
+         "kind": "annual_report",
+         "text": "Revenue from operations increased by 19.04% to ₹46,445.79 million in FY 2025-26 from ₹39,017.23 million in FY 2024-25"
+        },
+        {
+         "pageId": "s46",
+         "title": "groww_annual.pdf, FY26, page 47",
+         "kind": "annual_report",
+         "text": "Fees and commission income remained the largest contributor to revenue, accounting for 78.35% of consolidated total income"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "top customers prior year",
+        "customer concentration previous year",
+        "largest client share of revenue prior year",
+        "dependence on key customers last year",
+        "customer concentration",
+        "largest customers",
+        "revenue from top customers",
+        "Billionbrains Garage Ventures"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

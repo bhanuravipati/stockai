@@ -1,0 +1,261 @@
+[
+  {
+    "symbol": "EMMVEE",
+    "question": "How did cash from operations compare with profit before tax in FY26?",
+    "words": ["cash flows from operating activities", "profit before tax"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s69", "text": "Net cash flows from operating activities (A) 20,013.77" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "EMMVEE",
+    "question": "Did the statutory examiner give a clean bill of health on the group accounts?",
+    "words": ["clean sign-off", "financial accounts", "statutory review"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s62", "text": "give a true and fair view in conformity with the Indian Accounting Standards" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "question": "What balances were outstanding with connected promoter entities at the end of FY26?",
+    "words": ["connected entities", "promoter dealings", "insider balances"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s97", "text": "Emmvee Solar Systems Private Limited | Mar-26: 3,195.37" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "question": "How large were the unfilled customer contracts at the end of September 2026?",
+    "words": ["unfilled orders", "backlog", "pending contracts"],
+    "kinds": ["transcript", "presentation"],
+    "expect": [
+      { "page": "s165", "text": "our order book stood at approximately 10.4 gigawatts" },
+      { "page": "s189", "text": "Q2FY27 Order Book: 10.4 GW" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "question": "What is the current manufacturing capacity for cells and modules and when is the expansion expected?",
+    "words": ["cell capacity", "module capacity", "expansion timeline"],
+    "kinds": ["transcript", "presentation"],
+    "expect": [
+      { "page": "s166", "text": "The module line, as our Chairman mentioned in the speech, that it will be ready by December 2026, whereas cell line by March '27." },
+      { "page": "s188", "text": "2.94 GW 6 GW by FY27 8.94 GW by FY27" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "EMMVEE",
+    "question": "Can the company keep its profitability rate if selling prices soften?",
+    "words": ["profitability outlook", "operating profitability", "spread pressure"],
+    "kinds": ["transcript"],
+    "expect": [
+      { "page": "s171", "text": "definitely the prices will going to be little less, but margin can be maintained." }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "question": "What share of revenue comes from the largest customers?",
+    "words": ["major customers", "largest customer", "revenue share"],
+    "kinds": ["annual_report", "presentation"],
+    "expect": [
+      { "page": "s98", "text": "Customer A | FY26: 15.12% | FY25: 37.47%" },
+      { "page": "s189", "text": "Largest Customer Top 5 Top 10 Revenue Share" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "EMMVEE",
+    "question": "What was the company's net borrowing leverage at the end of September 2026?",
+    "words": ["net leverage", "borrowing ratio", "gearing"],
+    "kinds": ["transcript", "presentation"],
+    "expect": [
+      { "page": "s165", "text": "net debt to equity ratio stood at approximately 0.12x" },
+      { "page": "s184", "text": "Net Debt / Equity 0.12x" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "question": "What government policies support domestic solar manufacturing and ALMM-II?",
+    "words": ["ALMM-II", "PLI Scheme", "domestic cell"],
+    "kinds": ["annual_report", "transcript", "presentation"],
+    "expect": [
+      { "page": "s28", "text": "Approved List of Models and Manufacturers (ALMM), the proposed ALMM-II domestic cell requirement, and the Production Linked Incentive (PLI) Scheme" },
+      { "page": "s176", "text": "ALMM-II implementation after 2026 deferment looks extremely unlikely" },
+      { "page": "s187", "text": "Mandate intact: List-II has applied since 1 Jun’26" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "EMMVEE",
+    "question": "Where does India remain dependent on China in solar raw materials and upstream inputs?",
+    "words": ["wafers", "China-dependent", "ALMM-III"],
+    "kinds": ["presentation"],
+    "expect": [
+      { "page": "s206", "text": "Wafers / ingots barely ~2 GW and almost fully China-dependent" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "EMMVEE",
+    "question": "What volume of pending sales commitments does management expect to ship in the next 12 to 15 months?",
+    "words": ["shipment goal", "delivery forecast", "upcoming year"],
+    "kinds": ["transcript", "presentation"],
+    "expect": [
+      { "page": "s174", "text": "we should have about 5 gigawatts that is delivered, 5 gigawatts to 5.5 GW that is delivered in the next 12 to 15 months." },
+      { "page": "s184", "text": "FY27 Target Annual Capacity" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "question": "How does the company describe its competitive standing and market share position in India?",
+    "words": ["market share", "largest pure-play", "solar module"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s28", "text": "among the largest pure-play solar module and cell manufacturers" },
+      { "page": "s30", "text": "position the Company to strengthen market share." }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "How much operating cash did the group generate in FY26 compared with profit before tax?",
+    "words": ["operating cash", "cash flows from operating activities", "profit before tax"],
+    "kinds": ["annual_report", "presentation"],
+    "expect": [
+      { "page": "s216", "text": "Net cash flows from operating activities (A) | Mar-26: 12,610.56" },
+      { "page": "s337", "text": "CFO / PAT 0.72" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "Did the external accountants express a clean sign-off on the group statements?",
+    "words": ["external accountants", "clean sign-off", "group accounts"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s206", "text": "the aforesaid consolidated financial statements give the information required by the Companies Act, 2013" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "What insider or affiliate transactions were disclosed for FY26?",
+    "words": ["insider loans", "affiliate payments", "group entity dealings"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s278", "text": "Brightstone Developers Private Limited | Mar-26: 21.07" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "What was the value and size of the order book as on 30 September 2026?",
+    "words": ["order book", "order book value"],
+    "kinds": ["presentation"],
+    "expect": [
+      { "page": "s347", "text": "10,729 MW 166 INR Bn" },
+      { "page": "s337", "text": "Order book 10,729 MW" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "What are the current cell and module capacities and the commissioning dates for new projects?",
+    "words": ["cell capacity", "module capacity", "commissioning date"],
+    "kinds": ["presentation", "transcript"],
+    "expect": [
+      { "page": "s337", "text": "Cell capacity 10.6 GW Module capacity 11.1 GW" },
+      { "page": "s350", "text": "Target commissioning date July 2027" },
+      { "page": "s318", "text": "commission the Phase 1 by December 2027" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "What profitability level is the company earning on its non-DCR contracts?",
+    "words": ["profitability rate", "non-DCR earnings", "operating spread"],
+    "kinds": ["transcript"],
+    "expect": [
+      { "page": "s332", "text": "about 25%-30% is non-DCR. When you talk of non-DCR business, it is, of course, in the single-digit kind of EBITDA margins." }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "Did any single buyer account for more than a tenth of revenue in FY26?",
+    "words": ["single buyer", "buyer dependency", "revenue reliance"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s275", "text": "There are no customers exceeds 10% or more (March 31, 2025: two customers represents 27.31%)" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "How much total borrowings and net debt did the group carry in FY26 and Q2 FY27?",
+    "words": ["total borrowings", "net debt"],
+    "kinds": ["annual_report", "presentation"],
+    "expect": [
+      { "page": "s284", "text": "Total borrowings | Mar-26: 36,168.07" },
+      { "page": "s363", "text": "Net debt INR Mn (5,673) 3,867 10,464 16,417 19,108" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "Which Indian government policy measures and budget allocations support solar manufacturing and storage?",
+    "words": ["policy support", "union budget", "ALMM"],
+    "kinds": ["annual_report", "transcript"],
+    "expect": [
+      { "page": "s26", "text": "Budget 2026-2027 further supported the ecosystem through approximately INR 10,000 million of viability gap funding for BESS" },
+      { "page": "s328", "text": "Surya Ghar 2.0 and KUSUM 2.0" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "How are overseas machinery restrictions and input cost shocks affecting supplies?",
+    "words": ["overseas inputs", "equipment curbs", "supply shocks"],
+    "kinds": ["transcript"],
+    "expect": [
+      { "page": "s317", "text": "Commodity price inflation in wake of the Middle East war has hit the solar sector with material increases in prices of key raw materials" },
+      { "page": "s320", "text": "Chinese machinery suppliers, for them, the domestic business is almost completely shut down" },
+      { "page": "s330", "text": "We are seeing polysilicon prices, wafer prices on the upward trend" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "What timeline does management give for delivering the 10 GW order book and ramping the new ingot-wafer phases?",
+    "words": ["order book delivery timeline", "ingot wafer phase", "commissioning"],
+    "kinds": ["transcript", "presentation"],
+    "expect": [
+      { "page": "s328", "text": "Yes, about 12- 14 months." },
+      { "page": "s318", "text": "Phase 2, which is additional 5 GW, taking the total capacity about 10 GW, by June 2028" },
+      { "page": "s350", "text": "Target commissioning date September 2027" }
+    ],
+    "wording": "same"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "question": "How does the company describe its domestic market position among integrated solar manufacturers?",
+    "words": ["domestic standing", "industry rank", "leading share"],
+    "kinds": ["annual_report", "presentation"],
+    "expect": [
+      { "page": "s97", "text": "holds a significant market share in residential retail and government-linked solar initiatives." },
+      { "page": "s338", "text": "Largest cell-module integrated manufacturer in the country" }
+    ],
+    "wording": "different"
+  }
+]

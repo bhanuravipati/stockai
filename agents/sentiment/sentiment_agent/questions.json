@@ -1,0 +1,282 @@
+{
+  "core": [
+    {
+      "id": "policy_support",
+      "pillar": "macro",
+      "text": "Does government policy support this company's industry?"
+    },
+    {
+      "id": "political_signals",
+      "pillar": "macro",
+      "text": "Are political leaders signalling support that reaches this company?"
+    },
+    {
+      "id": "regulation",
+      "pillar": "macro",
+      "text": "Is regulation getting friendlier for this company?"
+    },
+    {
+      "id": "rates_currency",
+      "pillar": "macro",
+      "text": "Do interest rates, inflation and the rupee work in its favour?"
+    },
+    {
+      "id": "global_exposure",
+      "pillar": "macro",
+      "text": "Do global events (trade, tariffs, war, supply chains) help more than hurt it?"
+    },
+    {
+      "id": "pain_point",
+      "pillar": "edge",
+      "text": "Does it solve an urgent, expensive problem for its customers?"
+    },
+    {
+      "id": "unique_advantage",
+      "pillar": "edge",
+      "text": "Does it have a real advantage that competitors lack?"
+    },
+    {
+      "id": "advantage_scale",
+      "pillar": "edge",
+      "text": "Is that advantage large, visible in market share, pricing power or margins?"
+    },
+    {
+      "id": "hard_to_copy",
+      "pillar": "edge",
+      "text": "Would the advantage take years and heavy capital to copy?"
+    },
+    {
+      "id": "customer_adoption",
+      "pillar": "edge",
+      "text": "Are customers choosing it, with growth ahead of the industry?"
+    },
+    {
+      "id": "competitive_threats",
+      "pillar": "edge",
+      "text": "Is it safe from competitors and substitutes? (+2 means low threat)"
+    },
+    {
+      "id": "future_products",
+      "pillar": "edge",
+      "text": "Does the company build products or services the world will need in the future?"
+    },
+    {
+      "id": "concentration_risk",
+      "pillar": "edge",
+      "text": "Is it free of heavy dependence on one product, customer, supplier or person? (+2 means low risk)"
+    },
+    {
+      "id": "plan_delivery",
+      "pillar": "execution",
+      "text": "Do reported results match the company's current plans?"
+    },
+    {
+      "id": "past_targets",
+      "pillar": "execution",
+      "text": "Did it meet the targets it set two to three years ago?"
+    },
+    {
+      "id": "funding_capacity",
+      "pillar": "execution",
+      "text": "Can it fund its next phase of plans?"
+    },
+    {
+      "id": "management_record",
+      "pillar": "execution",
+      "text": "Does the leadership have a strong, clean track record?"
+    },
+    {
+      "id": "promoter_behaviour",
+      "pillar": "execution",
+      "text": "Are promoters holding or buying, with little or no share pledge?"
+    },
+    {
+      "id": "institutional_flows",
+      "pillar": "execution",
+      "text": "Are foreign (FII) and domestic (DII) institutions raising their holdings?"
+    },
+    {
+      "id": "strategic_interest",
+      "pillar": "execution",
+      "text": "Are large companies, well-known investors or analysts showing growing interest backed by substance, not hype?"
+    },
+    {
+      "id": "revenue_growth",
+      "pillar": "reality",
+      "text": "Is revenue growing?"
+    },
+    {
+      "id": "profit_growth",
+      "pillar": "reality",
+      "text": "Is profit growing?"
+    },
+    {
+      "id": "cash_conversion",
+      "pillar": "reality",
+      "text": "Does the business turn its earnings into spare cash?"
+    },
+    {
+      "id": "debt_level",
+      "pillar": "reality",
+      "text": "Is debt at a safe level?"
+    },
+    {
+      "id": "price_trend",
+      "pillar": "reality",
+      "text": "Is the share price trending up?"
+    },
+    {
+      "id": "analyst_view",
+      "pillar": "reality",
+      "text": "What do analysts recommend?"
+    },
+    {
+      "id": "valuation",
+      "pillar": "valuation",
+      "text": "Is the share price reasonable compared with peers?"
+    },
+    {
+      "id": "graham_value",
+      "pillar": "valuation",
+      "text": "Is the price below what Graham's formula says the shares are worth?"
+    },
+    {
+      "id": "lynch_value",
+      "pillar": "valuation",
+      "text": "Is the price low for its growth and dividend, as Peter Lynch measured it?"
+    },
+    {
+      "id": "buffett_quality",
+      "pillar": "valuation",
+      "text": "Is it a business Buffett would like: a high return on equity with little debt?"
+    },
+    {
+      "id": "owner_yield",
+      "pillar": "valuation",
+      "text": "Does the price give a cash return above government bonds?"
+    },
+    {
+      "id": "growth_upside",
+      "pillar": "valuation",
+      "text": "Is the price below what analysts expect it to be worth?"
+    },
+    {
+      "id": "own_history",
+      "pillar": "valuation",
+      "text": "Is the price low compared with its own usual P/E?"
+    },
+    {
+      "id": "premium_justified",
+      "pillar": "valuation",
+      "text": "Does its edge justify paying more than these value rules suggest?"
+    },
+    {
+      "id": "margin_of_safety",
+      "pillar": "valuation",
+      "text": "Is there a margin of safety if growth disappoints?"
+    }
+  ],
+  "packs": {
+    "lender": {
+      "adds": [
+        {
+          "id": "margin_trend",
+          "pillar": "reality",
+          "text": "Is the lending margin (NIM) holding up or improving?"
+        },
+        {
+          "id": "loan_deposit_growth",
+          "pillar": "reality",
+          "text": "Are loans and deposits growing steadily?"
+        },
+        {
+          "id": "bad_loans",
+          "pillar": "reality",
+          "text": "Are bad loans low and falling?"
+        },
+        {
+          "id": "capital_adequacy",
+          "pillar": "reality",
+          "text": "Is capital comfortably above the regulatory minimum?"
+        },
+        {
+          "id": "pb_value",
+          "pillar": "valuation",
+          "text": "Is the price-to-book fair for its return on equity?"
+        }
+      ],
+      "switchesOff": [
+        "revenue_growth",
+        "cash_conversion",
+        "debt_level",
+        "owner_yield"
+      ]
+    },
+    "it_services": {
+      "adds": [
+        {
+          "id": "deal_wins",
+          "pillar": "execution",
+          "text": "Are large deal wins strong and rising?"
+        },
+        {
+          "id": "headcount_attrition",
+          "pillar": "execution",
+          "text": "Are hiring and staff turnover at healthy levels?"
+        },
+        {
+          "id": "ai_effect",
+          "pillar": "edge",
+          "text": "Does AI help more than hurt its existing revenue?"
+        }
+      ],
+      "switchesOff": []
+    },
+    "pharma": {
+      "adds": [
+        {
+          "id": "regulator_findings",
+          "pillar": "execution",
+          "text": "Is it clear of serious findings by drug regulators such as the USFDA?"
+        },
+        {
+          "id": "product_pipeline",
+          "pillar": "edge",
+          "text": "Is the pipeline of new products strong?"
+        }
+      ],
+      "switchesOff": []
+    },
+    "government": {
+      "adds": [
+        {
+          "id": "policy_control",
+          "pillar": "macro",
+          "text": "Is it free of government price or policy control that hurts shareholders?"
+        },
+        {
+          "id": "dividend_stake_sale",
+          "pillar": "execution",
+          "text": "Do dividend and stake-sale plans favour shareholders?"
+        }
+      ],
+      "switchesOff": []
+    }
+  },
+  "byCode": [
+    "revenue_growth",
+    "profit_growth",
+    "cash_conversion",
+    "debt_level",
+    "price_trend",
+    "analyst_view",
+    "valuation",
+    "graham_value",
+    "lynch_value",
+    "buffett_quality",
+    "owner_yield",
+    "growth_upside",
+    "own_history",
+    "pb_value"
+  ]
+}

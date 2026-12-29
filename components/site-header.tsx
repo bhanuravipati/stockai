@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronDownIcon, GitCompareArrows, GraduationCap, LayoutGrid, LineChart, ScanSearch, type LucideIcon } from "lucide-react";
+import { ChevronDownIcon, FileSearch, Gauge, GitCompareArrows, GraduationCap, LayoutGrid, LineChart, ListChecks, ScanSearch, type LucideIcon } from "lucide-react";
 import { HeaderSearch } from "@/components/search/header-search";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +47,22 @@ const TOOLS: ToolEntry[] = [
     badge: "New",
   },
   {
+    href: "/sentiment",
+    icon: Gauge,
+    title: "Sentiment",
+    description: "See why a stock looks strong or weak",
+    accent: "bg-chart-4/10 text-chart-4",
+    badge: "New",
+  },
+  {
+    href: "/research",
+    icon: FileSearch,
+    title: "Research",
+    description: "A cited report and score out of 100 for any company",
+    accent: "bg-chart-2/10 text-chart-2",
+    badge: "New",
+  },
+  {
     href: "/learn",
     icon: GraduationCap,
     title: "Learn",
@@ -54,11 +70,19 @@ const TOOLS: ToolEntry[] = [
     accent: "bg-chart-3/10 text-chart-3",
     badge: "New",
   },
+  {
+    href: "/ready-to-buy",
+    icon: ListChecks,
+    title: "Ready to Buy",
+    description: "Narrow a screen down to up to 10 checked finalists",
+    accent: "bg-chart-1/10 text-chart-1",
+    badge: "New",
+  },
 ];
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur supports-backdrop-filter:bg-background/60">
+    <header className="sticky top-0 z-40 print:hidden border-b border-border/60 bg-background/80 backdrop-blur supports-backdrop-filter:bg-background/60">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold tracking-tight">
           <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
@@ -103,6 +127,9 @@ export function SiteHeader() {
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
+        <Link href="/portfolio" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+          Portfolio
+        </Link>
         <div className="flex flex-1 items-center justify-end gap-2">
           <HeaderSearch />
           <ThemeToggle />

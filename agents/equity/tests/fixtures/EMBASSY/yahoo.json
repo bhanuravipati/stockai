@@ -1,0 +1,480 @@
+{
+ "company": {
+  "symbol": "EMBASSY",
+  "name": "Embassy Office Parks REIT",
+  "exchange": "NSE",
+  "sector": null,
+  "industry": null,
+  "today": "2026-12-19"
+ },
+ "answers": {
+  "company_news": [
+   {
+    "title": "Yahoo news for EMBASSY.NS: Embassy Office Parks REIT (BOM:542602) (Q2 2027) Earnings Call Highlights: Record ...",
+    "url": "https://finance.yahoo.com/real-estate/articles/embassy-office-parks-reit-bom-130710812.html",
+    "text": "Embassy Office Parks REIT (BOM:542602) (Q2 2027) Earnings Call Highlights: Record ...\n2026-10-29 — GuruFocus.com",
+    "kind": "page"
+   }
+  ],
+  "company_profile": [
+   {
+    "title": "Yahoo Finance: EMBASSY.NS company profile",
+    "url": "https://finance.yahoo.com/quote/EMBASSY.NS/profile/#company_profile",
+    "text": "Name: Embassy Office Parks REIT\nSector: not given\nIndustry: not given",
+    "kind": "data",
+    "table": {
+     "unit": "INR",
+     "rows": [
+      {
+       "id": "price",
+       "label": "Share price",
+       "unit": "INR",
+       "values": {
+        "latest": 369.92
+       }
+      },
+      {
+       "id": "marketCap",
+       "label": "Market capitalisation",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 35064.4862976
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "peer_comparison": [
+   {
+    "title": "Yahoo Finance: EMBASSY.NS peer comparison",
+    "url": "https://finance.yahoo.com/quote/EMBASSY.NS/community/#peer_comparison",
+    "text": "Company | Market Cap | P/E Ratio | P/B Ratio | ROE | Net Margin | Revenue Growth | Debt / Equity\nEmbassy Office Parks REIT (EMBASSY) (this company) | ₹35,064.49 Cr | — | — | — | — | — | —\nDebt / Equity is a percent as Yahoo reports it (100 means debt equals equity).",
+    "kind": "data",
+    "table": {
+     "unit": "x",
+     "rows": [
+      {
+       "id": "EMBASSY.marketCap",
+       "label": "Embassy Office Parks REIT: Market Cap",
+       "unit": "INR Cr",
+       "values": {
+        "latest": 35064.4862976
+       }
+      },
+      {
+       "id": "EMBASSY.peRatio",
+       "label": "Embassy Office Parks REIT: P/E Ratio",
+       "unit": "x",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "EMBASSY.priceToBook",
+       "label": "Embassy Office Parks REIT: P/B Ratio",
+       "unit": "x",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "EMBASSY.roe",
+       "label": "Embassy Office Parks REIT: ROE",
+       "unit": "%",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "EMBASSY.netMargin",
+       "label": "Embassy Office Parks REIT: Net Margin",
+       "unit": "%",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "EMBASSY.revenueGrowth",
+       "label": "Embassy Office Parks REIT: Revenue Growth",
+       "unit": "%",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "EMBASSY.debtToEquity",
+       "label": "Embassy Office Parks REIT: Debt / Equity",
+       "unit": "x",
+       "values": {
+        "latest": null
+       }
+      },
+      {
+       "id": "EMBASSY.evToEbitda",
+       "label": "Embassy Office Parks REIT: EV / EBITDA",
+       "unit": "x",
+       "values": {
+        "latest": null
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "price_performance": [
+   {
+    "title": "Yahoo Finance: EMBASSY.NS price performance",
+    "url": "https://finance.yahoo.com/quote/EMBASSY.NS/history/#price_performance",
+    "text": "Last close ₹421.79 on 2026-12-18.\nReturns: 1M: -0.1%, 6M: -0.9%, 1Y: -1.5%, 3Y: +25.6%, 5Y: +20.7%\n52-week range ₹408.76 to ₹460.99; -8.5% from the 52-week high.",
+    "kind": "data",
+    "table": {
+     "unit": "%",
+     "rows": [
+      {
+       "id": "lastClose",
+       "label": "Last close on 2026-12-18",
+       "unit": "INR",
+       "values": {
+        "latest": 421.79
+       }
+      },
+      {
+       "id": "high52w",
+       "label": "52-week high",
+       "unit": "INR",
+       "values": {
+        "latest": 460.99
+       }
+      },
+      {
+       "id": "low52w",
+       "label": "52-week low",
+       "unit": "INR",
+       "values": {
+        "latest": 408.76
+       }
+      },
+      {
+       "id": "return1M",
+       "label": "Share price return over 1M",
+       "unit": "%",
+       "values": {
+        "latest": -0.0687073540561
+       }
+      },
+      {
+       "id": "return6M",
+       "label": "Share price return over 6M",
+       "unit": "%",
+       "values": {
+        "latest": -0.948735410845
+       }
+      },
+      {
+       "id": "return1Y",
+       "label": "Share price return over 1Y",
+       "unit": "%",
+       "values": {
+        "latest": -1.50846468184
+       }
+      },
+      {
+       "id": "return3Y",
+       "label": "Share price return over 3Y",
+       "unit": "%",
+       "values": {
+        "latest": 25.6262099777
+       }
+      },
+      {
+       "id": "return5Y",
+       "label": "Share price return over 5Y",
+       "unit": "%",
+       "values": {
+        "latest": 20.7011017313
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "market_series": [
+   {
+    "title": "Yahoo Finance: market indicators",
+    "url": "https://finance.yahoo.com/markets/",
+    "text": "Rupees per US dollar: 92.31 INR on 2026-12-19; 3 months -3.6 %; 1 year +2.3 %\nBrent crude oil: 88.23 USD per barrel on 2026-12-18; 3 months -15.1 %; 1 year +47.5 %\nNIFTY 50: 25728.55 index points on 2026-12-18; 3 months +10.2 %; 1 year -0.3 %\nNIFTY Bank: 63909.60 index points on 2026-12-18; 3 months +13.4 %; 1 year +8.5 %\nIndia VIX: 13.39 index points on 2026-12-18; 3 months +17.6 %; 1 year +37.9 %\nUS 10-year government bond yield: 4.98 % on 2026-12-18; 3 months -0.0 percentage points; 1 year +0.9 percentage points\nGold: 3675.10 USD per ounce on 2026-12-18; 3 months -16.9 %; 1 year -15.8 %\nSilver: 43.10 USD per ounce on 2026-12-18; 3 months -35.2 %; 1 year -33.3 %\nCopper: 5.47 USD per pound on 2026-12-18; 3 months -17.4 %; 1 year +1.9 %\nAluminium: 2817.25 USD per tonne on 2026-12-18; 3 months -18.3 %; 1 year -0.2 %\nUS natural gas: 3.57 USD per mmBtu on 2026-12-18; 3 months +22.6 %; 1 yea",
+    "kind": "data",
+    "table": {
+     "unit": "index points",
+     "rows": [
+      {
+       "id": "usd_inr",
+       "label": "Rupees per US dollar on 2026-12-19",
+       "unit": "INR",
+       "values": {
+        "latest": 92.3099975586
+       }
+      },
+      {
+       "id": "usd_inr_3m_change",
+       "label": "Rupees per US dollar: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -3.64220613028
+       }
+      },
+      {
+       "id": "usd_inr_1y_change",
+       "label": "Rupees per US dollar: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 2.27597479224
+       }
+      },
+      {
+       "id": "brent",
+       "label": "Brent crude oil on 2026-12-18",
+       "unit": "USD per barrel",
+       "values": {
+        "latest": 88.2300033569
+       }
+      },
+      {
+       "id": "brent_3m_change",
+       "label": "Brent crude oil: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -15.0572821566
+       }
+      },
+      {
+       "id": "brent_1y_change",
+       "label": "Brent crude oil: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 47.4924837965
+       }
+      },
+      {
+       "id": "nifty_50",
+       "label": "NIFTY 50 on 2026-12-18",
+       "unit": "index points",
+       "values": {
+        "latest": 25728.5507813
+       }
+      },
+      {
+       "id": "nifty_50_3m_change",
+       "label": "NIFTY 50: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 10.203501828
+       }
+      },
+      {
+       "id": "nifty_50_1y_change",
+       "label": "NIFTY 50: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -0.337006174058
+       }
+      },
+      {
+       "id": "nifty_bank",
+       "label": "NIFTY Bank on 2026-12-18",
+       "unit": "index points",
+       "values": {
+        "latest": 63909.6015625
+       }
+      },
+      {
+       "id": "nifty_bank_3m_change",
+       "label": "NIFTY Bank: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 13.3979358084
+       }
+      },
+      {
+       "id": "nifty_bank_1y_change",
+       "label": "NIFTY Bank: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 8.48159589542
+       }
+      },
+      {
+       "id": "india_vix",
+       "label": "India VIX on 2026-12-18",
+       "unit": "index points",
+       "values": {
+        "latest": 13.3900003433
+       }
+      },
+      {
+       "id": "india_vix_3m_change",
+       "label": "India VIX: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 17.5592619817
+       }
+      },
+      {
+       "id": "india_vix_1y_change",
+       "label": "India VIX: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 37.8990761145
+       }
+      },
+      {
+       "id": "us_10y_yield",
+       "label": "US 10-year government bond yield on 2026-12-18",
+       "unit": "%",
+       "values": {
+        "latest": 4.97900009155
+       }
+      },
+      {
+       "id": "us_10y_yield_3m_change",
+       "label": "US 10-year government bond yield: change over 3 months",
+       "unit": "percentage points",
+       "values": {
+        "latest": -0.0190000534058
+       }
+      },
+      {
+       "id": "us_10y_yield_1y_change",
+       "label": "US 10-year government bond yield: change over 1 year",
+       "unit": "percentage points",
+       "values": {
+        "latest": 0.862999916077
+       }
+      },
+      {
+       "id": "gold",
+       "label": "Gold on 2026-12-18",
+       "unit": "USD per ounce",
+       "values": {
+        "latest": 3675.10009766
+       }
+      },
+      {
+       "id": "gold_3m_change",
+       "label": "Gold: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -16.9450116666
+       }
+      },
+      {
+       "id": "gold_1y_change",
+       "label": "Gold: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -15.7956215453
+       }
+      },
+      {
+       "id": "silver",
+       "label": "Silver on 2026-12-18",
+       "unit": "USD per ounce",
+       "values": {
+        "latest": 43.1049995422
+       }
+      },
+      {
+       "id": "silver_3m_change",
+       "label": "Silver: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -35.2349905338
+       }
+      },
+      {
+       "id": "silver_1y_change",
+       "label": "Silver: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -33.2657331746
+       }
+      },
+      {
+       "id": "copper",
+       "label": "Copper on 2026-12-18",
+       "unit": "USD per pound",
+       "values": {
+        "latest": 5.46649980545
+       }
+      },
+      {
+       "id": "copper_3m_change",
+       "label": "Copper: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -17.3620560152
+       }
+      },
+      {
+       "id": "copper_1y_change",
+       "label": "Copper: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": 1.86341016455
+       }
+      },
+      {
+       "id": "aluminium",
+       "label": "Aluminium on 2026-12-18",
+       "unit": "USD per tonne",
+       "values": {
+        "latest": 2817.25
+       }
+      },
+      {
+       "id": "aluminium_3m_change",
+       "label": "Aluminium: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": -18.2635816349
+       }
+      },
+      {
+       "id": "aluminium_1y_change",
+       "label": "Aluminium: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -0.230190349712
+       }
+      },
+      {
+       "id": "natural_gas",
+       "label": "US natural gas on 2026-12-18",
+       "unit": "USD per mmBtu",
+       "values": {
+        "latest": 3.57100009918
+       }
+      },
+      {
+       "id": "natural_gas_3m_change",
+       "label": "US natural gas: change over 3 months",
+       "unit": "%",
+       "values": {
+        "latest": 22.6305004015
+       }
+      },
+      {
+       "id": "natural_gas_1y_change",
+       "label": "US natural gas: change over 1 year",
+       "unit": "%",
+       "values": {
+        "latest": -8.62333402882
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

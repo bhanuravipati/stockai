@@ -42,3 +42,19 @@ dev-*.log
 next-env.d.ts
 
 /lib/generated/prisma
+
+# python agent
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# equity research agent: third-party documents, run output and cached data
+/research_spec/stock_doc/
+/agents/equity/runs/
+/agents/equity/cache/
+
+# ready-to-buy research agent: run output, checkpoints, cached briefs and user uploads
+/agents/picks/runs/
+/agents/picks/cache/
+/agents/picks/uploads/

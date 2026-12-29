@@ -1,0 +1,493 @@
+[
+ {
+  "id": "emmvee-cash-vs-profit",
+  "text": "<untrusted-web-page source=\"s69, s116\">\n[s69] emmvee.pdf, FY26, page 59 (amounts in INR Lakh): \"Net cash flows from operating activities (A) 20,013.77 62,489.89\"\n[s69] emmvee.pdf, FY26, page 59 (amounts in INR Lakh): \"Profit before tax | FY26: 1,33,759.53 | FY25: 48,282.03\"\n[s116] emmvee.pdf, FY26, page 97 (amounts in INR Lakh): \"Net cash flows generated from / (used in) operating activities (A) (4,611.18) 35,130.57\"\n</untrusted-web-page>",
+  "pages": [
+   "s31",
+   "s116",
+   "s32",
+   "s69",
+   "s100",
+   "s144",
+   "s115",
+   "s68",
+   "s30"
+  ],
+  "result": "quotes only",
+  "leftOut": {
+   "answer": "In FY26 consolidated accounts, net cash flows from operating activities were INR 20,013.77 lakhs against profit before tax of INR 1,33,759.53 lakhs, so operating cash flow was well below PBT. Standalone figures were the reverse: operating cash flow of INR (4,611.18) lakhs against PBT of INR 21,190.50 lakhs for the year ended 31 March 2026.",
+   "notInQuotes": [
+    21190.5
+   ]
+  }
+ },
+ {
+  "id": "emmvee-audit-plain",
+  "text": "",
+  "pages": [],
+  "result": "code"
+ },
+ {
+  "id": "emmvee-related-balances",
+  "text": "<untrusted-web-page source=\"s97\">\n[s97] emmvee.pdf, FY26, page 81 (amounts in INR Lakh): \"Security deposit receivable (Gross) Mrs. Shubha Manjunatha | Mar-26: 1,054.00 | Mar-25: 1,000.00\"\n[s97] emmvee.pdf, FY26, page 81 (amounts in INR Lakh): \"Trade receivables Emmvee Solar Systems Private Limited | Mar-26: 3,195.37 | Mar-25: -\"\n</untrusted-web-page>",
+  "pages": [
+   "s111",
+   "s55",
+   "s105",
+   "s140",
+   "s83",
+   "s97",
+   "s86",
+   "s103",
+   "s96",
+   "s23",
+   "s42",
+   "s53",
+   "s92",
+   "s142",
+   "s131",
+   "s136",
+   "s135",
+   "s141"
+  ],
+  "result": "quotes only",
+  "again": [
+   "related party balances outstanding",
+   "amount due from related parties",
+   "outstanding balances promoter group",
+   "related party transactions and balances"
+  ],
+  "leftOut": {
+   "answer": "At 31 March 2026, the consolidated accounts show outstanding related-party balances with Emmvee Solar Systems Private Limited, Mrs. Shubha Manjunatha, Mr. Ram Kumar Tiwari, Mr. Santosh Kumar Mohanty and Mrs. Sambasivarao Chandramouleswara Sharada, but the passages do not label any of these as promoter entities. The passages do not state \"promoter\" balances explicitly. Mrs. Shubha Manjunatha's security deposit receivable was INR 1,054.00 Lakhs, and Emmvee Solar Systems Private Limited had trade receivables of INR 3,195.37 Lakhs. The standalone accounts show loans advanced to Emmvee Energy GmbH of INR 6,095.83 Lakhs. The passages do not say whether these parties are promoters.",
+   "notInQuotes": [
+    6095.83
+   ]
+  }
+ },
+ {
+  "id": "emmvee-margin-if-prices-fall",
+  "text": "The answer could not be proved from a page, so it is left out. Pages looked at: s164, s162, s168, s165, s170, s177, s176, s169, s172.\nThe answer could not be proved from a page, so it is left out. Pages looked at: s172, s166, s171, s177, s176, s167, s169.",
+  "pages": [
+   "s164",
+   "s162",
+   "s168",
+   "s165",
+   "s170",
+   "s177",
+   "s176",
+   "s169",
+   "s172",
+   "s166",
+   "s171",
+   "s167"
+  ],
+  "result": "not proved",
+  "again": [
+   "EBITDA per watt",
+   "EBITDA margin",
+   "gross margin",
+   "pricing"
+  ],
+  "refused": [
+   {
+    "answer": "Management says it can protect margins if prices soften. Chairman Manjunatha said that since all orders in hand are on the same line, he does not see margins going negative, and the indicated margins will continue. Suhas Manjunatha said margin per watt peak is protected long term by lower silver consumption and the shift from M10R to G12R cells, which are passed on to customers. No numeric margin target for a price fall was given on the call.",
+    "quotes": [
+     [
+      "s168",
+      "all our order book is in the same line, so I do not see anything is going to be on a negative on the margin sides"
+     ],
+     [
+      "s176",
+      "This is how our margin per watt peak or our ROCs are protected on a long-term basis."
+     ]
+    ]
+   },
+   {
+    "answer": "Management said margins can be maintained even if prices become a little less, because value addition, lower silver use (from about 220 milligrams to 60-65 milligrams) and manufacturing efficiency will lower costs, with savings passed on to customers. This is management's view in the Q2 FY27 earnings call, not a reported figure. The call also says EBITDA is protected on a per-watt-peak unit economics basis.",
+    "quotes": [
+     [
+      "s171",
+      "With the value addition and other things, definitely the prices will going to be little less, but margin can be maintained."
+     ],
+     [
+      "s177",
+      "So, if you look overall, this is how the EBITDA is justified, protected on the unit economic basis, where EBITDA per watt peak, what we usually look for."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "premier-audit-plain",
+  "text": "",
+  "pages": [],
+  "result": "code"
+ },
+ {
+  "id": "premier-related-dealings",
+  "text": "<untrusted-web-page source=\"s42, s86\">\n[s42] premier_annuka.pdf, FY26, page 43: \"During the year under review, all contracts/arrangements/ transactions entered into by the Company with related parties were in the ordinary course of business and on an arm’s length basis.\"\n[s42] premier_annuka.pdf, FY26, page 43: \"There were no transactions which attracted the provisions of Section 188(1) of the Companies Act, 2013.\"\n[s86] premier_annuka.pdf, FY26, page 87: \"During the Financial Year 2025-26, the Company did not enter into any material related party transactions that had a potential conflict with the interests of the Company.\"\n</untrusted-web-page>",
+  "pages": [
+   "s42",
+   "s58",
+   "s61",
+   "s55",
+   "s86",
+   "s64",
+   "s291",
+   "s224",
+   "s304",
+   "s146",
+   "s137"
+  ],
+  "result": "quotes only",
+  "leftOut": {
+   "answer": "The Company's board report says all related-party contracts or arrangements in FY26 were in the ordinary course of business and at arm's length, and no transactions attracted Section 188(1) of the Companies Act, 2013, so Form AOC-2 was not applicable. The standalone report also says the Company entered into no material related party transactions with potential conflict of interest in FY26. Details are in the notes to the financial statements (Note 34 to the standalone statements); no amounts are given in these passages.",
+   "notInQuotes": [
+    2.0,
+    34.0
+   ]
+  }
+ },
+ {
+  "id": "premier-single-buyer",
+  "text": "<untrusted-web-page source=\"s275, s197\">\nNo. The consolidated accounts state there are no customers exceeding 10% or more of the Group's revenue for FY26 (March 31, 2026); for FY25, two customers represented 27.31%. The standalone accounts likewise say no external customer exceeds 10% of revenues.\n[s275] premier_annuka.pdf, FY26, page 276 (amounts in INR Mn): \"There are no customers exceeds 10% or more (March 31, 2025: two customers represents 27.31%) of the Group’s\"\n[s197] premier_annuka.pdf, FY26, page 198 (amounts in INR Mn): \"There are no external customers which exceeds 10 per cent or more of the Company’s revenues from external\"\n</untrusted-web-page>",
+  "pages": [
+   "s155",
+   "s235",
+   "s294",
+   "s206",
+   "s197",
+   "s274",
+   "s21",
+   "s128",
+   "s307",
+   "s262",
+   "s13",
+   "s275",
+   "s179",
+   "s14",
+   "s33",
+   "s3",
+   "s282",
+   "s192",
+   "s156"
+  ],
+  "result": "answered",
+  "again": [
+   "customer concentration",
+   "revenue from top customer",
+   "single customer more than 10%",
+   "major customers"
+  ]
+ },
+ {
+  "id": "premier-market-position",
+  "text": "<untrusted-web-page source=\"s27, s97\">\nThe company describes itself as \"one of India's leading integrated solar manufacturers\" (Premier Energies, FY26 annual report). Its FY26 report also says it \"holds a significant market share in residential retail and government-linked solar initiatives\" (Premier Energies Limited, FY26 annual report, BRSR section). The passages do not give a numeric domestic market share.\n[s27] premier_annuka.pdf, FY26, page 28: \"Premier Energies has established itself as one of India’s leading integrated solar manufacturers.\"\n[s97] premier_annuka.pdf, FY26, page 98: \"The company holds a significant market share in residential retail and government-linked solar initiatives.\"\n</untrusted-web-page>",
+  "pages": [
+   "s27",
+   "s3",
+   "s24",
+   "s12",
+   "s22",
+   "s38",
+   "s97",
+   "s374",
+   "s344",
+   "s362"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "infosys-research-spend",
+  "text": "<untrusted-web-page source=\"s312, s76\">\n[s312] Integrated Annual Report 2025-26 - Infosys, FY26, page 306 (amounts in INR Cr): \"Research and Development expense recognized in the Consolidated Statement of Profit and Loss for the year ended March 31, 2026 and March 31, 2025 are `1,832 crore and `1,296 crore, respectively.\"\n[s76] Integrated Annual Report 2025-26 - Infosys, FY26, page 72 (amounts in INR Cr): \"Research and development (R&D) expenditure – standalone\"\n</untrusted-web-page>",
+  "pages": [
+   "s71",
+   "s227",
+   "s312",
+   "s76",
+   "s90",
+   "s19",
+   "s137",
+   "s28",
+   "s70",
+   "s18",
+   "s159"
+  ],
+  "result": "quotes only",
+  "leftOut": {
+   "answer": "Infosys spent INR 1,093 crore on research and development in FY2026 (year ended March 31, 2026), per the standalone figures; the consolidated R&D expense was INR 1,832 crore. The prior year was INR 850 crore standalone and INR 1,296 crore consolidated.",
+   "notInQuotes": [
+    850.0,
+    1093.0
+   ]
+  }
+ },
+ {
+  "id": "iifl-repossessed",
+  "text": "<untrusted-web-page source=\"s408\">\n[s408] YEARS OF TRUST AND EXCELLENCE, FY26, page 407 (amounts in INR Cr): \"Non current assets held for sale* | Mar-26: 23.90 | Mar-25: -\"\n[s408] YEARS OF TRUST AND EXCELLENCE, FY26, page 407 (amounts in INR Cr): \"the Group acquired possession of certain immovable properties pursuant to proceedings initiated against defaulting borrowers.\"\n</untrusted-web-page>",
+  "pages": [
+   "s434",
+   "s456",
+   "s253",
+   "s348",
+   "s408",
+   "s286",
+   "s383",
+   "s17",
+   "s159",
+   "s416",
+   "s404",
+   "s252"
+  ],
+  "result": "quotes only",
+  "leftOut": {
+   "answer": "During FY2025-26 the Group acquired possession of immovable properties from defaulting borrowers, classified as non-current assets held for sale, with a value of ₹ 23.90 crores as at March 31, 2026 (nil as at March 31, 2025). This is from the consolidated accounts, Note 17A.",
+   "notInQuotes": [
+    17.0
+   ]
+  }
+ },
+ {
+  "id": "capri-bad-loans",
+  "text": "<untrusted-web-page source=\"s488, s272, s207\">\n[s488] Capri Global Capital Corporate Presentation, Q2 FY27, page 29: \"Segment-wise Asset Quality (GNPA/NNPA/PCR)*\"\n[s272] Building a Brighter, FY26, page 271: \"Individually impaired - - 1,504.37 1,504.37\"\n[s207] Building a Brighter, FY26, page 206: \"7,544 1,960.26 Yes\"\n</untrusted-web-page>",
+  "pages": [
+   "s207",
+   "s291",
+   "s439",
+   "s488",
+   "s335",
+   "s388",
+   "s272",
+   "s462",
+   "s319",
+   "s323",
+   "s24",
+   "s535"
+  ],
+  "result": "quotes only",
+  "leftOut": {
+   "answer": "Capri Global's Q2 FY27 corporate presentation shows a segment-wise GNPA of 1.2% and NNPA of 0.8% overall (the chart's FY26 and Q2 FY27 bars are not separately labelled, so the overall figure is read from the Q2 FY27 note). Its standalone asset-quality note shows gross exposure of MSME loans in Stage III (individually impaired, non-performing) of 1,504.37 INR Mn out of 50,295.71 INR Mn as at March 31, 2026. Overdue loans above ninety days were 1,960.26 INR Mn across 7,544 cases per the standalone CARO report.",
+   "notInQuotes": [
+    0.8,
+    1.2,
+    50295.71
+   ]
+  }
+ },
+ {
+  "id": "emmvee-cash-conversion",
+  "text": "<untrusted-web-page source=\"s116, s147\">\n[s116] emmvee.pdf, FY26, page 97 (standalone accounts) (amounts in INR Lakh): \"Net cash flows generated from / (used in) operating activities (A) (4,611.18) 35,130.57\"\n[s147] emmvee.pdf, FY26, page 123 (standalone accounts) (amounts in INR Lakh): \"Net profit / Net sales 15,574.87 1,07,455.87 16,192.40 1,76,348.12 0.14 0.09 58%\"\nThese pages are about the parent company alone. Do not give this as the whole group's: ask for the consolidated accounts, or say it is the parent's.\n</untrusted-web-page>",
+  "pages": [
+   "s147",
+   "s121",
+   "s116",
+   "s120",
+   "s76",
+   "s70",
+   "s69",
+   "s164",
+   "s165"
+  ],
+  "result": "quotes only",
+  "leftOut": {
+   "answer": "No. In FY26 standalone accounts, profit for the year was INR 15,574.87 lakh, but net cash flows used in operating activities were INR (4,611.18) lakh for the year ended 31 March 2026. Cash generated from operating activities before tax was INR 3,821.52 lakh, and income taxes paid were INR (8,432.70) lakh.",
+   "notInQuotes": [
+    3821.52,
+    8432.7
+   ]
+  }
+ },
+ {
+  "id": "emmvee-revenue",
+  "text": "<untrusted-web-page source=\"s68, s93\">\n[s68] emmvee.pdf, FY26, page 58 (amounts in INR Lakh): \"Revenue from operations | FY26: 5,04,987.73 | FY25: 2,33,561.34\"\n[s93] emmvee.pdf, FY26, page 77 (consolidated accounts) (amounts in INR Lakh): \"Total revenue from operations | FY26: 5,04,987.73 | FY25: 2,33,561.34\"\n</untrusted-web-page>",
+  "pages": [
+   "s136",
+   "s93",
+   "s106",
+   "s115",
+   "s62",
+   "s68",
+   "s97"
+  ],
+  "result": "quotes only",
+  "leftOut": {
+   "answer": "Consolidated revenue from operations was INR 5,04,987.73 lakh in FY26 and INR 2,33,561.34 lakh in FY25 (year ended 31 March). The standalone figures were INR 1,07,455.87 lakh (FY26) and INR 1,76,348.12 lakh (FY25); consolidated accounts are the answer.",
+   "notInQuotes": [
+    107455.87,
+    176348.12
+   ]
+  }
+ },
+ {
+  "id": "emmvee-exports",
+  "text": "<untrusted-web-page source=\"s93\">\n[s93] emmvee.pdf, FY26, page 77 (consolidated accounts) (amounts in INR Lakh): \"China | FY26: 356.02 | FY25: -\"\n[s93] emmvee.pdf, FY26, page 77 (consolidated accounts) (amounts in INR Lakh): \"Germany | FY26: 1,265.95 | FY25: 986.68\"\n[s93] emmvee.pdf, FY26, page 77 (consolidated accounts) (amounts in INR Lakh): \"Total revenue from operations | FY26: 5,04,987.73 | FY25: 2,33,561.34\"\n</untrusted-web-page>",
+  "pages": [
+   "s136",
+   "s30",
+   "s29",
+   "s106",
+   "s62",
+   "s93",
+   "s83",
+   "s142",
+   "s98",
+   "s28",
+   "s79",
+   "s139",
+   "s124",
+   "s144",
+   "s78",
+   "s17",
+   "s123",
+   "s125"
+  ],
+  "result": "quotes only",
+  "again": [
+   "export sales",
+   "revenue from exports",
+   "geographical markets",
+   "outside India"
+  ],
+  "leftOut": {
+   "answer": "Export revenue is not stated as a share of revenue. The consolidated geographic breakup of revenue shows non-India sales of INR 356.02 Lakhs (China), INR 61.12 Lakhs (USA) and INR 1,265.95 Lakhs (Germany) for FY26, against total revenue from operations of INR 5,04,987.73 Lakhs. Non-India sales therefore total about INR 1,683 Lakhs, roughly 0.3% of revenue, though the note does not label them as exports.",
+   "notInQuotes": [
+    0.3,
+    61.12,
+    1683.0
+   ]
+  }
+ },
+ {
+  "id": "emmvee-pledge",
+  "text": "<untrusted-web-page source=\"s90, s87\">\n[s90] emmvee.pdf, FY26, page 74 (consolidated accounts) (amounts in INR Lakh): \"Pledge of 51% of the shares of the Emmvee Energy Private Limited\"\n[s90] emmvee.pdf, FY26, page 74 (consolidated accounts) (amounts in INR Lakh): \"3. Term loan of INR 43,500.00 Lakhs Sanctioned from IREDA for implementation of 4000 Mwp Module (Top Con) Manufacturing Facility\"\n[s87] emmvee.pdf, FY26, page 71 (consolidated accounts) (amounts in INR Lakh): \"Refer note 16 for the details of equity shares pledged as security by promoters of the company.\"\n</untrusted-web-page>",
+  "pages": [
+   "s90",
+   "s88",
+   "s87",
+   "s132",
+   "s133",
+   "s134",
+   "s113",
+   "s172",
+   "s176",
+   "s162"
+  ],
+  "result": "quotes only",
+  "leftOut": {
+   "answer": "Yes. Shares are pledged as security for term loans. The consolidated notes show a pledge of 51% of the shares of Emmvee Energy Private Limited for the IREDA term loans of INR 43,500.00 Lakhs and INR 16,215.00 Lakhs and the INR 3,30,600.00 Lakh term loan to Emmvee Energy Private Limited. Separately, the notes say promoters have pledged equity shares, referred to in note 16, but the passages do not give the number of shares or the lender in that note.",
+   "notInQuotes": [
+    16215.0,
+    330600.0
+   ]
+  }
+ },
+ {
+  "id": "emmvee-audit-opinion",
+  "text": "",
+  "pages": [],
+  "result": "code"
+ },
+ {
+  "id": "emmvee-largest-related",
+  "text": "<untrusted-web-page source=\"s96, s141\">\n[s96] emmvee.pdf, FY26, page 80 (consolidated accounts) (amounts in INR Lakh): \"Sale of products Emmvee Solar Systems Private Limited | FY26: 3,637.97 | FY25: 985.37\"\n[s96] emmvee.pdf, FY26, page 80 (consolidated accounts) (amounts in INR Lakh): \"Sale of Land Mrs. Shubha Manjunatha | FY26: 1,120.00 | FY25: -\"\n[s141] emmvee.pdf, FY26, page 117 (standalone accounts) (amounts in INR Lakh): \"Sales of goods and services Emmvee Solar Systems Private Limited | FY26: 1,831.48 | FY25: 985.37\"\n</untrusted-web-page>",
+  "pages": [
+   "s96",
+   "s53",
+   "s140",
+   "s55",
+   "s136",
+   "s141",
+   "s97",
+   "s130",
+   "s172",
+   "s173",
+   "s178"
+  ],
+  "result": "quotes only",
+  "leftOut": {
+   "answer": "The largest related-party dealings in FY26 (consolidated, year ended 31 March 2026) were sale of land to Mrs. Shubha Manjunatha for INR 1,120.00 lakhs, sale of products to Emmvee Solar Systems Private Limited for INR 3,637.97 lakhs, and remuneration to Mr. Manjunatha Donthi Venkatarathnaiah for INR 1,000.00 lakhs. In the standalone accounts, sales of goods and services to Emmvee Energy Private Limited were INR 37,447.71 lakhs (FY25: INR 41,869.55 lakhs), which is the largest single figure there.",
+   "notInQuotes": [
+    1000.0,
+    37447.71,
+    41869.55
+   ]
+  }
+ },
+ {
+  "id": "emmvee-guidance",
+  "text": "<untrusted-web-page source=\"s172, s168\">\n[s172] immvee_transcipt.pdf, Q2 FY27, page 13: \"previously, you have guided around INR2,400 crores of EBITDA for the whole FY27. Do we still stand by that guidance or is there any update on that?\"\n[s172] immvee_transcipt.pdf, Q2 FY27, page 13: \"Yes. Definitely, sir. If you see the H1 numbers and last year H1 numbers, the numbers of that difference itself, if you calculate, we can be definitely have a very comfortable position to reach that numbers.\"\n[s168] immvee_transcipt.pdf, Q2 FY27, page 9: \"considering the first two quarters of half-yearly projection that we have of INR1,100 crores, we can definitely achieve the upper part of the guidance.\"\n</untrusted-web-page>",
+  "pages": [
+   "s162",
+   "s164",
+   "s172",
+   "s167",
+   "s184",
+   "s213",
+   "s190",
+   "s177",
+   "s205",
+   "s200",
+   "s168"
+  ],
+  "result": "quotes only",
+  "leftOut": {
+   "answer": "Management guided FY27 EBITDA of about INR2,400 crores (earlier stated as a range of INR2,200 crores to INR2,400 crores, per the Q2 FY27 call). Management stands by it: the Chairman said it is \"definitely\" reachable, and Suhas Manjunatha said the upper part of the range can be achieved given H1 EBITDA of INR1,100 crores. H1 FY27 EBITDA was INR1,105 crores (consolidated, INR Mn 11,050).",
+   "notInQuotes": [
+    1105.0,
+    2200.0,
+    11050.0
+   ]
+  }
+ },
+ {
+  "id": "emmvee-targets-met",
+  "text": "<untrusted-web-page source=\"s29, s12\">\n[s29] emmvee.pdf, FY26, page 28: \"Commissioned two new 2.5 GW solar PV module\nmanufacturing lines at Sulibele, increasing total module\nmanufacturing capacity from 5.3 GW to 10.3 GW*.\"\n[s12] emmvee.pdf, FY26, page 10: \"with investments phased in line with project milestones.\"\n</untrusted-web-page>",
+  "pages": [
+   "s27",
+   "s29",
+   "s26",
+   "s15",
+   "s175",
+   "s171",
+   "s12",
+   "s165",
+   "s135",
+   "s91",
+   "s72",
+   "s100"
+  ],
+  "result": "quotes only",
+  "leftOut": {
+   "answer": "Yes, in part. The FY26 annual report says the company commissioned two new 2.5 GW module lines at Sulibele, taking module capacity from 5.3 GW to 10.3 GW, and that the 6 GW Devanahalli facility has begun development, with land acquired and IREDA funding sanctioned. The passages do not give the original timeline for these projects, so they do not show whether the earlier targets were met on time.",
+   "notInQuotes": [
+    6.0
+   ]
+  }
+ },
+ {
+  "id": "emmvee-biggest-customer",
+  "text": "<untrusted-web-page source=\"s189, s98, s142\">\n[s189] emmvee_tr.pdf, Q2 FY27, page 11: \"Largest Customer Top 5 Top 10\"\n[s98] emmvee.pdf, FY26, page 82 (consolidated accounts) (amounts in INR Lakh): \"Customer A | FY26: 15.12% | FY25: 37.47%\"\n[s142] emmvee.pdf, FY26, page 118 (standalone accounts) (amounts in INR Lakh): \"Customer B | Mar-26: 40.73% | Mar-25: 19.44%\"\n</untrusted-web-page>",
+  "pages": [
+   "s189",
+   "s142",
+   "s30",
+   "s123",
+   "s98",
+   "s169",
+   "s172",
+   "s77",
+   "s165",
+   "s100",
+   "s204",
+   "s203"
+  ],
+  "result": "quotes only",
+  "leftOut": {
+   "answer": "The largest customer's share of revenue was 44% in Q2 FY27, per the Q2 FY27 investor slide (Largest Customer revenue share), and 19% in FY26 as cited by an analyst on the Q2 FY27 call. In the FY26 consolidated accounts, the largest customer (Customer A) was 15.12% of revenue, while the standalone accounts show Customer B at 40.73%, so the figures differ by accounts and period.",
+   "notInQuotes": [
+    19.0,
+    44.0
+   ]
+  }
+ }
+]

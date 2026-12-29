@@ -1,0 +1,605 @@
+[
+ {
+  "symbol": "ZENTEC",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/ZENTEC",
+  "question": "Why did revenue fall in FY26 compared with FY25?",
+  "words": [
+   "revenue decline",
+   "lower revenue",
+   "delay in orders"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s5",
+    "text": "₹687.69 crore, compared with ₹973.64"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "ZENTEC",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/ZENTEC",
+  "question": "What was the consolidated order book at the end of March 2026?",
+  "words": [
+   "order book",
+   "orders in hand",
+   "year end order book"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s5",
+    "text": "₹1,336.04 crore"
+   },
+   {
+    "page": "s20",
+    "text": "₹1,336 crore"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "ZENTEC",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/ZENTEC",
+  "question": "How dependent is the company on a few customers?",
+  "words": [
+   "major customers",
+   "customer concentration"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s247",
+    "text": "56.94% of the revenue"
+   },
+   {
+    "page": "s184",
+    "text": "74.41% of the revenue"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "ZENTEC",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/ZENTEC",
+  "question": "What is the capex budget for FY27 and FY28?",
+  "words": [
+   "capex",
+   "capital expenditure plan"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s277",
+    "text": "Crores of capex"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "ZENTEC",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/ZENTEC",
+  "question": "What is the export share of the order book?",
+  "words": [
+   "export orders",
+   "order book export"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s288",
+    "text": "91.86"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "ZENTEC",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/ZENTEC",
+  "question": "Why did working capital days rise in the latest half year?",
+  "words": [
+   "working capital days",
+   "debtor days",
+   "inventory days"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s263",
+    "text": "first debtor days increase"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "ZENTEC",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/ZENTEC",
+  "question": "What dividend was recommended for FY26?",
+  "words": [
+   "dividend",
+   "final dividend per share"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s42",
+    "text": "final dividend of ₹ 1 per"
+   },
+   {
+    "page": "s83",
+    "text": "final dividend of ₹ 1 per"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "ZENTEC",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/ZENTEC",
+  "question": "How much was paid to the statutory auditors?",
+  "words": [
+   "auditor remuneration",
+   "audit fees"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s175",
+    "text": "For Statutory Audit"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "ZENTEC",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/ZENTEC",
+  "question": "How much cash came from operations in the consolidated accounts?",
+  "words": [
+   "net cash from operating activities",
+   "cash flow statement"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s203",
+    "text": "Net Cash from/(used in) operating activities"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "ZENTEC",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/ZENTEC",
+  "question": "How many permanent employees does the company have?",
+  "words": [
+   "number of employees",
+   "headcount"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s58",
+    "text": "421 permanent employees"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "ZENTEC",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/ZENTEC",
+  "question": "What claims against the company are disputed?",
+  "words": [
+   "contingent liabilities",
+   "claims not acknowledged as debts",
+   "tax disputes"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s180",
+    "text": "39. CONTINGENT LIABILITIES"
+   },
+   {
+    "page": "s243",
+    "text": "38. CONTINGENT LIABILITIES"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "ZENTEC",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/ZENTEC",
+  "question": "How was the money raised in the share placement used?",
+  "words": [
+   "QIP proceeds",
+   "use of issue proceeds"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s86",
+    "text": "Funding working capital requirements"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "ZENTEC",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/ZENTEC",
+  "question": "What did consolidated staff cost come to?",
+  "words": [
+   "employee cost",
+   "salaries"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s202",
+    "text": "Employee benefits expense"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "ZENTEC",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/ZENTEC",
+  "question": "How much of consolidated revenue came from overseas?",
+  "words": [
+   "exports",
+   "geographical revenue",
+   "overseas revenue"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s246",
+    "text": "7,866.38"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "SIGMAADV",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/SIGMAADV",
+  "question": "How much of the FY26 profit came from one-time gains?",
+  "words": [
+   "one-off gains",
+   "exceptional income",
+   "sale of property"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s18",
+    "text": "off gains comprising property"
+   },
+   {
+    "page": "s183",
+    "text": "Profit on Sale of Land & Building"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "SIGMAADV",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/SIGMAADV",
+  "question": "What consolidated revenue and profit did the company report for FY26?",
+  "words": [
+   "revenue from operations",
+   "profit after tax",
+   "financial highlights"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s45",
+    "text": "49,187.74"
+   },
+   {
+    "page": "s160",
+    "text": "49,187.74"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "SIGMAADV",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/SIGMAADV",
+  "question": "Were any fines or penalties levied on the company by the exchanges?",
+  "words": [
+   "penalty",
+   "fine",
+   "non-compliance"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s60",
+    "text": "BSE and NSE levied fine"
+   },
+   {
+    "page": "s67",
+    "text": "Regulation 17(1)(c)"
+   },
+   {
+    "page": "s84",
+    "text": "penalties, and strictures"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "SIGMAADV",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/SIGMAADV",
+  "question": "How much of revenue comes from outside India?",
+  "words": [
+   "exports",
+   "revenue by geography"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s191",
+    "text": "33,422.58"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "SIGMAADV",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/SIGMAADV",
+  "question": "What is the current capacity utilisation in India and the target?",
+  "words": [
+   "capacity utilization",
+   "plant utilisation"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s224",
+    "text": "capacity utilization in India is about 15%"
+   },
+   {
+    "page": "s225",
+    "text": "50 to 60% capacity utilization"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "SIGMAADV",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/SIGMAADV",
+  "question": "What is the planned fund raise for?",
+  "words": [
+   "fund raise",
+   "INR3,000 crores",
+   "raise capital"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s222",
+    "text": "raising up to INR3,000 crores"
+   },
+   {
+    "page": "s229",
+    "text": "INR3,000 crores fund"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "SIGMAADV",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/SIGMAADV",
+  "question": "What guarantees has the group given?",
+  "words": [
+   "guarantees",
+   "contingent liabilities"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s191",
+    "text": "Guarantees"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "SIGMAADV",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/SIGMAADV",
+  "question": "How much cash did the group use in operations in FY26?",
+  "words": [
+   "net cash used in operating activities",
+   "operating cash flow"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s163",
+    "text": "(21,007.40)"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "SIGMAADV",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/SIGMAADV",
+  "question": "What did the audit cost?",
+  "words": [
+   "audit fee",
+   "payment to auditors"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s78",
+    "text": "Audit Fee"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "SIGMAADV",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/SIGMAADV",
+  "question": "What share of the company do the promoters hold?",
+  "words": [
+   "promoter holding",
+   "shareholding pattern"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s82",
+    "text": "71.22"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "SIGMAADV",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/SIGMAADV",
+  "question": "How large are the loans at floating rates?",
+  "words": [
+   "variable rate borrowings",
+   "interest rate risk"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s204",
+    "text": "variable rate"
+   },
+   {
+    "page": "s149",
+    "text": "variable rate"
+   }
+  ],
+  "wording": "analyst"
+ },
+ {
+  "symbol": "SIGMAADV",
+  "folder": "runs/55ceca78-c03b-433f-9b03-39936c4c9ea2/SIGMAADV",
+  "question": "What is the size of the Rolls-Royce agreement?",
+  "words": [
+   "Rolls-Royce",
+   "long-term agreement"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation",
+   "transcript"
+  ],
+  "expect": [
+   {
+    "page": "s89",
+    "text": "1,600 crore"
+   },
+   {
+    "page": "s242",
+    "text": "Rolls-Royce"
+   }
+  ],
+  "wording": "analyst"
+ }
+]

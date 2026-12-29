@@ -1,0 +1,447 @@
+[
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "How have higher yellow-metal prices helped loan demand and collateral safety for the lender?",
+    "words": ["yellow metal prices", "precious metal rally", "stronger collateral value"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s9", "text": "elevated gold prices further provided a favourable backdrop for the gold loan industry" },
+      { "page": "s17", "text": "rising gold prices significantly increased gold collateral values" },
+      { "page": "s150", "text": "supported by elevated gold prices and strong demand for secured credit" },
+      { "page": "s151", "text": "elevated gold prices, and increasing interest from NBFCs entering the space" },
+      { "page": "s158", "text": "driven by rising gold prices, growing credit demand" },
+      { "page": "s159", "text": "Rising gold prices enhance collateral value, enabling higher loan eligibility" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "Could rivalry from banks, online lenders or other financiers squeeze the lender's profit share?",
+    "words": ["rival financiers pressure", "crowded lending market", "losing market slice"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s165", "text": "Increasing competition from banks, fintechs and well- capitalized NBFCs may pressurize margins and market shares" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "What profit did the lender earn relative to the capital put in by its shareholders?",
+    "words": ["shareholder capital return", "profit on owners money", "yearly payoff percentage"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s20", "text": "13.1% ROE" },
+      { "page": "s23", "text": "13.1% ROE" },
+      { "page": "s31", "text": "13.1% Return on Equity (ROE" },
+      { "page": "s32", "text": "Achieved ROA of 2.4% and ROE of 13.1%" },
+      { "page": "s166", "text": "Return on Equity at 13.1%" },
+      { "page": "s169", "text": "Return on Equity (RoE %) 13.1% 3.4%" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "How much ready money is sitting in the lender's vaults and bank accounts at year end?",
+    "words": ["money in bank", "cash in hand", "ready bank balance"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s244", "text": "Cash and cash equivalents 4 1,322.39 528.23" },
+      { "page": "s247", "text": "Cash and cash equivalents as at the end of the year 4 1,322.39 528.23" },
+      { "page": "s263", "text": "NOTE 4. CASH AND CASH EQUIVALENTS" },
+      { "page": "s372", "text": "Cash and cash equivalents 4 3,328.23 2,066.63" },
+      { "page": "s375", "text": "Cash and cash equivalents as at the end of the year 4 3,328." },
+      { "page": "s393", "text": "NOTE 4. CASH AND CASH EQUIVALENTS" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "How much total funding does the lender owe to bond buyers, banks and other outside lenders?",
+    "words": ["total owed funders", "bond and bank debt", "borrowed funding pile"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s244", "text": "Debt securities 19 15,384.97 11,360.00" },
+      { "page": "s279", "text": "NOTE 19. DEBT SECURITIES (₹ in crores)" },
+      { "page": "s286", "text": "NOTE 20. BORROWINGS (OTHER THAN DEBT SECURITIES)" },
+      { "page": "s372", "text": "Debt securities 19 20,747.97 16,772.24" },
+      { "page": "s410", "text": "NOTE 19. DEBT SECURITIES (₹ in crores)" },
+      { "page": "s416", "text": "NOTE 20. BORROWINGS (OTHER THAN DEBT SECURITIES)" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "IIFL",
+    "folder": "cache/company/IIFL",
+    "pages": "cache/company/IIFL/pages.json",
+    "question": "How many people work for the lender across the whole group?",
+    "words": ["headcount across offices", "people on payroll", "total workforce size"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s8", "text": "37,189* Total employees" },
+      { "page": "s23", "text": "37,189* Total employees" },
+      { "page": "s34", "text": "37,189* Employee strength" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "How large does the lender want its total lending book to grow over the next several years?",
+    "words": ["future lending goal", "multi year size target", "long term growth ambition"],
+    "kinds": ["annual_report", "presentation"],
+    "expect": [
+      { "page": "s36", "text": "achieving ₹650 Billion in AuM by FY28 and ₹1,250 Billion+ by FY31" },
+      { "page": "s496", "text": "₹650 bn AUM by FY28, 19.0%-21.0% RoAE" },
+      { "page": "s498", "text": "target is ₹650 bn AUM by FY28 and ₹1,250 bn+ by FY31" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "How wide is the lending gap between what the lender charges customers and what it pays for money?",
+    "words": ["lending profit gap", "rate gap earned", "loan margin width"],
+    "kinds": ["annual_report", "presentation"],
+    "expect": [
+      { "page": "s6", "text": "8.6% Net interest margin" },
+      { "page": "s17", "text": "net interest margin stood at 8.6%, supported by healthy spreads" },
+      { "page": "s26", "text": "net interest spread of around 6.9%" },
+      { "page": "s504", "text": "Net Interest Margin (%)2 Yield on Net Advances (%)" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "How many fresh storefronts does the lender plan to open over the next couple of years?",
+    "words": ["new shop openings", "future outlet expansion", "planned new offices"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s36", "text": "800-1,000 new branches over the next two years" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "How much spare cash sits in the lender's tills and bank accounts right now?",
+    "words": ["spare bank cash", "cash sitting ready", "tills and deposits"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s213", "text": "Cash and cash equivalents 3 18,686.51 12,576.52" },
+      { "page": "s216", "text": "Cash and cash equivalent as at the end of the year | FY26: 18,686.51 | FY25: 12,576.52" },
+      { "page": "s235", "text": "3. Cash and cash equivalents (₹ in Million)" },
+      { "page": "s353", "text": "Cash and cash equivalents 3 20,818.11 15,065.47" },
+      { "page": "s356", "text": "Cash and cash equivalent as at the end of the period | FY26: 20,818.11 | FY25: 15,065.47" },
+      { "page": "s376", "text": "3. Cash and cash equivalents (₹ in Million)" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "How much total money has the lender borrowed across its business?",
+    "words": ["total loans taken", "funding owed outside", "overall debt pile"],
+    "kinds": ["annual_report", "presentation"],
+    "expect": [
+      { "page": "s6", "text": "J241,121 Mn Borrowings" },
+      { "page": "s10", "text": "241,121 155,768 104,069 75,113 48,322 Borrowings" },
+      { "page": "s39", "text": "FY25: 155,768 | FY26: 241,121" },
+      { "page": "s42", "text": "FY25: 155,768 | FY26: 241,121" },
+      { "page": "s516", "text": "Borrowings 48,322 75,113 104,069 155,768 241,121" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "CGCL",
+    "folder": "cache/company/CGCL",
+    "pages": "cache/company/CGCL/pages.json",
+    "question": "What fee did the lender pay its outside book checkers for the yearly check?",
+    "words": ["outside checker bill", "yearly checking fee", "book reviewer payment"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s260", "text": "Auditors' remuneration (Refer note 35.A) 12.78 9.40" },
+      { "page": "s402", "text": "Auditors' Remuneration (Refer Note No. 36.A) 16.88 12.63" },
+      { "page": "s403", "text": "36.A Auditors’ Remuneration (₹ in Million)" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "What rivals and fast technology shifts make traditional IT services harder to win?",
+    "words": ["rival threat landscape", "specialist competitor squeeze", "harder market rivalry"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s79", "text": "intense competition in traditional services, rapid technology change and continued emergence of specialized players" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "How much actual cash did running the IT business bring in during the year?",
+    "words": ["real cash brought in", "day to day cash earned", "core business cashflow"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s221", "text": "Net cash generated by operating activities 28,164 29,409" },
+      { "page": "s300", "text": "Net cash generated by operating activities 33,986 35,694" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "Which parts of the world bring in most of the IT company's sales?",
+    "words": ["sales by world region", "regional revenue split", "where buyers sit"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s9", "text": "Revenue by geography Regions 2025-26 North America 56.1% Europe 32.1%" },
+      { "page": "s39", "text": "North America Europe Rest of the World India" },
+      { "page": "s84", "text": "our revenue by geography:" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "How much ready cash sits in bank accounts and deposits at year end?",
+    "words": ["ready bank money", "cash in deposits", "available bank balance"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s212", "text": "Cash and cash equivalents 2.9 8,727 14,265" },
+      { "page": "s222", "text": "Cash and cash equivalents at the end of the year 2.9 8,727 14,265" },
+      { "page": "s237", "text": "2.9 Cash and cash equivalents (In ` crore)" },
+      { "page": "s291", "text": "Cash and cash equivalents 2.9 22,201 24,455" },
+      { "page": "s316", "text": "2.9 Cash and cash equivalents (In ` crore)" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "What was the IT company's yearly bill for paying all its employees?",
+    "words": ["total staff bill", "worker salary spending", "paying the workforce"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s37", "text": "Employee benefit expenses 73,239 67, 4 6 6 8.6 95,094 85,950" },
+      { "page": "s82", "text": "Employee benefit expenses 73,239 49.2%" },
+      { "page": "s214", "text": "Employee benefit expenses 2.20 73,239 67, 4 6 6" },
+      { "page": "s293", "text": "Employee benefit expenses 2.22 95,094 85,950" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "INFY",
+    "folder": "runs/INFY-2026-12-22/INFY",
+    "pages": "runs/INFY-2026-12-22/INFY/documents/pages.json",
+    "question": "How much did the IT company pay its outside book checkers for the yearly review?",
+    "words": ["outside checker fees", "book examiner payment", "yearly checking bill"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s121", "text": "Details of total fees paid to statutory auditors" },
+      { "page": "s261", "text": "Auditor's remuneration Statutory audit fees 9 8" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE/documents/pages.json",
+    "question": "How big a share of making a solar cell comes from buying the silicon slice input?",
+    "words": ["raw slice cost share", "input part expense", "making cost breakdown"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s28", "text": "approximately 80–85% of cell manufacturing costs" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE/documents/pages.json",
+    "question": "Which product quality approvals let the solar maker sell in American and European markets?",
+    "words": ["overseas selling approvals", "foreign market certificates", "abroad quality badges"],
+    "kinds": ["presentation"],
+    "expect": [
+      { "page": "s198", "text": "Certification For International Markets CEC for the North American" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE/documents/pages.json",
+    "question": "How busy are the solar cell lines running right now as the new factory ramps up?",
+    "words": ["factory line busyness", "new plant ramp speed", "how full lines run"],
+    "kinds": ["transcript", "presentation"],
+    "expect": [
+      { "page": "s165", "text": "achieving 89% effective capacity utilization during the quarter" },
+      { "page": "s167", "text": "reaching an utilization of 89% in the last quarter" },
+      { "page": "s185", "text": "89% cell utilisation demonstrates strong ramp" },
+      { "page": "s186", "text": "63% 58% 83% 89% 45% 86%" },
+      { "page": "s212", "text": "Capacity Utilization 43% 70% 83% 89%" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE/documents/pages.json",
+    "question": "How much ready cash sits in the solar maker's bank accounts across both reports and deck?",
+    "words": ["money parked in bank", "ready cash pile", "closing bank balance"],
+    "kinds": ["annual_report", "presentation"],
+    "expect": [
+      { "page": "s68", "text": "Cash and cash equivalents | Mar-26: 24,262.32 | Mar-25: 21,863.70" },
+      { "page": "s69", "text": "Cash and cash equivalents at the end of the year | FY26: 24,262.32 | FY25: 21,863.70" },
+      { "page": "s85", "text": "Total cash and cash equivalents | Mar-26: 24,262.32 | Mar-25: 21,863.70" },
+      { "page": "s115", "text": "Cash and cash equivalents | Mar-26: 6,585.82 | Mar-25: 3,376.15" },
+      { "page": "s116", "text": "Cash and cash equivalents at the end of the year | FY26: 6,585.82 | FY25: 3,376.15" },
+      { "page": "s209", "text": "Cash and cash equivalents | FY25: 2,186 | FY26: 2,426 | H1 FY27: 3,795" },
+      { "page": "s210", "text": "Cash & cash equivalents at end of the year | FY25: 2,186 | FY26: 2,426 | H1 FY27: 3,795" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE/documents/pages.json",
+    "question": "What fee did the solar maker pay its outside book checkers for auditing the accounts?",
+    "words": ["outside checker bill", "book check payment", "yearly examination fee"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s54", "text": "Total fees for all services paid by the Company and its subsidiaries" },
+      { "page": "s94", "text": "Auditors' remuneration | FY26: 133.65 | FY25: 69.90" },
+      { "page": "s137", "text": "Auditors' remuneration | FY26: 63.05 | FY25: 46.73" },
+      { "page": "s138", "text": "payment to auditors of INR 120.00 Lakhs" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "EMMVEE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE/documents/pages.json",
+    "question": "How much did the solar maker spend on electricity and fuel to run its factories?",
+    "words": ["factory electricity bill", "energy running cost", "monthly fuel expense"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s94", "text": "Power and fuel | FY26: 9,337.48 | FY25: 2,881.85" },
+      { "page": "s137", "text": "Power and fuel | FY26: 536.08 | FY25: 683.47" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE/documents/pages.json",
+    "question": "What risk does too much industry supply pose to solar panel selling prices and profits?",
+    "words": ["too much supply risk", "falling panel prices", "price war squeezing profit"],
+    "kinds": ["annual_report", "transcript"],
+    "expect": [
+      { "page": "s33", "text": "Module oversupply and aggressive pricing Lower price realisations, margin compression" },
+      { "page": "s321", "text": "cell and module pricing has been largely stable on the DCR side. Non-DCR pricing obviously has come down quite sharply." }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE/documents/pages.json",
+    "question": "Which kinds of buyers are driving demand for panels on the earnings call and in the report?",
+    "words": ["buyer mix demand", "home and business buyers", "where orders come from"],
+    "kinds": ["annual_report", "transcript"],
+    "expect": [
+      { "page": "s24", "text": "7.67 GW under PM-KUSUM and 8.71 GW of rooftop solar" },
+      { "page": "s316", "text": "slight weakness in the utility scale segment" },
+      { "page": "s319", "text": "C&I demand is also around the corner" },
+      { "page": "s331", "text": "mix that you have in retail, C&I, and utilities in the order book" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE/documents/pages.json",
+    "question": "What new power-storage and grid-gear businesses is the solar maker entering alongside panels?",
+    "words": ["new power storage line", "grid gear expansion", "beyond solar panels"],
+    "kinds": ["annual_report", "transcript", "presentation"],
+    "expect": [
+      { "page": "s3", "text": "developing capabilities in battery energy storage systems, transformers and aluminium frames" },
+      { "page": "s5", "text": "12 GWh Solar Modules BESS container plant (Under construction)" },
+      { "page": "s6", "text": "advanced Battery Energy Storage System (BESS) Solutions" },
+      { "page": "s7", "text": "12 GWh Battery Energy Storage Systems" },
+      { "page": "s328", "text": "BESS big thrust from the government side" },
+      { "page": "s368", "text": "Capacity expansion plus BESS, inverter and transformer foray" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE/documents/pages.json",
+    "question": "How much ready money sits in the solar maker's bank accounts across statements and deck?",
+    "words": ["cash parked in bank", "ready bank balance", "money available today"],
+    "kinds": ["annual_report", "presentation"],
+    "expect": [
+      { "page": "s138", "text": "Cash and cash equivalents 9.3 664.55 2,094.04" },
+      { "page": "s141", "text": "Cash and cash equivalents at the end of the year | Mar-26: 664.55 | FY25: 2,094.04" },
+      { "page": "s166", "text": "9.3 Cash and cash equivalents" },
+      { "page": "s214", "text": "Cash and cash equivalents 9.3 14,665.22 8,025.82" },
+      { "page": "s217", "text": "Cash and Cash equivalents at the end of the year | Mar-26: 14,665.22 | FY25: 8,025.82" },
+      { "page": "s248", "text": "9.3 Cash and cash equivalents" },
+      { "page": "s366", "text": "Cash and Cash Equivalents at End of Period | H1 FY27: 4,034.09 | FY26: 14,665.22" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE/documents/pages.json",
+    "question": "How much did the solar maker pay its factory and office workforce in total?",
+    "words": ["worker payroll total", "staff pay spending", "total wages bill"],
+    "kinds": ["annual_report", "presentation"],
+    "expect": [
+      { "page": "s139", "text": "Employee benefits expense 26 361.88 319.66" },
+      { "page": "s180", "text": "26 Employee benefits expenses" },
+      { "page": "s215", "text": "Employee benefits expense 28 1,580.81 1,056.85" },
+      { "page": "s263", "text": "28 Employee benefits expenses" },
+      { "page": "s364", "text": "Employee benefits expense | Q2 FY27: 638.87 | Q2 FY26: 389.78" },
+      { "page": "s365", "text": "Employee benefits expense 578.39 60.48 638.87" }
+    ],
+    "wording": "different"
+  },
+  {
+    "symbol": "PREMIERENE",
+    "folder": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE",
+    "pages": "runs/e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE/documents/pages.json",
+    "question": "What fee did the solar maker pay its outside book checkers during the year?",
+    "words": ["outside checker fee", "book reviewer bill", "annual check payment"],
+    "kinds": ["annual_report"],
+    "expect": [
+      { "page": "s88", "text": "Statutory Auditor of the Company and all entities in the network firm" },
+      { "page": "s181", "text": "Payment to auditors (refer note (i) below) 10.96 8.41" },
+      { "page": "s264", "text": "Payment to auditors (refer note (i) below) | Mar-26: 23.48 | FY25: 15.22" }
+    ],
+    "wording": "different"
+  }
+]

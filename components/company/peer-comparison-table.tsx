@@ -6,6 +6,7 @@ import { ArrowUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { gainLossText } from "@/lib/colors";
 import { formatPeerValue, type PeerColumnDef } from "@/lib/peer-columns";
+import { formatSnapshotDate } from "@/components/picks/labels";
 import type { PeerMetrics } from "@/lib/yfinance";
 
 export function PeerComparisonTable({ companies, columns }: { companies: PeerMetrics[]; columns: PeerColumnDef[] }) {
@@ -72,6 +73,7 @@ export function PeerComparisonTable({ companies, columns }: { companies: PeerMet
                     {row.name}
                   </Link>
                 )}
+                {row.reportedAt && <span className="block text-xs text-muted-foreground">Researched {formatSnapshotDate(row.reportedAt)}</span>}
               </td>
               {columns.map((col) => (
                 <td

@@ -41,8 +41,20 @@
   --color-card: var(--card);
   --color-gain: var(--gain);
   --color-gain-foreground: var(--gain-foreground);
+  --color-gain-text: var(--gain-text);
   --color-loss: var(--loss);
   --color-loss-foreground: var(--loss-foreground);
+  --color-r-ink: var(--r-ink);
+  --color-r-surface: var(--r-surface);
+  --color-r-raised: var(--r-raised);
+  --color-r-line: var(--r-line);
+  --color-r-soft: var(--r-soft);
+  --color-r-accent: var(--r-accent);
+  --color-r-on-accent: var(--r-on-accent);
+  --color-r-good: var(--r-good);
+  --color-r-mid: var(--r-mid);
+  --color-r-bad: var(--r-bad);
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
   --color-chart-6: var(--chart-6);
   --color-chart-7: var(--chart-7);
   --color-chart-8: var(--chart-8);
@@ -84,6 +96,7 @@
   --chart-8: #eb6834;
   --gain: #0ca30c;
   --gain-foreground: #ffffff;
+  --gain-text: #087a08;
   --loss: #d03b3b;
   --loss-foreground: #ffffff;
   --radius: 0.625rem;
@@ -126,6 +139,7 @@
   --chart-8: #d95926;
   --gain: #0ca30c;
   --gain-foreground: #ffffff;
+  --gain-text: #0ca30c;
   --loss: #d03b3b;
   --loss-foreground: #ffffff;
   --sidebar: oklch(0.205 0 0);
@@ -147,5 +161,151 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* Depth: glass surfaces, layered shadows and cards that lean towards the mouse. */
+:root {
+  --lift: 0 1px 2px rgb(15 23 42 / 0.06), 0 8px 20px -8px rgb(15 23 42 / 0.12), 0 24px 48px -24px rgb(15 23 42 / 0.18);
+  --edge: rgb(255 255 255 / 0.9);
+}
+
+.dark {
+  --lift: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 28px -10px rgb(0 0 0 / 0.55), 0 40px 70px -30px rgb(0 0 0 / 0.7);
+  --edge: rgb(255 255 255 / 0.09);
+}
+
+@layer components {
+  .glass {
+    background-color: color-mix(in oklab, var(--card) 72%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+  }
+
+  .depth {
+    box-shadow: inset 0 1px 0 var(--edge), var(--lift);
+  }
+
+  .tilt {
+    position: relative;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transform-style: preserve-3d;
+    transition: transform 180ms ease-out;
+  }
+
+  .tilt::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), color-mix(in oklab, var(--foreground) 10%, transparent), transparent 55%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease-out;
+  }
+
+  @media (hover: hover) {
+    .tilt:hover::after {
+      opacity: 1;
+    }
+  }
+}
+
+@layer components {
+  [data-reveal="waiting"] {
+    opacity: 0;
+  }
+
+  [data-reveal="shown"] {
+    animation: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* The raised disc the large score dial sits on. It stays face-on so the needle reads true. */
+  .dial-plate {
+    border-radius: 1.5rem;
+    background: linear-gradient(160deg, color-mix(in oklab, var(--card) 94%, var(--foreground)), var(--card));
+    box-shadow: inset 0 1px 0 var(--edge), var(--lift);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+/* A printed report shows every section, scrolled to or not. */
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}
+
+/* The Research pages: their own palette and type, scoped so nothing else in the app changes. */
+.research {
+  --r-ink: oklch(0.24 0.03 270);
+  --r-soft: oklch(0.48 0.02 270);
+  --r-surface: oklch(0.975 0.006 270);
+  --r-raised: oklch(1 0 0);
+  --r-line: oklch(0.9 0.012 270);
+  --r-accent: oklch(0.52 0.2 275);
+  --r-on-accent: oklch(1 0 0);
+  --r-good: oklch(0.6 0.15 160);
+  --r-mid: oklch(0.72 0.15 72);
+  --r-bad: oklch(0.6 0.2 18);
+}
+.dark .research {
+  --r-ink: oklch(0.96 0.01 270);
+  --r-soft: oklch(0.74 0.02 270);
+  --r-surface: oklch(0.2 0.02 272);
+  --r-raised: oklch(0.245 0.025 272);
+  --r-line: oklch(1 0 0 / 9%);
+  --r-accent: oklch(0.76 0.14 275);
+  --r-on-accent: oklch(0.18 0.03 272);
+  --r-good: oklch(0.78 0.16 160);
+  --r-mid: oklch(0.83 0.15 80);
+  --r-bad: oklch(0.72 0.18 20);
+}
+.research-hatch {
+  background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in oklch, var(--r-soft) 28%, transparent) 5px 6px);
+}
+@media print {
+  /* Paper is white whatever the theme: dark-mode text must not print white on white. */
+  .research, .dark .research {
+    --r-ink: oklch(0.2 0.02 270);
+    --r-soft: oklch(0.42 0.02 270);
+    --r-surface: oklch(0.975 0.004 270);
+    --r-raised: oklch(1 0 0);
+    --r-line: oklch(0.88 0.01 270);
+    --r-accent: oklch(0.45 0.2 275);
+    --r-good: oklch(0.5 0.15 160);
+    --r-mid: oklch(0.62 0.15 72);
+    --r-bad: oklch(0.52 0.2 18);
+    color: var(--r-ink);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* The research run page: light running into the step at work, and log lines arriving. */
+@keyframes run-comet {
+  from { translate: -100% 0; }
+  to { translate: 250% 0; }
+}
+@keyframes run-ring {
+  from { scale: 1; opacity: 0.7; }
+  to { scale: 1.9; opacity: 0; }
+}
+@keyframes run-line {
+  from { opacity: 0.4; translate: 0 4px; }
+}
+@layer components {
+  .run-comet { animation: run-comet 1.6s cubic-bezier(0.5, 0, 0.4, 1) infinite; }
+  .run-ring { animation: run-ring 1.8s ease-out infinite; }
+  .run-line { animation: run-line 280ms ease-out; }
+  @media (prefers-reduced-motion: reduce) {
+    .run-comet, .run-ring, .run-line { animation: none; }
+    .run-ring { opacity: 0; }
   }
 }

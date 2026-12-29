@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { after } from "next/server";
+import { usesReports, withScores } from "@/lib/picks/report-metrics";
+import { mayRun } from "@/lib/picks/run-deps";
+import { latestScores } from "@/lib/picks/run-store";
 import { compileScreen, evaluateRow } from "@/lib/screener";
 import { getScreenUniverse } from "@/lib/yfinance";
 import { isSnapshotStale, readScreenUniverse, refreshUniverse } from "@/lib/screener-universe";
@@ -34,8 +37,13 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  const { plan } = compiled;
+  const needsReports = usesReports(plan.metricKeys);
+  if (needsReports && !mayRun(request, "GET")) {
+    return NextResponse.json({ error: "Confidence Score and Fair Price Gap can only be used on this computer." }, { status: 403 });
+  }
+
   try {
-    const { plan } = compiled;
     const needsGrowth = plan.metricKeys.includes("salesVarQoQ") || plan.metricKeys.includes("profitVarQoQ");
 
     // Snapshot-first: the normal path is a pure Postgres read. Never block on
@@ -52,6 +60,9 @@ export async function GET(request: NextRequest) {
     } else if (isSnapshotStale(dataAsOf)) {
       after(() => refreshUniverse("full").catch((e) => console.error("[screen] background refresh failed:", e)));
     }
+
+    const scores = needsReports ? await latestScores() : null;
+    if (scores) universe = withScores(universe, scores);
 
     const matches = universe
       .filter((c) => evaluateRow(plan.rowAst, c))
@@ -75,6 +86,7 @@ export async function GET(request: NextRequest) {
       totalPages,
       universeSize: universe.length,
       universeDescription,
+      researched: scores ? universe.filter((c) => scores.has(c.symbol)).length : null,
       dataAsOf: dataAsOf?.toISOString() ?? null,
     });
   } catch (error) {

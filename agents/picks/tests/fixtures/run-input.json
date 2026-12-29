@@ -1,0 +1,42 @@
+{
+  "runId": "try1",
+  "today": "2026-12-22",
+  "previousRunId": null,
+  "instructions": "",
+  "questions": [
+    {
+      "id": "business.moat",
+      "domain": "business",
+      "text": "Is there a moat?"
+    }
+  ],
+  "companies": [
+    {
+      "symbol": "TCS",
+      "exchange": "NSE",
+      "name": "Tata Consultancy Services",
+      "sector": null,
+      "industry": "Information Technology Services",
+      "evidence": [],
+      "headlines": []
+    },
+    {
+      "symbol": "INFY",
+      "exchange": "NSE",
+      "name": "Infosys",
+      "sector": null,
+      "industry": "Information Technology Services",
+      "evidence": [],
+      "headlines": []
+    },
+    {
+      "symbol": "IIFL",
+      "exchange": "NSE",
+      "name": "IIFL Finance",
+      "sector": null,
+      "industry": "Credit Services",
+      "evidence": [],
+      "headlines": []
+    }
+  ]
+}

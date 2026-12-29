@@ -1,0 +1,413 @@
+[
+ {
+  "id": "emmvee-cash-vs-profit",
+  "text": "<untrusted-web-page source=\"s69\">\n[s69] emmvee.pdf, FY26, page 59 (amounts in INR Lakh): \"Net cash flows from operating activities (A) 20,013.77 62,489.89\"\n[s69] emmvee.pdf, FY26, page 59 (amounts in INR Lakh): \"Profit before tax | FY26: 1,33,759.53 | FY25: 48,282.03\"\n</untrusted-web-page>",
+  "pages": [
+   "s31",
+   "s116",
+   "s32",
+   "s69",
+   "s100",
+   "s144",
+   "s115",
+   "s68",
+   "s30"
+  ],
+  "result": "quotes only"
+ },
+ {
+  "id": "emmvee-audit-plain",
+  "text": "<untrusted-web-page source=\"s64, s66\">\nNo. The statutory auditor, MSKC & Associates LLP, did not give a clean report on the consolidated accounts: its opinion is qualified on books of account, saying that for the payroll application and one other accounting application it is unable to comment on daily back-ups on servers in India, and on the audit trail and SOC report matters, for FY26 (year ended March 31, 2026). The auditor's opinion on the consolidated financial statements is not modified for the subsidiaries not audited by it, and the internal financial controls opinion is unqualified.\n[s64] emmvee.pdf, FY26, page 55: \"except for the matters stated in the paragraph 1(f) below on reporting under Rule 11(g).\"\n[s66] emmvee.pdf, FY26, page 56: \"However, in absence of sufficient and appropriate audit evidence including the SOC report, we are unable to comment whether the same has operated throughout the year for all relevant transactions recorded in the software or whether there is any instance of audit trail feature being tampered with.\"\n</untrusted-web-page>",
+  "pages": [
+   "s103",
+   "s86",
+   "s21",
+   "s145",
+   "s104",
+   "s58",
+   "s85",
+   "s46",
+   "s107",
+   "s20",
+   "s64",
+   "s67",
+   "s114",
+   "s66",
+   "s62",
+   "s109",
+   "s63",
+   "s106",
+   "s108"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "emmvee-related-balances",
+  "text": "<untrusted-web-page source=\"s111, s105, s55, s83, s86, s23, s42, s53, s103, s66, s65, s146\">\nThe answer is not in the passages found (pages s111, s105, s55, s83, s86, s23, s42, s53, s103, s66, s65, s146). Try other words.\n</untrusted-web-page>\n<untrusted-web-page source=\"s111, s86, s96, s140, s53, s97, s92, s84, s142, s136, s137\">\nThe answer is not in the passages found (pages s111, s86, s96, s140, s53, s97, s92, s84, s142, s136, s137). Try other words.\n</untrusted-web-page>",
+  "pages": [
+   "s111",
+   "s105",
+   "s55",
+   "s83",
+   "s86",
+   "s23",
+   "s42",
+   "s53",
+   "s103",
+   "s66",
+   "s65",
+   "s146",
+   "s96",
+   "s140",
+   "s97",
+   "s92",
+   "s84",
+   "s142",
+   "s136",
+   "s137"
+  ],
+  "result": "not found"
+ },
+ {
+  "id": "emmvee-margin-if-prices-fall",
+  "text": "<untrusted-web-page source=\"s168, s164, s170\">\n[s168] immvee_transcipt.pdf, Q2 FY27, page 9: \"See, if you see, all our order book is in the same line, so I do not see anything is going to be on a negative on the margin sides.\"\n[s164] immvee_transcipt.pdf, Q2 FY27, page 5: \"EBITDA increased by 39% to INR557 crores, while our EBITDA margin remained strong at approximately 35.3%.\"\n[s170] immvee_transcipt.pdf, Q2 FY27, page 11: \"what are the levers we have which will enable us to maintain this level of margin, even if the prices may\"\n</untrusted-web-page>",
+  "pages": [
+   "s164",
+   "s165",
+   "s162",
+   "s168",
+   "s172",
+   "s170",
+   "s163",
+   "s177"
+  ],
+  "result": "quotes only"
+ },
+ {
+  "id": "premier-audit-plain",
+  "text": "<untrusted-web-page source=\"s87, s133\">\nYes. The statutory auditors' report on the consolidated financial statements for FY 2025-26 is signed by Deloitte Haskins & Sells, but the passages do not show its opinion wording. The Company's compliance section says its financial statements have consistently been issued with an unmodified audit opinion. The only audit opinion text shown is for standalone internal financial controls, which says the controls were adequate and operating effectively as at March 31, 2026.\n[s87] premier_annuka.pdf, FY26, page 88: \"The Company’s financial statements have consistently been issued with an unmodified audit opinion.\"\n[s133] premier_annuka.pdf, FY26, page 134: \"For Deloitte Haskins & Sells\nChartered Accountants\n(Firm’s Registration No. 008072S)\"\n</untrusted-web-page>",
+  "pages": [
+   "s35",
+   "s229",
+   "s87",
+   "s291",
+   "s212",
+   "s296",
+   "s3",
+   "s133",
+   "s12",
+   "s235",
+   "s18"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "premier-related-dealings",
+  "text": "<untrusted-web-page source=\"s277, s187\">\n[s277] premier_annuka.pdf, FY26, page 278 (amounts in INR Mn): \"Purchase of Investment Transcon Ind Limited | Mar-26: 2,500.02 | FY25: -\"\n[s277] premier_annuka.pdf, FY26, page 278 (amounts in INR Mn): \"Consultancy service Ramesh Naidu Madasu | Mar-26: 2.60 | FY25: 0.15\"\n[s187] premier_annuka.pdf, FY26, page 188 (amounts in INR Mn): \"Premier Energies Photovoltaic Private Limited | Mar-26: 695.79 | FY25: 5,044.52\"\n</untrusted-web-page>",
+  "pages": [
+   "s58",
+   "s61",
+   "s55",
+   "s64",
+   "s291",
+   "s304",
+   "s224",
+   "s146",
+   "s112",
+   "s259",
+   "s42",
+   "s86",
+   "s277",
+   "s105",
+   "s186",
+   "s306",
+   "s137",
+   "s305",
+   "s276",
+   "s187"
+  ],
+  "result": "quotes only"
+ },
+ {
+  "id": "premier-single-buyer",
+  "text": "<untrusted-web-page source=\"s275, s197\">\nNo. The consolidated accounts state there are no customers exceeding 10% or more of the Group's revenue from customers for FY26 (March 31, 2026); for FY25, two customers represented 27.31%. The standalone accounts likewise say no external customer exceeds 10 per cent of the Company's revenues.\n[s275] premier_annuka.pdf, FY26, page 276 (amounts in INR Mn): \"There are no customers exceeds 10% or more (March 31, 2025: two customers represents 27.31%) of the Group’s\"\n[s197] premier_annuka.pdf, FY26, page 198 (amounts in INR Mn): \"There are no external customers which exceeds 10 per cent or more of the Company’s revenues from external\"\n</untrusted-web-page>",
+  "pages": [
+   "s294",
+   "s155",
+   "s235",
+   "s21",
+   "s197",
+   "s307",
+   "s273",
+   "s274",
+   "s199",
+   "s275",
+   "s3",
+   "s13",
+   "s192",
+   "s206",
+   "s179",
+   "s282",
+   "s33",
+   "s128",
+   "s262"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "premier-market-position",
+  "text": "<untrusted-web-page source=\"s27, s38\">\nPremier Energies describes itself as \"one of India's leading integrated solar manufacturers\" (also \"one of India's leading integrated solar manufacturing companies\" in its annual report), with capabilities spanning ingots, wafers, solar cells and modules. The company says it is \"constantly striving to build a more integrated domestic solar manufacturing ecosystem\". This is the company's own self-description from its FY2026 annual report, not an independent ranking.\n[s27] premier_annuka.pdf, FY26, page 28: \"Premier Energies has established itself as one of India’s leading integrated solar manufacturers.\"\n[s38] premier_annuka.pdf, FY26, page 39: \"The Company is constantly striving to build a more integrated domestic solar manufacturing ecosystem through investments in capacity, technology and vertical integration.\"\n</untrusted-web-page>",
+  "pages": [
+   "s27",
+   "s3",
+   "s12",
+   "s38",
+   "s24",
+   "s125",
+   "s37",
+   "s22",
+   "s362",
+   "s374",
+   "s344"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "infosys-research-spend",
+  "text": "<untrusted-web-page source=\"s76\">\nInfosys spent ₹1,093 crore on research and development (R&D) expenditure in fiscal 2026, standalone, up from ₹850 crore in fiscal 2025. R&D expenditure was 0.62% of revenue in fiscal 2026 (0.73% in fiscal 2025). These are standalone figures, not consolidated.\n[s76] Integrated Annual Report 2025-26 - Infosys, FY26, page 72 (amounts in INR Cr): \"Research and development (R&D) expenditure – standalone\"\n[s76] Integrated Annual Report 2025-26 - Infosys, FY26, page 72 (amounts in INR Cr): \"Revenue expenditure\nR&D expenditure /\nrevenue (%)\n1,093\n850\n0.62\n0.73\n(In ` crore)\"\n</untrusted-web-page>",
+  "pages": [
+   "s90",
+   "s18",
+   "s137",
+   "s28",
+   "s19",
+   "s71",
+   "s76",
+   "s159",
+   "s91",
+   "s22"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "iifl-repossessed",
+  "text": "<untrusted-web-page source=\"s408\">\n[s408] YEARS OF TRUST AND EXCELLENCE, FY26, page 407 (amounts in INR Cr): \"Non current assets held for sale* | Mar-26: 23.90 | Mar-25: -\"\n[s408] YEARS OF TRUST AND EXCELLENCE, FY26, page 407 (amounts in INR Cr): \"the Group acquired possession of certain immovable properties pursuant to proceedings initiated against defaulting borrowers.\"\n</untrusted-web-page>",
+  "pages": [
+   "s434",
+   "s456",
+   "s17",
+   "s348",
+   "s159",
+   "s253",
+   "s303",
+   "s12",
+   "s383",
+   "s252",
+   "s382",
+   "s408",
+   "s465",
+   "s237",
+   "s372",
+   "s355",
+   "s313",
+   "s171"
+  ],
+  "result": "quotes only"
+ },
+ {
+  "id": "capri-bad-loans",
+  "text": "<untrusted-web-page source=\"s523\">\n[s523] Capri Global Capital Corporate Presentation, Q2 FY27, page 64 (amounts in INR Mn): \"Stage 3 % – Gross NPA | Q2 FY27: 1.2% | Q1 FY27: 1.1% | Q4 FY26: 0.9% | Q3 FY26: 1.2% | Q2 FY26: 1.3%\"\n</untrusted-web-page>",
+  "pages": [
+   "s207",
+   "s291",
+   "s388",
+   "s335",
+   "s439",
+   "s488",
+   "s319",
+   "s462",
+   "s24",
+   "s27",
+   "s323",
+   "s535",
+   "s318",
+   "s370",
+   "s292",
+   "s320",
+   "s513",
+   "s228",
+   "s30",
+   "s28",
+   "s522",
+   "s523"
+  ],
+  "result": "quotes only"
+ },
+ {
+  "id": "emmvee-cash-conversion",
+  "text": "<untrusted-web-page source=\"s116, s69\">\n[s116] emmvee.pdf, FY26, page 97 (standalone accounts) (amounts in INR Lakh): \"Net cash flows generated from / (used in) operating activities (A) (4,611.18) 35,130.57\"\n[s116] emmvee.pdf, FY26, page 97 (standalone accounts) (amounts in INR Lakh): \"Profit before tax | FY26: 21,190.50 | FY25: 22,322.30\"\n[s69] emmvee.pdf, FY26, page 59 (consolidated accounts) (amounts in INR Lakh): \"Net cash flows from operating activities (A) 20,013.77 62,489.89\"\n</untrusted-web-page>",
+  "pages": [
+   "s147",
+   "s121",
+   "s116",
+   "s120",
+   "s76",
+   "s70",
+   "s69",
+   "s164",
+   "s165",
+   "s174"
+  ],
+  "result": "quotes only"
+ },
+ {
+  "id": "emmvee-revenue",
+  "text": "<untrusted-web-page source=\"s93, s136\">\nRevenue from operations (consolidated) was INR 5,04,987.73 lakh in FY26 and INR 2,33,561.34 lakh in FY25, for the years ended 31 March 2026 and 31 March 2025. Standalone revenue from operations was INR 1,07,455.87 lakh in FY26 and INR 1,76,348.12 lakh in FY25.\n[s93] emmvee.pdf, FY26, page 77 (consolidated accounts) (amounts in INR Lakh): \"Total revenue from operations | FY26: 5,04,987.73 | FY25: 2,33,561.34\"\n[s136] emmvee.pdf, FY26, page 112 (standalone accounts) (amounts in INR Lakh): \"Total revenue from operations | FY26: 1,07,455.87 | FY25: 1,76,348.12\"\n</untrusted-web-page>",
+  "pages": [
+   "s136",
+   "s93",
+   "s106",
+   "s115",
+   "s62",
+   "s68"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "emmvee-exports",
+  "text": "<untrusted-web-page source=\"s93\">\n[s93] emmvee.pdf, FY26, page 77 (consolidated accounts) (amounts in INR Lakh): \"China | FY26: 356.02 | FY25: -\"\n[s93] emmvee.pdf, FY26, page 77 (consolidated accounts) (amounts in INR Lakh): \"Germany | FY26: 1,265.95 | FY25: 986.68\"\n[s93] emmvee.pdf, FY26, page 77 (consolidated accounts) (amounts in INR Lakh): \"Total revenue from operations | FY26: 5,04,987.73 | FY25: 2,33,561.34\"\n</untrusted-web-page>",
+  "pages": [
+   "s30",
+   "s29",
+   "s83",
+   "s106",
+   "s62",
+   "s123",
+   "s136",
+   "s28",
+   "s93",
+   "s98",
+   "s142",
+   "s78",
+   "s97",
+   "s23",
+   "s77",
+   "s70"
+  ],
+  "result": "quotes only"
+ },
+ {
+  "id": "emmvee-pledge",
+  "text": "<untrusted-web-page source=\"s87, s90\">\n[s87] emmvee.pdf, FY26, page 71 (consolidated accounts) (amounts in INR Lakh): \"Refer note 16 for the details of equity shares pledged as security by promoters of the company.\"\n[s90] emmvee.pdf, FY26, page 74 (consolidated accounts) (amounts in INR Lakh): \"Pledge of 51% of the shares of the Emmvee Energy Private Limited\"\n</untrusted-web-page>",
+  "pages": [
+   "s90",
+   "s87",
+   "s132",
+   "s113",
+   "s53",
+   "s148",
+   "s172",
+   "s176",
+   "s162"
+  ],
+  "result": "quotes only"
+ },
+ {
+  "id": "emmvee-audit-opinion",
+  "text": "<untrusted-web-page source=\"s66, s64\">\nNo, not a clean opinion. The auditor (M S K C & Associates LLP) gave an unmodified true and fair view opinion on both the consolidated and standalone accounts for the year ended March 31, 2026, but the consolidated report adds a qualification: for the payroll software run by a third-party provider, without a SOC report the auditor is unable to comment on whether the audit trail operated throughout the year, was not tampered with, or was preserved for prior years, and on whether backups are kept on servers in India. The auditor's report states that the opinion on the consolidated statements is not modified in respect of the Other Matter on subsidiaries audited by other auditors.\n[s66] emmvee.pdf, FY26, page 56: \"However, in absence of sufficient and appropriate audit evidence including the SOC report, we are unable to comment whether the same has operated throughout the year for all relevant transactions recorded in the software or whether there is any instance of audit trail feature being tampered with.\"\n[s64] emmvee.pdf, FY26, page 55: \"Further, in respect of the payroll application, in the absence of sufficient appropriate audit evidence, including Independent Service Auditor's System and Organisation Control report (‘the SOC report’), we are unable to comment on whether the back-up of the books of account\"\n</untrusted-web-page>",
+  "pages": [
+   "s66",
+   "s62",
+   "s109",
+   "s21",
+   "s107",
+   "s86",
+   "s64",
+   "s106",
+   "s173",
+   "s166"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "emmvee-largest-related",
+  "text": "<untrusted-web-page source=\"s96\">\n[s96] emmvee.pdf, FY26, page 80 (consolidated accounts) (amounts in INR Lakh): \"Sale of products Emmvee Solar Systems Private Limited | FY26: 3,637.97 | FY25: 985.37\"\n[s96] emmvee.pdf, FY26, page 80 (consolidated accounts) (amounts in INR Lakh): \"Sale of Land Mrs. Shubha Manjunatha | FY26: 1,120.00 | FY25: -\"\n[s96] emmvee.pdf, FY26, page 80 (consolidated accounts) (amounts in INR Lakh): \"Mr. Manjunatha Donthi Venkatarathnaiah | FY26: 1,000.00 | FY25: 780.00\"\n</untrusted-web-page>",
+  "pages": [
+   "s53",
+   "s55",
+   "s96",
+   "s140",
+   "s136",
+   "s54",
+   "s130",
+   "s49",
+   "s172",
+   "s178",
+   "s173"
+  ],
+  "result": "quotes only"
+ },
+ {
+  "id": "emmvee-guidance",
+  "text": "<untrusted-web-page source=\"s172\">\n[s172] immvee_transcipt.pdf, FY26, page 13: \"previously, you have guided around INR2,400 crores of EBITDA for the whole FY27. Do we still stand by that guidance or is there any update on that?\"\n[s172] immvee_transcipt.pdf, FY26, page 13: \"Yes. Definitely, sir. If you see the H1 numbers and last year H1 numbers, the numbers of that difference itself, if you calculate, we can be definitely have a very comfortable position to reach that numbers.\"\n</untrusted-web-page>",
+  "pages": [
+   "s162",
+   "s172",
+   "s167",
+   "s164",
+   "s184",
+   "s190",
+   "s213",
+   "s177",
+   "s185",
+   "s208"
+  ],
+  "result": "quotes only"
+ },
+ {
+  "id": "emmvee-targets-met",
+  "text": "<untrusted-web-page source=\"s172\">\n[s172] immvee_transcipt.pdf, FY26, page 13: \"previously, you have guided around INR2,400 crores of EBITDA for the whole FY27. Do we still stand by that guidance or is there any update on that?\"\n[s172] immvee_transcipt.pdf, FY26, page 13: \"Yes. Definitely, sir. If you see the H1 numbers and last year H1 numbers, the numbers of that difference itself, if you calculate, we can be definitely have a very comfortable position to reach that numbers.\"\n</untrusted-web-page>",
+  "pages": [
+   "s27",
+   "s29",
+   "s26",
+   "s15",
+   "s175",
+   "s171",
+   "s12",
+   "s165",
+   "s135",
+   "s91",
+   "s173",
+   "s30",
+   "s114",
+   "s172",
+   "s177",
+   "s67",
+   "s126",
+   "s167",
+   "s82",
+   "s16",
+   "s28"
+  ],
+  "result": "quotes only"
+ },
+ {
+  "id": "emmvee-biggest-customer",
+  "text": "<untrusted-web-page source=\"s142, s172\">\nThe largest customer (Customer B) was 40.73% of revenue in FY26 (year ended 31 March 2026), up from 19.44% in FY25, per the standalone accounts' major customers note. The investor transcript says the largest customer's revenue share was 44% in Q2 (FY27), versus 19% in FY26, a quarterly figure from the management call.\n[s142] emmvee.pdf, FY26, page 118 (standalone accounts) (amounts in INR Lakh): \"Customer B | Mar-26: 40.73% | Mar-25: 19.44%\"\n[s172] immvee_transcipt.pdf, FY26, page 13: \"the revenue share for the largest customer has increased to 44% in Q2 versus 19% in FY26\"\n</untrusted-web-page>",
+  "pages": [
+   "s30",
+   "s143",
+   "s169",
+   "s189",
+   "s142",
+   "s123",
+   "s5",
+   "s165",
+   "s172",
+   "s204",
+   "s203"
+  ],
+  "result": "answered"
+ }
+]

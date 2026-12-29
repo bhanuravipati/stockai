@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { triggerScrape } from "@/lib/ai-service-client";
-import { getCompanyNews } from "@/lib/yfinance";
+import { getCompanyInfo, getCompanyNews, searchNews } from "@/lib/yfinance";
+import { newsWithNameFallback } from "@/lib/news/company-news";
 
 export async function GET(
   request: NextRequest,
@@ -36,7 +37,10 @@ export async function GET(
     }
 
     const exchange = company?.exchange || (symbol.includes(".") ? undefined : "NSE");
-    const articles = await getCompanyNews(symbol, exchange, limit);
+    const articles = await newsWithNameFallback(
+      { getCompanyNews, searchNews, getCompanyInfo },
+      { symbol, exchange, name: company?.name, limit }
+    );
 
     return NextResponse.json({ articles, refreshing: articles.length === 0 });
   } catch (error) {

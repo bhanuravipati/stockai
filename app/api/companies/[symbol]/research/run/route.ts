@@ -1,0 +1,49 @@
+import { documentsRoot, uploadedFolder } from "@/lib/equity/documents";
+import { baseSymbol } from "@/lib/equity/symbol";
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/db";
+import { researchJobs, saveReport, todayInIndia } from "@/lib/equity/deps";
+import { runEquityResearch } from "@/lib/equity/research";
+import { resolveCompany } from "@/lib/queries";
+import { companyForRun } from "@/lib/sentiment/company";
+import { runAllowed } from "@/lib/sentiment/run-access";
+
+type Context = { params: Promise<{ symbol: string }> };
+
+const allowed = (request: NextRequest, method: "GET" | "POST") =>
+  runAllowed(process.env, { host: request.headers.get("host"), origin: request.headers.get("origin"), method }, "EQUITY_RUN_ENABLED");
+
+/** Whether this visitor may start research, and how this company's run is going. */
+export async function GET(request: NextRequest, { params }: Context) {
+  const { symbol } = await params;
+  const canRun = allowed(request, "GET");
+  return NextResponse.json({ canRun, job: canRun ? researchJobs.get(symbol) : null });
+}
+
+/** Starts a research run. This spends AI credit, so see runAllowed before changing the guard. */
+export async function POST(request: NextRequest, { params }: Context) {
+  if (!allowed(request, "POST")) {
+    return NextResponse.json({ error: "Running research is switched off here." }, { status: 403 });
+  }
+  try {
+    const symbol = baseSymbol((await params).symbol);
+    const company = await companyForRun(symbol, {
+      find: (s) => prisma.company.findUnique({ where: { symbol: s } }),
+      resolve: async (s) => (await resolveCompany(s)).company,
+    });
+    if (!company) return NextResponse.json({ error: `Unknown company ${symbol}` }, { status: 404 });
+
+    const started = researchJobs.start(symbol, async (onProgress) => {
+      const docsDir = await uploadedFolder(documentsRoot(), symbol);
+      const input = { symbol, name: company.name, exchange: company.exchange, sector: company.sector, industry: null, today: todayInIndia(), docsDir };
+      await saveReport(company.id, await runEquityResearch(input, { onProgress }));
+    });
+    if ("busy" in started) {
+      return NextResponse.json({ error: `${started.busy} is being researched. Wait for it to finish.` }, { status: 409 });
+    }
+    return NextResponse.json(started, { status: 202 });
+  } catch (error) {
+    console.error("[/api/research/run] Error:", error);
+    return NextResponse.json({ error: "Could not start the research" }, { status: 500 });
+  }
+}

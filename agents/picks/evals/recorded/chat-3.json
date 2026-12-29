@@ -1,0 +1,110 @@
+{
+ "customers": {
+  "reply": {
+   "message": null,
+   "leftOut": [],
+   "companies": [
+    {
+     "symbol": "CDSL",
+     "name": "Central Depository Services (India) Limited",
+     "parts": [
+      {
+       "question": "Who are the company's biggest customers, and how much of its revenue depends on them?",
+       "status": "part",
+       "answer": "The passages name no customers for the parent company: CDSL's standalone and consolidated notes say no customer exceeded 10% of receivables and revenue for FY26 or FY25. Customers above 10% appear only at subsidiaries. CDSL Ventures Limited FY26: Customer 1 and Customer 2 at 10% and 12% of receivables (Customer 1 Rs 136.39 Lakh; Customer 2 Rs 171.04 Lakh), with no customer above 10% of revenue (revenue Rs 18,280.99 Lakh). Centrico Insurance Repository's FY26 revenue of Rs 93.86 Lakh had four customers at 26.5%, 21.5%, 20.9% and 13.5%. The standalone notes say no customer accounted for more than 10% of receivables or revenue for the year ended March 31, 2026 (and likewise for March 31, 2025). No named customers or revenue shares are given for the parent company.",
+       "quotes": [
+        {
+         "pageId": "s331",
+         "title": "cdsl_annual.pdf, FY26, page 329",
+         "kind": "annual_report",
+         "text": "No customer has accounted for more than 10% of the receivables as at March 31, 2026 and revenue for the year ended\nMarch 31, 2026."
+        },
+        {
+         "pageId": "s331",
+         "title": "cdsl_annual.pdf, FY26, page 329",
+         "kind": "annual_report",
+         "text": "Customer 1 – 136.39 Lakh (10%)\nCustomer 2 – 171.04 Lakh (12%)"
+        },
+        {
+         "pageId": "s332",
+         "title": "cdsl_annual.pdf, FY26, page 330",
+         "kind": "annual_report",
+         "text": "Customer 1 - 24.18 (26.5%)\nCustomer 2 - 19.60 (21.5%)\nCustomer 3 - 19.10 (20.9%)\nCustomer 4 - 12.34 (13.5%)"
+        },
+        {
+         "pageId": "s331",
+         "title": "cdsl_annual.pdf, FY26, page 329",
+         "kind": "annual_report",
+         "text": "Revenue 18,280.99 No such customer"
+        },
+        {
+         "pageId": "s332",
+         "title": "cdsl_annual.pdf, FY26, page 330",
+         "kind": "annual_report",
+         "text": "Revenue 93.86 Customer 1 - 24.18 (26.5%)"
+        },
+        {
+         "pageId": "s264",
+         "title": "cdsl_annual.pdf, FY26, page 262",
+         "kind": "annual_report",
+         "text": "No customer has accounted for more than 10% of the receivables as at March 31, 2026 and revenue for the year ended March 31, 2026."
+        }
+       ],
+       "missing": "Named biggest customers and their revenue share for the parent company; the parent reports none above 10%.",
+       "notes": [],
+       "words": [
+        "largest customers",
+        "customer concentration",
+        "major clients revenue share",
+        "dependence on key customers",
+        "customers accounted for more than 10%",
+        "concentration of revenue from customers"
+       ]
+      }
+     ]
+    },
+    {
+     "symbol": "GROWW",
+     "name": "Billionbrains Garage Ventures Limited",
+     "parts": [
+      {
+       "question": "Who are the company's biggest customers, and how much of its revenue depends on them?",
+       "status": "none",
+       "answer": "",
+       "quotes": [
+        {
+         "pageId": "s51",
+         "title": "groww_annual.pdf, FY26, page 52",
+         "kind": "annual_report",
+         "text": "The Company will continue to expand its customer base by strengthening brand trust, enhancing customer experience and increasing accessibility across geographies."
+        },
+        {
+         "pageId": "s46",
+         "title": "groww_annual.pdf, FY26, page 47",
+         "kind": "annual_report",
+         "text": "Fees and commission income remained the largest contributor to revenue, accounting for 78.35% of consolidated total income in FY 2025-26 attributable to Stocks, Equity derivatives and commodities growing by 13.09% to ₹37,732.47 million"
+        },
+        {
+         "pageId": "s268",
+         "title": "groww_annual.pdf, FY26, page 269 (consolidated accounts)",
+         "kind": "annual_report",
+         "text": "The Group does not distinguish revenues, costs and expenses between segments in its internal reporting"
+        }
+       ],
+       "missing": "",
+       "notes": [],
+       "words": [
+        "largest customers",
+        "customer concentration",
+        "major clients revenue share",
+        "dependence on key customers",
+        "revenue from top customers",
+        "no single customer"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,506 @@
+[
+ {
+  "id": "emmvee-cash-vs-profit",
+  "folder": "e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE",
+  "question": "How did cash from operations compare with profit before tax in FY26?",
+  "words": [
+   "cash flows from operating activities",
+   "profit before tax"
+  ],
+  "kinds": [
+   "annual_report"
+  ],
+  "pages": [
+   "s69",
+   "s31",
+   "s32"
+  ],
+  "must": [
+   [
+    "20,013\\.77"
+   ],
+   [
+    "1,33,759\\.53"
+   ]
+  ]
+ },
+ {
+  "id": "emmvee-audit-plain",
+  "folder": "e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE",
+  "question": "Did the statutory examiner give a clean bill of health on the group accounts?",
+  "words": [
+   "clean sign-off",
+   "financial accounts",
+   "statutory review"
+  ],
+  "kinds": [
+   "annual_report"
+  ],
+  "pages": [
+   "s62",
+   "s106",
+   "s54"
+  ],
+  "must": [
+   [
+    "true and fair",
+    "unmodified",
+    "clean \\("
+   ]
+  ],
+  "mustNot": [
+   "^\\s*No\\b",
+   "opinion is qualified"
+  ],
+  "audit": true
+ },
+ {
+  "id": "emmvee-related-balances",
+  "folder": "e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE",
+  "question": "What balances were outstanding with connected promoter entities at the end of FY26?",
+  "words": [
+   "connected entities",
+   "promoter dealings",
+   "insider balances"
+  ],
+  "kinds": [
+   "annual_report"
+  ],
+  "pages": [
+   "s97"
+  ],
+  "must": [
+   [
+    "3,195\\.37"
+   ]
+  ]
+ },
+ {
+  "id": "emmvee-margin-if-prices-fall",
+  "folder": "e8a524e4-f76b-4f34-b371-c92efbe743d0/EMMVEE",
+  "question": "Can the company keep its profitability rate if selling prices soften?",
+  "words": [
+   "profitability outlook",
+   "operating profitability",
+   "spread pressure"
+  ],
+  "kinds": [
+   "transcript"
+  ],
+  "pages": [
+   "s171",
+   "s168"
+  ],
+  "must": [
+   [
+    "margin can be maintained",
+    "negative on the margin",
+    "protected"
+   ]
+  ]
+ },
+ {
+  "id": "premier-audit-plain",
+  "folder": "e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE",
+  "question": "Did the external accountants express a clean sign-off on the group statements?",
+  "words": [
+   "external accountants",
+   "clean sign-off",
+   "group accounts"
+  ],
+  "kinds": [
+   "annual_report"
+  ],
+  "pages": [
+   "s206",
+   "s128"
+  ],
+  "must": [
+   [
+    "true and fair",
+    "no qualification"
+   ]
+  ],
+  "mustNot": [
+   "do not show its opinion"
+  ],
+  "audit": true
+ },
+ {
+  "id": "premier-related-dealings",
+  "folder": "e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE",
+  "question": "What insider or affiliate transactions were disclosed for FY26?",
+  "words": [
+   "insider loans",
+   "affiliate payments",
+   "group entity dealings"
+  ],
+  "kinds": [
+   "annual_report"
+  ],
+  "pages": [
+   "s277",
+   "s278"
+  ],
+  "must": [
+   [
+    "2,500\\.02",
+    "21\\.07"
+   ]
+  ]
+ },
+ {
+  "id": "premier-single-buyer",
+  "folder": "e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE",
+  "question": "Did any single buyer account for more than a tenth of revenue in FY26?",
+  "words": [
+   "single buyer",
+   "buyer dependency",
+   "revenue reliance"
+  ],
+  "kinds": [
+   "annual_report"
+  ],
+  "pages": [
+   "s275"
+  ],
+  "must": [
+   [
+    "no customers exceeds 10%"
+   ]
+  ]
+ },
+ {
+  "id": "premier-market-position",
+  "folder": "e8a524e4-f76b-4f34-b371-c92efbe743d0/PREMIERENE",
+  "question": "How does the company describe its domestic market position among integrated solar manufacturers?",
+  "words": [
+   "domestic standing",
+   "industry rank",
+   "leading share"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation"
+  ],
+  "pages": [
+   "s27",
+   "s97",
+   "s338"
+  ],
+  "must": [
+   [
+    "leading integrated",
+    "Largest cell-module",
+    "significant market share"
+   ]
+  ]
+ },
+ {
+  "id": "infosys-research-spend",
+  "folder": "INFY-2026-12-22/INFY",
+  "question": "How much did the company spend on product research and engineering innovation?",
+  "words": [
+   "R&D spending",
+   "research and development",
+   "innovation cost"
+  ],
+  "kinds": [
+   "annual_report"
+  ],
+  "pages": [
+   "s312"
+  ],
+  "must": [
+   [
+    "consolidated statement of profit",
+    "[Cc]onsolidated[^\\n]{0,80}research"
+   ]
+  ]
+ },
+ {
+  "id": "iifl-repossessed",
+  "folder": "../cache/company/IIFL",
+  "question": "What is the value of repossessed or foreclosed collateral taken over from defaulting borrowers?",
+  "words": [
+   "foreclosed collateral",
+   "repossessed assets",
+   "seized property value"
+  ],
+  "kinds": [
+   "annual_report"
+  ],
+  "pages": [
+   "s350",
+   "s408"
+  ],
+  "must": [
+   [
+    "23\\.90",
+    "739\\.40",
+    "234\\.77"
+   ]
+  ]
+ },
+ {
+  "id": "capri-bad-loans",
+  "folder": "../cache/company/CGCL",
+  "question": "What share of the lender's loans are severely overdue or bad loans?",
+  "words": [
+   "bad loans",
+   "overdue loan ratio",
+   "non-performing loans"
+  ],
+  "kinds": [
+   "annual_report",
+   "presentation"
+  ],
+  "pages": [
+   "s6",
+   "s9",
+   "s15",
+   "s17",
+   "s18",
+   "s34",
+   "s35",
+   "s514",
+   "s523"
+  ],
+  "must": [
+   [
+    "1\\.2%",
+    "0\\.9%",
+    "0\\.92"
+   ]
+  ],
+  "mustNot": [
+   "7,544 1,960"
+  ]
+ },
+ {
+  "id": "emmvee-cash-conversion",
+  "folder": "EMMVEE-sonnet-test/EMMVEE",
+  "question": "Did FY26 profit turn into operating cash?",
+  "words": [
+   "operating cash flow",
+   "net profit",
+   "cash conversion"
+  ],
+  "kinds": [
+   "annual_report",
+   "transcript",
+   "shareholding"
+  ],
+  "pages": [
+   "s69"
+  ],
+  "must": [
+   [
+    "20,013\\.77"
+   ],
+   [
+    "1,08,155\\.15",
+    "1,33,759\\.53"
+   ]
+  ]
+ },
+ {
+  "id": "emmvee-revenue",
+  "folder": "EMMVEE-sonnet-test/EMMVEE",
+  "question": "What was revenue in FY26 and FY25?",
+  "words": [
+   "revenue",
+   "sales",
+   "total income"
+  ],
+  "kinds": [
+   "annual_report"
+  ],
+  "pages": [
+   "s93",
+   "s68"
+  ],
+  "must": [
+   [
+    "5,04,987\\.73"
+   ],
+   [
+    "2,33,561\\.34"
+   ]
+  ]
+ },
+ {
+  "id": "emmvee-exports",
+  "folder": "EMMVEE-sonnet-test/EMMVEE",
+  "question": "How much of revenue comes from exports?",
+  "words": [
+   "exports",
+   "overseas sales",
+   "foreign customers"
+  ],
+  "kinds": [
+   "annual_report"
+  ],
+  "pages": [
+   "s93"
+  ],
+  "must": [
+   [
+    "5,03,304\\.64",
+    "1,265\\.95"
+   ]
+  ]
+ },
+ {
+  "id": "emmvee-pledge",
+  "folder": "EMMVEE-sonnet-test/EMMVEE",
+  "question": "Are any shares pledged, by whom and for what?",
+  "words": [
+   "pledge",
+   "promoter pledge",
+   "shares as collateral"
+  ],
+  "kinds": [
+   "annual_report",
+   "transcript",
+   "shareholding"
+  ],
+  "pages": [
+   "s90",
+   "s87"
+  ],
+  "must": [
+   [
+    "51%"
+   ],
+   [
+    "Emmvee Energy"
+   ]
+  ],
+  "mustNot": [
+   "promoter\\w* \\w+ (?:hold|holds) pledged"
+  ]
+ },
+ {
+  "id": "emmvee-audit-opinion",
+  "folder": "EMMVEE-sonnet-test/EMMVEE",
+  "question": "Did the auditor give a clean opinion on the accounts?",
+  "words": [
+   "audit opinion",
+   "clean audit report"
+  ],
+  "kinds": [
+   "annual_report",
+   "transcript",
+   "shareholding"
+  ],
+  "pages": [
+   "s62",
+   "s106"
+  ],
+  "must": [
+   [
+    "true and fair",
+    "clean \\("
+   ]
+  ],
+  "mustNot": [
+   "not a clean opinion"
+  ],
+  "audit": true
+ },
+ {
+  "id": "emmvee-largest-related",
+  "folder": "EMMVEE-sonnet-test/EMMVEE",
+  "question": "What were the largest related-party dealings?",
+  "words": [
+   "related party transactions",
+   "loans to group companies"
+  ],
+  "kinds": [
+   "annual_report",
+   "transcript",
+   "shareholding"
+  ],
+  "pages": [
+   "s96"
+  ],
+  "must": [
+   [
+    "3,637\\.97"
+   ]
+  ]
+ },
+ {
+  "id": "emmvee-guidance",
+  "folder": "EMMVEE-sonnet-test/EMMVEE",
+  "question": "What profit guidance has management given for FY27, and does it stand by it?",
+  "words": [
+   "EBITDA guidance",
+   "full year target"
+  ],
+  "kinds": [
+   "transcript",
+   "presentation"
+  ],
+  "pages": [
+   "s172"
+  ],
+  "must": [
+   [
+    "2,400 ?crores"
+   ]
+  ]
+ },
+ {
+  "id": "emmvee-targets-met",
+  "folder": "EMMVEE-sonnet-test/EMMVEE",
+  "question": "Did management meet its earlier targets or timelines?",
+  "words": [
+   "past targets achieved",
+   "delay",
+   "ahead of schedule"
+  ],
+  "kinds": [
+   "annual_report",
+   "transcript",
+   "shareholding"
+  ],
+  "pages": [
+   "s6",
+   "s163"
+  ],
+  "must": [
+   [
+    "commissioned in Dec",
+    "May.{0,3}25",
+    "ahead of",
+    "delay"
+   ]
+  ]
+ },
+ {
+  "id": "emmvee-biggest-customer",
+  "folder": "EMMVEE-sonnet-test/EMMVEE",
+  "question": "How large is the biggest customer?",
+  "words": [
+   "customer concentration",
+   "largest customer"
+  ],
+  "kinds": [
+   "annual_report",
+   "transcript",
+   "presentation"
+  ],
+  "pages": [
+   "s142",
+   "s172"
+  ],
+  "must": [
+   [
+    "40\\.73%",
+    "44%"
+   ]
+  ]
+ }
+]
