@@ -3,6 +3,7 @@
  * Yahoo Finance uses .NS (NSE) and .BO (BSE) suffixes for Indian stocks.
  */
 
+import { yearlyHistory } from "./company-history";
 import YahooFinance from "yahoo-finance2";
 import { PRICE_RANGES, type PriceRange } from "./price-range";
 import { indexGrowth, isLender, MADE, priceMetrics, workedOut, yearlyMetrics, type MonthBar, type YearlyMetrics, type YearRow } from "./company-metrics";
@@ -1369,6 +1370,7 @@ export function metricsFromPast(
     ...(nifty3y !== null && { nifty3y }),
     ...(price && { readPrice: price }),
     ...(rate !== null && { rate }),
+    history: yearlyHistory(years, prices, { rate, shares: marketCap && price ? marketCap / price : null }),
     made: MADE,
     readAt: Date.now(),
   };

@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { PlayIcon, SaveIcon, LinkIcon, ChevronDownIcon, SparklesIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { QueryEditor } from "@/components/screener/query-editor";
 import { ContextualHint } from "@/components/screener/contextual-hint";
 import { ReferenceChips } from "@/components/screener/reference-chips";
+import { ExploreView, type ExploreMode } from "@/components/screener/explore/explore-view";
+import { IndustryFilter } from "@/components/screener/industry-filter";
 import { ScreenResults } from "@/components/screener/screen-results";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AiChatPanel } from "@/components/screener/ai/ai-chat-panel";
 import { useScreenerAgent } from "@/lib/hooks/use-screener-agent";
 import {
@@ -21,15 +24,17 @@ import {
   type SavedScreen,
   type ScreenError,
 } from "@/lib/screener";
-import { SCREENER_BASE_COLUMN_KEYS, type PeerColumnDef } from "@/lib/peer-columns";
+import { choiceQuery, EVERYONE, leadOf, readChoice, withCondition, writeChoice, type Choice } from "@/lib/screener/families";
+import { resolvePeerColumns, SCREENER_BASE_COLUMN_KEYS, type PeerColumnDef } from "@/lib/peer-columns";
 
 function parseColumnsParam(value: string | null): string[] {
   if (!value) return [];
   return Array.from(new Set(value.split(",").map((s) => s.trim()).filter(Boolean)));
 }
 
+const VIEWS = { table: "Table", explorer: "Explorer", board: "My board", city: "3D market" };
+
 export function ScreenEditorView() {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -40,6 +45,7 @@ export function ScreenEditorView() {
   const page = Number.isFinite(pageParam) && pageParam >= 1 ? Math.floor(pageParam) : 1;
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const results = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState(qParam ?? "");
   const [cursor, setCursor] = useState(draft.length);
   const [name, setName] = useState("");
@@ -70,14 +76,27 @@ export function ScreenEditorView() {
     const compiled = compileScreen(qParam);
     return compiled.ok ? compiled.plan.metricKeys : [];
   }, [qParam]);
-  const defaultColumnKeys = useMemo(
-    () => Array.from(new Set([...SCREENER_BASE_COLUMN_KEYS, ...executedMetricKeys])),
-    [executedMetricKeys]
-  );
+  const inParam = searchParams.get("in");
+  const onlyParam = searchParams.get("only");
+  const choice = useMemo(() => readChoice(inParam, onlyParam), [inParam, onlyParam]);
+  const defaultColumnKeys = useMemo(() => {
+    const lead = leadOf(choice);
+    return Array.from(new Set([...(lead ? ["marketCap", ...lead.watch] : SCREENER_BASE_COLUMN_KEYS), ...executedMetricKeys]));
+  }, [choice, executedMetricKeys]);
   const columnKeys = customColumnKeys ?? defaultColumnKeys;
+  const columns = useMemo(() => resolvePeerColumns(columnKeys), [columnKeys]);
+  const viewParam = searchParams.get("view");
+  const view = viewParam && Object.hasOwn(VIEWS, viewParam) ? (viewParam as keyof typeof VIEWS) : "table";
 
-  function updateUrl(next: { q?: string | null; cols?: string[] | null; screen?: string | null; page?: number | null }) {
-    const params = new URLSearchParams(searchParams.toString());
+  /** At once and without asking the server, so a second click never starts from an address that is on its way out. */
+  function goTo(params: URLSearchParams) {
+    const text = params.toString();
+    window.history.replaceState(null, "", text ? `${pathname}?${text}` : pathname);
+  }
+
+  function updateUrl(next: { q?: string | null; cols?: string[] | null; screen?: string | null; page?: number | null; view?: string }) {
+    // The address itself: the charts write to it without a new render of this page.
+    const params = new URLSearchParams(window.location.search);
     if (next.q !== undefined) {
       if (next.q) params.set("q", next.q);
       else params.delete("q");
@@ -90,12 +109,15 @@ export function ScreenEditorView() {
       if (next.screen) params.set("screen", next.screen);
       else params.delete("screen");
     }
+    if (next.view !== undefined) {
+      if (next.view !== "table") params.set("view", next.view);
+      else params.delete("view");
+    }
     if (next.page !== undefined) {
       if (next.page && next.page > 1) params.set("page", String(next.page));
       else params.delete("page");
     }
-    const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    goTo(params);
   }
 
   function runQuery(query: string) {
@@ -106,12 +128,44 @@ export function ScreenEditorView() {
     }
     setError(null);
     setCustomColumnKeys(null);
+    // Another screen has other companies, so what was picked in the charts goes.
+    const params = new URLSearchParams(window.location.search);
+    for (const key of ["sel", "co", "pins"]) params.delete(key);
+    goTo(params);
     updateUrl({ q: query, page: null });
     if (screenId) touchLastRun(screenId);
   }
 
+  /** Another industry has other companies and other figures that matter, so what was set in the charts goes. */
+  function handleChoose(next: Choice) {
+    const params = new URLSearchParams(window.location.search);
+    for (const key of ["cols", "sel", "co", "pins", "ask", "page", "x", "y", "size", "tint", "tall", "board"]) params.delete(key);
+    for (const [key, value] of Object.entries(writeChoice(next))) {
+      if (value) params.set(key, value);
+      else params.delete(key);
+    }
+    if (!qParam && !draft.trim() && next.families.length) {
+      setDraft(EVERYONE);
+      params.set("q", EVERYONE);
+    }
+    setCustomColumnKeys(null);
+    goTo(params);
+  }
+
+  function runInstead(query: string) {
+    setDraft(query);
+    runQuery(query);
+  }
+
   function handleRun() {
     runQuery(draft);
+  }
+
+  /** A slider was moved: the same screen with another number, so columns and picks stay. */
+  function handleSlide(query: string) {
+    setDraft(query);
+    setError(null);
+    updateUrl({ q: query, page: null });
   }
 
   function handleAiRun(query: string) {
@@ -149,6 +203,8 @@ export function ScreenEditorView() {
       id,
       name: trimmedName,
       query: draft,
+      in: writeChoice(choice).in ?? undefined,
+      only: writeChoice(choice).only ?? undefined,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
       // If the draft was just run (qParam reflects it) and this is the
@@ -201,6 +257,7 @@ export function ScreenEditorView() {
   }
 
   return (
+    <>
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 md:px-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">{screenId ? "Edit Screen" : "Create Screen"}</h1>
@@ -208,6 +265,8 @@ export function ScreenEditorView() {
           Write a condition using metric names, comparisons, and AND/OR — then run it against the market.
         </p>
       </div>
+
+      <IndustryFilter choice={choice} used={executedMetricKeys} onChoose={handleChoose} onCondition={(condition) => runInstead(withCondition(draft, condition))} onIdea={(query) => { runInstead(query); results.current?.scrollIntoView({ behavior: "smooth" }); }} />
 
       {/*
         A plain native input, not the shared `Input` (base-ui Field.Control) —
@@ -277,16 +336,31 @@ export function ScreenEditorView() {
       <div className="rounded-lg border bg-card p-4">
         <ReferenceChips onInsert={insertAtCursor} />
       </div>
-
-      <ScreenResults
-        query={qParam}
-        page={page}
-        onPageChange={handlePageChange}
-        columnKeys={columnKeys}
-        onColumnChange={handleColumnChange}
-        defaultColumnKeys={defaultColumnKeys}
-        aiAssist={qParam !== null && qParam === lastAiQuery && !agent.busy ? handleAiLoosen : null}
-      />
     </div>
+
+    <div ref={results} className={view === "table" ? "mx-auto max-w-5xl scroll-mt-20 space-y-4 px-4 pb-10 md:px-6" : "mx-auto max-w-[100rem] scroll-mt-20 space-y-4 px-4 pb-10 md:px-6"}>
+      {qParam && (
+        <Tabs value={view} onValueChange={(v) => updateUrl({ view: v as string })}>
+          <TabsList>
+            {Object.entries(VIEWS).map(([key, label]) => <TabsTrigger key={key} value={key}>{label}</TabsTrigger>)}
+          </TabsList>
+        </Tabs>
+      )}
+      {qParam && view !== "table" ? (
+        <ExploreView key={choiceQuery(choice)} query={qParam} choice={choice} mode={view as ExploreMode} columns={columns} onQuery={handleSlide} />
+      ) : (
+        <ScreenResults
+          query={qParam}
+          choice={choice}
+          page={page}
+          onPageChange={handlePageChange}
+          columnKeys={columnKeys}
+          onColumnChange={handleColumnChange}
+          defaultColumnKeys={defaultColumnKeys}
+          aiAssist={qParam !== null && qParam === lastAiQuery && !agent.busy ? handleAiLoosen : null}
+        />
+      )}
+    </div>
+    </>
   );
 }

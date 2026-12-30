@@ -5,19 +5,13 @@ import useSWR from "swr";
 import { ChevronLeftIcon, ChevronRightIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { StatementSection } from "@/components/company/statement-section";
 import { PeerComparisonTable } from "@/components/company/peer-comparison-table";
 import { PeerColumnEditor } from "@/components/company/peer-column-editor";
-import { CompanyColorLegend } from "@/components/compare/company-color-legend";
-import { ComparisonDashboard } from "@/components/company/comparison-dashboard";
 import { ResearchNote } from "./research-note";
-import { buildDefaultWidgets } from "@/lib/dashboard-widgets";
 import { resolvePeerColumns } from "@/lib/peer-columns";
-import { CHART_COLORS } from "@/lib/colors";
 import { fetcher, extractErrorMessage } from "@/lib/swr-fetcher";
+import { choiceQuery, type Choice } from "@/lib/screener/families";
 import type { PeerMetrics } from "@/lib/yfinance";
-
-const DASHBOARD_COMPANY_CAP = 10;
 
 interface ScreenResponse {
   companies: PeerMetrics[];
@@ -35,6 +29,7 @@ const clock = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short",
 
 export function ScreenResults({
   query,
+  choice,
   page,
   onPageChange,
   columnKeys,
@@ -43,6 +38,8 @@ export function ScreenResults({
   aiAssist,
 }: {
   query: string | null;
+  /** The industry filter. */
+  choice: Choice;
   page: number;
   onPageChange: (page: number) => void;
   columnKeys: string[];
@@ -52,7 +49,7 @@ export function ScreenResults({
   aiAssist?: (() => void) | null;
 }) {
   const { data, error, isLoading } = useSWR<ScreenResponse>(
-    query ? `/api/companies/screen?q=${encodeURIComponent(query)}&page=${page}` : null,
+    query ? `/api/companies/screen?q=${encodeURIComponent(query)}&page=${page}${choiceQuery(choice)}` : null,
     fetcher,
     // The page before stays in view while the next one loads, and prices follow the market.
     { revalidateOnFocus: false, keepPreviousData: true, refreshInterval: 5 * 60 * 1000 }
@@ -60,18 +57,6 @@ export function ScreenResults({
 
   const companies = useMemo(() => data?.companies ?? [], [data]);
   const columns = useMemo(() => resolvePeerColumns(columnKeys), [columnKeys]);
-  const dashboardCompanies = useMemo(() => companies.slice(0, DASHBOARD_COMPANY_CAP), [companies]);
-  const colorMap = useMemo(() => {
-    const map: Record<string, string> = {};
-    dashboardCompanies.forEach((c, i) => {
-      map[c.symbol] = CHART_COLORS[i % CHART_COLORS.length];
-    });
-    return map;
-  }, [dashboardCompanies]);
-  // Screens' dashboard doesn't yet have its own widget-customization URL
-  // state (unlike Peers/Compare/Industry) — auto-generated bar/pie widgets
-  // only, reproducing the dashboard's previous behavior exactly.
-  const widgets = useMemo(() => buildDefaultWidgets(columns, dashboardCompanies), [columns, dashboardCompanies]);
 
   if (!query) {
     return (
@@ -126,18 +111,13 @@ export function ScreenResults({
         {data?.pricesAsOf && ` Prices from ${clock.format(new Date(data.pricesAsOf))}.`}
       </p>
       <ResearchNote researched={data?.researched} />
-      <StatementSection
-        title="Results"
-        actions={<PeerColumnEditor selectedKeys={columnKeys} onChange={onColumnChange} resetKeys={defaultColumnKeys} />}
-        table={<PeerComparisonTable companies={companies} columns={columns} />}
-        dashboard={
-          <div className="space-y-4">
-            <CompanyColorLegend companies={dashboardCompanies} colorMap={colorMap} />
-            <p className="text-xs text-muted-foreground">Charting the top {dashboardCompanies.length} by market cap.</p>
-            <ComparisonDashboard companies={dashboardCompanies} widgets={widgets} colorMap={colorMap} />
-          </div>
-        }
-      />
+      <section className="rounded-xl border bg-card p-4 md:p-6">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">Results</h2>
+          <PeerColumnEditor selectedKeys={columnKeys} onChange={onColumnChange} resetKeys={defaultColumnKeys} />
+        </div>
+        <PeerComparisonTable companies={companies} columns={columns} />
+      </section>
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between gap-3">

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatRelativeDate } from "@/lib/format";
 import { loadScreens, deleteScreen, type SavedScreen } from "@/lib/screener";
+import { choiceQuery, nameOf, readChoice } from "@/lib/screener/families";
 
 export function ScreensListView() {
   const [screens, setScreens] = useState<SavedScreen[] | null>(null);
@@ -66,6 +67,7 @@ export function ScreensListView() {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <code className="block truncate text-xs text-muted-foreground">{screen.query}</code>
+                  {screen.in && <p className="truncate text-xs">{nameOf(readChoice(screen.in, screen.only))}</p>}
                   <p className="text-xs text-muted-foreground">
                     {screen.lastRunAt ? `Last run ${formatRelativeDate(screen.lastRunAt)}` : "Never run"}
                   </p>
@@ -73,7 +75,7 @@ export function ScreensListView() {
                     <Button
                       size="sm"
                       nativeButton={false}
-                      render={<Link href={`/screens/new?screen=${screen.id}&q=${encodeURIComponent(screen.query)}`} />}
+                      render={<Link href={`/screens/new?screen=${screen.id}&q=${encodeURIComponent(screen.query)}${choiceQuery(readChoice(screen.in, screen.only))}`} />}
                     >
                       <PlayIcon />
                       Run
@@ -82,7 +84,7 @@ export function ScreensListView() {
                       variant="outline"
                       size="sm"
                       nativeButton={false}
-                      render={<Link href={`/screens/new?screen=${screen.id}`} />}
+                      render={<Link href={`/screens/new?screen=${screen.id}${choiceQuery(readChoice(screen.in, screen.only))}`} />}
                     >
                       <PencilIcon />
                       Edit

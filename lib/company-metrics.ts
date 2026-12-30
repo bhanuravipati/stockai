@@ -2,6 +2,7 @@
  * Metrics we work out ourselves, because Yahoo gives none or gives them wrong. Pure and client-safe.
  * `yearlyMetrics` reads the yearly statements; `workedOut` needs today's price, so it runs when the figures are read, not when saved.
  */
+import type { YearFigures } from "./company-history";
 import { worthItsBook } from "./picks/fair-price";
 import type { PeerFetchResult, PeerMetrics } from "./yfinance";
 
@@ -44,10 +45,12 @@ interface Parts {
   tangibleBook?: number;
   /** What relative strength is ranked by (lib/recent-metrics.ts). */
   strength?: number;
+  /** Its last years, for the 3D market's time machine. Empty when Yahoo has none. */
+  history?: YearFigures[];
 }
 /** Raise it when `yearlyMetrics` gains a metric, so that every company is read again at the next refresh and not a week later. */
 export const MADE = 2;
-const PARTS: ReadonlySet<string> = new Set<keyof Parts>(["altmanBase", "price3y", "price5y", "nifty3y", "pastPe", "fcf3y", "readAt", "readPrice", "rate", "made", "eps3y", "tangibleBook", "strength"]);
+const PARTS: ReadonlySet<string> = new Set<keyof Parts>(["altmanBase", "price3y", "price5y", "nifty3y", "pastPe", "fcf3y", "readAt", "readPrice", "rate", "made", "eps3y", "tangibleBook", "strength", "history"]);
 export type YearlyMetrics = Partial<PeerMetrics> & Parts;
 
 type Num = number | null;
@@ -320,7 +323,7 @@ export function indexGrowth(bars: MonthBar[], years: number, now = Date.now()): 
 
 /** Whether the statements and past prices of a company should be read again. */
 export function readAgain(saved: YearlyMetrics | null | undefined, price: number | null, now = Date.now()): boolean {
-  if (!saved?.readAt || saved.made !== MADE || now - saved.readAt > READ_AGAIN_MS) return true;
+  if (!saved?.readAt || saved.made !== MADE || !saved.history || now - saved.readAt > READ_AGAIN_MS) return true;
   return !!saved.readPrice && !!price && Math.abs(price / saved.readPrice - 1) > READ_AGAIN_MOVE;
 }
 

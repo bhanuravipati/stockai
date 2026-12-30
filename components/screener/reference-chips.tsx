@@ -44,7 +44,7 @@ export function ReferenceChips({ onInsert }: { onInsert: (text: string) => void 
       <div>
         <p className="mb-1.5 text-xs font-medium text-muted-foreground">Metrics</p>
         <Tabs value={group} onValueChange={(v) => setGroup(v as typeof group)}>
-          <TabsList variant="line" className="h-auto flex-wrap justify-start">
+          <TabsList variant="line" className="flex-wrap justify-start gap-y-2 group-data-horizontal/tabs:h-auto">
             {GROUPS.map((g) => (
               <TabsTrigger key={g} value={g} className="text-xs">
                 {g}

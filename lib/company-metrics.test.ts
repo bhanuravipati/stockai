@@ -151,7 +151,7 @@ test("what follows from today's price and the past", () => {
 });
 
 test("the past is read again after a week, or after a move that may be a split", () => {
-  const saved = { readAt: now, readPrice: 100, made: MADE };
+  const saved = { history: [], readAt: now, readPrice: 100, made: MADE };
   const day = 86_400_000;
   assert.deepEqual([readAgain(null, 100, now), readAgain(saved, 110, now + day), readAgain(saved, 100, now + 8 * day), readAgain(saved, 50, now + day)], [true, false, true, true]);
 });
@@ -229,6 +229,6 @@ test("beside everyone else: the industry's middle P/E, sales share, and strength
 });
 
 test("a metric added later is read at the next refresh, not a week on", () => {
-  assert.equal(readAgain({ readAt: now, made: MADE }, 100, now), false);
+  assert.equal(readAgain({ readAt: now, made: MADE, history: [] }, 100, now), false);
   assert.equal(readAgain({ readAt: now }, 100, now), true);
 });
