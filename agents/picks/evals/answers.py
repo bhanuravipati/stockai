@@ -105,6 +105,7 @@ def score(recorded: list[dict]) -> list[dict]:
 
 
 def live(name: str) -> None:
+    """Every answer is saved as it comes, so a run that is stopped goes on from there and pays for none twice."""
     from concurrent.futures import ThreadPoolExecutor
 
     from dotenv import load_dotenv
@@ -133,9 +134,27 @@ def live(name: str) -> None:
             return {"id": q["id"], "text": "", "pages": [], "result": f"crashed: {error!r}"}
         return {"id": q["id"], "text": text, **{k: v for k, v in log[0].items() if k != "question"}}
 
-    with ThreadPoolExecutor(4) as pool:
-        out = list(pool.map(lambda q: RunnableLambda(one).invoke(q, {"callbacks": budget.callbacks()}), questions()))
-    (HERE / "recorded" / f"{name}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    part = HERE / "recorded" / f"{name}.part.jsonl"
+    lines = part.read_text(encoding="utf-8").split("\n") if part.exists() else []
+    done = {}
+    for line in lines:
+        try:
+            row = json.loads(line)
+        except ValueError:  # cut off while it was written
+            continue
+        if not str(row["result"]).startswith(("crashed", "failed")):
+            done[row["id"]] = row
+    left = [q for q in questions() if q["id"] not in done]
+    if done:
+        print(f"{len(done)} answers were saved before, {len(left)} to go")
+    with ThreadPoolExecutor(4) as pool, part.open("a", encoding="utf-8") as file:
+        file.write("\n" if lines and lines[-1] else "")
+        for row in pool.map(lambda q: RunnableLambda(one).invoke(q, {"callbacks": budget.callbacks()}), left):
+            done[row["id"]] = row
+            file.write(json.dumps(row, ensure_ascii=False) + "\n")
+            file.flush()
+    (HERE / "recorded" / f"{name}.json").write_text(json.dumps([done[q["id"]] for q in questions()], ensure_ascii=False, indent=1), encoding="utf-8")
+    part.unlink()
     print("tokens", tokens(budget.usage))
 
 

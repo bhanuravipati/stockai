@@ -1,0 +1,705 @@
+[
+ {
+  "id": "bel-year",
+  "text": "<untrusted-web-page source=\"s181\">\nConsolidated revenue from operations was INR 27,61,011 lakh in FY26, against INR 23,76,875 lakh in FY25. Consolidated profit for the year was INR 6,06,226 lakh in FY26, against INR 5,32,268 lakh in FY25.\n[s181] Integrated Annual Report 2025-26 - CompaniesMarketCap.com, FY26, page 146 (consolidated accounts) (amounts in INR Lakh): \"I Revenue from operations 23 27,61,011 23,76,875\"\n[s181] Integrated Annual Report 2025-26 - CompaniesMarketCap.com, FY26, page 146 (consolidated accounts) (amounts in INR Lakh): \"XI Profit for the year (IX+X) 6,06,226 5,32,268\"\n</untrusted-web-page>",
+  "pages": [
+   "s215",
+   "s181",
+   "s216",
+   "s173",
+   "s126",
+   "s207",
+   "s183",
+   "s208",
+   "s148",
+   "s70",
+   "s211"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "bel-cash",
+  "text": "<untrusted-web-page source=\"s183\">\nConsolidated net cash from operating activities was INR 1,54,137 lakh in FY26 (year ended 31 March 2026), against INR 56,427 lakh in FY25 (year ended 31 March 2025).\n[s183] Integrated Annual Report 2025-26 - CompaniesMarketCap.com, FY26, page 148 (consolidated accounts) (amounts in INR Lakh): \"Net Cash from / (used in) Operating Activities 1,54,137 56,427\"\n</untrusted-web-page>",
+  "pages": [
+   "s127",
+   "s215",
+   "s183",
+   "s128",
+   "s219",
+   "s227",
+   "s159",
+   "s173",
+   "s2",
+   "s171"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "bel-guidance",
+  "text": "<untrusted-web-page source=\"s264, s239, s241\">\nManagement (Chairman and MD Manoj Jain, closing comments) guided for revenue growth of 15-plus percent, EBITDA margins of around 28%, and order inflow of INR25,000 crores minimum excluding QRSAM (INR50,000-plus crores including QRSAM). Management also said it was confident of meeting this guidance; in the Q&A it cited INR55,000 crores including QRSAM. Note that in the Q&A, Mr. Jain said revenue growth was planned at 15% to 20%, more than 15%.\n[s264] Bharat Electronics Limited, Q2 FY27, page 32: \"We are going to meet our guidance given at the start of the year. We are working for that revenue growth of 15-plus percent\"\n[s264] Bharat Electronics Limited, Q2 FY27, page 32: \"EBITDA margins of around 28%, the order inflow of INR25,000\ncrores minimum, excluding QRSAM and including QRSAM,\nINR50,000-plus crores.\"\n[s239] Bharat Electronics Limited, Q2 FY27, page 7: \"overall, we are planning as of now between 15%\nto 20%, more than 15% growth.\"\n[s241] Bharat Electronics Limited, Q2 FY27, page 9: \"QRSAM INR55,000 crores, which was our guidance, we are sticking\"\n</untrusted-web-page>",
+  "pages": [
+   "s264",
+   "s239",
+   "s240",
+   "s235",
+   "s244",
+   "s257",
+   "s243",
+   "s242",
+   "s241",
+   "s236"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "bel-orders",
+  "text": "<untrusted-web-page source=\"s257, s2\">\nBEL's order book stood at ₹73,882 crore as on 1 April 2026 (per the Integrated Annual Report 2025-26). In the Q2 FY27 call, CMD Manoj Jain said the company has INR68,000-plus crores and expects to get INR55,000-plus crores more before year-end (management's expectation, not a confirmed figure).\n[s257] Bharat Electronics Limited, Q2 FY27, page 25: \"as we have told INR68,000-plus crores we are having, and hopefully INR55,000-plus crores we are going to get before year-end.\"\n[s2] Integrated Annual Report 2025-26 - CompaniesMarketCap.com, FY26, page 2: \"` 73,882 Crore TOTAL ORDER BOOK (AS ON APRIL 1, 2026)\"\nNot in the pages read: The call's \"INR55,000-plus crores\" is a management expectation for orders to come, not a booked figure; the latest order book figure in the call (₹68,000-plus crore) differs from the ₹73,882 crore as on 1 April 2026.\n</untrusted-web-page>\n<untrusted-web-page source=\"s235, s243\">\nManagement said the order book as on 01/10/2026 is INR68,717 crores (Q2 FY27 call). For further wins, the call's guidance was INR25,000 crores of base orders this year excluding QRSAM (including NGC, Shatrughat, Samaghat and HAMMER), with the INR55,000 crores figure including QRSAM; the amount still to be won before year end is not stated as a booked figure. (A part was left out, as its figures could not be matched to a printed line.)\n[s235] Bharat Electronics Limited, Q2 FY27, page 3: \"The order book position as on 01/10/2026 is INR68,717 crores, and orders\"\n[s243] Bharat Electronics Limited, Q2 FY27, page 11: \"we clearly told, including QRSAM, we will have INR55,000 crores, excluding QRSAM, INR25,000 crores.\"\nNot in the pages read: Exact amount management expects to win before year end is only a guidance range, not a booked figure; the 'INR55,000-plus crores' expectation is not explicitly stated as a remaining amount.\n</untrusted-web-page>",
+  "pages": [
+   "s257",
+   "s21",
+   "s10",
+   "s244",
+   "s40",
+   "s241",
+   "s2",
+   "s153",
+   "s240",
+   "s212",
+   "s238",
+   "s242",
+   "s223",
+   "s235",
+   "s243",
+   "s245",
+   "s162",
+   "s20",
+   "s65",
+   "s5",
+   "s259",
+   "s248",
+   "s251",
+   "s196",
+   "s211",
+   "s205"
+  ],
+  "result": "answered in part",
+  "again": [
+   "order book",
+   "unexecuted order value",
+   "order backlog",
+   "orders expected before year end"
+  ],
+  "missing": "The call's \"INR55,000-plus crores\" is a management expectation for orders to come, not a booked figure; the latest order book figure in the call (₹68,000-plus crore) differs from the ₹73,882 crore as on 1 April 2026.",
+  "missingFound": "answered in part",
+  "leftOut": {
+   "answer": "Management said the order book as on 01/10/2026 is INR68,717 crores (Q2 FY27 call). Separately, the Integrated Annual Report 2025-26 gives an order book of around ` 73,882 Crore as on 1 April 2026. For further wins, the call's guidance was INR25,000 crores of base orders this year excluding QRSAM (including NGC, Shatrughat, Samaghat and HAMMER), with the INR55,000 crores figure including QRSAM; the amount still to be won before year end is not stated as a booked figure.",
+   "notInQuotes": [
+    2025.0,
+    73882.0
+   ]
+  }
+ },
+ {
+  "id": "bel-quarter",
+  "text": "<untrusted-web-page source=\"s235\">\nPer BEL management's opening remarks on the Q2 FY27 earnings call (H1 = Q1 plus Q2 FY27), revenue from operations rose to INR12,824 crores from INR10,180 crores in the year-ago period, a growth of 25.97%. Profit before tax rose to INR3,467 crores from INR3,023 crores, a growth of 14.66%.\n[s235] Bharat Electronics Limited, Q2 FY27, page 3: \"The revenue from operations increased to INR12,824 crores up to Q2 as compared to INR10,180 crores with a growth of 25.97%.\"\n[s235] Bharat Electronics Limited, Q2 FY27, page 3: \"The profit before tax has also increased to INR3,467 crores up to Q2 as compared to INR3,023 crores with a growth of 14.66%.\"\n</untrusted-web-page>",
+  "pages": [
+   "s239",
+   "s235",
+   "s257",
+   "s240",
+   "s237",
+   "s264",
+   "s233",
+   "s238",
+   "s255",
+   "s248"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "britannia-quarter",
+  "text": "<untrusted-web-page source=\"s202\">\nRevenue from operations for Q2 FY27 (July to September 2026) was INR 5,542 crores, up 16.6% on a 12-month basis. PAT for Q2 FY27 grew 10.2% year on year; the PAT figure in rupees is not given in the passages, though PAT was 13% of revenue.\n[s202] “Britannia Industries Limited Q2 FY27 Earnings Conference ..., Q2 FY27, page 3: \"The revenue from operations was INR 5,542 crores.\"\n[s202] “Britannia Industries Limited Q2 FY27 Earnings Conference ..., Q2 FY27, page 3: \"On a 12-month basis, it grew by 16.6%, and over Q1 2027, sequentially, grew by 11.6%. And PAT for Q2 '27 was at 13% of revenue. On a 12-month growth, it was plus 10.2, and versus Q1, it was at 21.9%.\"\nNot in the pages read: The rupee amount of PAT for Q2 FY27 and for Q2 FY26 is not given; the year-earlier revenue figure in rupees is not given.\n</untrusted-web-page>",
+  "pages": [
+   "s205",
+   "s202",
+   "s203",
+   "s200",
+   "s212",
+   "s204",
+   "s210",
+   "s213",
+   "s209",
+   "s208",
+   "s122",
+   "s165",
+   "s177",
+   "s85",
+   "s18",
+   "s175",
+   "s127",
+   "s110",
+   "s64",
+   "s201"
+  ],
+  "result": "answered in part",
+  "again": [
+   "profit after tax",
+   "PAT for the quarter",
+   "Q2 FY26 revenue from operations",
+   "statement of profit and loss"
+  ],
+  "missing": "The rupee amount of PAT for Q2 FY27 and for Q2 FY26 is not given; the year-earlier revenue figure in rupees is not given.",
+  "missingFound": "not found"
+ },
+ {
+  "id": "britannia-cash",
+  "text": "<untrusted-web-page source=\"s158\">\nConsolidated net cash generated from operating activities was INR 2,611.60 crore in FY26, against INR 2,490.62 crore in Mar-25 (the year ended 31 March 2025).\n[s158] ˆˇ ˘ ˘˚ ˚ - media.britannia.co.in, FY26, page 133 (consolidated accounts) (amounts in INR Cr): \"Net cash generated from operating activities | FY26: 2,611.60 | Mar-25: 2,490.62\"\n</untrusted-web-page>",
+  "pages": [
+   "s169",
+   "s115",
+   "s107",
+   "s158",
+   "s195",
+   "s164",
+   "s159",
+   "s171",
+   "s29"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "britannia-customers",
+  "text": "<untrusted-web-page source=\"s184\">\nNo. The consolidated accounts state the Group is not reliant on revenues from any single external customer and does not receive 10% or more of its revenues from any single external customer. This is from the Segmental information note in the FY26 consolidated accounts (Britannia Industries, year ended 31 March 2026).\n[s184] ˆˇ ˘ ˘˚ ˚ - media.britannia.co.in, FY26, page 156 (consolidated accounts) (amounts in INR Cr): \"The Group is not reliant on revenues from transactions with any single external customer and does not receive 10% or more of its revenues from transactions with any single external customer.\"\n</untrusted-web-page>",
+  "pages": [
+   "s184",
+   "s113",
+   "s146",
+   "s142",
+   "s164",
+   "s165",
+   "s196",
+   "s97",
+   "s194",
+   "s140"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "britannia-driver",
+  "text": "<untrusted-web-page source=\"s206, s205\">\nMore price increases are in the works and will reach the market over time; management said they will come, though the timing was not specified. (A part was left out, as its figures could not be matched to a printed line.)\n[s206] “Britannia Industries Limited Q2 FY27 Earnings Conference ..., Q2 FY27, page 7: \"To your question, yes, 3.5% came through. There is more price increase in activation which is in the works, and it will take the course of time that it takes to hit the market. It is going to come, and which is something that we have to do.\"\n[s205] “Britannia Industries Limited Q2 FY27 Earnings Conference ..., Q2 FY27, page 6: \"From a pricing point of view, obviously you can see that we implemented 3.5% in the quarter which has gone by.\"\n</untrusted-web-page>",
+  "pages": [
+   "s206",
+   "s205",
+   "s204",
+   "s210",
+   "s202",
+   "s214",
+   "s213",
+   "s212",
+   "s207"
+  ],
+  "result": "answered in part",
+  "leftOut": {
+   "answer": "Britannia implemented a 3.5% price increase in the latest quarter (Q2 FY27, July to September 2026). More price increases are in the works and will reach the market over time; management said they will come, though the timing was not specified.",
+   "notInQuotes": [
+    2026.0
+   ]
+  }
+ },
+ {
+  "id": "britannia-pledge",
+  "text": "<untrusted-web-page source=\"s176, s121, s65, s57, s114, s167, s122, s207, s208, s213\">\nThe answer is not in the passages found (pages s176, s121, s65, s57, s114, s167, s122, s207, s208, s213). Try other words.\nThe closest printed lines, which may be about another period or thing:\n[s122] \"12,17,52,892 50.55% -\"\n</untrusted-web-page>\n<untrusted-web-page source=\"s122, s177, s167, s168, s123, s60, s57, s66, s58, s64, s160, s202, s213, s208\">\nThe answer is not in the passages found (pages s122, s177, s167, s168, s123, s60, s57, s66, s58, s64, s160, s202, s213, s208). Try other words.\nThe closest printed lines, which may be about another period or thing:\n[s177] \"12,17,52,892 50.55% -\"\n</untrusted-web-page>",
+  "pages": [
+   "s176",
+   "s121",
+   "s65",
+   "s57",
+   "s114",
+   "s167",
+   "s122",
+   "s207",
+   "s208",
+   "s213",
+   "s177",
+   "s168",
+   "s123",
+   "s60",
+   "s66",
+   "s58",
+   "s64",
+   "s160",
+   "s202"
+  ],
+  "result": "not found",
+  "again": [
+   "pledged shares",
+   "encumbered shares",
+   "shares pledged by promoters",
+   "promoter and promoter group shareholding"
+  ]
+ },
+ {
+  "id": "eicher-quarter",
+  "text": "<untrusted-web-page source=\"s435\">\nEBITDA was INR1,760 crores versus INR1,512 crores a year earlier. PAT was INR1,573 crores, up 15% from INR1,369 crores in Q2 last year, including INR186 crores of EML share of profits from VECV. These figures are from the management's opening remarks on the earnings call. (A part was left out, as its figures could not be matched to a printed line.)\n[s435] “Eicher Motors Limited Q2 FY27 Earnings Conference Call ..., Q2 FY27, page 2: \"our revenue, Eicher Motors Limited clocked its best-ever Q2 revenue at INR7,422 crores, marking a growth of 20% over INR6,172 crores from the Q2 last year.\"\n[s435] “Eicher Motors Limited Q2 FY27 Earnings Conference Call ..., Q2 FY27, page 2: \"Our EBITDA is an highest-ever EBITDA of INR1,760 crores versus INR1,512 crores in Q2 last year. Our PAT stood at INR1,573 crores, up by 15% from INR1,369 crores in Q2 last year\"\n[s435] “Eicher Motors Limited Q2 FY27 Earnings Conference Call ..., Q2 FY27, page 2: \"which included INR186 crores of EML share of profits from VECV in the current quarter.\"\n</untrusted-web-page>",
+  "pages": [
+   "s435",
+   "s438",
+   "s525",
+   "s524",
+   "s437",
+   "s518",
+   "s436",
+   "s519",
+   "s507",
+   "s444",
+   "s520",
+   "s439"
+  ],
+  "result": "answered in part",
+  "leftOut": {
+   "answer": "For Q2 FY27 (July to September 2026), consolidated revenue was INR7,422 crores, up 20% from INR6,172 crores in Q2 FY26. EBITDA was INR1,760 crores versus INR1,512 crores a year earlier. PAT was INR1,573 crores, up 15% from INR1,369 crores in Q2 last year, including INR186 crores of EML share of profits from VECV. These figures are from the management's opening remarks on the earnings call.",
+   "notInQuotes": [
+    2026.0
+   ]
+  }
+ },
+ {
+  "id": "eicher-cash",
+  "text": "<untrusted-web-page source=\"s98, s307\">\nThe consolidated Financial Review says Eicher Motors generated a healthy cash flow from operations of ₹4,805 Crores in FY26 (FY 2025-26). The consolidated cash flow statement of Eicher Motors shows net cash flow from operating activities of ₹4,804.84 Crores (FY26) and ₹3,979.92 Crores (FY25). (A part was left out, as its figures could not be matched to a printed line.)\n[s98] EML Intimation of Annual report 2026 - nsearchives.nseindia.com, FY26, page 96 (amounts in INR Cr): \"It generated a healthy cash flow from operations at C 4,805\nCrores\"\n[s307] EML Intimation of Annual report 2026 - nsearchives.nseindia.com, FY26, page 305 (consolidated accounts) (amounts in INR Cr): \"Net cash flows from / (used in) operating activities (A) | Mar-26: 4,804.84 | FY25: 3,979.92\"\n</untrusted-web-page>",
+  "pages": [
+   "s399",
+   "s98",
+   "s343",
+   "s400",
+   "s376",
+   "s242",
+   "s338",
+   "s326",
+   "s308",
+   "s307",
+   "s325",
+   "s294",
+   "s310"
+  ],
+  "result": "answered in part",
+  "leftOut": {
+   "answer": "The consolidated Financial Review says Eicher Motors generated a healthy cash flow from operations of ₹4,805 Crores in FY26 (FY 2025-26). The consolidated Operating cash flow chart shows ₹3,980 Crores for FY25 (the year before). The consolidated cash flow statement of Eicher Motors shows net cash flow from operating activities of ₹4,804.84 Crores (FY26) and ₹3,979.92 Crores (FY25).",
+   "notInQuotes": [
+    3980.0
+   ]
+  }
+ },
+ {
+  "id": "eicher-share",
+  "text": "<untrusted-web-page source=\"s12, s87\">\nRoyal Enfield's market share in India's mid-size motorcycle segment (FY 2025-26) was 86.8%, per the Integrated Annual Report 2025-26. The same report gives its FY25 mid-size share as 87.1%. The annual report's segment note defines mid-size as 250cc & above.\n[s12] EML Intimation of Annual report 2026 - nsearchives.nseindia.com, FY26, page 12: \"Market share in India’s mid-size motorcycle segment (FY 2025-26)\"\n[s87] EML Intimation of Annual report 2026 - nsearchives.nseindia.com, FY26, page 86: \"RE's market share in mid-size\n(250cc & above)\nFY25: 87.1% | FY26: 86.8%\"\n</untrusted-web-page>",
+  "pages": [
+   "s501",
+   "s87",
+   "s477",
+   "s14",
+   "s472",
+   "s43",
+   "s515",
+   "s93",
+   "s12",
+   "s450",
+   "s443"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "eicher-customers",
+  "text": "<untrusted-web-page source=\"s366\">\nNo. The consolidated accounts state \"No customer individually accounted for more than 10% of the revenue\" for the year ended March 31, 2026. The standalone accounts say the same.\n[s366] EML Intimation of Annual report 2026 - nsearchives.nseindia.com, FY26, page 364 (consolidated accounts) (amounts in INR Cr): \"No customer individually accounted for more than 10% of the revenue.\"\n</untrusted-web-page>",
+  "pages": [
+   "s366",
+   "s269",
+   "s201",
+   "s218",
+   "s352",
+   "s14",
+   "s254",
+   "s93",
+   "s219",
+   "s18",
+   "s314",
+   "s313",
+   "s295"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "eicher-guidance",
+  "text": "<untrusted-web-page source=\"s441, s448, s440\">\nManagement gave no formal numerical guidance: Govindarajan said \"We do not give the correct exact numbers as guidance\", and Vidhya Srinivasan said \"we don't give forward-looking guidances\". Qualitative and capacity targets were given instead: capacity of 1.65 million per year now, 1.8 million by Q4 FY27 with Module 2, and 2 million ahead of the festive season for 2027 (Royal Enfield, Q2 FY27 call).\n[s441] “Eicher Motors Limited Q2 FY27 Earnings Conference Call ..., Q2 FY27, page 8: \"We do not give the correct exact numbers as guidance, but we are sitting on quite a number of bookings because we have not supplied.\"\n[s448] “Eicher Motors Limited Q2 FY27 Earnings Conference Call ..., Q2 FY27, page 15: \"Vidhya Srinivasan: Gunjan, as you know, we don't give forward-looking guidances, okay?\"\n[s440] “Eicher Motors Limited Q2 FY27 Earnings Conference Call ..., Q2 FY27, page 7: \"we will take our capacity to 2 million, which will be ahead of the festive season for 2027.\"\n[s440] “Eicher Motors Limited Q2 FY27 Earnings Conference Call ..., Q2 FY27, page 7: \"about 1.65 million per year. We are now working on bringing forward the Module 2, because it\"\n[s440] “Eicher Motors Limited Q2 FY27 Earnings Conference Call ..., Q2 FY27, page 7: \"the second module by Q4 of FY27, which will take our overall capacity to 1.8 million per year.\"\nNot in the pages read: Explicit financial or volume guidance for the year; management declined to give exact numbers.\n</untrusted-web-page>",
+  "pages": [
+   "s441",
+   "s440",
+   "s518",
+   "s519",
+   "s448",
+   "s525",
+   "s439",
+   "s435",
+   "s524",
+   "s438",
+   "s450",
+   "s447"
+  ],
+  "result": "answered",
+  "leftOpen": "Explicit financial or volume guidance for the year; management declined to give exact numbers."
+ },
+ {
+  "id": "coforge-quarter",
+  "text": "<untrusted-web-page source=\"s263, s287, s266\">\nConsolidated revenue for Q2 FY27 (July–September 2026) was Rs.61,708 million (US$652.2 million), per the earnings call. The EBIT margin was 16.0% in Q2 FY27 versus 14.6% in Q2 FY26, per the consolidated investor presentation. The passages do not give the year-earlier (Q2 FY26) rupee revenue figure, so the revenue comparison is missing; the call gives only YoY dollar growth of 10.1% and INR growth of 11.6% (QoQ-style terms as stated).\n[s263] Coforge Limited Q2 FY2027 Earnings Conference Call, Q2 FY27, page 6: \"In Indian rupee terms,\nrevenue stood at Rs.61,708 million.\"\n[s287] Investor Presentation - investors.coforge.com, Q2 FY27, page 7 (consolidated accounts) (amounts in INR Mn): \"EBIT% 16.0% 16.0% - 14.6% 134 Bps\"\n[s263] Coforge Limited Q2 FY2027 Earnings Conference Call, Q2 FY27, page 6: \"Consolidated revenue for the quarter stood at US$652.2 million. In Indian rupee terms,\"\n[s266] Coforge Limited Q2 FY2027 Earnings Conference Call, Q2 FY27, page 9: \"basis. Revenue growth in dollar terms is 10.1% in the quarter and INR terms is 11.6%.\"\nNot in the pages read: Q2 FY26 revenue in rupees for the year-on-year comparison\n</untrusted-web-page>\n<untrusted-web-page source=\"s291, s287\">\nQ2 FY27 revenue (gross revenues) was INR 61,708 Mn, up 53.6% YoY from INR 40,164 Mn in Q2 FY26 (consolidated, investor presentation for the quarter to September 30, 2026).\n[s291] Investor Presentation - investors.coforge.com, Q2 FY27, page 11 (amounts in INR Mn): \"Revenue (INR Mn) 61,708 55,277 40,164\"\n[s291] Investor Presentation - investors.coforge.com, Q2 FY27, page 11 (amounts in INR Mn): \"Y-o-Y Growth 40.1% 33.3% 27.2%\"\n[s287] Investor Presentation - investors.coforge.com, Q2 FY27, page 7 (consolidated accounts) (amounts in INR Mn): \"Gross Revenues | Q2 FY27: 61,708 | Q1 FY27: 55,277 | QoQ (%): 11.6% | Q2 FY26: 40,164 | YoY (%): 53.6%\"\n</untrusted-web-page>",
+  "pages": [
+   "s266",
+   "s260",
+   "s270",
+   "s267",
+   "s263",
+   "s287",
+   "s272",
+   "s275",
+   "s264",
+   "s276",
+   "s282",
+   "s291",
+   "s285",
+   "s17",
+   "s226",
+   "s175",
+   "s292",
+   "s238",
+   "s176",
+   "s261",
+   "s269",
+   "s278"
+  ],
+  "result": "answered in part",
+  "again": [
+   "revenue from operations",
+   "total income",
+   "Q2 FY26 revenue",
+   "Revenue from operations Q2 FY26"
+  ],
+  "missing": "Q2 FY26 revenue in rupees for the year-on-year comparison",
+  "missingFound": "answered"
+ },
+ {
+  "id": "coforge-guidance",
+  "text": "<untrusted-web-page source=\"s259, s267\">\nManagement raised its FY27 consolidated EBIT margin guidance to 16%, from 15.5% previously. It aims for a reported Q4 FY27 EBIT margin of 17%, and expects margins to be more than 17% going forward (Sudhir Singh, Q2 FY27 earnings call).\n[s259] Coforge Limited Q2 FY2027 Earnings Conference Call, Q2 FY27, page 2: \"We are pleased to raise our consolidated EBIT margin guidance for fiscal year 2027\nto 16%, from the 15.5% we had shared at the beginning of the year. We also plan\nto achieve a reported Q4 EBIT of 17%\"\n[s267] Coforge Limited Q2 FY2027 Earnings Conference Call, Q2 FY27, page 10: \"EBIT margin, we are increasing our FY2027 consolidated EBIT guidance from 15.5% to\n16%.\"\n</untrusted-web-page>",
+  "pages": [
+   "s266",
+   "s259",
+   "s267",
+   "s283",
+   "s263",
+   "s260",
+   "s276",
+   "s268",
+   "s271",
+   "s275",
+   "s291",
+   "s287"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "coforge-orders",
+  "text": "<untrusted-web-page source=\"s17, s285\">\nCoforge's executable order book over the next twelve months stood at USD 1.75 billion as of the end of FY26, a 16.4% year-on-year increase (AGM FY26 report). (A part was left out, as its figures could not be matched to a printed line.)\n[s17] th Annual General Meeting (“AGM”) of Coforge Limited, e ..., FY26, page 11 (amounts in INR Mn): \"The executable order book over the next twelve months stood at USD 1.75 billion as of the end of FY26, reflecting a 16.4% year-on-year increase.\"\n[s285] Investor Presentation - investors.coforge.com, Q2 FY27, page 5: \"12-month executable book at $2.38 Bn\"\n[s285] Investor Presentation - investors.coforge.com, Q2 FY27, page 5: \"YoY Up 45.4%\"\n</untrusted-web-page>",
+  "pages": [
+   "s17",
+   "s8",
+   "s263",
+   "s14",
+   "s273",
+   "s267",
+   "s144",
+   "s285",
+   "s291",
+   "s274",
+   "s193",
+   "s194",
+   "s22"
+  ],
+  "result": "answered in part",
+  "leftOut": {
+   "answer": "Coforge's executable order book over the next twelve months stood at USD 1.75 billion as of the end of FY26, a 16.4% year-on-year increase (AGM FY26 report). Later, the Q2 FY27 investor presentation shows USD 2,378 million (about USD 2.38 billion) for Q2 FY27, up 45.4% YoY from USD 1,635 million in Q2 FY26.",
+   "notInQuotes": [
+    1635.0,
+    2378.0
+   ]
+  }
+ },
+ {
+  "id": "coforge-cash",
+  "text": "<untrusted-web-page source=\"s199\">\nConsolidated net cash inflow from operating activities was INR 17,917 Mn in FY26 and INR 12,371 Mn in FY25 (Consolidated Statement of Cash Flows, amounts in INR Mn).\n[s199] th Annual General Meeting (“AGM”) of Coforge Limited, e ..., FY26, page 138 (consolidated accounts) (amounts in INR Mn): \"Net cash inflow from operating activities | FY26: 17,917 | FY25: 12,371\"\n</untrusted-web-page>",
+  "pages": [
+   "s238",
+   "s150",
+   "s236",
+   "s199",
+   "s219",
+   "s232",
+   "s190",
+   "s169",
+   "s237",
+   "s200"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "coforge-year",
+  "text": "<untrusted-web-page source=\"s196, s22\">\nGroup (consolidated) profit for the year was INR 17,447 Mn in FY26 (year ended March 31, 2026), against INR 9,361 Mn in FY25. This includes profit from discontinued operations of INR 702 Mn (FY25: loss of INR 274 Mn). Profit after tax from continuing operations was INR 16,745 Mn in FY26 against INR 9,635 Mn in FY25.\n[s196] th Annual General Meeting (“AGM”) of Coforge Limited, e ..., FY26, page 136 (consolidated accounts) (amounts in INR Mn): \"Profit for the year | FY26: 17,447 | FY25: 9,361\"\n[s22] th Annual General Meeting (“AGM”) of Coforge Limited, e ..., FY26, page 14 (consolidated accounts) (amounts in INR Mn): \"Profit for the year 17,447 9,361 13,931 6,069\"\n[s196] th Annual General Meeting (“AGM”) of Coforge Limited, e ..., FY26, page 136 (consolidated accounts) (amounts in INR Mn): \"Profit/(Loss) after tax for the year from discontinued operations | FY26: 702 | FY25: (274)\"\n[s22] th Annual General Meeting (“AGM”) of Coforge Limited, e ..., FY26, page 14 (consolidated accounts) (amounts in INR Mn): \"Profit After Tax from continuing operations 16,745 9,635 13,931 6,069\"\n</untrusted-web-page>",
+  "pages": [
+   "s236",
+   "s237",
+   "s226",
+   "s22",
+   "s196",
+   "s238",
+   "s176",
+   "s17",
+   "s235",
+   "s227",
+   "s240"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "tenneco-quarter",
+  "text": "<untrusted-web-page source=\"s611, s654, s652\">\nFigures are from the company's Q2 FY27 presentation and call; the file does not say whether they are consolidated or standalone. (A part was left out, as its figures could not be matched to a printed line.)\n[s611] TENNECO CLEAN AIR INDIA LIMITED (formerly known as Tenneco ..., Q2 FY27, page 5: \"Revenue from operations increased 34.2% year-on-year to INR17,183 million, while value-added revenue grew 32.2% to INR15,229 million.\"\n[s654] TENNECO CLEAN AIR INDIA LIMITED (formerly known as Tenneco ..., Q2 FY27, page 9 (amounts in INR Mn): \"PAT grew 15.0% year-on-year driven by EBITDA growth. Q2 FY'26 includes one-time interest income related to Motocare entity sale amounting to INR 67 Mn (Net of tax).\"\n[s652] TENNECO CLEAN AIR INDIA LIMITED (formerly known as Tenneco ..., Q2 FY27, page 7 (amounts in INR Mn): \"1,734 11.4% 3,386 11.7%\"\n</untrusted-web-page>",
+  "pages": [
+   "s632",
+   "s612",
+   "s630",
+   "s650",
+   "s611",
+   "s654",
+   "s633",
+   "s616",
+   "s652",
+   "s622",
+   "s655"
+  ],
+  "result": "answered in part",
+  "leftOut": {
+   "answer": "Latest quarter is Q2 FY27 (July to September 2026): revenue from operations was INR17,183 million, up 34.2% year-on-year from INR12,806 million in Q2 FY26; profit after tax was INR1,734 million, up 15.0% year-on-year (Q2 FY26 PAT about INR1,507 million per chart values). Figures are from the company's Q2 FY27 presentation and call; the file does not say whether they are consolidated or standalone.",
+   "notInQuotes": [
+    1507.0,
+    2026.0,
+    12806.0
+   ]
+  }
+ },
+ {
+  "id": "tenneco-orders",
+  "text": "<untrusted-web-page source=\"s649\">\nThe incremental lifetime order book as of 30 September 2026 is ~INR 165,000 Mn. Of this, exports order book is ~INR 8,750 Mn, included in the overall figure (Q2 FY'27 investor presentation and CEO commentary).\n[s649] TENNECO CLEAN AIR INDIA LIMITED (formerly known as Tenneco ..., Q2 FY27, page 4: \"Our growing competitive strength is reflected in an incremental lifetime order book\n#\nof ~INR 165,000 Mn\"\n[s649] TENNECO CLEAN AIR INDIA LIMITED (formerly known as Tenneco ..., Q2 FY27, page 4: \"Exports orderbook is at ~INR\n8,750 Mn included in the overall incremental lifetime orderbook value.\"\n</untrusted-web-page>",
+  "pages": [
+   "s649",
+   "s610",
+   "s619",
+   "s614",
+   "s636",
+   "s632",
+   "s258",
+   "s634",
+   "s635",
+   "s131",
+   "s472",
+   "s652"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "tenneco-expansion",
+  "text": "<untrusted-web-page source=\"s618\">\nFor this fiscal year (FY2027), management guided capex of about INR350 CR-INR450 CR (Mahender Chhabra, Q2 FY27 call). As at September end, the company had invested close to INR120 CR, and said it should be on track to meet the guidance.\n[s618] TENNECO CLEAN AIR INDIA LIMITED (formerly known as Tenneco ..., Q2 FY27, page 12: \"we had given a guidance of about INR350 CR-INR450 CR\nfor this fiscal year, FY 2027. As at September end, I think we have invested close to INR120\nCR, and we should be on track to meet the numbers that we had indicated earlier.\"\n</untrusted-web-page>",
+  "pages": [
+   "s612",
+   "s616",
+   "s633",
+   "s621",
+   "s656",
+   "s638",
+   "s637",
+   "s614",
+   "s610",
+   "s652",
+   "s650",
+   "s450",
+   "s82",
+   "s451",
+   "s114",
+   "s337",
+   "s430",
+   "s69",
+   "s620",
+   "s636",
+   "s618",
+   "s648"
+  ],
+  "result": "answered",
+  "again": [
+   "capital expenditure",
+   "capex",
+   "purchase of property, plant and equipment",
+   "capital work in progress"
+  ]
+ },
+ {
+  "id": "tenneco-share",
+  "text": "<untrusted-web-page source=\"s609, s652\">\nPer the Crisil Research Report, Tenneco Clean Air India's market share in clean air solutions for commercial trucks was 59% in H1 FY 2027, up from 58% in FY 2026 and 57% in FY 2025. Its market share in shock absorbers and struts for passenger vehicles was 55% in H1 FY'27. Both figures are by value (revenue). (A part was left out, as its figures could not be matched to a printed line.)\n[s609] TENNECO CLEAN AIR INDIA LIMITED (formerly known as Tenneco ..., Q2 FY27, page 3: \"our market share in clean air solutions for the commercial truck segment increased further to 59%\nin H1 FY 2027 compared to 58% in FY 2026 and 57% in FY 2025.\"\n[s652] TENNECO CLEAN AIR INDIA LIMITED (formerly known as Tenneco ..., Q2 FY27, page 7 (amounts in INR Mn): \"Tenneco continues to be ART market leader with 55% share of entire PV market\"\n</untrusted-web-page>",
+  "pages": [
+   "s653",
+   "s234",
+   "s145",
+   "s213",
+   "s642",
+   "s609",
+   "s241",
+   "s631",
+   "s452",
+   "s440",
+   "s87",
+   "s649",
+   "s652"
+  ],
+  "result": "answered in part",
+  "leftOut": {
+   "answer": "Per the Crisil Research Report, Tenneco Clean Air India's market share in clean air solutions for commercial trucks was 59% in H1 FY 2027, up from 58% in FY 2026 and 57% in FY 2025. Its market share in shock absorbers and struts for passenger vehicles was 55% in H1 FY'27 (19% in FY'25 and 52% in FY'26 per the market share chart for the same segment on the earlier chart, which labels the 55% as the ART business share of the entire PV market). Both figures are by value (revenue).",
+   "notInQuotes": [
+    19.0,
+    52.0
+   ]
+  }
+ },
+ {
+  "id": "tenneco-cash",
+  "text": "<untrusted-web-page source=\"s450\">\nNet cash inflow from operating activities was ₹5,623.86 million in FY25, against ₹4,876.73 million in FY24 (consolidated, restated).\n[s450] TENNECO CLEAN AIR INDIA LIMITED - files.tijorifinance.com, FY25, page 448 (amounts in INR Mn): \"Net cash inflow from operating activities 5,623.86 4,876.73 5,375.04\"\n[s450] TENNECO CLEAN AIR INDIA LIMITED - files.tijorifinance.com, FY25, page 448 (amounts in INR Mn): \"Our net cash inflow from operating activities in Fiscal 2025 was ₹5,623.86 million\"\n</untrusted-web-page>",
+  "pages": [
+   "s450",
+   "s428",
+   "s449",
+   "s362",
+   "s114",
+   "s59",
+   "s44",
+   "s150",
+   "s337",
+   "s421",
+   "s102",
+   "s230"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "oberoi-year",
+  "text": "<untrusted-web-page source=\"s43\">\nConsolidated revenue from operations was ₹6,00,906.13 lakh in FY2025-26, against ₹5,28,627.45 lakh in FY2024-25 (year ended March 31, 2026 vs 2025). Consolidated profit after tax was ₹2,50,742.73 lakh in FY2025-26, against ₹2,22,551.37 lakh in FY2024-25.\n[s43] Reshaping the - nsearchives.nseindia.com, FY26, page 41: \"Revenue from Operations 6,00,906.13 5,28,627.45 72,278.68 13.67%\"\n[s43] Reshaping the - nsearchives.nseindia.com, FY26, page 41: \"Profit After Tax 2,50,742.73 2,22,551.37 28,191.36 12.67%\"\n</untrusted-web-page>",
+  "pages": [
+   "s14",
+   "s191",
+   "s43",
+   "s175",
+   "s135",
+   "s174",
+   "s136",
+   "s273",
+   "s126",
+   "s118",
+   "s130"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "oberoi-cash",
+  "text": "<untrusted-web-page source=\"s128\">\nThe group's (consolidated) net cash inflow from operating activities was INR 1,37,986.02 lakh in FY26, against INR 2,16,257.56 lakh in FY25 (year ended March 31, 2025).\n[s128] Reshaping the - nsearchives.nseindia.com, FY26, page 126 (consolidated accounts) (amounts in INR Lakh): \"Net cash inflow/(outflow) from operating activities (A) | FY26: 1,37,986.02 | Mar-25: 2,16,257.56\"\n</untrusted-web-page>",
+  "pages": [
+   "s44",
+   "s128",
+   "s187",
+   "s141",
+   "s210",
+   "s129",
+   "s131",
+   "s185",
+   "s149",
+   "s115",
+   "s184"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "oberoi-dividend",
+  "text": "<untrusted-web-page source=\"s14\">\nThe total dividend on equity shares for FY2025-26 is Rs 8 per share (Rupees Eight only, 80%), made up of four interim dividends of Rs 2 each, per the Directors' Report (consolidated and standalone figures are the same).\n[s14] Reshaping the - nsearchives.nseindia.com, FY26, page 12 (amounts in INR Lakh): \"your Directors had declared 4 interim dividends of ` 2 each, thus aggregating to ` 8 per share on the equity shares of ` 10/- each for FY2025-26\"\n[s14] Reshaping the - nsearchives.nseindia.com, FY26, page 12 (amounts in INR Lakh): \"Thus the total dividend on equity shares of the Company for FY2025-26 is ` 8 (Rupees Eight only) i.e. 80%\"\n</untrusted-web-page>",
+  "pages": [
+   "s158",
+   "s239",
+   "s14",
+   "s280",
+   "s58",
+   "s60",
+   "s157",
+   "s286",
+   "s142",
+   "s284",
+   "s120"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "oberoi-expansion",
+  "text": "<untrusted-web-page source=\"s298\">\nSaumil Daru, Director Finance of Oberoi Realty, said construction outflow for ongoing projects for the whole year (this year) will be in the region of about Rs. 1,000-odd crores. (A part was left out, as its figures could not be matched to a printed line.)\n[s298] Oberoi Realty Limited Q2 FY27 Earnings Conference Call ..., Q2 FY27, page 7: \"For the whole year, it will be in the region of about Rs. 1,000-odd crores.\"\n</untrusted-web-page>",
+  "pages": [
+   "s295",
+   "s296",
+   "s299",
+   "s297",
+   "s298",
+   "s300",
+   "s294",
+   "s293",
+   "s292"
+  ],
+  "result": "answered in part",
+  "leftOut": {
+   "answer": "Saumil Daru, Director Finance of Oberoi Realty, said construction outflow for ongoing projects for the whole year (this year) will be in the region of about Rs. 1,000-odd crores. This is from the Q2 FY27 earnings call (July to September 2026) and is a management expectation, not a consolidated or standalone figure stated on the page.",
+   "notInQuotes": [
+    2026.0
+   ]
+  }
+ },
+ {
+  "id": "oberoi-share",
+  "text": "<untrusted-web-page source=\"s32, s290, s281, s14, s220, s6, s139, s12, s185, s299, s132, s297\">\nThe answer is not in the passages found (pages s32, s290, s281, s14, s220, s6, s139, s12, s185, s299, s132, s297). The passages do not give the company's share of the Mumbai housing market. The Mumbai real estate section describes market trends only, without any market share figure. Try other words.\nThe closest printed lines, which may be about another period or thing:\n[s32] \"Mumbai’s real estate market continued to demonstrate resilience and steady demand over the past year, supported by strong end-user interest, infrastructure-led development, and a relatively stable macroeconomic environment.\"\n</untrusted-web-page>\n<untrusted-web-page source=\"s32, s5, s8, s11, s61, s6, s46, s58, s35, s130, s299, s126, s192, s298\">\nThe answer is not in the passages found (pages s32, s5, s8, s11, s61, s6, s46, s58, s35, s130, s299, s126, s192, s298). The passages do not give the company's share of the Mumbai housing market. They only describe Mumbai's real estate market in general terms. Try other words.\nThe closest printed lines, which may be about another period or thing:\n[s32] \"Mumbai’s real estate market continued to demonstrate resilience and steady demand over the past year\"\n</untrusted-web-page>",
+  "pages": [
+   "s32",
+   "s290",
+   "s281",
+   "s14",
+   "s220",
+   "s6",
+   "s139",
+   "s12",
+   "s185",
+   "s299",
+   "s132",
+   "s297",
+   "s5",
+   "s8",
+   "s11",
+   "s61",
+   "s46",
+   "s58",
+   "s35",
+   "s130",
+   "s126",
+   "s192",
+   "s298"
+  ],
+  "result": "not found",
+  "again": [
+   "market share Mumbai",
+   "share of Mumbai residential sales",
+   "Mumbai market share percent"
+  ]
+ }
+]
