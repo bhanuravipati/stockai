@@ -9,6 +9,7 @@
  *             and past prices (the `yearly` metrics). After the full one. Then what needs everyone at once: ranks and industries.
  */
 import type { YearFigures } from "./company-history";
+import type { Flow } from "./money-flow";
 import { prisma } from "./db";
 import type { Prisma } from "./generated/prisma/client";
 import { buildIndex, pickCompanies, screened, type ListingIndex } from "./listings";
@@ -75,7 +76,7 @@ interface Held<T> { value?: T; readAt: number; reading?: Promise<T> }
 const HOLD_MS = 60 * 1000;
 
 // On globalThis: the timer, the routes and a dev reload each get their own copy of this module.
-const shared = globalThis as unknown as { market?: { universe: Held<Universe>; index: Held<ListingIndex>; history?: Held<Record<string, YearFigures[]>>; refreshing: boolean } };
+const shared = globalThis as unknown as { market?: { universe: Held<Universe>; index: Held<ListingIndex>; history?: Held<Record<string, YearFigures[]>>; flows?: Held<Record<string, Flow[]>>; refreshing: boolean } };
 const market = (shared.market ??= { universe: { readAt: 0 }, index: { readAt: 0 }, refreshing: false });
 
 async function held<T>(slot: Held<T>, read: () => Promise<T>): Promise<T> {
@@ -108,6 +109,12 @@ export const readHistory = (): Promise<Record<string, YearFigures[]>> =>
   held((market.history ??= { readAt: 0 }), async () => {
     const rows = await prisma.$queryRaw<{ symbol: string; history: YearFigures[] }[]>`SELECT "symbol", "yearly"->'history' AS history FROM "ScreenerMetric" WHERE jsonb_array_length("yearly"->'history') > 0`;
     return Object.fromEntries(rows.map((r) => [r.symbol, r.history]));
+  });
+/** Where every ₹100 went, year by year, for everyone it is known of. */
+export const readFlows = (): Promise<Record<string, Flow[]>> =>
+  held((market.flows ??= { readAt: 0 }), async () => {
+    const rows = await prisma.$queryRaw<{ symbol: string; flows: Flow[] }[]>`SELECT "symbol", "yearly"->'flows' AS flows FROM "ScreenerMetric" WHERE jsonb_array_length("yearly"->'flows') > 0`;
+    return Object.fromEntries(rows.map((r) => [r.symbol, r.flows]));
   });
 
 export const readListings = (): Promise<ListingIndex> => held(market.index, async () => buildIndex(await prisma.listing.findMany()));

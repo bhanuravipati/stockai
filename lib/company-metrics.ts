@@ -3,11 +3,12 @@
  * `yearlyMetrics` reads the yearly statements; `workedOut` needs today's price, so it runs when the figures are read, not when saved.
  */
 import type { YearFigures } from "./company-history";
+import { isBankLayout, provisions, type BankRow, type Flow } from "./money-flow";
 import { worthItsBook } from "./picks/fair-price";
 import type { PeerFetchResult, PeerMetrics } from "./yfinance";
 
 /** One year of Yahoo's statements, by its own names. Money is in the currency the company reports in. */
-export interface YearRow {
+export interface YearRow extends BankRow {
   date: string | Date;
   totalRevenue?: number; operatingRevenue?: number; costOfRevenue?: number; grossProfit?: number;
   EBIT?: number; operatingIncome?: number; pretaxIncome?: number; interestExpense?: number; netIncome?: number; taxRateForCalcs?: number;
@@ -47,10 +48,12 @@ interface Parts {
   strength?: number;
   /** Its last years, for the 3D market's time machine. Empty when Yahoo has none. */
   history?: YearFigures[];
+  /** Where every ₹100 it earned went, year by year (lib/money-flow.ts). */
+  flows?: Flow[];
 }
 /** Raise it when `yearlyMetrics` gains a metric, so that every company is read again at the next refresh and not a week later. */
-export const MADE = 2;
-const PARTS: ReadonlySet<string> = new Set<keyof Parts>(["altmanBase", "price3y", "price5y", "nifty3y", "pastPe", "fcf3y", "readAt", "readPrice", "rate", "made", "eps3y", "tangibleBook", "strength", "history"]);
+export const MADE = 3;
+const PARTS: ReadonlySet<string> = new Set<keyof Parts>(["altmanBase", "price3y", "price5y", "nifty3y", "pastPe", "fcf3y", "readAt", "readPrice", "rate", "made", "eps3y", "tangibleBook", "strength", "history", "flows"]);
 export type YearlyMetrics = Partial<PeerMetrics> & Parts;
 
 type Num = number | null;
@@ -157,6 +160,32 @@ function piotroski(now: YearRow, before?: YearRow): Num {
   return answers.some((a) => a === null) ? null : answers.filter(Boolean).length;
 }
 
+/** Below this share of what it owns, deposits are not what a lender lives on, and loans over deposits says nothing. */
+const LEAST_DEPOSITS = 0.25;
+/** A payments bank hardly lends: its few loans say nothing. */
+const LEAST_LOANS = 0.05;
+/** A bank's own figures. Its margin is on everything it owns; banks quote theirs on loans and bonds only, so theirs is a little higher. */
+function bankMetrics(y: YearRow, before?: YearRow): Record<string, Num> {
+  if (!isBankLayout(y)) return {};
+  const middle = (read: (r: YearRow) => Num) => (before ? times(sum(read(y), read(before)), 1 / 2) : null);
+  const owed = (r: YearRow) => minus(num(r.totalAssets), num(r.stockholdersEquity));
+  const income = sum(num(y.netInterestIncome), num(y.nonInterestIncome));
+  const aside = num(provisions(y));
+  const costs = minus(income, sum(num(y.pretaxIncome), aside));
+  const deposits = (share(y.totalDeposits, y.totalAssets) ?? 0) >= LEAST_DEPOSITS;
+  const lends = (share(y.netLoan, y.totalAssets) ?? 0) >= LEAST_LOANS;
+  return {
+    interestMargin: share(y.netInterestIncome, middle((r) => num(r.totalAssets))),
+    costOfFunds: share(y.interestExpense, middle(owed)),
+    provisionsToLoans: !lends ? null : share(aside, middle((r) => num(r.netLoan))),
+    loanGrowth1y: !lends ? null : growth(num(y.netLoan), num(before?.netLoan)),
+    depositGrowth1y: deposits ? growth(num(y.totalDeposits), num(before?.totalDeposits)) : null,
+    loansToDeposits: deposits && lends ? share(y.netLoan, y.totalDeposits) : null,
+    // An insurer's claims would count as the bank's costs.
+    costToIncome: y.totalPremiumsEarned ? null : share(costs, income),
+  };
+}
+
 /** `rate` turns the statements into rupees; null leaves money out and keeps the ratios. */
 export function yearlyMetrics(rows: YearRow[], { lender, rate, now = Date.now() }: { lender: boolean; rate: number | null; now?: number }): YearlyMetrics {
   // Yahoo sends an empty row for the oldest year.
@@ -223,7 +252,7 @@ export function yearlyMetrics(rows: YearRow[], { lender, rate, now = Date.now() 
     netWorth: money(num(y.stockholdersEquity)),
     totalLiabilities: money(num(y.totalLiabilitiesNetMinorityInterest)),
   };
-  const notLenders: Record<string, Num> = lender ? {} : {
+  const notLenders: Record<string, Num> = lender ? bankMetrics(y, before) : {
     debtChange1y: money(minus(num(y.totalDebt), num(before?.totalDebt))),
     debtChange3y: money(minus(num(y.totalDebt), num(three?.totalDebt))),
     costOfDebt: costOfDebt !== null && costOfDebt > MOST_COST_OF_DEBT ? null : costOfDebt,

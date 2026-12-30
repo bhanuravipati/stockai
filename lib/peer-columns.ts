@@ -117,6 +117,10 @@ export const PEER_COLUMNS: PeerColumnDef[] = [
   { key: "lowestRoce4y", label: "Lowest ROCE (4Y)", group: "Profitability", format: "percent", rawFraction: true, from: "yearly", about: "Its worst year of the last four. Above 15% is steady quality" },
   { key: "lowestRoe4y", label: "Lowest ROE (4Y)", group: "Profitability", format: "percent", rawFraction: true, from: "yearly", about: "Its worst year of the last four. Works for lenders too" },
   { key: "lowestMargin4y", label: "Lowest Operating Margin (4Y)", group: "Profitability", format: "percent", rawFraction: true, from: "yearly", about: "EBIT margin in the worst of the last four years: what a bad year looks like" },
+  { key: "interestMargin", label: "Interest Margin", group: "Profitability", format: "percent", rawFraction: true, from: "yearly", about: "Banks: interest earned less interest paid, over everything the bank owns. Banks quote theirs (NIM) on loans and bonds only, so it is a little higher" },
+  { key: "costToIncome", label: "Cost to Income", group: "Profitability", format: "percent", rawFraction: true, invert: true, from: "yearly", about: "Banks: running costs out of each ₹100 left after paying savers. Not shown for banks that own an insurer, whose claims would count as costs" },
+  { key: "costOfFunds", label: "Cost of Money", group: "Profitability", format: "percent", rawFraction: true, invert: true, from: "yearly", about: "Banks: interest paid in a year on all it owes savers and others. Cheap money is a bank's best advantage" },
+  { key: "provisionsToLoans", label: "Set Aside for Bad Loans", group: "Profitability", format: "percent", rawFraction: true, invert: true, from: "yearly", about: "Banks: money put aside in the year for loans that may not come back, out of all loans. It is a yearly cost, not the share of loans gone bad (NPA)" },
   { key: "taxRate", label: "Tax Rate", group: "Profitability", format: "percent", rawFraction: true, neutral: true, from: "yearly", about: "Tax out of profit before tax. Far below 25% deserves a look at why" },
 
   // P&L essentials
@@ -151,6 +155,7 @@ export const PEER_COLUMNS: PeerColumnDef[] = [
   { key: "assetsToEquity", label: "Assets / Equity", group: "Leverage & Liquidity", format: "ratio", invert: true, from: "yearly", about: "How far its own money is stretched. For lenders, around 6 to 10 is common" },
   { key: "intangiblesToNetWorth", label: "Intangibles / Net Worth", group: "Leverage & Liquidity", format: "percent", rawFraction: true, invert: true, from: "yearly", about: "Goodwill and the like out of net worth. High means past purchases could be written off" },
   { key: "retainedEarnings", label: "Retained Earnings", group: "Leverage & Liquidity", format: "cr", from: "yearly", about: "Profit kept in the business over all its years" },
+  { key: "loansToDeposits", label: "Loans / Deposits", group: "Leverage & Liquidity", format: "percent", rawFraction: true, neutral: true, from: "yearly", about: "Banks: how much of each ₹100 of deposits is lent out. Close to 100 leaves little room to lend more" },
 
   // Cash Flow
   { key: "operatingCashFlow", label: "Operating Cash Flow", group: "Cash Flow", format: "cr", about: "From the last yearly statement" },
@@ -206,6 +211,8 @@ export const PEER_COLUMNS: PeerColumnDef[] = [
   { key: "shareGrowth3y", label: "Share Count Growth (3Y)", group: "Growth", format: "percent", rawFraction: true, invert: true, from: "yearly", about: "A year. Above zero means owners were diluted" },
   { key: "lowestSalesGrowth3y", label: "Lowest Sales Growth (3Y)", group: "Growth", format: "percent", rawFraction: true, from: "yearly", about: "The slowest of the last three years. Above 10% is growth without a pause" },
   { key: "shareGrowth1y", label: "Share Count Growth (1Y)", group: "Growth", format: "percent", rawFraction: true, invert: true, from: "yearly", about: "Above zero means owners were diluted last year; below zero, shares were bought back" },
+  { key: "loanGrowth1y", label: "Loan Growth (1Y)", group: "Growth", format: "percent", rawFraction: true, from: "yearly", about: "Banks: how much more is lent than a year ago. Much faster than other banks can mean careless lending" },
+  { key: "depositGrowth1y", label: "Deposit Growth (1Y)", group: "Growth", format: "percent", rawFraction: true, from: "yearly", about: "Banks: how much more savers keep with it than a year ago. Loans can only grow for long if deposits do" },
   { key: "quarterlySales", label: "Quarterly Sales", group: "Quarterly Results", format: "cr", from: "recent", about: "Sales in the latest quarter. Not for lenders" },
   { key: "salesPrecedingQuarter", label: "Sales Preceding Quarter", group: "Quarterly Results", format: "cr", from: "recent", about: "Sales in the quarter before the latest" },
   { key: "salesYearAgoQuarter", label: "Sales Year Ago Quarter", group: "Quarterly Results", format: "cr", from: "recent", about: "Sales in the same quarter a year ago" },

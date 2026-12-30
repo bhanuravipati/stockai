@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { opening } from "@/components/opening";
 import { useState } from "react";
 import { Command as CommandPrimitive } from "cmdk";
 import {
@@ -18,6 +19,7 @@ export function HeroSearch() {
   const { results, loading } = useCompanySearch(query);
 
   function handleSelect(symbol: string) {
+    opening(`/company/${symbol}`);
     router.push(`/company/${symbol}`);
   }
 

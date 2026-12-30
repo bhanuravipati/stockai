@@ -15,6 +15,7 @@ import { CITY_KEYS, keysOf, QUESTIONS } from "@/lib/screener/city";
 import { conditionsOf, funnel, isPicked, NOTHING_PICKED, readPicked, unpack, withValue, writePicked, type ExploreWire, type Picked } from "@/lib/screener/explore";
 import { boardOf, choiceQuery, leadOf, linesOf, nameOf, sidesOf, type Choice } from "@/lib/screener/families";
 import { OWN } from "@/lib/screener/pictures";
+import { WORLD_KEYS } from "@/lib/screener/worlds";
 import { extractErrorMessage, fetcher } from "@/lib/swr-fetcher";
 import { cn } from "@/lib/utils";
 import { Board } from "./board";
@@ -28,8 +29,8 @@ import { MetricSelect } from "./parts";
 import { figure, toggled, withRange, type ChartProps } from "./shared";
 import { Industries } from "./small-charts";
 
-// In its own chunk, so three.js is loaded only by those who open the city.
-const City = dynamic(() => import("./city"), { ssr: false, loading: () => <Skeleton className="h-[68svh] min-h-96" /> });
+// In its own chunk, so three.js is loaded only by those who open the 3D market.
+const World = dynamic(() => import("./worlds/world"), { ssr: false, loading: () => <Skeleton className="h-[68svh] min-h-96" /> });
 
 export type ExploreMode = "explorer" | "board" | "city";
 const PICTURES = { map: "Map", heat: "Heatmap", lines: "Lines" } as const;
@@ -69,6 +70,9 @@ export function ExploreView({ query, choice, mode, columns, onQuery }: {
   const [lensText, ofText] = [params.get("lens"), params.get("of")];
   const lens = lensText === "price" || lensText === "years" ? lensText : "business";
   const measure = ofText === "profit" || ofText === "value" ? ofText : "sales";
+  /** Links from before there were other worlds point into the city. */
+  const worldText = params.get("world");
+  const world = worldText === "follow" || worldText === "stairs" || worldText === "coins" || worldText === "race" || worldText === "city" ? worldText : ["lens", "ask", "tall"].some((k) => params.has(k)) ? "city" : "follow";
   const pinned = useMemo(() => (params.get("pins") ?? "").split(",").filter(Boolean).slice(0, MOST_PINS), [params]);
   const pickedText = params.get("sel");
   const picked = useMemo(() => readPicked(pickedText), [pickedText]);
@@ -86,7 +90,7 @@ export function ExploreView({ query, choice, mode, columns, onQuery }: {
     set({ board: text });
   }
 
-  const keys = [...new Set(["marketCap", x, y, size, tint, tall, ...panelKeys, ...lineKeys, ...columns.map((c) => c.key as string), ...(lead ? OWN[lead.own].keys : []), ...board.flatMap(metricsOf), ...(mode === "city" ? [...CITY_KEYS, ...keysOf(questions)] : [])])].sort().join(",");
+  const keys = [...new Set(["marketCap", x, y, size, tint, tall, ...panelKeys, ...lineKeys, ...columns.map((c) => c.key as string), ...(lead ? OWN[lead.own].keys : []), ...board.flatMap(metricsOf), ...(mode === "city" ? [...CITY_KEYS, ...WORLD_KEYS, ...keysOf(questions)] : [])])].sort().join(",");
   const { data, error } = useSWR<ExploreWire>(`/api/companies/screen/explore?q=${encodeURIComponent(query)}&keys=${keys}${choiceQuery(choice)}`, fetcher, { revalidateOnFocus: false, keepPreviousData: true, refreshInterval: 5 * 60 * 1000 });
 
   const conditions = useMemo(() => { const c = compileScreen(query); return c.ok ? conditionsOf(c.plan.ast, query) : []; }, [query]);
@@ -173,7 +177,7 @@ export function ExploreView({ query, choice, mode, columns, onQuery }: {
         <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_18rem]">
           {mode === "board"
             ? <Board {...shared} starter={starter} lineKeys={lineKeys} charts={board} onChange={changeBoard} inRanges={inRanges} />
-            : <City {...shared} heightKey={tall} tintKey={tint} lens={lens} questions={questions} question={params.get("ask")} blockBy={choice.families.length > 1 ? "family" : narrowed ? "industry" : "sector"} measure={measure} set={set} />}
+            : <World {...shared} world={world} trade={params.get("trade")} heightKey={tall} tintKey={tint} lens={lens} questions={questions} question={params.get("ask")} blockBy={choice.families.length > 1 ? "family" : narrowed ? "industry" : "sector"} measure={measure} set={set} />}
           <aside className="space-y-3 xl:sticky xl:top-20">{panel}{filters}</aside>
         </div>
       )}

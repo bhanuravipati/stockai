@@ -7,6 +7,7 @@ import { yearlyHistory } from "./company-history";
 import YahooFinance from "yahoo-finance2";
 import { PRICE_RANGES, type PriceRange } from "./price-range";
 import { indexGrowth, isLender, MADE, priceMetrics, workedOut, yearlyMetrics, type MonthBar, type YearlyMetrics, type YearRow } from "./company-metrics";
+import { flowsOf } from "./money-flow";
 import { latestYearProfit, statementRate } from "./money";
 import { PEER_COLUMNS } from "./peer-columns";
 import { applyGaps, splitGaps, type SplitEvent, type SplitGap } from "./price-splits";
@@ -1115,6 +1116,7 @@ export interface PeerMetrics {
   quarterlySales?: number; salesPrecedingQuarter?: number; salesYearAgoQuarter?: number; quarterlyProfit?: number; profitPrecedingQuarter?: number; profitYearAgoQuarter?: number;
   quarterlyOperatingGrowth?: number; quarterlyOperatingMargin?: number; quarterlyMarginChange1y?: number; quarterlyNetMargin?: number; quarterlyProfitVsUsual?: number; risingSalesQuarters?: number;
   risingProfitQuarters?: number; profitableQuarters?: number; netBlock?: number; netBlockGrowth1y?: number; netBlockGrowth3y?: number; capitalWork?: number;
+  interestMargin?: number; costOfFunds?: number; provisionsToLoans?: number; loanGrowth1y?: number; depositGrowth1y?: number; loansToDeposits?: number; costToIncome?: number;
   capitalWorkToNetBlock?: number; capexToDepreciation?: number; liquidAssets?: number; liquidToMarketCap?: number; evToEbit?: number; peAverage3y?: number;
   industryPe?: number; peVsIndustry?: number; industryPb?: number; pbVsIndustry?: number; priceToTangibleBook?: number; ncavPerShare?: number;
   grahamUpside?: number; grossProfitToAssets?: number; roeChange3y?: number; marginChange3y?: number; grossMarginChange1y?: number; lowestRoce4y?: number;
@@ -1220,7 +1222,8 @@ export function fetchNiftyGrowth(): Promise<number | null> {
 const NIFTY_TTL_MS = 60 * 60 * 1000;
 let niftyGrowth: { at: number; answer: Promise<number | null> } | null = null;
 
-async function fetchYears(ticker: string): Promise<YearRow[]> {
+/** The yearly statements by themselves. */
+export async function fetchYears(ticker: string): Promise<YearRow[]> {
   const period1 = `${new Date().getFullYear() - STATEMENT_YEARS}-01-01`;
   const years = await withRetry(() =>
     // Not checked against the library's schema: it refuses a whole answer over one unknown field.
@@ -1371,6 +1374,7 @@ export function metricsFromPast(
     ...(price && { readPrice: price }),
     ...(rate !== null && { rate }),
     history: yearlyHistory(years, prices, { rate, shares: marketCap && price ? marketCap / price : null }),
+    flows: flowsOf(years, { lender: isLender(sector, industry), rate }),
     made: MADE,
     readAt: Date.now(),
   };

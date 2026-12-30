@@ -48,11 +48,12 @@ export const FAMILIES: Family[] = [
   {
     key: "banks", label: "Banks", own: "stretch", roof: "pillars", money: true, tall: "totalAssets", industries: ["Banks - Regional", "Banks - Diversified"],
     how: "A bank earns the gap between what it pays savers and what borrowers pay it. It lends many times its own money, so small losses on loans hurt.",
-    missing: "Bad loans (NPA), low-cost deposits (CASA) and interest margin are not in our data. Look for them in the results.",
-    watch: ["priceToBook", "roe", "roa", "assetsToEquity", "profitGrowth3y"], map: ["priceToBook", "roe"],
+    missing: "Bad loans (NPA), low-cost deposits (CASA) and capital strength are not in our data. Look for them in the results.",
+    watch: ["interestMargin", "provisionsToLoans", "roa", "depositGrowth1y", "priceToBook"], map: ["priceToBook", "roe"],
     ideas: [
       idea("Good returns, fair price", "ROE > 13 AND P/B Ratio < 2", "roe priceToBook- roa"),
       idea("Growing without stretching", "Profit Growth (3Y) > 12 AND Assets / Equity < 12", "profitGrowth3y assetsToEquity- roa"),
+      idea("Good margin, few bad loans", "Interest Margin > 3 AND Set Aside for Bad Loans < 0.8", "roa provisionsToLoans- interestMargin"),
       idea("Paying a good dividend", "Dividend Yield > 2 AND ROA > 0.8", "dividendYield roa payoutRatio-"),
     ],
   },
