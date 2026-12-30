@@ -158,3 +158,34 @@ Question. Held the same. Table of setups with right / flawed / wrong / blank / c
 
 Roles are set in `.env`: `PICKS_MODEL` (analysts), `PICKS_READER_MODEL` (reader), `PICKS_LEAD_MODEL` (orchestrator, challenger, checker, writer, price note).
 Saved research under 7 days old is reused when documents and instructions are unchanged, so a new model does not show until then.
+
+## 30 December 2026: the search on 260 new questions, and two fixes for answers left out (no AI)
+
+**Search.** New set `pages.json` (see `README.md`): 260 questions on 21 companies, right page known, question alone given to the search.
+
+| Right line reaches the reader | Before | After |
+|---|---|---|
+| Tuning companies (113) | 80% | 94% |
+| Held-back companies (92) | 79% | 85% |
+| Fresh companies (55) | 87% | 89% |
+| All (260) | 81% | 90%: 22 gained, none lost |
+| Older 134 questions | 87% | 87% |
+| `hundred.py search`, tuning and held | 64 of 66, 26 of 28 | 64 of 66, 27 of 28 |
+
+What changed in `knowledge.py` and `wording.py`:
+- "Q2FY27", "Q2 FY'27", "Q2-2027" and "the September 2026 quarter" are now one quarter. Slides printed the first as one word, so nothing found them.
+- The best row of a table counts beside the whole passage (weight 0.2). At 0.5 and 1.0 older questions were lost: 115 and 109 of 134, against 117.
+- The glossary has the headings that Schedule III and the BRSR prescribe.
+
+What did not work:
+- A first glossary made from the misses: tuning 77% to 91%, held back only 76% to 78%, fresh 87% to 87%. It had learned the questions. The
+  systematic one replaced that approach. (These figures are from before the answer key was corrected.)
+- Leaving out filler words ("much", "own", "company"): one older question lost, nothing gained beside the rest.
+
+**Answers that left out what a page had** (72 of 85 comparable failures). `musts.py`: governance must say what is known of promoters' pledges and
+related-party dealings, cash_backed both cash and profit, news_flow the latest quarter. The analyst is told once, with the line; what governance still
+leaves out is quoted at the end. Replayed on saved reports: the governance answers of CDSL and Groww get their missing lines in both model mixes.
+
+**"nil (0)" thrown out.** The proof asked for a printed 0, so a right "no shares pledged" was refused. A quoted line that says there is none now proves 0.
+
+Not measured: a live run with these changes. That needs AI credit. management_delivery is still weak: it needs last year's call.

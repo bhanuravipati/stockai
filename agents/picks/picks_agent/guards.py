@@ -10,7 +10,7 @@ from sentiment_agent.contract import Answer
 from sentiment_agent.health import _numbers
 from sentiment_agent.sources import SourceRegistry
 
-from . import basis, consistent, overlooked
+from . import basis, consistent, musts, overlooked
 from .knowledge import _CELLS, _NAMED, _SENTENCE, LABEL_WITHIN, _figures_and_dates, _roots
 
 SERIOUS_CRORE, GRAVE_CRORE = 10, 1000  # below the first a fine is routine; from the second it alone can stop a purchase
@@ -443,6 +443,7 @@ def finish(answers: list[Answer], registry: SourceRegistry, name: str, industry:
     """Fair marks, then what was left out or overlooked. Safe to repeat."""
     answers = [basis.fix(consistent.fix(a, registry), registry, name) for a in answers]
     marked = complete([a if a.question_id == "crowd_mood" else fair_mark(a, registry, name, industry) for a in answers], registry, name, documents)
+    marked = [musts.add(a, registry, documents) for a in marked]
     return [overlooked.add(a, registry, name, today) for a in marked] if today else marked
 
 

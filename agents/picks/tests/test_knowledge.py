@@ -647,3 +647,59 @@ def test_a_missing_detail_is_told_but_costs_no_second_search(monkeypatch):
     pages = [Passage("s1", "Page 1", registry.passage("s1"))]
     text = knowledge.ask(None, registry, "What was total income?", pages, log := [], lambda words, read: pages)
     assert len(asked) == 1 and log[0]["result"] == "answered" and "exact date" in text
+
+
+NO_PLEDGE = "Pledging of shares by Promoter/Promoter Group: There has been no pledging of shares by the Promoter/Promoter Group."
+
+
+@pytest.mark.parametrize("answer,quote,kept", [
+    ("The promoters have pledged none of their shares. The share of the promoter holding pledged is nil (0).", NO_PLEDGE, True),
+    ("The promoters have pledged 0 shares.", NO_PLEDGE, True),
+    ("The promoters have pledged 4 shares.", NO_PLEDGE, False),
+    ("Gross bad loans were 0% of advances.", NO_PLEDGE, False),  # a line that denies something else proves nothing
+    ("The promoters have pledged 0 shares.", "Pledging of shares by Promoter/Promoter Group:", False),  # a heading denies nothing
+])
+def test_nought_is_proved_by_a_line_that_says_there_is_none(answer, quote, kept):
+    """CDSL, 30 Dec 2026: a right answer was thrown away because no page prints the 0 in it."""
+    registry = SourceRegistry()
+    registry.add_passage(registry.add("https://a.example/ar.pdf#page=1", "Annual Report, FY26, page 1"), NO_PLEDGE)
+    found = Found.model_validate({"found": True, "answer": answer, "quotes": [{"pageId": "s1", "text": quote}]})
+    text, result, *_ = check(registry, [Passage("s1", "Annual Report, FY26, page 1", NO_PLEDGE)], found, {})
+    assert (result == "answered") == kept, text
+
+
+def _search(*texts):
+    registry, kinds = SourceRegistry(), {}
+    for n, text in enumerate(texts, 1):
+        page = registry.add(f"https://a.example/ar.pdf#page={n}", f"Papers, page {n}")
+        registry.add_passage(page, text)
+        kinds[page] = "annual_report"
+    base = Knowledge(registry, kinds)
+    return lambda question: [p.page_id for p in base.find([question], ("annual_report",))]
+
+
+@pytest.mark.parametrize("printed", ["Q2FY27", "Q2 FY'27", "Q2 FY2027", "Q2-2027", "Q2 FY27", "Q2 fiscal 2027"])
+@pytest.mark.parametrize("asked", ["profit in Q2 FY27", "profit in the September 2026 quarter"])
+def test_a_quarter_is_found_however_it_is_written(printed, asked):
+    """Zen's slides print "Q2FY27" as one word, so no question about the quarter found them."""
+    assert _search("Profit Q1 FY27 34 crore", "Profit Q4 FY26 40 crore", f"Highlights: profit {printed} 89 crore")(asked)[0] == "s3"
+
+
+def test_a_year_is_one_word_however_it_is_written():
+    from picks_agent.wording import plain_periods
+    assert plain_periods("FY 2025-26, FY2026, FY'26 and fiscal 2026") == "FY26, FY26, FY26 and FY26"
+    assert plain_periods("₹ 2,026 crore at 31 March 2026, plot Q2 20 acres") == "₹ 2,026 crore at 31 March 2026, plot Q2 20 acres"
+
+
+def test_the_row_of_a_table_is_found_among_long_pages():
+    talk = "The cost of power matters and fuel is a cost we watch. " * 12
+    assert _search(talk, "Rent | FY26: 1.00\nPower and fuel | FY26: 110.75\nInsurance | FY26: 2.00" + "\nOther row of costs | FY26: 5.00" * 30)("power and fuel cost")[0] == "s2"
+
+
+@pytest.mark.parametrize("asked,printed", [
+    ("How much do customers still owe?", "trade receivables"), ("What was the electricity bill?", "power and fuel"),
+    ("How much was paid in advance for new plant?", "capital advances"), ("How much half-finished stock is there?", "work-in-progress inventories"),
+])
+def test_everyday_words_bring_the_name_in_the_accounts(asked, printed):
+    from picks_agent.wording import report_words
+    assert printed in report_words([asked])

@@ -24,7 +24,7 @@ from sentiment_agent.health import _numbers
 from sentiment_agent.sources import SourceRegistry
 from sentiment_agent.tools import untrusted
 
-from .wording import report_words
+from .wording import plain_periods, quarters, report_words
 
 # evals/retriever.py, 29 Dec 2026: 14 places, two a page and three pages whole found 115 of 134; 12, no limit and four found 108 for the same reading.
 PASSAGE, OVERLAP, SHOWN, EACH_PAGE = 1500, 250, 14, 2
@@ -46,6 +46,8 @@ UNSURE = 0.5  # weight of a passage that has no figure, and of one whose web pag
 # A document a question names is searched even when the analyst chose another.
 _SAYS = {"annual_report": r"annual report", "transcript": r"transcript|(?:earnings|conference|analyst) call", "presentation": r"presentation"}
 _AMOUNT = re.compile(r"\d[\d,]*\.?\d*\s?(?:%|per cent|crore|cr\b|lakh|billion|million)", re.I)
+ROWS = 0.2  # weight of the best table row beside the whole passage: at 0.5 and 1.0 known questions were lost (evals/EXPERIMENTS.md)
+ROW_PLACES = 60
 SMOOTH = 10  # how much being first for one phrase counts against being good for several
 
 PROMPT = """You answer one question about a company, only from the passages you are given. Never use your memory.
@@ -84,6 +86,11 @@ def _pieces(text: str) -> list[str]:
     return [*pieces, text[start:]]
 
 
+def _label(line: str) -> set[str]:
+    """The name a table row starts with."""
+    return {w for w in _words(plain_periods(line.split(" | ", 1)[0])) if not w.isdigit()} - _COMMON
+
+
 def passages_of(registry: SourceRegistry, page_id: str) -> list[Passage]:
     text = registry.passage(page_id)
     title = next((s.title for s in registry.all() if s.id == page_id), page_id)
@@ -101,18 +108,19 @@ class Knowledge:
         self._registry = registry
         known = {s.id for s in registry.all()}
         self._all = [(kind, p) for page, kind in page_kinds.items() if page in known for p in passages_of(registry, page)]
-        words = [_words(p.text) for _, p in self._all]
+        words = [_words(plain_periods(p.text)) for _, p in self._all]
         self._texts = [f" {' '.join(w)} " for w in words]
-        self._counts = [Counter(w + _words(p.title)) for w, (_, p) in zip(words, self._all)]
+        self._counts = [Counter(w + _words(plain_periods(p.title))) for w, (_, p) in zip(words, self._all)]
         self._sizes = [sum(c.values()) for c in self._counts]
         self._where: dict[str, list[int]] = defaultdict(list)
         for i, counts in enumerate(self._counts):
             for word in counts:
                 self._where[word].append(i)
+        self._rows = [[frozenset(label) for line in p.text.split("\n") if " | " in line and (label := _label(line))] for _, p in self._all]
 
     def _ranked(self, phrase: str, allowed: set[int]) -> list[int]:
         """BM25, as in equity_agent.tools.search, over passages and not pages."""
-        terms = set(_words(phrase)) - _COMMON
+        terms = set(_words(plain_periods(f"{phrase} {quarters(phrase)}"))) - _COMMON
         average = sum(self._sizes[i] for i in allowed) / len(allowed)
         scores: dict[int, float] = defaultdict(float)
         for term in terms:
@@ -121,18 +129,30 @@ class Knowledge:
             for i in hits:
                 count = self._counts[i][term]
                 scores[i] += rare * count * 2.5 / (count + 1.5 * (0.25 + 0.75 * self._sizes[i] / average))
-        together = f" {' '.join(_words(phrase))} "
+        together = f" {' '.join(_words(plain_periods(phrase)))} "
         if len(terms) > 1:
             for i in scores:
                 if together in self._texts[i]:
                     scores[i] *= 1.5
         return sorted(scores, key=lambda i: (-scores[i], i))
 
+    def _by_row(self, phrase: str, allowed: set[int]) -> list[int]:
+        """Passages by their best table row: "Power and fuel" is one line among forty, too little to lift its whole passage."""
+        asked, scores = set(_words(plain_periods(phrase))) - _COMMON, {}
+        worth = lambda words: sum(math.log(1 + (len(self._all) - (n := len(self._where.get(w, ()))) + 0.5) / (n + 0.5)) for w in words)  # noqa: E731
+        for i in allowed:
+            best = max((worth(both) ** 2 / worth(label) for label in self._rows[i] if (both := label & asked)), default=0)
+            if best:
+                scores[i] = best
+        return sorted(scores, key=lambda i: (-scores[i], i))[:ROW_PLACES]
+
     def _total(self, phrases: list[tuple[str, float]], allowed: set[int]) -> dict[int, float]:
         total: dict[int, float] = defaultdict(float)
         for phrase, weight in phrases:
             for place, i in enumerate(self._ranked(phrase, allowed)):
                 total[i] += weight / (SMOOTH + place)
+            for place, i in enumerate(self._by_row(phrase, allowed)):
+                total[i] += ROWS * weight / (SMOOTH + place)
         return total
 
     def spread(self, words: list[str], question: str, kinds: tuple[str, ...], company: re.Pattern, most: int) -> list[Passage]:
@@ -608,6 +628,15 @@ def _without_asides(sentence: str, unproved: Callable[[str], set[float]]) -> str
     return sentence if not unproved(sentence) and _figures_and_dates(_NAMED.sub(" ", sentence))[0] else None
 
 
+_NONE_OF_IT = re.compile(r"\b(?:no|nil|none|not|never|zero|neither)\b", re.I)
+
+
+def _nought(sentence: str, quotes: list[str]) -> set[float]:
+    """0, when a quoted line about the same thing says there is none: "nil (0)" is right though no page prints the 0."""
+    about = _roots(sentence)
+    return {0.0} if any(_NONE_OF_IT.search(q) and len(_roots(q) & about) >= 2 for q in quotes) else set()
+
+
 def check(registry: SourceRegistry, passages: list[Passage], found: Found, notes: dict, question: str | None = None) -> tuple[str, str, list[str], set[str]]:
     """What may be passed on of a reader's answer. Every figure in it stands in a quote, and every quote on its page."""
     looked = ", ".join(dict.fromkeys(p.page_id for p in passages))
@@ -631,7 +660,7 @@ def check(registry: SourceRegistry, passages: list[Passage], found: Found, notes
         proved.sort(key=lambda q: STANDALONE in titles[q.page_id])
     nameless = {q.page_id: _unnamed(registry.passage(q.page_id)) for q in proved}
     said, quoted = _figures_and_dates(_NAMED.sub(" ", found.answer))[0], set().union(*(_numbers(q.text) - nameless[q.page_id] for q in proved))
-    if not proved or (said and not said & quoted):  # a heading quoted for a figure proves nothing
+    if not proved or (said and not said & (quoted | _nought(found.answer, [q.text for q in proved]))):  # a heading quoted for a figure proves nothing
         notes.setdefault("refused", []).append({"answer": found.answer, "quotes": [[q.page_id, q.text] for q in found.quotes]})
         return f"The answer could not be proved from a page, so it is left out. Pages looked at: {looked}.", "not proved", words, set()
     lines = [f'[{q.page_id}] {titles[q.page_id]}: "{q.text.strip()[:QUOTE_CHARS]}"' for q in proved]
@@ -652,7 +681,7 @@ def check(registry: SourceRegistry, passages: list[Passage], found: Found, notes
         dates -= {year for year in map(float, _SHORT_YEAR.findall(sentence)) if 2000 + year in dated}  # FY26 where the page prints 2026
         if dates := dates - dated:
             dates -= _dates_backed(sentence, printed, covers)
-        return (figures - backed - _worked_out(sentence, backed)) | dates | (_of_another_period(sentence, rows, [q.text for q in proved]) & figures)
+        return (figures - backed - _worked_out(sentence, backed) - _nought(sentence, [q.text for q in proved])) | dates | (_of_another_period(sentence, rows, [q.text for q in proved]) & figures)
 
     kept = [short for x in sentences if (short := x if not unproved(x) else _without_asides(x, unproved))]
     result = "answered" if kept == sentences else "answered in part" if kept else "quotes only"
