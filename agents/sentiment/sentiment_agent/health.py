@@ -356,8 +356,7 @@ def main(stdin: str | None = None) -> int:
         model_name = (os.environ.get("PORTFOLIO_MODEL") or os.environ.get("SENTIMENT_MODEL") or "").strip()
         if not model_name:
             raise RuntimeError("No model is set. Set SENTIMENT_MODEL (or PORTFOLIO_MODEL) to provider:model in .env.")
-        from langchain.chat_models import init_chat_model
-
+        from .models import open_model
         from .search_backends import DuckDuckGoBackend
 
         def report_progress(step: str, state: str) -> None:
@@ -365,7 +364,7 @@ def main(stdin: str | None = None) -> int:
 
         raw = stdin if stdin is not None else sys.stdin.buffer.read().decode("utf-8")
         result = run_health(
-            HealthInput.model_validate_json(raw), init_chat_model(model_name, max_retries=8), DuckDuckGoBackend(), progress=report_progress
+            HealthInput.model_validate_json(raw), open_model(model_name, max_retries=8), DuckDuckGoBackend(), progress=report_progress
         )
         sys.stdout.buffer.write(result.model_dump_json(by_alias=True).encode("utf-8"))
         return 0

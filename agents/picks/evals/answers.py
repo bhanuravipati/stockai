@@ -109,13 +109,13 @@ def live(name: str) -> None:
     from concurrent.futures import ThreadPoolExecutor
 
     from dotenv import load_dotenv
-    from langchain.chat_models import init_chat_model
+    from sentiment_agent.models import open_model
     from langchain_core.runnables import RunnableLambda
 
     from picks_agent.budget import Budget, tokens
 
     load_dotenv(ROOT.parents[1] / ".env")
-    model, budget = init_chat_model(os.environ["SENTIMENT_MODEL"], max_retries=8), Budget(LIVE_TOKENS)
+    model, budget = open_model(os.environ["SENTIMENT_MODEL"], max_retries=8), Budget(LIVE_TOKENS)
     loaded = {f: load(f) for f in {q["folder"] for q in questions()}}
     bases = {f: Knowledge(*got) for f, got in loaded.items()}
 

@@ -493,7 +493,7 @@ class Asked:
 
 def answer_format(model, schema=Found):
     """Claude models above Haiku refuse a forced tool call (Sonnet 5.6: error 400), so they get the API's own format."""
-    name = str(getattr(model, "model", ""))
+    name = str(getattr(model, "model", "")).removeprefix("anthropic/")  # as OpenRouter writes it
     return ProviderStrategy(schema) if name.startswith("claude-") and "haiku" not in name else ToolStrategy(schema)
 
 
