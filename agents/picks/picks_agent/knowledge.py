@@ -223,6 +223,8 @@ def _dates_backed(sentence: str, text: str, covers: Callable[[], str]) -> set[fl
         elif day < 31 and (day, month) not in _BALANCE_DAYS:
             held = any((int(d[1] or d[4]), (d[2] or d[3])[:3].lower(), int(d[5])) == (day, month, year) for d in _DAY.finditer(covers()))
             backed |= {float(day), float(year)} if held else set()
+    told = _with_months(text)
+    backed |= {float(m[1]) for m in _MONTHS_OF.finditer(sentence) if m[0].lower() in told.lower()}  # the quarter's months, which the reader was given
     for m in _MONTH_YEAR.finditer(sentence):
         if re.search(rf"\b{m[1][:3]}[a-z]*\.?\s*['’]\s?{m[2][2:]}\b", text, re.I):
             backed.add(float(m[2]))
@@ -231,6 +233,7 @@ def _dates_backed(sentence: str, text: str, covers: Callable[[], str]) -> set[fl
 
 _YEARS = re.compile(r"\b(20\d\d)-(\d\d)\b")
 _DAY = re.compile(rf"\b(?:(\d{{1,2}})(?:st|nd|rd|th)?\s+({_MONTH})|({_MONTH})\s+(\d{{1,2}})(?:st|nd|rd|th)?),?\s+(20\d\d)\b", re.I)
+_MONTHS_OF = re.compile(rf"\b{_MONTH} to {_MONTH} (20\d\d)\b", re.I)
 _MONTH_YEAR = re.compile(rf"\b({_MONTH})\s+(20\d\d)\b", re.I)
 _BALANCE_DAYS = {(1, "apr"), (28, "feb"), (29, "feb"), (30, "apr"), (30, "jun"), (30, "sep"), (30, "nov")}  # and any 31st
 _QUARTER_ENDS = {(30, "jun"): "Q1", (30, "sep"): "Q2", (31, "dec"): "Q3", (31, "mar"): "Q4"}
@@ -511,7 +514,7 @@ def _without_asides(sentence: str, unproved: Callable[[str], set[float]]) -> str
     """The sentence without the asides whose figures are not proved, when what is left stands by itself."""
     for m in reversed(list(_ASIDE.finditer(sentence))):
         if _figures_and_dates(_NAMED.sub(" ", m[0]))[0] & unproved(sentence) and not _NEEDED.search(m[0]):
-            sentence = sentence[: m.start()] + sentence[m.end():]
+            sentence = sentence[: m.start()] + sentence[m.start() + len(m[0].rstrip()):]
     return sentence if not unproved(sentence) and _figures_and_dates(_NAMED.sub(" ", sentence))[0] else None
 
 

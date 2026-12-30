@@ -75,3 +75,17 @@ def test_a_short_page_is_read_whole_wherever_it_ranks():
         passages += [K.Passage(i, "t", "x" * 1000), K.Passage(i, "t", "x" * 900)]
     lengths = [len(p.text) for p in K.shown_to_reader(registry, passages)]
     assert lengths == [6000, 6000, 6000, K.SHORT_CHARS, 1000, 900]
+
+
+@pytest.mark.parametrize("answer, stands", [
+    ("Volume was 38.2 million tonnes in Q2 FY27 (July to September 2026).", True),  # as the page's title told the reader
+    ("Volume was 38.2 million tonnes in July to September 2026.", True),
+    ("Volume was 38.2 million tonnes in Q2 FY27 (July to September 2025).", False),
+    ("Volume was 38.2 million tonnes in October to December 2026.", False),
+])
+def test_the_months_the_reader_was_told_are_proved(answer, stands):
+    assert (answer in passed_on(answer)) is stands
+
+
+def test_cutting_an_aside_leaves_the_space_after_it():
+    assert "tonnes (from the deck)" in passed_on("Volume rose from 33.9 to 38.2 million tonnes, up 13.8% (from the deck).")
