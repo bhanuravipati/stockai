@@ -321,12 +321,30 @@ model ScreenerMetric {
   dividendYield Float?
   payoutRatio   Float?
 
+  // Metrics that need no column of their own (`from` in lib/peer-columns.ts)
+  summary       Json? // from the same call as the columns above
+  yearly        Json? // worked out from the yearly statements
+  statementRate Float? // rupees for one unit of the currency the statements are in
+
   fundamentalsUpdatedAt DateTime // full-refresh (quoteSummary) freshness
   quotesUpdatedAt       DateTime? // batch-quote freshness
-  growthUpdatedAt       DateTime? // QoQ (fundamentalsTimeSeries) freshness
+  growthUpdatedAt       DateTime? // statements (fundamentalsTimeSeries) freshness
 
   @@index([marketCap(sort: Desc)])
   @@index([sector, marketCap(sort: Desc)])
+}
+
+// Every listed company with a market value, for search (lib/listings.ts).
+// Replaced whole by each full refresh. Company holds only those someone opened.
+model Listing {
+  symbol       String   @id // no suffix, except where an NSE company has the same ticker
+  yahooTicker  String
+  name         String
+  previousName String?
+  exchange     String
+  sector       String?
+  marketCap    Float
+  updatedAt    DateTime @default(now())
 }
 
 // One saved sentiment verdict per analysis run. Kept as history so verdicts

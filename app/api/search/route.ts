@@ -1,64 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { searchListings } from "@/lib/listings";
+import { readListings } from "@/lib/screener-universe";
 import { searchStocks } from "@/lib/yfinance";
 
+const LIMIT = 10;
+
+/** Every listed company from memory; then companies someone opened before; then Yahoo, for one listed since the last refresh. */
 export async function GET(request: NextRequest) {
-  const q = request.nextUrl.searchParams.get("q")?.trim() ?? "";
-  if (q.length < 1) return NextResponse.json({ results: [] });
+  const q = request.nextUrl.searchParams.get("q")?.trim().slice(0, 100) ?? "";
+  if (!q) return NextResponse.json({ results: [] });
+  const answer = (results: { symbol: string; name: string; exchange: string; sector: string | null }[]) =>
+    NextResponse.json({ results: results.map(({ symbol, name, exchange, sector }) => ({ symbol, name, exchange, sector, logoUrl: null, type: "Equity" })) });
 
   try {
-    // First: Search in persistent database (Company master list)
-    const dbResults = await prisma.company.findMany({
-      where: {
-        OR: [
-          { symbol: { contains: q.toUpperCase(), mode: "insensitive" } },
-          { name: { contains: q, mode: "insensitive" } },
-          { sector: { contains: q, mode: "insensitive" } },
-        ],
-      },
-      take: 10,
-    });
-
-    // Map database results to search result format
-    const results = dbResults.map((company) => ({
-      symbol: company.symbol,
-      name: company.name,
-      exchange: company.exchange as "NSE" | "BSE" | "BOTH",
-      sector: company.sector,
-      logoUrl: null, // TODO: add logo URLs later
-      type: "Equity",
-    }));
-
-    // If we got good results from DB, return them
-    if (results.length > 0) {
-      return NextResponse.json({ results });
-    }
-
-    // Fallback: Search via Yahoo Finance API for new symbols not in our DB
-    console.log(`[search] DB found ${results.length} results, trying Yahoo Finance API`);
-    try {
-      const liveResults = await searchStocks(q);
-      // Ensure fallback results have the required fields
-      const mappedLiveResults = liveResults.map((result: any) => ({
-        symbol: result.symbol,
-        name: result.name,
-        exchange: result.exchange || "NSE",
-        sector: null,
-        logoUrl: null,
-        type: result.type || "Equity",
-      }));
-      return NextResponse.json({ results: mappedLiveResults });
-    } catch (liveError) {
-      // If both fail, return empty results gracefully
-      console.error("Yahoo Finance search also failed:", liveError);
-      return NextResponse.json({ results: [] });
-    }
+    const listed = searchListings(await readListings(), q, LIMIT);
+    if (listed.length) return answer(listed);
   } catch (error) {
-    console.error("Search error:", error);
-    // Return DB results if we had any, even on error
-    return NextResponse.json(
-      { results: [], error: "Search encountered an issue" },
-      { status: 200 }
-    );
+    console.error("[search] the company list could not be read:", error);
+  }
+  try {
+    const opened = await prisma.company.findMany({
+      where: { OR: [{ symbol: { contains: q, mode: "insensitive" } }, { name: { contains: q, mode: "insensitive" } }] },
+      take: LIMIT,
+    });
+    if (opened.length) return answer(opened);
+    return answer((await searchStocks(q)).map((r) => ({ ...r, exchange: r.exchange || "NSE", sector: null })));
+  } catch (error) {
+    console.error("[search] failed:", error);
+    return NextResponse.json({ results: [], error: "Search encountered an issue" });
   }
 }

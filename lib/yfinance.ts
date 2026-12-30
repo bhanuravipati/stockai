@@ -5,14 +5,21 @@
 
 import YahooFinance from "yahoo-finance2";
 import { PRICE_RANGES, type PriceRange } from "./price-range";
+import { indexGrowth, isLender, priceMetrics, workedOut, yearlyMetrics, type MonthBar, type YearlyMetrics, type YearRow } from "./company-metrics";
+import { latestYearProfit, statementRate } from "./money";
 import { PEER_COLUMNS } from "./peer-columns";
 import { applyGaps, splitGaps, type SplitEvent, type SplitGap } from "./price-splits";
 import { prisma } from "./db";
+import { INDUSTRY_SECTORS } from "./industry-sectors";
+import { normalizeCompanyName, type MarketRow } from "./listings";
+import { closeMissed } from "./market-clock";
 import type { ScreenerMetric } from "./generated/prisma/client";
 
 export { PRICE_RANGES, type PriceRange };
 
-const yahooFinance = new YahooFinance();
+// The library sends 4 requests at a time unless told otherwise, and the wait in its line counts towards the timeout below.
+// The refresher uses 12 at most (lib/screener-universe.ts), so a visitor never stands behind it.
+const yahooFinance = new YahooFinance({ queue: { concurrency: 16 } });
 
 // Cache symbols for 1 hour to reduce API calls
 const symbolCache = new Map<string, number>();
@@ -1081,6 +1088,27 @@ export interface PeerMetrics {
   // Dividends
   dividendYield?: number;
   payoutRatio?: number;
+  // From the same quoteSummary call, kept in ScreenerMetric.summary
+  sharesOutstanding?: number; employees?: number; bookValue?: number; revenuePerShare?: number; cashPerShare?: number;
+  avgDividendYield5y?: number; dividendPerShare?: number; return1y?: number; avg50?: number; avg200?: number; volume?: number;
+  avgVolume?: number; insiderHolding?: number; institutionHolding?: number; freeFloat?: number; targetPrice?: number;
+  analysts?: number;
+  // From the yearly statements, kept in ScreenerMetric.yearly (lib/company-metrics.ts)
+  netWorth?: number; totalAssets?: number; roce?: number; roic?: number; roe3y?: number; roce3y?: number; marginChange1y?: number;
+  ebit?: number; interestExpense?: number; profitableYears?: number; interestCover?: number; totalLiabilities?: number;
+  workingCapital?: number; capex?: number; cashToProfit?: number; fcfMargin?: number; capexToSales?: number;
+  assetTurnover?: number; inventoryTurnover?: number; debtorDays?: number; inventoryDays?: number; payableDays?: number;
+  cashCycle?: number; salesGrowth1y?: number; salesGrowth3y?: number; profitGrowth1y?: number; profitGrowth3y?: number;
+  epsGrowth1y?: number; epsGrowth3y?: number; netWorthGrowth3y?: number; shareGrowth3y?: number; piotroski?: number;
+  marketCapGrowth3y?: number; priceGrowth3y?: number; priceGrowth5y?: number; beatNifty3y?: number; biggestFall5y?: number;
+  peVsPast?: number; priceAheadOfEps3y?: number; pegReal?: number; fcfYield3y?: number;
+  ebitGrowth3y?: number; salesSpeedUp?: number; risingSalesYears?: number; sustainableGrowth?: number;
+  roceChange3y?: number; returnOnNewCapital?: number; otherIncomeShare?: number;
+  debtToEquityChange3y?: number; cashToProfit3y?: number; accruals?: number; magicRank?: number;
+  // Worked out when read, never saved
+  earningsYield?: number; fcfYield?: number; priceToCashFlow?: number; priceToFcf?: number; grahamNumber?: number;
+  netDebt?: number; netDebtToEbitda?: number; debtToEbitda?: number; altmanZ?: number; fromHigh?: number; fromLow?: number;
+  aboveAvg50?: number; aboveAvg200?: number; avg50Over200?: number; tradedValue?: number; targetUpside?: number;
 }
 
 export interface PeerComparison {
@@ -1137,48 +1165,87 @@ export interface QuarterlyGrowth {
   profitVarQoQ: number | null;
 }
 
-/**
- * Quarter-over-quarter revenue/net-income growth — the latest reported
- * quarter vs. the immediately prior one. Deliberately a separate, narrow
- * call rather than reusing `getIncomeStatement` (which fetches full
- * annual+quarterly history back to 2015 for the Financials tab) — only the
- * 2 most recent quarterly periods are needed here, and this runs once per
- * peer/company across potentially dozens of candidates (Industry tool), so
- * keeping the payload small matters. Never throws — a fetch failure or thin
- * history (<2 quarters) just yields nulls, same tolerance as the rest of
- * `fetchPeerMetrics`.
- */
-export async function getQuarterlyGrowth(ticker: string): Promise<QuarterlyGrowth> {
-  try {
-    const period1 = new Date();
-    period1.setMonth(period1.getMonth() - 9);
-    const quarterly = await withRetry(() =>
-      yahooFinance.fundamentalsTimeSeries(
-        ticker,
-        { period1: period1.toISOString().split("T")[0], type: "quarterly", module: "financials" },
-        withTimeout()
-      )
-    );
+/** The yearly statements as Yahoo sends them, and each month's closing price. */
+export interface Past {
+  years: YearRow[];
+  prices: MonthBar[];
+}
+const NOTHING: Past & QuarterlyGrowth = { salesVarQoQ: null, profitVarQoQ: null, years: [], prices: [] };
+/** Four full years, and the empty one Yahoo sends before them. */
+const STATEMENT_YEARS = 5;
 
-    const periods = (quarterly as any[])
+/** The price five years ago, and at the year ends before it. */
+const PRICE_YEARS = 6;
+
+// These throw when Yahoo does not answer, so the refresher can tell that from "Yahoo has no figures".
+export async function fetchPast(ticker: string): Promise<Past> {
+  const [years, prices] = await Promise.all([fetchYears(ticker), fetchMonths(ticker)]);
+  return { years, prices };
+}
+
+async function fetchMonths(ticker: string): Promise<MonthBar[]> {
+  const now = new Date();
+  const result = await withRetry(() =>
+    yahooFinance.chart(ticker, { period1: addDays(now, -PRICE_YEARS * 366), period2: now, interval: "1mo" }, withTimeout())
+  );
+  const bars = completeBars(result?.quotes ?? []);
+  const splits = result?.events?.splits ?? [];
+  return splits.length ? applyGaps(bars, await gapsFromDaily(ticker, bars, splits)) : bars;
+}
+
+/** What the Nifty 50 grew a year over three years. */
+export function fetchNiftyGrowth(): Promise<number | null> {
+  if (niftyGrowth && Date.now() - niftyGrowth.at < NIFTY_TTL_MS) return niftyGrowth.answer;
+  const asked = { at: Date.now(), answer: fetchMonths("^NSEI").then((bars) => indexGrowth(bars, 3)) };
+  niftyGrowth = asked;
+  asked.answer.catch(() => { if (niftyGrowth === asked) niftyGrowth = null; });
+  return asked.answer;
+}
+const NIFTY_TTL_MS = 60 * 60 * 1000;
+let niftyGrowth: { at: number; answer: Promise<number | null> } | null = null;
+
+async function fetchYears(ticker: string): Promise<YearRow[]> {
+  const period1 = `${new Date().getFullYear() - STATEMENT_YEARS}-01-01`;
+  const years = await withRetry(() =>
+    // Not checked against the library's schema: it refuses a whole answer over one unknown field.
+    yahooFinance.fundamentalsTimeSeries(ticker, { period1, type: "annual", module: "all" }, { ...withTimeout(), validateResult: false })
+  );
+  return (years as YearRow[]).filter((y) => y?.date);
+}
+
+export async function fetchQuarterlyGrowth(ticker: string): Promise<QuarterlyGrowth> {
+  const period1 = new Date();
+  period1.setMonth(period1.getMonth() - 9);
+  const quarterly = await withRetry(() =>
+    yahooFinance.fundamentalsTimeSeries(
+      ticker,
+      { period1: period1.toISOString().split("T")[0], type: "quarterly", module: "financials" },
+      withTimeout()
+    )
+  );
+  return quarterlyGrowth(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (quarterly as any[])
       .filter((el) => el?.date)
       .map((el) => ({
-        time: new Date(el.date).getTime(),
-        revenue: el.totalRevenue as number | undefined,
-        netIncome: el.netIncome as number | undefined,
+        date: new Date(el.date).toISOString(),
+        periodType: "quarterly" as const,
+        revenue: el.totalRevenue ?? undefined,
+        operatingRevenue: el.operatingRevenue ?? undefined,
+        netIncome: el.netIncome ?? undefined,
+        netInterestIncome: el.netInterestIncome ?? undefined,
+        costOfRevenue: el.costOfRevenue ?? undefined,
+        grossProfit: el.grossProfit ?? undefined,
       }))
-      .sort((a, b) => a.time - b.time);
+  );
+}
 
-    if (periods.length < 2) return { salesVarQoQ: null, profitVarQoQ: null };
-    const [prior, latest] = periods.slice(-2);
-
-    const qoq = (curr?: number, prev?: number): number | null =>
-      curr == null || prev == null || prev === 0 ? null : (curr - prev) / Math.abs(prev);
-
-    return { salesVarQoQ: qoq(latest.revenue, prior.revenue), profitVarQoQ: qoq(latest.netIncome, prior.netIncome) };
-  } catch {
-    return { salesVarQoQ: null, profitVarQoQ: null };
-  }
+/** The newest quarter against the one before it. Lenders get no sales growth: see `fillRevenue`. */
+export function quarterlyGrowth(rows: IncomeStatementPeriod[]): QuarterlyGrowth {
+  const [prior, latest] = fillRevenue(rows).sort((a, b) => a.date.localeCompare(b.date)).slice(-2);
+  const change = (now?: number, before?: number): number | null =>
+    now == null || before == null || before === 0 ? null : (now - before) / Math.abs(before);
+  return { salesVarQoQ: change(latest?.revenue, prior?.revenue), profitVarQoQ: change(latest?.netIncome, prior?.netIncome) };
 }
 
 // Peer-metrics results are identical for every caller within a short window
@@ -1227,15 +1294,32 @@ export async function fetchPeerMetrics(ticker: string, needsGrowth = true): Prom
 }
 
 // The Postgres screener snapshot (see lib/screener-universe.ts) doubles as a
-// shared L2 for peer metrics: any company in the refreshed top-500 universe
-// can be served without a single Yahoo call. TTLs are generous because the
-// snapshot is fundamentals + daily quotes, not intraday data.
-export const SNAPSHOT_TTL_MS = Number(process.env.SCREENER_SNAPSHOT_TTL_HOURS ?? "12") * 60 * 60 * 1000;
-export const SNAPSHOT_GROWTH_TTL_MS = 48 * 60 * 60 * 1000;
+// shared L2 for peer metrics: any company in it can be served without a
+// single Yahoo call. Good from one market close to a little after the next,
+// which is how long the daily refresh may take to come round.
+const SNAPSHOT_GRACE_MS = 3 * 60 * 60 * 1000;
+const SNAPSHOT_GROWTH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** The metrics one company's past gives, in rupees. */
+export function metricsFromPast(
+  { years, prices }: Past,
+  { sector, industry, price, marketCap, peRatio, statementRate: label, nifty3y }: Pick<PeerFetchResult, "sector" | "industry" | "price" | "marketCap" | "peRatio"> & { statementRate: number | null; nifty3y: number | null }
+): YearlyMetrics {
+  const profit = latestYearProfit(years.map((y) => ({ date: new Date(y.date).toISOString(), periodType: "annual", netIncome: y.netIncome })));
+  const expectedProfit = marketCap && peRatio ? marketCap / peRatio : null;
+  const rate = statementRate({ rate: label, profit, expectedProfit });
+  return {
+    ...yearlyMetrics(years, { lender: isLender(sector, industry), rate }),
+    ...priceMetrics(prices, years, { rate }),
+    ...(nifty3y !== null && { nifty3y }),
+    ...(price && { readPrice: price }),
+    readAt: Date.now(),
+  };
+}
 
 /** Maps a snapshot row back to the shape `fetchPeerMetrics` returns. Null columns become absent keys. */
 export function snapshotRowToPeerMetrics(row: ScreenerMetric): PeerFetchResult {
-  const metrics: PeerFetchResult = {
+  const metrics: PeerFetchResult & YearlyMetrics = {
     symbol: row.symbol,
     name: row.name,
     sector: row.sector ?? undefined,
@@ -1245,7 +1329,7 @@ export function snapshotRowToPeerMetrics(row: ScreenerMetric): PeerFetchResult {
     const value = row[key as keyof ScreenerMetric];
     if (typeof value === "number") (metrics as unknown as Record<string, number>)[key] = value;
   }
-  return metrics;
+  return workedOut({ ...metrics, ...(row.summary as Partial<PeerMetrics> | null), ...(row.yearly as YearlyMetrics | null) });
 }
 
 async function readSnapshotPeerMetrics(ticker: string, needsGrowth: boolean): Promise<PeerFetchResult | null> {
@@ -1253,7 +1337,7 @@ async function readSnapshotPeerMetrics(ticker: string, needsGrowth: boolean): Pr
     const root = ticker.toUpperCase().replace(/\.(NS|BO)$/i, "");
     const row = await prisma.screenerMetric.findUnique({ where: { symbol: root } });
     if (!row) return null;
-    if (Date.now() - row.fundamentalsUpdatedAt.getTime() > SNAPSHOT_TTL_MS) return null;
+    if (closeMissed(row.fundamentalsUpdatedAt, Date.now(), SNAPSHOT_GRACE_MS)) return null;
     if (needsGrowth && (row.growthUpdatedAt == null || Date.now() - row.growthUpdatedAt.getTime() > SNAPSHOT_GROWTH_TTL_MS)) {
       return null;
     }
@@ -1273,7 +1357,6 @@ async function fetchPeerMetricsSnapshotFirst(ticker: string, needsGrowth: boolea
 export async function fetchPeerQuote(ticker: string) {
   return withRetry(() => yahooFinance.quote(ticker, {}, withTimeout()));
 }
-type YahooQuoteResult = Awaited<ReturnType<typeof fetchPeerQuote>>;
 
 export async function fetchPeerQuoteSummary(ticker: string) {
   return withRetry(() =>
@@ -1288,36 +1371,24 @@ export async function fetchPeerQuoteSummary(ticker: string) {
 }
 type YahooQuoteSummaryResult = Awaited<ReturnType<typeof fetchPeerQuoteSummary>>;
 
-// Yahoo's v7 quote endpoint accepts many symbols per request — one batch call
-// replaces up to `QUOTE_BATCH_SIZE` individual quote fetches. Used by the
-// snapshot refresher, where per-symbol quote calls would dominate the run.
-const QUOTE_BATCH_SIZE = 100;
-
-/** Batch-fetches quotes, keyed by uppercased Yahoo symbol. Failed batches are logged and skipped. */
-export async function fetchQuotesBatch(tickers: string[]): Promise<Map<string, YahooQuoteResult>> {
-  const quotesBySymbol = new Map<string, YahooQuoteResult>();
-  for (let i = 0; i < tickers.length; i += QUOTE_BATCH_SIZE) {
-    const chunk = tickers.slice(i, i + QUOTE_BATCH_SIZE);
-    try {
-      const quotes = await withRetry(() => yahooFinance.quote(chunk, {}, withTimeout()));
-      for (const quote of quotes) {
-        if (quote?.symbol) quotesBySymbol.set(quote.symbol.toUpperCase(), quote);
-      }
-    } catch (error) {
-      console.error(`[fetchQuotesBatch] batch of ${chunk.length} starting at ${chunk[0]} failed:`, error);
-    }
-  }
-  return quotesBySymbol;
-}
-
 async function fetchPeerMetricsUncached(ticker: string, needsGrowth = true): Promise<PeerFetchResult | null> {
   try {
-    const [quote, summary, growth] = await Promise.all([
+    const [quote, summary, growth, past, nifty3y] = await Promise.all([
       fetchPeerQuote(ticker),
       fetchPeerQuoteSummary(ticker),
-      needsGrowth ? getQuarterlyGrowth(ticker) : Promise.resolve<QuarterlyGrowth>({ salesVarQoQ: null, profitVarQoQ: null }),
+      needsGrowth ? fetchQuarterlyGrowth(ticker).catch(() => NOTHING) : NOTHING,
+      needsGrowth ? fetchPast(ticker).catch(() => NOTHING) : NOTHING,
+      needsGrowth ? fetchNiftyGrowth().catch(() => null) : null,
     ]);
-    return assemblePeerMetrics(ticker, quote, summary, growth);
+    const metrics = await assemblePeerMetrics(ticker, quote as Partial<MarketRow>, summary);
+    if (!metrics) return null;
+    const { statementRate, ...rest } = metrics;
+    return workedOut({
+      ...rest,
+      salesVarQoQ: growth.salesVarQoQ ?? undefined,
+      profitVarQoQ: growth.profitVarQoQ ?? undefined,
+      ...metricsFromPast(past, { ...rest, statementRate, nifty3y }),
+    });
   } catch {
     return null;
   }
@@ -1326,14 +1397,13 @@ async function fetchPeerMetricsUncached(ticker: string, needsGrowth = true): Pro
 /**
  * Turns one company's already-fetched Yahoo payloads into `PeerMetrics`.
  * Split from `fetchPeerMetricsUncached` so the snapshot refresher can inject
- * batch-fetched quotes instead of paying one quote call per company.
+ * rows of the market list instead of paying one quote call per company.
  */
 export async function assemblePeerMetrics(
   ticker: string,
-  quote: YahooQuoteResult | undefined,
-  summary: YahooQuoteSummaryResult,
-  growth: QuarterlyGrowth
-): Promise<PeerFetchResult | null> {
+  quote: Partial<MarketRow> | undefined,
+  summary: YahooQuoteSummaryResult
+): Promise<(PeerFetchResult & { statementRate: number | null }) | null> {
   try {
     if (!quote || quote.regularMarketPrice == null) {
       return null;
@@ -1387,15 +1457,31 @@ export async function assemblePeerMetrics(
       debtToEquity: fd?.debtToEquity,
       currentRatio: fd?.currentRatio,
       quickRatio: fd?.quickRatio,
-      operatingCashFlow: toInr(fd?.operatingCashflow),
-      freeCashFlow: toInr(fd?.freeCashflow),
+      // No cash flow here: Yahoo's yearly figure often has the wrong sign. It comes from the statements.
       revenueGrowth: fd?.revenueGrowth,
       earningsGrowth: fd?.earningsGrowth,
       earningsQuarterlyGrowth: ks?.earningsQuarterlyGrowth,
-      salesVarQoQ: growth.salesVarQoQ ?? undefined,
-      profitVarQoQ: growth.profitVarQoQ ?? undefined,
       dividendYield: sd?.dividendYield,
       payoutRatio: sd?.payoutRatio,
+      // Left out: Yahoo's all-time high, which forgets splits (Tata Steel: 654.90 at a price of 170).
+      sharesOutstanding: ks?.sharesOutstanding || undefined,
+      employees: sp?.fullTimeEmployees,
+      bookValue: ks?.bookValue,
+      revenuePerShare: toInr(fd?.revenuePerShare),
+      cashPerShare: toInr(fd?.totalCashPerShare),
+      avgDividendYield5y: sd?.fiveYearAvgDividendYield,
+      dividendPerShare: sd?.dividendRate,
+      return1y: ks?.["52WeekChange"],
+      avg50: sd?.fiftyDayAverage,
+      avg200: sd?.twoHundredDayAverage,
+      volume: sd?.volume,
+      avgVolume: sd?.averageVolume,
+      insiderHolding: (ks?.heldPercentInsiders ?? 2) > 1 ? undefined : ks?.heldPercentInsiders,
+      institutionHolding: ks?.heldPercentInstitutions,
+      freeFloat: ks?.floatShares && ks.sharesOutstanding ? Math.min(1, ks.floatShares / ks.sharesOutstanding) : undefined,
+      targetPrice: fd?.targetMeanPrice,
+      analysts: fd?.numberOfAnalystOpinions,
+      statementRate: fxRate,
       sector: sp?.sector,
       industry: sp?.industry,
     };
@@ -1536,6 +1622,10 @@ export async function screenBySector(sector: string, size = 90, offset = 0): Pro
 }
 
 async function screenEquitiesUncached(sector: string | undefined, size: number, offset: number): Promise<string[]> {
+  return (await fetchScreenPage(sector, size, offset)).rows.map((r) => r.symbol);
+}
+
+async function fetchScreenPage(sector: string | undefined, size: number, offset: number): Promise<{ rows: MarketRow[]; total: number }> {
   const { crumb, cookie } = await getYahooCrumb();
 
   const operands: unknown[] = [{ operator: "EQ", operands: ["region", "in"] }];
@@ -1569,8 +1659,8 @@ async function screenEquitiesUncached(sector: string | undefined, size: number, 
   }
 
   const json = await res.json();
-  const quotes = json?.finance?.result?.[0]?.quotes ?? [];
-  return quotes.map((q: any) => q.symbol as string | undefined).filter((s: unknown): s is string => !!s);
+  const result = json?.finance?.result?.[0];
+  return { rows: (result?.quotes ?? []).filter((q: MarketRow) => !!q?.symbol), total: result?.total ?? 0 };
 }
 
 /**
@@ -1673,19 +1763,14 @@ export async function getPeerComparison(
   }
 }
 
+const SECTOR_PAGE_CONCURRENCY = 20;
+
 export interface SectorScreenResult {
   sector: string;
   companies: PeerMetrics[];
   page: number;
   /** True if this page came back full, so a next page is worth requesting. */
   hasMore: boolean;
-}
-
-export function normalizeCompanyName(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/\b(ltd|limited|inc|incorporated|corp|corporation|plc|co)\b\.?/g, "")
-    .replace(/[^a-z0-9]/g, "");
 }
 
 /**
@@ -1706,13 +1791,13 @@ export function normalizeCompanyName(name: string): string {
  * keeping pagination stateless (each page is one clean offset-based screen).
  */
 /**
- * Shared by `getCompaniesBySector` and `getScreenUniverse`: dedupes raw
+ * For `getCompaniesBySector`: dedupes raw
  * screener tickers (first cheaply by ticker root, then — after fetching
  * full metrics — by normalized company name, since some BSE listings use a
  * numeric scrip-code ticker that shares no root with its NSE counterpart),
  * fetches full peer-style metrics, and sorts by market cap descending.
  */
-async function resolveScreenedMetrics(tickers: string[], needsGrowth = true): Promise<PeerMetrics[]> {
+async function resolveScreenedMetrics(tickers: string[]): Promise<PeerMetrics[]> {
   const rootSeen = new Set<string>();
   const byRootDeduped: string[] = [];
   for (const ticker of tickers) {
@@ -1722,8 +1807,8 @@ async function resolveScreenedMetrics(tickers: string[], needsGrowth = true): Pr
     byRootDeduped.push(ticker);
   }
 
-  const candidateMetrics = await mapWithConcurrency(byRootDeduped, SCREEN_METRICS_CONCURRENCY, (ticker) =>
-    fetchPeerMetrics(ticker, needsGrowth).then((m) => (m ? { ticker, metrics: m } : null))
+  const candidateMetrics = await mapWithConcurrency(byRootDeduped, SECTOR_PAGE_CONCURRENCY, (ticker) =>
+    fetchPeerMetrics(ticker).then((m) => (m ? { ticker, metrics: m } : null))
   );
 
   const nameSeen = new Set<string>();
@@ -1757,80 +1842,36 @@ export async function getCompaniesBySector(
 }
 
 // Yahoo's screener endpoint rejects page sizes above ~250 (empirically
-// verified: 250 succeeds, 500 returns a null result) — larger universes are
-// assembled by paging at this size rather than requesting more per call.
+// verified: 250 succeeds, 500 returns a null result).
 const SCREEN_PAGE_SIZE = 250;
+const LIST_CONCURRENCY = 5;
+// Rows can shift between pages while the list is read, so a few may be missed. More than this is a broken answer.
+const LIST_COMPLETE = 0.97;
 
-// Concurrency for resolving full per-company metrics across the screener's
-// whole candidate universe (~500-750 tickers). Higher than other
-// mapWithConcurrency call sites (peer/compare discovery, ~10-40 tickers)
-// specifically because this fan-out is large enough that concurrency is the
-// dominant driver of wall-clock time — a cold screen was taking ~2 minutes
-// at concurrency 5.
-const SCREEN_METRICS_CONCURRENCY = 20;
-
-/**
- * Candidate universe for the stock screener — the top `targetCompanies`
- * distinct Indian equities by market cap (optionally scoped to one Yahoo
- * sector), with full peer-style metrics resolved for each.
- *
- * Yahoo's region=in screen lists every company twice (once per NSE/BSE
- * listing), so reaching N distinct companies requires paging through
- * roughly 2N raw tickers — this pages `screenEquities` at `SCREEN_PAGE_SIZE`
- * until enough distinct ticker roots have been seen (capped at 3x
- * `targetCompanies` raw tickers as a safety bound, and stopping early if a
- * page comes back short, meaning Yahoo's list for this scope is exhausted).
- * `resolveScreenedMetrics` then does the authoritative dedup + metrics fetch.
- */
-/**
- * Ticker discovery for the screener universe, exposed separately so the
- * snapshot refresher (lib/screener-universe.ts) can reuse it without the
- * per-company metrics fan-out. The first ~2N/PAGE_SIZE pages are fetched in
- * parallel (dual NSE/BSE listings mean N distinct companies need ~2N raw
- * tickers, so those pages are needed in practically every run — serializing
- * them only added latency); further pages, rarely needed, page sequentially
- * up to the 3N raw-ticker safety bound.
- */
-export async function discoverScreenTickers(yahooSector: string | undefined, targetCompanies = 500): Promise<string[]> {
-  const maxRawTickers = targetCompanies * 3;
-  const parallelPages = Math.ceil((targetCompanies * 2) / SCREEN_PAGE_SIZE);
-  const rawTickers: string[] = [];
-  const rootsSeen = new Set<string>();
-  let exhausted = false;
-
-  const addPage = (page: string[]) => {
-    for (const ticker of page) {
-      rawTickers.push(ticker);
-      rootsSeen.add(ticker.toUpperCase().replace(/\.(NS|BO)$/i, ""));
-    }
-    if (page.length < SCREEN_PAGE_SIZE) exhausted = true;
-  };
-
-  // Concurrent pages share one crumb handshake — getYahooCrumb coalesces
-  // in-flight requests.
-  const firstPages = await Promise.all(
-    Array.from({ length: parallelPages }, (_, i) =>
-      screenEquities({ sector: yahooSector, size: SCREEN_PAGE_SIZE, offset: i * SCREEN_PAGE_SIZE })
-    )
-  );
-  firstPages.forEach(addPage);
-
-  let offset = parallelPages * SCREEN_PAGE_SIZE;
-  while (!exhausted && rootsSeen.size < targetCompanies && rawTickers.length < maxRawTickers) {
-    const page = await screenEquities({ sector: yahooSector, size: SCREEN_PAGE_SIZE, offset });
-    if (page.length === 0) break;
-    addPage(page);
-    offset += SCREEN_PAGE_SIZE;
-  }
-
-  return rawTickers;
+/** Every page of one screen. Throws when Yahoo gives noticeably fewer rows than it says it has. */
+async function fetchWholeScreen(sector?: string): Promise<MarketRow[]> {
+  const page = (offset: number) => withRetry(() => fetchScreenPage(sector, SCREEN_PAGE_SIZE, offset));
+  const first = await page(0);
+  const offsets: number[] = [];
+  for (let at = SCREEN_PAGE_SIZE; at < first.total; at += SCREEN_PAGE_SIZE) offsets.push(at);
+  const rest = await mapWithConcurrency(offsets, LIST_CONCURRENCY, page);
+  const bySymbol = new Map([first, ...rest].flatMap((p) => p.rows).map((r) => [r.symbol, r]));
+  if (bySymbol.size === 0 || bySymbol.size < first.total * LIST_COMPLETE) throw new Error(`Yahoo's list is short: ${bySymbol.size} of ${first.total}`);
+  return [...bySymbol.values()];
 }
 
-export async function getScreenUniverse(
-  yahooSector: string | undefined,
-  targetCompanies = 500,
-  needsGrowth = true
-): Promise<PeerMetrics[]> {
-  const rawTickers = await discoverScreenTickers(yahooSector, targetCompanies);
-  return resolveScreenedMetrics(rawTickers, needsGrowth);
+/** Every Indian share Yahoo lists, NSE and BSE, with today's price and value: about 35 requests, 4 seconds. */
+export const fetchMarketList = () => fetchWholeScreen();
+
+/** Which sector each ticker is in. The list itself does not say, so each sector is asked for. A sector that fails is left out. */
+export async function fetchSectors(): Promise<Map<string, string>> {
+  const found = new Map<string, string>();
+  for (const { yahooSector } of INDUSTRY_SECTORS) {
+    const rows = await fetchWholeScreen(yahooSector).catch((error) => {
+      console.error(`[fetchSectors] ${yahooSector} failed:`, error);
+      return [];
+    });
+    for (const row of rows) found.set(row.symbol, yahooSector);
+  }
+  return found;
 }

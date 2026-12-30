@@ -22,18 +22,23 @@ export function useCompanySearch(query: string) {
       return;
     }
     setLoading(true);
+    // Only the newest search may answer: an earlier, slower one is dropped.
+    const stop = new AbortController();
     const timeout = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`);
+        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, { signal: stop.signal });
         const data = await res.json();
         setResults(data.results ?? []);
       } catch {
-        setResults([]);
+        if (!stop.signal.aborted) setResults([]);
       } finally {
-        setLoading(false);
+        if (!stop.signal.aborted) setLoading(false);
       }
-    }, 200);
-    return () => clearTimeout(timeout);
+    }, 80);
+    return () => {
+      clearTimeout(timeout);
+      stop.abort();
+    };
   }, [query]);
 
   return { results, loading };

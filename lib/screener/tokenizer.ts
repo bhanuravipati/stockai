@@ -111,7 +111,8 @@ function scanRaw(input: string): RawToken[] {
   return tokens;
 }
 
-const MAX_PHRASE_WINDOW = 6;
+/** "Debt / Equity Change (3Y)" is seven pieces. */
+const MAX_PHRASE_WINDOW = 7;
 
 /** Whether a raw token can appear mid-phrase in a multi-word metric label ("Debt / Equity", "Sales Var (QoQ)"). */
 function isPhraseMember(t: RawToken): boolean {

@@ -48,6 +48,7 @@ export function ContextualHint({
               key={col.key as string}
               type="button"
               onClick={() => onPickMetric(token, col)}
+              title={col.about}
               className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs hover:bg-muted"
             >
               {col.label}
@@ -65,7 +66,7 @@ export function ContextualHint({
     const col = token.column;
     return (
       <p className="text-xs text-muted-foreground">
-        <span className="font-medium text-foreground">{col.label}</span> · {col.group} · values in{" "}
+        <span className="font-medium text-foreground">{col.label}</span> · {col.about}. Values in{" "}
         <span className="font-medium text-foreground">{unitLabel(col)}</span> — e.g.{" "}
         <code className="text-foreground">
           {col.label} &gt; {col.format === "percent" ? 10 : col.format === "cr" ? 1000 : 1}

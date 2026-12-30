@@ -30,7 +30,8 @@ export interface ResolvedCompany {
  * documented fix for exactly this: it only dedupes `fetch()` calls
  * automatically, not raw Prisma/SDK calls like the ones here.
  */
-export async function resolveCompany(symbol: string): Promise<ResolvedCompany> {
+export async function resolveCompany(asked: string): Promise<ResolvedCompany> {
+  const symbol = asked.replace(/%26/g, "&"); // pages are given M&M as "M%26M"
   try {
     const existing = await prisma.company.findUnique({ where: { symbol } });
 
@@ -39,13 +40,18 @@ export async function resolveCompany(symbol: string): Promise<ResolvedCompany> {
       return { company: existing, quote, fallbackName: existing.name, error: null };
     }
 
-    const [quote, info] = await Promise.all([getQuote(symbol), getCompanyInfo(symbol)]);
+    // Which exchange it trades on: without this a BSE-only company is looked for on the NSE.
+    const listed = await prisma.listing.findUnique({ where: { symbol } }).catch(() => null);
+    const [quote, info] = await Promise.all([
+      getQuote(symbol, listed?.exchange),
+      listed ? { name: listed.name, sector: listed.sector } : getCompanyInfo(symbol),
+    ]);
 
     if (!quote) {
       return { company: null, quote: null, fallbackName: info?.name ?? null, error: null };
     }
 
-    const exchange = symbol.includes(".BO") ? "BSE" : "NSE";
+    const exchange = listed?.exchange ?? (symbol.includes(".BO") ? "BSE" : "NSE");
     const company = await prisma.company.upsert({
       where: { symbol },
       create: {

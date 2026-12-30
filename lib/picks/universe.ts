@@ -1,14 +1,13 @@
-/** The whole screener snapshot, with sector and industry kept (readScreenUniverse strips them). Server only. */
-import { prisma } from "@/lib/db";
-import { snapshotRowToPeerMetrics, type PeerFetchResult } from "@/lib/yfinance";
+/** Whom a company's price is compared with, from the saved market. Pure. */
+import type { PeerFetchResult } from "@/lib/yfinance";
 
-export interface Universe {
-  rows: PeerFetchResult[];
-  dataAsOf: Date | null;
-}
+const LARGE = 500;
 
-export async function readUniverse(): Promise<Universe> {
-  const saved = await prisma.screenerMetric.findMany();
-  const dataAsOf = saved.reduce<Date | null>((newest, row) => (newest && newest > row.fundamentalsUpdatedAt ? newest : row.fundamentalsUpdatedAt), null);
-  return { rows: saved.map(snapshotRowToPeerMetrics), dataAsOf };
+/**
+ * One of the 500 largest is compared with the 500 largest, so its fair price does not move because small companies
+ * were added to the list. A smaller one is compared with everybody. Takes the rows largest first.
+ */
+export function comparedWith(rows: PeerFetchResult[], symbol: string): PeerFetchResult[] {
+  const large = rows.slice(0, LARGE);
+  return large.some((r) => r.symbol === symbol) ? large : rows;
 }

@@ -344,7 +344,7 @@ export async function peerComparison(deps: StockDataDeps, { symbol, exchange }: 
     const table = [
       ["Company", ...columns.map((c) => c.label)].join(" | "),
       ...rows,
-      "Debt / Equity is a percent as Yahoo reports it (100 means debt equals equity).",
+      "Debt / Equity is in times (1 means debt equals equity).",
     ].join("\n");
     const figures: ToolTable = {
       unit: "x",
@@ -353,8 +353,7 @@ export async function peerComparison(deps: StockDataDeps, { symbol, exchange }: 
           const column = getPeerColumn(key)!;
           const value = toChartValue(column, (c as unknown as Record<string, number | undefined>)[key]);
           const unit = column.format === "cr" ? "INR Cr" : column.format === "percent" ? "%" : "x";
-          // Yahoo gives debt to equity as a percent.
-          return latest(`${c.symbol}.${key}`, `${c.name}: ${column.label}`, unit, key === "debtToEquity" && value != null ? value / 100 : value);
+          return latest(`${c.symbol}.${key}`, `${c.name}: ${column.label}`, unit, value);
         })
       ),
     };

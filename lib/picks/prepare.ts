@@ -3,6 +3,7 @@ import { trustedPb } from "@/lib/money";
 import { fetchFigures } from "@/lib/portfolio/fetch-figures";
 import { isFinancial } from "@/lib/portfolio/figures";
 import { history } from "@/lib/sentiment/fetch-numbers";
+import { readUniverse } from "@/lib/screener-universe";
 import { getCashFlow, getFinancialRatios, getMarketSeries, getPriceHistory, getYahooTicker } from "@/lib/yfinance";
 import { betaAgainst } from "./beta";
 import { cashYears } from "./cash";
@@ -10,7 +11,7 @@ import { longestListing } from "./history";
 import { industryMedians } from "./industry";
 import type { Prepared, StartCompany } from "./run";
 import { analyse } from "./technicals";
-import { readUniverse } from "./universe";
+import { comparedWith } from "./universe";
 import { forAgent } from "./valuation";
 import { valuationFacts } from "./valuation-facts";
 
@@ -37,11 +38,12 @@ export async function prepareCompany(company: StartCompany): Promise<Prepared | 
   const industry = company.industry ?? data.industry;
   const shares = data.marketCap ? data.marketCap / data.price : undefined;
   const rate = data.statementRate;
-  const [past, cash, { rows }] = await Promise.all([
+  const [past, cash, saved] = await Promise.all([
     history(symbol, exchange, shares, rate),
     getCashFlow(symbol, exchange),
     readUniverse(),
   ]);
+  const rows = comparedWith(saved.rows, symbol);
   const usual = industryMedians(
     rows.map((r) => ({ symbol: r.symbol, industry: r.industry ?? null, sector: r.sector ?? null, peRatio: r.peRatio ?? null, priceToBook: trustedPb(r) ?? null })),
     { symbol, industry, sector }

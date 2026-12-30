@@ -169,7 +169,8 @@ test("peers: one data source, the subject company marked, formatted with formatP
   assert.match(out.text, /P\/E/);
   assert.match(out.text, /ROE/);
   assert.match(out.text, /^TCS .*\(this company\)/m);
-  assert.match(out.text, /Debt \/ Equity is a percent/);
+  assert.match(out.text, /Debt \/ Equity is in times/);
+  assert.match(out.text, /\| 0\.09$/m);
   assert.match(out.text, /45\.6/);
   assert.match(out.text, /Infosys/);
 });

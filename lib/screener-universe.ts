@@ -1,35 +1,30 @@
 /**
- * Postgres-backed snapshot of the screener universe (the `ScreenerMetric`
- * table): the global top ~500 Indian companies by market cap with the full
- * peer-metric set, so a screen run is a DB read instead of ~1,000+ live
- * Yahoo calls.
+ * The saved market: `Listing` holds every listed company for search, `ScreenerMetric` the companies worth Rs 500 Cr or
+ * more with all their figures, for screens. Both are served from memory, so no request waits for Yahoo. Server only.
  *
- * Three refresh modes, each on its own cadence (cron-triggered from
- * ai-service via POST /api/admin/refresh-universe):
- * - "quotes": batch quote calls only — price/market-cap columns, cheap
- *   enough for every 15 minutes during market hours.
- * - "full":   ticker discovery + per-company quoteSummary — everything
- *   except the QoQ growth columns, every few hours.
- * - "growth": per-company fundamentalsTimeSeries (the heaviest Yahoo call)
- *   — QoQ growth columns only, daily; fundamentals change quarterly.
+ * Three refreshes, run by `refreshIfDue` on the market clock:
+ * - "quotes": one read of Yahoo's list, prices only. Every 15 minutes while the market is open.
+ * - "full":   the list, then each company's figures. After each close.
+ * - "growth": quarterly growth, and once a week each company's yearly statements and past prices (the `yearly` metrics). After the full one.
  */
-
 import { prisma } from "./db";
+import type { Prisma } from "./generated/prisma/client";
+import { buildIndex, pickCompanies, screened, type ListingIndex } from "./listings";
+import { closeMissed, lastClose, quotesDue } from "./market-clock";
+import { magicRanks, readAgain, type YearlyMetrics } from "./company-metrics";
 import { PEER_COLUMNS } from "./peer-columns";
 import {
   assemblePeerMetrics,
-  discoverScreenTickers,
+  fetchMarketList,
   fetchPeerQuoteSummary,
-  fetchQuotesBatch,
-  getQuarterlyGrowth,
+  fetchNiftyGrowth,
+  fetchPast,
+  fetchQuarterlyGrowth,
+  fetchSectors,
   mapWithConcurrency,
-  normalizeCompanyName,
+  metricsFromPast,
   snapshotRowToPeerMetrics,
-  stripInternal,
-  SNAPSHOT_TTL_MS,
   type PeerFetchResult,
-  type PeerMetrics,
-  type QuarterlyGrowth,
 } from "./yfinance";
 
 export type RefreshMode = "full" | "quotes" | "growth";
@@ -37,267 +32,236 @@ export type RefreshMode = "full" | "quotes" | "growth";
 export interface RefreshResult {
   ok: boolean;
   mode: RefreshMode;
-  /** Set (with a reason) when the run was a no-op due to the overlap/recency guard. */
+  /** Set (with a reason) when the run did nothing. */
   skipped?: string;
-  discovered?: number;
+  listed?: number;
   upserted?: number;
   updated?: number;
-  pruned?: number;
   failed?: number;
   durationMs: number;
 }
+type Outcome = Omit<RefreshResult, "durationMs" | "mode">;
 
-const TARGET_UNIVERSE_COMPANIES = 500;
-// Background job, so wall-clock matters less than in a request path — but
-// Yahoo still rate-limits, so quoteSummary stays moderate and the heavier
-// fundamentalsTimeSeries goes lower.
-const SUMMARY_CONCURRENCY = 25;
-const GROWTH_CONCURRENCY = 10;
-const UPSERT_CHUNK_SIZE = 50;
-// A completed full refresh this recent makes another one pointless — lets
-// overlapping cron fires and stale-triggered background refreshes no-op.
+/** Companies at a time: 8 requests in all, or 12 when a company's past is read as well. */
+const SUMMARY_CONCURRENCY = 8;
+const GROWTH_CONCURRENCY = 4;
+/** Postgres takes 65,535 values in one statement, and a company has about 45. */
+const SAVE_AT_ONCE = 500;
 const FULL_REFRESH_MIN_INTERVAL_MS = 10 * 60 * 1000;
+/** Hosted functions stop at 300 seconds. What is left is done by the next run. */
+const GROWTH_BUDGET_MS = 240 * 1000;
+/** A few companies never answer. They alone are no reason to run again. */
+const GROWTH_LEFTOVER = 0.05;
+/** Columns the growth step fills. */
+const GROWTH_KEYS: ReadonlySet<string> = new Set(["salesVarQoQ", "profitVarQoQ", "operatingCashFlow", "freeCashFlow"]);
 
-const ROOT_SUFFIX_RE = /\.(NS|BO)$/i;
-
-/** Metric columns of ScreenerMetric = the numeric PeerMetrics keys, straight from PEER_COLUMNS. */
-type MetricColumnKey = Exclude<keyof PeerMetrics, "symbol" | "name" | "isCurrent">;
-type MetricColumns = Partial<Record<MetricColumnKey, number | null>>;
-
-const GROWTH_KEYS: ReadonlySet<string> = new Set(["salesVarQoQ", "profitVarQoQ"]);
-
-function metricColumns(metrics: PeerFetchResult, includeGrowth: boolean): MetricColumns {
-  const cols: MetricColumns = {};
-  for (const { key } of PEER_COLUMNS) {
-    if (!includeGrowth && GROWTH_KEYS.has(key)) continue;
-    const value = metrics[key];
-    cols[key as MetricColumnKey] = typeof value === "number" ? value : null;
-  }
-  return cols;
+export interface Universe {
+  /** Largest first. */
+  rows: PeerFetchResult[];
+  /** When the figures were last read, and the prices. */
+  dataAsOf: Date | null;
+  pricesAsOf: Date | null;
 }
 
-/**
- * The screen route's read path: snapshot rows for the (optionally
- * sector-filtered) universe, largest market cap first, in the same
- * `PeerMetrics` shape `getScreenUniverse` returns. `dataAsOf` is the newest
- * full-refresh timestamp among the returned rows (null when the table is
- * empty — caller should fall back to the live path).
- */
-export async function readScreenUniverse(
-  yahooSector: string | undefined,
-  limit = TARGET_UNIVERSE_COMPANIES
-): Promise<{ companies: PeerMetrics[]; dataAsOf: Date | null }> {
-  const rows = await prisma.screenerMetric.findMany({
-    where: yahooSector ? { sector: yahooSector } : undefined,
-    orderBy: { marketCap: "desc" },
-    take: limit,
-  });
-  const dataAsOf = rows.reduce<Date | null>(
-    (newest, row) => (newest && newest > row.fundamentalsUpdatedAt ? newest : row.fundamentalsUpdatedAt),
-    null
-  );
-  return { companies: rows.map((row) => stripInternal(snapshotRowToPeerMetrics(row))), dataAsOf };
-}
+/** Reads once, then answers from memory. After a minute the old answer is still given while a new one is read. */
+interface Held<T> { value?: T; readAt: number; reading?: Promise<T> }
+const HOLD_MS = 60 * 1000;
 
-export function isSnapshotStale(dataAsOf: Date | null): boolean {
-  return !dataAsOf || Date.now() - dataAsOf.getTime() > SNAPSHOT_TTL_MS;
-}
+// On globalThis: the timer, the routes and a dev reload each get their own copy of this module.
+const shared = globalThis as unknown as { market?: { universe: Held<Universe>; index: Held<ListingIndex>; refreshing: boolean } };
+const market = (shared.market ??= { universe: { readAt: 0 }, index: { readAt: 0 }, refreshing: false });
 
-// One refresh at a time per instance, whatever the mode — Yahoo fan-out and
-// chunked DB writes don't interleave well, and every trigger path (cron,
-// stale-serve background kick, manual bootstrap) can fire concurrently.
-let refreshInFlight = false;
-
-export async function refreshUniverse(mode: RefreshMode, opts: { includeGrowth?: boolean } = {}): Promise<RefreshResult> {
-  const startedAt = Date.now();
-  if (refreshInFlight) {
-    return { ok: true, mode, skipped: "another refresh is already running", durationMs: 0 };
-  }
-
-  if (mode === "full") {
-    const newest = await prisma.screenerMetric.aggregate({ _max: { fundamentalsUpdatedAt: true } });
-    const last = newest._max.fundamentalsUpdatedAt;
-    if (last && Date.now() - last.getTime() < FULL_REFRESH_MIN_INTERVAL_MS) {
-      return { ok: true, mode, skipped: "snapshot was fully refreshed within the last 10 minutes", durationMs: 0 };
-    }
-  }
-
-  refreshInFlight = true;
-  try {
-    const result =
-      mode === "full"
-        ? await runFullRefresh(opts.includeGrowth ?? false)
-        : mode === "quotes"
-          ? await runQuotesRefresh()
-          : await runGrowthRefresh();
-    return { ...result, durationMs: Date.now() - startedAt };
-  } finally {
-    refreshInFlight = false;
-  }
-}
-
-async function runFullRefresh(includeGrowth: boolean): Promise<Omit<RefreshResult, "durationMs">> {
-  // Discovery failure throws out of here — the old snapshot stays untouched
-  // and the caller reports the error; the next cron tick retries.
-  const rawTickers = await discoverScreenTickers(undefined, TARGET_UNIVERSE_COMPANIES);
-
-  // Cheap root-symbol dedup (ABC.NS/ABC.BO) — first occurrence wins, and the
-  // raw list is market-cap ordered so that keeps the NSE listing Yahoo ranks.
-  const rootsSeen = new Set<string>();
-  const tickers: string[] = [];
-  for (const ticker of rawTickers) {
-    const root = ticker.toUpperCase().replace(ROOT_SUFFIX_RE, "");
-    if (rootsSeen.has(root)) continue;
-    rootsSeen.add(root);
-    tickers.push(ticker);
-  }
-
-  const quotes = await fetchQuotesBatch(tickers);
-
-  const nullGrowth: QuarterlyGrowth = { salesVarQoQ: null, profitVarQoQ: null };
-  const results = await mapWithConcurrency(tickers, SUMMARY_CONCURRENCY, async (ticker) => {
-    const quote = quotes.get(ticker.toUpperCase());
-    if (!quote) return null;
-    const summary = await fetchPeerQuoteSummary(ticker);
-    const growth = includeGrowth ? await getQuarterlyGrowth(ticker) : nullGrowth;
-    const metrics = await assemblePeerMetrics(ticker, quote, summary, growth);
-    return metrics ? { ticker, metrics } : null;
-  });
-
-  // Second dedup by normalized company name — some BSE listings use a numeric
-  // scrip-code ticker (e.g. "500325.BO") that shares no root with the NSE
-  // twin. Market-cap order first so the dedup keeps the primary listing.
-  const resolved = results
-    .filter((r): r is { ticker: string; metrics: PeerFetchResult } => r != null && !!r.metrics.marketCap && r.metrics.marketCap > 0)
-    .sort((a, b) => (b.metrics.marketCap ?? 0) - (a.metrics.marketCap ?? 0));
-  const namesSeen = new Set<string>();
-  const companies = resolved
-    .filter(({ metrics }) => {
-      const key = normalizeCompanyName(metrics.name);
-      if (namesSeen.has(key)) return false;
-      namesSeen.add(key);
-      return true;
+async function held<T>(slot: Held<T>, read: () => Promise<T>): Promise<T> {
+  if (slot.value !== undefined && Date.now() - slot.readAt < HOLD_MS) return slot.value;
+  slot.reading ??= read()
+    .then((value) => {
+      slot.value = value;
+      slot.readAt = Date.now();
+      return value;
     })
-    .slice(0, TARGET_UNIVERSE_COMPANIES);
+    .finally(() => { slot.reading = undefined; });
+  if (slot.value === undefined) return slot.reading;
+  slot.reading.catch((error) => console.error("[market] reading the saved market failed:", error));
+  return slot.value;
+}
+const newest = (dates: (Date | null)[]) => dates.reduce((a, b) => (!a || (b && b > a) ? b : a), null);
 
-  const now = new Date();
-  let upserted = 0;
-  for (let i = 0; i < companies.length; i += UPSERT_CHUNK_SIZE) {
-    const chunk = companies.slice(i, i + UPSERT_CHUNK_SIZE);
-    await prisma.$transaction(
-      chunk.map(({ ticker, metrics }) => {
-        const data = {
-          yahooTicker: ticker,
-          name: metrics.name,
-          sector: metrics.sector ?? null,
-          industry: metrics.industry ?? null,
-          ...metricColumns(metrics, includeGrowth),
-          fundamentalsUpdatedAt: now,
-          quotesUpdatedAt: now,
-          ...(includeGrowth ? { growthUpdatedAt: now } : {}),
-        };
-        return prisma.screenerMetric.upsert({
-          where: { symbol: metrics.symbol },
-          create: { symbol: metrics.symbol, ...data },
-          update: data,
-        });
-      })
-    );
-    upserted += chunk.length;
-  }
-
-  // Prune companies that dropped out of the top-N — membership comes from
-  // *discovery* (rootsSeen), not from fetch success, so a transient
-  // quoteSummary failure keeps its stale row instead of evicting the company.
-  const { count: pruned } = await prisma.screenerMetric.deleteMany({
-    where: { symbol: { notIn: Array.from(rootsSeen) } },
+export const readUniverse = (): Promise<Universe> =>
+  held(market.universe, async () => {
+    const saved = await prisma.screenerMetric.findMany({ orderBy: { marketCap: { sort: "desc", nulls: "last" } } });
+    return {
+      rows: saved.map(snapshotRowToPeerMetrics),
+      dataAsOf: newest(saved.map((r) => r.fundamentalsUpdatedAt)),
+      pricesAsOf: newest(saved.map((r) => r.quotesUpdatedAt)),
+    };
   });
 
-  return {
-    ok: true,
-    mode: "full",
-    discovered: tickers.length,
-    upserted,
-    pruned,
-    failed: tickers.length - resolved.length,
-  };
+export const readListings = (): Promise<ListingIndex> => held(market.index, async () => buildIndex(await prisma.listing.findMany()));
+
+export async function refreshUniverse(mode: RefreshMode): Promise<RefreshResult> {
+  const startedAt = Date.now();
+  if (market.refreshing) return { ok: true, mode, skipped: "another refresh is already running", durationMs: 0 };
+  market.refreshing = true;
+  try {
+    const outcome = await (mode === "full" ? refreshAll() : mode === "quotes" ? refreshQuotes() : refreshGrowth());
+    market.universe.readAt = 0;
+    void readUniverse().catch(() => {}); // the new figures are ready for the next visitor
+    return { mode, ...outcome, durationMs: Date.now() - startedAt };
+  } finally {
+    market.refreshing = false;
+  }
 }
 
-async function runQuotesRefresh(): Promise<Omit<RefreshResult, "durationMs">> {
-  const rows = await prisma.screenerMetric.findMany({ select: { symbol: true, yahooTicker: true } });
-  if (rows.length === 0) {
-    return { ok: true, mode: "quotes", skipped: "snapshot is empty — run a full refresh first", updated: 0 };
+/** What the market clock asks for now, if anything. Decided from the saved times, so a restart or a missed run is made up for. */
+export async function dueRefresh(now = Date.now()): Promise<RefreshMode | null> {
+  const [{ _max, _count }, oldGrowth, listed] = await Promise.all([
+    prisma.screenerMetric.aggregate({ _max: { fundamentalsUpdatedAt: true, quotesUpdatedAt: true }, _count: true }),
+    prisma.screenerMetric.count({ where: growthMissing(now) }),
+    prisma.listing.count(),
+  ]);
+  if (!listed || closeMissed(_max.fundamentalsUpdatedAt, now)) return "full";
+  if (quotesDue(_max.quotesUpdatedAt, now)) return "quotes";
+  return oldGrowth > _count * GROWTH_LEFTOVER ? "growth" : null;
+}
+const growthMissing = (now: number) => ({ OR: [{ growthUpdatedAt: null }, { growthUpdatedAt: { lt: new Date(lastClose(now)) } }] });
+
+/** For the timer, the daily job and page visits. Never throws. */
+export async function refreshIfDue(): Promise<RefreshResult | null> {
+  if (market.refreshing) return null;
+  try {
+    const mode = await dueRefresh();
+    if (!mode) return null;
+    const result = await refreshUniverse(mode);
+    if (!result.skipped) console.log("[market] refreshed", JSON.stringify(result));
+    return result;
+  } catch (error) {
+    console.error("[market] refresh failed, the saved figures stay:", error);
+    return null;
   }
-
-  const quotes = await fetchQuotesBatch(rows.map((r) => r.yahooTicker));
-  const now = new Date();
-  let updated = 0;
-
-  for (let i = 0; i < rows.length; i += UPSERT_CHUNK_SIZE) {
-    const chunk = rows.slice(i, i + UPSERT_CHUNK_SIZE);
-    const updates = chunk.flatMap((row) => {
-      const quote = quotes.get(row.yahooTicker.toUpperCase());
-      if (!quote || quote.regularMarketPrice == null) return [];
-      // The union quote type only guarantees equity fields on some variants.
-      const q = quote as typeof quote & { trailingPE?: number; epsTrailingTwelveMonths?: number };
-      return [
-        prisma.screenerMetric.update({
-          where: { symbol: row.symbol },
-          data: {
-            price: q.regularMarketPrice,
-            changePercent: q.regularMarketChangePercent ?? null,
-            marketCap: q.marketCap ?? null,
-            fiftyTwoWeekHigh: q.fiftyTwoWeekHigh ?? null,
-            fiftyTwoWeekLow: q.fiftyTwoWeekLow ?? null,
-            peRatio: q.trailingPE ?? null,
-            trailingEps: q.epsTrailingTwelveMonths ?? null,
-            quotesUpdatedAt: now,
-          },
-        }),
-      ];
-    });
-    if (updates.length > 0) await prisma.$transaction(updates);
-    updated += updates.length;
-  }
-
-  return { ok: true, mode: "quotes", updated, failed: rows.length - updated };
 }
 
-async function runGrowthRefresh(): Promise<Omit<RefreshResult, "durationMs">> {
-  const rows = await prisma.screenerMetric.findMany({ select: { symbol: true, yahooTicker: true } });
-  if (rows.length === 0) {
-    return { ok: true, mode: "growth", skipped: "snapshot is empty — run a full refresh first", updated: 0 };
+/** The figures to save, null where Yahoo has none. */
+function figures(metrics: PeerFetchResult): Record<string, number | null> {
+  return Object.fromEntries(PEER_COLUMNS.filter((c) => !c.from && !GROWTH_KEYS.has(c.key)).map(({ key }) => [key, known(metrics[key])]));
+}
+/** Those kept together in one JSON column. */
+function summaryFigures(metrics: PeerFetchResult): Record<string, number> {
+  return Object.fromEntries(PEER_COLUMNS.filter((c) => c.from === "summary").flatMap(({ key }) => { const v = known(metrics[key]); return v === null ? [] : [[key, v]]; }));
+}
+const known = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
+
+async function refreshAll(): Promise<Outcome> {
+  const { _max } = await prisma.screenerMetric.aggregate({ _max: { fundamentalsUpdatedAt: true } });
+  const last = _max.fundamentalsUpdatedAt;
+  if (last && Date.now() - last.getTime() < FULL_REFRESH_MIN_INTERVAL_MS && (await prisma.listing.count())) {
+    return { ok: true, skipped: "everything was refreshed within the last 10 minutes" };
   }
 
+  // A short list throws here, before anything saved is touched.
+  const list = await fetchMarketList();
+  const companies = pickCompanies(list, await fetchSectors());
+  await prisma.$transaction([
+    prisma.listing.deleteMany(),
+    prisma.listing.createMany({ data: companies.map((c) => c.listing) }),
+  ]);
+  market.index.readAt = 0;
+  void readListings().catch(() => {});
+
+  const wanted = screened(companies);
   const now = new Date();
-  const results = await mapWithConcurrency(rows, GROWTH_CONCURRENCY, async (row) => ({
-    symbol: row.symbol,
-    growth: await getQuarterlyGrowth(row.yahooTicker),
-  }));
+  const read = await mapWithConcurrency(wanted, SUMMARY_CONCURRENCY, async ({ listing, row }) => {
+    const summary = await fetchPeerQuoteSummary(row.symbol).catch(() => null);
+    // No answer: the figures saved before stay, rather than being emptied.
+    const metrics = summary && (await assemblePeerMetrics(row.symbol, row, summary));
+    return metrics && { listing, metrics };
+  });
+  const found = read.filter((r) => r !== null);
+  if (found.length < wanted.length / 2) throw new Error(`Yahoo gave figures for only ${found.length} of ${wanted.length} companies`);
 
-  // `getQuarterlyGrowth` can't distinguish "no data" from "fetch failed" (both
-  // yield nulls), so an all-null result leaves the row untouched — never
-  // overwrite real QoQ values with nulls on a transient failure. Rows that
-  // genuinely have no quarterly data were null before and stay null.
-  const withData = results.filter((r) => r.growth.salesVarQoQ != null || r.growth.profitVarQoQ != null);
+  // Saved whole, in one step: nobody sees half a list, and one write is much faster than 2,000.
+  const before = new Map((await prisma.screenerMetric.findMany()).map((r) => [r.symbol, r]));
+  const fresh = new Map(found.map((f) => [f.listing.symbol, f]));
+  const rows = wanted.flatMap(({ listing }): Prisma.ScreenerMetricCreateManyInput[] => {
+    const old = before.get(listing.symbol);
+    const got = fresh.get(listing.symbol);
+    // An empty JSON column is read as null, but is written by leaving it out.
+    const kept = { yearly: old?.yearly ?? undefined };
+    if (!got) return old ? [{ ...old, ...kept, summary: old.summary ?? undefined }] : [];
+    return [{
+      symbol: listing.symbol, yahooTicker: listing.yahooTicker, name: listing.name,
+      sector: got.metrics.sector ?? listing.sector, industry: got.metrics.industry ?? null,
+      ...figures(got.metrics), summary: summaryFigures(got.metrics), statementRate: got.metrics.statementRate, ...kept, fundamentalsUpdatedAt: now, quotesUpdatedAt: now,
+      salesVarQoQ: old?.salesVarQoQ, profitVarQoQ: old?.profitVarQoQ,
+      operatingCashFlow: old?.operatingCashFlow, freeCashFlow: old?.freeCashFlow, growthUpdatedAt: old?.growthUpdatedAt,
+    }];
+  });
+  const parts = Array.from({ length: Math.ceil(rows.length / SAVE_AT_ONCE) }, (_, i) => rows.slice(i * SAVE_AT_ONCE, (i + 1) * SAVE_AT_ONCE));
+  await prisma.$transaction([prisma.screenerMetric.deleteMany(), ...parts.map((data) => prisma.screenerMetric.createMany({ data }))]);
+  await saveMagicRanks();
+  return { ok: true, listed: companies.length, upserted: found.length, failed: wanted.length - found.length };
+}
 
+/** Prices for every screened company in one statement. */
+async function refreshQuotes(): Promise<Outcome> {
+  const quotes = (await fetchMarketList())
+    .filter((q) => q.regularMarketPrice != null && (q.marketCap ?? 0) > 0)
+    .map((q) => ({
+      ticker: q.symbol, price: q.regularMarketPrice, change: q.regularMarketChangePercent ?? null, cap: q.marketCap,
+      high: q.fiftyTwoWeekHigh ?? null, low: q.fiftyTwoWeekLow ?? null, pe: q.trailingPE ?? null, eps: q.epsTrailingTwelveMonths ?? null,
+    }));
+  const updated = await prisma.$executeRaw`
+    UPDATE "ScreenerMetric" m
+    SET "price" = q.price, "changePercent" = q.change, "marketCap" = q.cap, "fiftyTwoWeekHigh" = COALESCE(q.high, m."fiftyTwoWeekHigh"),
+        "fiftyTwoWeekLow" = COALESCE(q.low, m."fiftyTwoWeekLow"), "peRatio" = q.pe, "trailingEps" = COALESCE(q.eps, m."trailingEps"),
+        "quotesUpdatedAt" = ${new Date()}
+    FROM jsonb_to_recordset(${JSON.stringify(quotes)}::jsonb)
+      AS q(ticker text, price float8, change float8, cap float8, high float8, low float8, pe float8, eps float8)
+    WHERE m."yahooTicker" = q.ticker`;
+  return { ok: true, updated };
+}
+
+/** A place among all the others, so it is worked out for everyone at once. */
+async function saveMagicRanks(): Promise<void> {
+  const rows = (await prisma.screenerMetric.findMany()).map(snapshotRowToPeerMetrics);
+  const ranks = [...magicRanks(rows)].map(([symbol, rank]) => ({ symbol, rank }));
+  await prisma.$executeRaw`
+    UPDATE "ScreenerMetric" m
+    SET "yearly" = (m."yearly" - 'magicRank') || CASE WHEN r.rank IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('magicRank', r.rank) END
+    FROM "ScreenerMetric" s LEFT JOIN jsonb_to_recordset(${JSON.stringify(ranks)}::jsonb) AS r(symbol text, rank int) ON r.symbol = s."symbol"
+    WHERE m."symbol" = s."symbol" AND m."yearly" IS NOT NULL`;
+}
+
+/** Oldest first, so a run that stops at its time limit is carried on by the next. */
+async function refreshGrowth(): Promise<Outcome> {
+  const stopAt = Date.now() + GROWTH_BUDGET_MS;
+  const rows = await prisma.screenerMetric.findMany({
+    where: growthMissing(Date.now()),
+    orderBy: { growthUpdatedAt: { sort: "asc", nulls: "first" } },
+    select: { symbol: true, yahooTicker: true, sector: true, industry: true, marketCap: true, peRatio: true, statementRate: true, price: true, yearly: true },
+  });
+  const nifty3y = rows.length ? await fetchNiftyGrowth() : null;
+  let failed = 0;
   let updated = 0;
-  for (let i = 0; i < withData.length; i += UPSERT_CHUNK_SIZE) {
-    const chunk = withData.slice(i, i + UPSERT_CHUNK_SIZE);
-    await prisma.$transaction(
-      chunk.map(({ symbol, growth }) =>
-        prisma.screenerMetric.update({
-          where: { symbol },
-          data: {
-            salesVarQoQ: growth.salesVarQoQ,
-            profitVarQoQ: growth.profitVarQoQ,
-            growthUpdatedAt: now,
-          },
-        })
-      )
-    );
-    updated += chunk.length;
-  }
-
-  return { ok: true, mode: "growth", updated, failed: rows.length - updated };
+  await mapWithConcurrency(rows, GROWTH_CONCURRENCY, async ({ symbol, yahooTicker, sector, industry, marketCap, peRatio, statementRate, price, yearly: saved }) => {
+    if (Date.now() > stopAt) return;
+    try {
+      const [growth, past] = await Promise.all([
+        fetchQuarterlyGrowth(yahooTicker),
+        readAgain(saved as YearlyMetrics | null, price) ? fetchPast(yahooTicker) : null,
+      ]);
+      let more = {};
+      if (past) {
+        const { operatingCashFlow = null, freeCashFlow = null, ...yearly } = metricsFromPast(past, {
+          sector: sector ?? undefined, industry: industry ?? undefined, price: price ?? undefined, marketCap: marketCap ?? undefined, peRatio: peRatio ?? undefined, statementRate, nifty3y,
+        });
+        more = { operatingCashFlow, freeCashFlow, yearly };
+      }
+      await prisma.screenerMetric.updateMany({ where: { symbol }, data: { ...growth, ...more, growthUpdatedAt: new Date() } });
+      updated++;
+    } catch {
+      failed++;
+    }
+  });
+  if (updated) await saveMagicRanks();
+  return { ok: true, updated, failed };
 }

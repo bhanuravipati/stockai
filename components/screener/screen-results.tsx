@@ -28,7 +28,10 @@ interface ScreenResponse {
   universeSize: number;
   universeDescription: string;
   researched?: number | null;
+  pricesAsOf?: string | null;
 }
+
+const clock = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
 export function ScreenResults({
   query,
@@ -51,7 +54,8 @@ export function ScreenResults({
   const { data, error, isLoading } = useSWR<ScreenResponse>(
     query ? `/api/companies/screen?q=${encodeURIComponent(query)}&page=${page}` : null,
     fetcher,
-    { revalidateOnFocus: false }
+    // The page before stays in view while the next one loads, and prices follow the market.
+    { revalidateOnFocus: false, keepPreviousData: true, refreshInterval: 5 * 60 * 1000 }
   );
 
   const companies = useMemo(() => data?.companies ?? [], [data]);
@@ -86,9 +90,6 @@ export function ScreenResults({
             <Skeleton key={i} className="h-12" />
           ))}
         </div>
-        <p className="mt-4 text-xs text-muted-foreground">
-          Screening the full NSE/BSE universe — a first run can take a couple of minutes; repeat runs are much faster.
-        </p>
       </div>
     );
   }
@@ -104,7 +105,7 @@ export function ScreenResults({
   if (companies.length === 0) {
     return (
       <div className="space-y-3 rounded-lg border bg-card p-6 text-sm text-muted-foreground">
-        <p>No companies matched — screened the {data?.universeDescription}.</p>
+        <p>No companies matched out of {data?.universeDescription}.</p>
         <ResearchNote researched={data?.researched} />
         {aiAssist && (
           <Button size="sm" variant="outline" onClick={aiAssist}>
@@ -121,7 +122,8 @@ export function ScreenResults({
   return (
     <div className="space-y-4">
       <p className="text-xs text-muted-foreground">
-        {data?.totalMatches} matched — screened the {data?.universeDescription}.
+        {data?.totalMatches.toLocaleString("en-IN")} matched out of {data?.universeDescription}.
+        {data?.pricesAsOf && ` Prices from ${clock.format(new Date(data.pricesAsOf))}.`}
       </p>
       <ResearchNote researched={data?.researched} />
       <StatementSection

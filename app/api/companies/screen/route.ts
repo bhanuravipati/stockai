@@ -5,17 +5,14 @@ import { usesReports, withScores } from "@/lib/picks/report-metrics";
 import { mayRun } from "@/lib/picks/run-deps";
 import { latestScores } from "@/lib/picks/run-store";
 import { compileScreen, evaluateRow } from "@/lib/screener";
-import { getScreenUniverse } from "@/lib/yfinance";
-import { isSnapshotStale, readScreenUniverse, refreshUniverse } from "@/lib/screener-universe";
+import { closeMissed } from "@/lib/market-clock";
+import { readUniverse, refreshIfDue } from "@/lib/screener-universe";
+import { stripInternal, type PeerFetchResult } from "@/lib/yfinance";
 
-// Normally a fast DB read of the ScreenerMetric snapshot. The 60s headroom is
-// for the empty-snapshot fallback only, which live-fetches the universe from
-// Yahoo (first boot / truncated table) — that path can exceed it on Vercel
-// Hobby, but recovers permanently once the background refresh lands.
-export const maxDuration = 60;
+// The answer comes from memory. A refresh, when one was missed, goes on after it is sent.
+export const maxDuration = 300;
 
 const MAX_QUERY_LENGTH = 500;
-const TARGET_UNIVERSE_COMPANIES = 500;
 const PAGE_SIZE = 50;
 
 export async function GET(request: NextRequest) {
@@ -47,22 +44,13 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const needsGrowth = plan.metricKeys.includes("salesVarQoQ") || plan.metricKeys.includes("profitVarQoQ");
-
-    // Snapshot-first: the normal path is a pure Postgres read. Never block on
-    // freshness — a stale snapshot is served as-is and refreshed after the
-    // response; an empty one (first boot) falls back to the legacy live
-    // Yahoo path once while the background refresh populates the table.
-    const snapshot = await readScreenUniverse(plan.sector?.yahooSector, TARGET_UNIVERSE_COMPANIES);
-    let universe = snapshot.companies;
-    const dataAsOf = snapshot.dataAsOf;
-
-    if (universe.length === 0) {
-      after(() => refreshUniverse("full", { includeGrowth: true }).catch((e) => console.error("[screen] background refresh failed:", e)));
-      universe = await getScreenUniverse(plan.sector?.yahooSector, TARGET_UNIVERSE_COMPANIES, needsGrowth);
-    } else if (isSnapshotStale(dataAsOf)) {
-      after(() => refreshUniverse("full").catch((e) => console.error("[screen] background refresh failed:", e)));
+    const { rows, dataAsOf, pricesAsOf } = await readUniverse();
+    if (closeMissed(dataAsOf, Date.now())) after(refreshIfDue);
+    if (rows.length === 0) {
+      return NextResponse.json({ loading: true, error: "The list of companies is being built. Try again in about a minute." }, { status: 503 });
     }
+    const sector = plan.sector;
+    let universe: PeerFetchResult[] = sector ? rows.filter((r) => r.sector === sector.yahooSector) : rows;
 
     const scores = needsReports ? await latestScores(space.owner) : null;
     if (scores) universe = withScores(universe, scores);
@@ -73,11 +61,11 @@ export async function GET(request: NextRequest) {
 
     const totalMatches = matches.length;
     const totalPages = Math.max(1, Math.ceil(totalMatches / PAGE_SIZE));
-    const companies = matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+    const companies = matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(stripInternal);
 
-    const universeDescription = plan.sector
-      ? `top ${universe.length} Indian companies by market cap in ${plan.sector.label}`
-      : `top ${universe.length} Indian companies by market cap`;
+    const smallest = Math.min(...universe.map((c) => c.marketCap ?? Infinity));
+    const worth = Number.isFinite(smallest) ? ` worth ₹${Math.floor(smallest / 1e7).toLocaleString("en-IN")} Cr or more` : "";
+    const universeDescription = `${universe.length.toLocaleString("en-IN")} ${sector ? `${sector.label} ` : ""}companies${worth}`;
 
     return NextResponse.json({
       query,
@@ -91,11 +79,12 @@ export async function GET(request: NextRequest) {
       universeDescription,
       researched: scores ? universe.filter((c) => scores.has(c.symbol)).length : null,
       dataAsOf: dataAsOf?.toISOString() ?? null,
+      pricesAsOf: pricesAsOf?.toISOString() ?? null,
     });
   } catch (error) {
     console.error(`[/api/companies/screen] Error for query="${query}":`, error);
     return NextResponse.json(
-      { error: "Screener data is temporarily unavailable — Yahoo's screener endpoint failed. Try again shortly." },
+      { error: "Screener data is temporarily unavailable. Try again shortly." },
       { status: 502 }
     );
   }
