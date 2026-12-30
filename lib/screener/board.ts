@@ -1,5 +1,6 @@
 /** The charts of "My board": which, how large, and in what order. Kept in the page's address and in the browser. Pure but for `loadBoard` and `saveBoard`. */
 import { getPeerColumn } from "@/lib/peer-columns";
+import { OWN, type Own } from "./pictures";
 
 export const CHARTS = {
   map: { label: "Market map", about: "Two metrics against each other, one bubble per company", metrics: ["Across", "Up"] },
@@ -7,6 +8,7 @@ export const CHARTS = {
   top: { label: "Top companies", about: "The ten best on one metric", metrics: ["Metric"] },
   industries: { label: "Industries", about: "The middle company of each industry on one metric", metrics: ["Metric"] },
   heat: { label: "Heatmap", about: "Tiles sized by market cap and coloured by one metric", metrics: ["Colour"] },
+  own: { label: "Industry picture", about: "Made for one kind of business: cash loop, good and bad years, interest and more", metrics: [] },
   lines: { label: "Many metrics", about: "One line per company across six metrics", metrics: [] },
 } as const;
 export type ChartKind = keyof typeof CHARTS;
@@ -28,11 +30,15 @@ export function readBoard(text: string | null): BoardChart[] | null {
     const [kind, size = "", ...keys] = part.split(":");
     if (!Object.hasOwn(CHARTS, kind)) return [];
     const [wide, tall] = size.split("x").map(Number);
-    const needed = CHARTS[kind as ChartKind].metrics.length;
-    if (!WIDTHS.includes(wide) || !HEIGHTS.includes(tall) || keys.length !== needed || !keys.every(getPeerColumn)) return [];
+    // Its one key is a picture, not a metric.
+    const own = kind === "own";
+    const needed = own ? 1 : CHARTS[kind as ChartKind].metrics.length;
+    if (!WIDTHS.includes(wide) || !HEIGHTS.includes(tall) || keys.length !== needed || !keys.every((k) => (own ? Object.hasOwn(OWN, k) : getPeerColumn(k)))) return [];
     return [{ id: `${i}-${part}`, kind: kind as ChartKind, keys, wide, tall }];
   });
 }
+/** Every metric a chart draws. */
+export const metricsOf = ({ kind, keys }: BoardChart): readonly string[] => (kind === "own" ? OWN[keys[0] as Own].keys : keys);
 export const boardIsFull = (charts: BoardChart[]) => charts.length >= MOST;
 
 const KEY = "nebulion:screen-board";

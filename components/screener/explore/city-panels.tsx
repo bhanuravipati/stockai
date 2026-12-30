@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon, TrendingDownIcon, TrendingUpIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { type Answer, type Move, type Question, type Stop } from "@/lib/screener/city";
+import { ROOFS, type Roof } from "@/lib/screener/families";
 import { cn } from "@/lib/utils";
 import type { Lens } from "./city";
 
@@ -36,11 +37,17 @@ function signsOf(lens: Lens, height: string, measure: string): Sign[] {
   return [["height", "Height", height], ["width", "Width", "Market value"], light, crack, ["crane", "Crane", "15% or more of its plants still being built"], ["weather", "Sun or rain", "Price 8% or more above or below its 200-day average"]];
 }
 
-export function Guide({ lens, height, measure }: { lens: Lens; height: string; measure: string }) {
+export function Guide({ kinds, lens, height, measure }: { kinds: Roof[]; lens: Lens; height: string; measure: string }) {
   return (
     <details className="absolute top-3 left-3 z-10 max-w-60 rounded-lg border bg-background/85 text-xs backdrop-blur-sm">
       <summary className="cursor-pointer px-3 py-2 font-medium">How to read a building</summary>
       <ul className="max-h-[40svh] space-y-2 overflow-y-auto px-3 pb-3">
+        {lens !== "price" && kinds.length > 0 && (
+          <li>
+            <strong className="font-medium">On the roof: the kind of business</strong>
+            {kinds.map((k) => <span key={k} className="block text-muted-foreground">{ROOFS[k]}</span>)}
+          </li>
+        )}
         {signsOf(lens, height, measure).map(([sign, name, text]) => (
           <li key={name} className="flex gap-2">
             <svg viewBox="0 0 24 22" className="mt-0.5 size-6 shrink-0" aria-hidden>{SIGNS[sign]}</svg>

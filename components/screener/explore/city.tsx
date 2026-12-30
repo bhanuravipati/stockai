@@ -8,6 +8,7 @@ import type { YearFigures } from "@/lib/company-history";
 import { getPeerColumn } from "@/lib/peer-columns";
 import { ask, change, figuresAt, glassOf, hasCrane, lookAt, lookNow, measured, MEASURES, moves, rise, stopsOf, weatherOf, type Measure, type Question } from "@/lib/screener/city";
 import type { Explored } from "@/lib/screener/explore";
+import { familyOf, type Roof } from "@/lib/screener/families";
 import { grouped, scaleOf, treemap } from "@/lib/screener/shapes";
 import { extractErrorMessage, fetcher } from "@/lib/swr-fetcher";
 import { cn } from "@/lib/utils";
@@ -28,11 +29,11 @@ export type Lens = keyof typeof LENSES;
 interface Ground { company: Explored; x: number; z: number; w: number; d: number }
 
 /** The companies as a city: a block for each sector or industry, a building for each company. */
-export default function City({ companies, chosen, open, onOpen, heightKey, tintKey, lens, questions, question, byIndustry, measure, set }: ChartProps & {
+export default function City({ companies, chosen, open, onOpen, heightKey, tintKey, lens, questions, question, blockBy, measure, set }: ChartProps & {
   /** What can be asked here. */
   questions: Question[];
-  /** One block for each industry, when only a few are shown. */
-  byIndustry: boolean;
+  /** What a block holds. */
+  blockBy: "sector" | "family" | "industry";
   heightKey: string; tintKey: string; lens: Lens; question: string | null; measure: Measure;
   /** Writes to the page's address. */
   set: (next: Record<string, string | null>) => void;
@@ -62,7 +63,7 @@ export default function City({ companies, chosen, open, onOpen, heightKey, tintK
   const { blocks, grounds } = useMemo(() => {
     // The square root, or Reliance alone would cover half the city.
     const room = (c: Explored) => Math.sqrt(Math.max(1, c.marketCap ?? 1));
-    const sectors = grouped(companies, (c) => (byIndustry ? c.industry : c.sector), room);
+    const sectors = grouped(companies, (c) => (blockBy === "family" ? (familyOf(c.industry)?.label ?? c.industry) : c[blockBy]), room);
     const blocks: Block[] = [];
     const grounds: Ground[] = [];
     treemap(sectors.map((s) => s.size), { x: -WIDE / 2, y: -DEEP / 2, w: WIDE, h: DEEP }).forEach((t, i) => {
@@ -74,7 +75,7 @@ export default function City({ companies, chosen, open, onOpen, heightKey, tintK
       });
     });
     return { blocks, grounds };
-  }, [companies, byIndustry]);
+  }, [companies, blockBy]);
 
   const stop = years?.stop;
   const before = years?.before;
@@ -88,8 +89,8 @@ export default function City({ companies, chosen, open, onOpen, heightKey, tintK
     // One yardstick for every year, or a rising market would seem to stand still.
     const mostEver = history ? Math.max(1, ...companies.flatMap((c) => stops.map((s) => measured(figuresAt(c, history, s), measure) ?? 0))) : 1;
     const buildings = grounds.map(({ company: c, ...place }): Building => {
-      const base = { id: c.symbol, ...place, dark: !!answer && !answer.all.has(c.symbol) };
-      if (chosen && !chosen.has(c.symbol)) return { ...base, h: FLAT, color: OUTSIDE, lit: null, crack: 0 };
+      const base = { id: c.symbol, ...place, dark: !!answer && !answer.all.has(c.symbol), roof: lens === "price" ? undefined : familyOf(c.industry)?.roof };
+      if (chosen && !chosen.has(c.symbol)) return { ...base, roof: undefined, h: FLAT, color: OUTSIDE, lit: null, crack: 0 };
       if (stop && history) {
         const then = figuresAt(c, history, stop);
         const amount = measured(then, measure);
@@ -139,6 +140,8 @@ export default function City({ companies, chosen, open, onOpen, heightKey, tintK
   }
   const moved = useMemo(() => (years && at > 0 ? moves(inside, years.history, measure, stops[0], years.stop) : null), [years, at, inside, measure, stops]);
 
+  /** What stands on the roofs, most common first. */
+  const kinds = useMemo(() => { const n = new Map<Roof, number>(); for (const c of companies) { const r = familyOf(c.industry)?.roof; if (r) n.set(r, (n.get(r) ?? 0) + 1); } return [...n].sort((a, b) => b[1] - a[1]).map(([r]) => r); }, [companies]);
   const over = hover && companies.find((c) => c.symbol === hover.id);
   if (flat) return <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">This device cannot draw in 3D. The Explorer shows the same companies.</p>;
   const tipColumns = (lens === "price" ? ["marketCap", "peRatio", "industryPe", "peVsIndustry"] : [tall.key as string, "netMargin", "debtToEquity", "capitalWorkToNetBlock", "aboveAvg200"]).map((k) => getPeerColumn(k)!);
@@ -158,11 +161,11 @@ export default function City({ companies, chosen, open, onOpen, heightKey, tintK
       </div>
       {lens !== "years" && <Questions questions={questions} asked={asked ?? null} count={answer?.all.size ?? 0} onAsk={askCity} />}
 
-      <div ref={host} className="dark relative h-[56svh] min-h-80 overflow-hidden rounded-lg bg-linear-to-b from-[#0b1222] to-[#1c2436] text-foreground md:h-[68svh]" role="group" aria-label={`${companies.length} companies as buildings in ${blocks.length} ${byIndustry ? "industries" : "sectors"}. The table below holds the same companies.`}>
+      <div ref={host} className="dark relative h-[56svh] min-h-80 overflow-hidden rounded-lg bg-linear-to-b from-[#0b1222] to-[#1c2436] text-foreground md:h-[68svh]" role="group" aria-label={`${companies.length} companies as buildings in ${blocks.length} ${blockBy === "sector" ? "sectors" : "industries"}. The table below holds the same companies.`}>
         {blocks.map((b) => (
           <span key={b.name} ref={(el) => { if (el) labels.current.set(b.name, el); else labels.current.delete(b.name); }} className="pointer-events-none absolute top-0 left-0 rounded-full bg-background/80 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap opacity-0">{b.name}</span>
         ))}
-        <Guide lens={lens} height={tall.label} measure={MEASURES[measure]} />
+        <Guide kinds={kinds} lens={lens} height={tall.label} measure={MEASURES[measure]} />
         {over && hover && <Tip company={over} columns={tipColumns} figures={years ? then : undefined} when={years?.stop.label} x={hover.x} y={hover.y} width={hover.width} />}
         {asked && answer && <TourCard key={asked.id} question={asked} answer={answer} step={Math.min(step, Math.max(0, answer.stops.length - 1))} motion={motion} onStep={visitStop} onClose={() => askCity(null)} />}
         {lens === "years" && !years && <p className="absolute inset-x-0 bottom-6 text-center text-sm">{error ? extractErrorMessage(error, "The past years are not available") : history ? "No past years are saved for these companies yet." : "Reading the past years…"}</p>}

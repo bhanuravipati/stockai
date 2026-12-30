@@ -6,10 +6,12 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { Explored } from "@/lib/screener/explore";
 import { boardIsFull, CHARTS, HEIGHTS, readBoard, WIDTHS, type BoardChart, type ChartKind } from "@/lib/screener/board";
+import { OWN, type Own } from "@/lib/screener/pictures";
 import { cn } from "@/lib/utils";
 import { Heatmap } from "./heatmap";
 import { Lines } from "./lines";
 import { MarketMap } from "./market-map";
+import { OwnPicture } from "./own-picture";
 import { MetricSelect } from "./parts";
 import type { ChartProps } from "./shared";
 import { Industries, Spread, TopCompanies } from "./small-charts";
@@ -18,7 +20,8 @@ const ROW = 200;
 const GAP = 12;
 const FIRST: Record<ChartKind, { keys: string[]; wide: number; tall: number }> = {
   map: { keys: ["peRatio", "roce"], wide: 8, tall: 2 }, spread: { keys: ["roe"], wide: 4, tall: 1 }, top: { keys: ["profitGrowth3y"], wide: 4, tall: 2 },
-  industries: { keys: ["roce"], wide: 4, tall: 2 }, heat: { keys: ["return1y"], wide: 8, tall: 2 }, lines: { keys: [], wide: 12, tall: 2 },
+  industries: { keys: ["roce"], wide: 4, tall: 2 }, heat: { keys: ["return1y"], wide: 8, tall: 2 },
+  lines: { keys: [], wide: 12, tall: 2 }, own: { keys: ["loop"], wide: 8, tall: 2 },
 };
 const closest = (choices: number[], to: number) => choices.reduce((a, b) => (Math.abs(b - to) < Math.abs(a - to) ? b : a));
 const next = (choices: number[], now: number, by: number) => choices[Math.min(choices.length - 1, Math.max(0, choices.indexOf(now) + by))];
@@ -64,6 +67,7 @@ export function Board({ charts, starter, onChange, inRanges, lineKeys, ...shared
       case "top": return <TopCompanies {...shared} metricKey={keys[0]} />;
       case "industries": return <Industries {...shared} companies={inRanges} metricKey={keys[0]} />;
       case "heat": return <Heatmap {...shared} tintKey={keys[0]} />;
+      case "own": return <OwnPicture {...shared} own={keys[0] as Own} />;
       case "lines": return <Lines {...shared} keys={lineKeys} />;
     }
   }
@@ -100,6 +104,7 @@ export function Board({ charts, starter, onChange, inRanges, lineKeys, ...shared
               </span>
               <h3 className="shrink-0 text-xs font-medium">{CHARTS[chart.kind].label}</h3>
               <div className="flex min-w-0 flex-1 gap-2 overflow-hidden">
+                {chart.kind === "own" && <select aria-label="Which picture" value={chart.keys[0]} onChange={(e) => change(chart.id, { keys: [e.target.value] })} className="h-7 rounded-md border border-input bg-background px-1.5 text-xs">{Object.entries(OWN).map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}</select>}
                 {CHARTS[chart.kind].metrics.map((label, n) => <MetricSelect key={label} label={CHARTS[chart.kind].metrics.length > 1 ? label : ""} value={chart.keys[n]} onChange={(key) => change(chart.id, { keys: chart.keys.map((k, m) => (m === n ? key : k)) })} />)}
               </div>
               <div className="flex shrink-0 opacity-60 group-hover:opacity-100 focus-within:opacity-100">

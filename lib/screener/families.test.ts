@@ -21,7 +21,7 @@ test("everything a family names exists, and its ready screens run", () => {
     assert.equal(sidesOf(f).length, 6);
     assert.equal(new Set(f.ideas.map((i) => i.id)).size, f.ideas.length);
     for (const i of f.ideas) assert.ok(compileScreen(i.query).ok, `${f.key}: ${i.query}`);
-    assert.equal(readBoard(boardOf(f))!.length, 7, f.key);
+    assert.equal(readBoard(boardOf(f))!.length, 8, f.key);
     if (f.money) for (const key of [...f.watch, ...f.map, ...keysOf(f.ideas)]) assert.ok(!["roce", "operatingMargin", "interestCover", "debtToEquity"].includes(key), `${f.key} has no ${key}`);
   }
 });

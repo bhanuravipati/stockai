@@ -1,6 +1,7 @@
 /** The 3D market: buildings on blocks. Knows nothing of companies; `city.tsx` tells it what to build. */
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import type { Roof } from "@/lib/screener/families";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 export interface Building {
@@ -11,6 +12,8 @@ export interface Building {
   crack: number;
   /** Not part of the answer: its lights are off. */
   dark?: boolean;
+  /** The shape on its roof: the kind of business. */
+  roof?: Roof;
   crane?: boolean;
   /** 1 sun, -1 rain. */
   weather?: number;
@@ -75,6 +78,31 @@ const PAINT = `
 const joined = (...parts: THREE.BufferGeometry[]) => { const one = mergeGeometries(parts.map((p) => (p.index ? p.toNonIndexed() : p)))!; parts.forEach((p) => p.dispose()); return one; };
 const bar = (w: number, h: number, d: number, x: number, y: number, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 const ball = (r: number, x: number, y: number) => new THREE.IcosahedronGeometry(r, 2).translate(x, y, 0);
+
+/** Round, from its foot up. */
+const round = (low: number, high: number, tall: number, x: number, z: number, y = 0, sides = 12) => new THREE.CylinderGeometry(high, low, tall, sides).translate(x, y + tall / 2, z);
+/** A roof ridge along the depth. */
+const ridge = (wide: number, tall: number, deep: number, x: number, y = 0) => new THREE.CylinderGeometry(1, 1, 1, 3).rotateX(Math.PI / 2).rotateZ(Math.PI).scale(wide / 1.732, tall / 1.5, deep).translate(x, y + tall / 3, 0);
+/** One unit wide and deep, foot at zero, and no higher than one. */
+const ROOF_SHAPES: Record<Roof, () => THREE.BufferGeometry> = {
+  pillars: () => joined(bar(0.84, 0.08, 0.7, 0, 0.04), ...[-0.33, -0.11, 0.11, 0.33].flatMap((x) => [round(0.045, 0.045, 0.42, x, 0.27, 0.08), round(0.045, 0.045, 0.42, x, -0.27, 0.08)]), bar(0.84, 0.08, 0.7, 0, 0.54), ridge(0.84, 0.26, 0.7, 0, 0.58)),
+  chimneys: () => joined(round(0.1, 0.07, 1, -0.24, -0.12), round(0.1, 0.07, 0.78, 0.04, -0.12), round(0.1, 0.07, 0.56, 0.3, -0.12), bar(0.8, 0.14, 0.34, 0, 0.07, 0.2)),
+  tanks: () => joined(...[[-0.22, -0.2], [0.24, -0.16], [0.02, 0.24]].flatMap(([x, z]) => [round(0.19, 0.19, 0.34, x, z), round(0.19, 0.04, 0.1, x, z, 0.34)])),
+  silos: () => joined(...[-0.27, 0, 0.27].flatMap((x) => [round(0.125, 0.125, 0.62, x, 0), round(0.125, 0.02, 0.16, x, 0, 0.62)])),
+  sawtooth: () => joined(...[-0.29, 0, 0.29].map((x) => { const g = ridge(0.29, 0.34, 0.8, x); const p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.2) p.setX(i, x + 0.14); g.computeVertexNormals(); return g; })),
+  sign: () => joined(bar(0.05, 0.36, 0.05, -0.26, 0.18), bar(0.05, 0.36, 0.05, 0.26, 0.18), bar(0.84, 0.36, 0.08, 0, 0.52)),
+  mast: () => joined(round(0.05, 0.02, 1, 0, 0), bar(0.44, 0.03, 0.03, 0, 0.62), bar(0.28, 0.03, 0.03, 0, 0.8), round(0.05, 0.2, 0.12, 0.24, 0.2, 0.16), round(0.03, 0.03, 0.2, 0.24, 0.2)),
+  cross: () => joined(bar(0.2, 0.72, 0.14, 0, 0.42), bar(0.66, 0.2, 0.14, 0, 0.48)),
+  tower: () => new THREE.LatheGeometry([[0.36, 0], [0.27, 0.25], [0.22, 0.5], [0.23, 0.7], [0.27, 0.86], [0.24, 0.86], [0.19, 0.66]].map(([x, y]) => new THREE.Vector2(x, y)), 18).toNonIndexed(),
+  derrick: () => joined(...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z]) => new THREE.BoxGeometry(0.045, 1, 0.045).translate(0, 0.5, 0).applyMatrix4(new THREE.Matrix4().makeShear(0, 0, -0.24 * x, -0.24 * z, 0, 0)).translate(0.26 * x, 0, 0.26 * z)), bar(0.4, 0.03, 0.4, 0, 0.3), bar(0.26, 0.03, 0.26, 0, 0.6), bar(0.14, 0.08, 0.14, 0, 0.98)),
+  gable: () => ridge(0.96, 0.5, 0.96, 0),
+  frame: () => joined(...[-0.32, 0.32].flatMap((x) => [-0.32, 0.32].map((z) => bar(0.05, 0.8, 0.05, x, 0.4, z))), ...[0.4, 0.8].flatMap((y) => [bar(0.7, 0.05, 0.05, 0, y, -0.32), bar(0.7, 0.05, 0.05, 0, y, 0.32), bar(0.05, 0.05, 0.7, -0.32, y), bar(0.05, 0.05, 0.7, 0.32, y)])),
+  boxes: () => joined(bar(0.74, 0.2, 0.28, 0, 0.1, -0.18), bar(0.74, 0.2, 0.28, 0, 0.1, 0.16), bar(0.74, 0.2, 0.28, 0.06, 0.31, -0.02)),
+  flag: () => joined(round(0.03, 0.03, 1, -0.22, 0), bar(0.5, 0.3, 0.03, 0.05, 0.82)),
+};
+
+/** Real roofs reach from wall to wall; the others keep their shape. */
+const COVERS = new Set<Roof>(["pillars", "sawtooth", "gable"]);
 
 type Spot = { x: number; y: number };
 
@@ -157,8 +185,12 @@ export function makeCity(host: HTMLElement, { motion, label, onHover, onPick }: 
   const glass = thing(box, new THREE.MeshBasicMaterial({ color: "#a9dcff", transparent: true, opacity: 0.17, depthWrite: false }));
   // Hollow, so the roof under it can still be seen.
   const rim = thing(joined(bar(1, 1, 0.05, 0, 0.5, 0.475), bar(1, 1, 0.05, 0, 0.5, -0.475), bar(0.05, 1, 1, 0.475, 0.5), bar(0.05, 1, 1, -0.475, 0.5)), new THREE.MeshBasicMaterial({ color: "#c8eaff" }));
-  const things = [crane, sunny, cloud, glass, rim];
-  const roofs = [crane, sunny, cloud];
+  const roofColor = new THREE.MeshStandardMaterial({ color: "#d5dae3", emissive: "#39404c", roughness: 0.7, side: THREE.DoubleSide });
+  const roofs = Object.fromEntries(Object.entries(ROOF_SHAPES).map(([key, shape]) => [key, thing(shape(), roofColor)])) as Record<Roof, THREE.InstancedMesh>;
+  const things = [crane, sunny, cloud, glass, rim, ...Object.values(roofs)];
+  /** Weather and cranes only from near; the roofs also from afar when there are few buildings. */
+  const small = [crane, sunny, cloud];
+  const FEW = 300;
 
   interface Standing extends Omit<Building, "color"> { color: THREE.Color }
   let before = new Map<string, Standing>();
@@ -193,8 +225,12 @@ export function makeCity(host: HTMLElement, { motion, label, onHover, onPick }: 
     current.forEach((b, i) => {
       const top = 0.3 + Math.max(0.02, b.h);
       const size = Math.min(2.4, Math.max(0.5, Math.min(b.w, b.d) * 0.75));
-      if (b.crane && !b.dark) put(crane, b.x, top, b.z, size, size, size);
-      if (b.weather && !b.dark) put(b.weather > 0 ? sunny : cloud, b.x, top, b.z, size, size, size);
+      const side = Math.min(b.w, b.d) * 0.85;
+      const wide = b.roof && COVERS.has(b.roof);
+      const roof = b.roof && !b.dark ? Math.min(5, side * (wide ? 0.6 : 0.9)) : 0;
+      if (roof) put(roofs[b.roof!], b.x, top, b.z, wide ? b.w * 0.85 : side, roof, wide ? b.d * 0.85 : side);
+      if (b.crane && !b.dark) put(crane, b.x - (roof && b.w * 0.28), top, b.z - (roof && b.d * 0.3), size, size, size);
+      if (b.weather && !b.dark) put(b.weather > 0 ? sunny : cloud, b.x, top + roof * 0.55, b.z, size, size, size);
       if (b.glass && !b.dark) {
         if (b.glass > b.h) put(glass, b.x, top, b.z, b.w, b.glass - b.h, b.d);
         put(rim, b.x, 0.3 + b.glass, b.z, b.w * 1.07, 0.09, b.d * 1.07);
@@ -240,7 +276,8 @@ export function makeCity(host: HTMLElement, { motion, label, onHover, onPick }: 
     }
     controls.update();
     const near = camera.position.distanceTo(controls.target) < NEAR;
-    for (const many of roofs) many.visible = near;
+    for (const many of small) many.visible = near;
+    for (const many of Object.values(roofs)) many.visible = near || current.length <= FEW;
     renderer.render(scene, camera);
     // The largest blocks come first; a name that would lie on another waits until there is room.
     const taken: { x: number; y: number; half: number }[] = [];

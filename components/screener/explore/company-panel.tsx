@@ -28,7 +28,7 @@ function Radar({ people, among, against, sides }: { people: Explored[]; among: E
   const shapes = people.map((c) => sides.map((s, i) => { const v = figure(c, getPeerColumn(s.key)!); return v === null ? null : standing(v, all[i], s.lower); }));
   return (
     <figure>
-      <svg viewBox="-128 -96 256 192" className="w-full" role="img" aria-label={people.map((c, n) => `${c.name}: ${sides.map((s, i) => `${s.name} ${shapes[n][i] === null ? "unknown" : `better than ${Math.round(shapes[n][i]! * 100)}%`}`).join(", ")}`).join(". ")}>
+      <svg viewBox="-128 -96 256 192" className="mx-auto w-full max-w-80" role="img" aria-label={people.map((c, n) => `${c.name}: ${sides.map((s, i) => `${s.name} ${shapes[n][i] === null ? "unknown" : `better than ${Math.round(shapes[n][i]! * 100)}%`}`).join(", ")}`).join(". ")}>
         {[0.25, 0.5, 0.75, 1].map((r) => <polygon key={r} points={ring(R * r)} fill="none" stroke="var(--border)" />)}
         {sides.map((s, i) => {
           const [x, y] = point(i, R + 9);

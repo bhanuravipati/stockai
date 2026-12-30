@@ -10,10 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatChartValue, getPeerColumn, type PeerColumnDef } from "@/lib/peer-columns";
 import { compileScreen, evaluateRow } from "@/lib/screener";
-import { loadBoard, readBoard, saveBoard, STARTER, writeBoard, type BoardChart } from "@/lib/screener/board";
+import { loadBoard, metricsOf, readBoard, saveBoard, STARTER, writeBoard, type BoardChart } from "@/lib/screener/board";
 import { CITY_KEYS, keysOf, QUESTIONS } from "@/lib/screener/city";
 import { conditionsOf, funnel, isPicked, NOTHING_PICKED, readPicked, unpack, withValue, writePicked, type ExploreWire, type Picked } from "@/lib/screener/explore";
 import { boardOf, choiceQuery, leadOf, linesOf, nameOf, sidesOf, type Choice } from "@/lib/screener/families";
+import { OWN } from "@/lib/screener/pictures";
 import { extractErrorMessage, fetcher } from "@/lib/swr-fetcher";
 import { cn } from "@/lib/utils";
 import { Board } from "./board";
@@ -22,6 +23,7 @@ import { Filters, Funnel } from "./filters";
 import { Heatmap } from "./heatmap";
 import { Lines } from "./lines";
 import { MarketMap } from "./market-map";
+import { OwnPicture } from "./own-picture";
 import { MetricSelect } from "./parts";
 import { figure, toggled, withRange, type ChartProps } from "./shared";
 import { Industries } from "./small-charts";
@@ -60,7 +62,9 @@ export function ExploreView({ query, choice, mode, columns, onQuery }: {
   const questions = useMemo(() => (lead?.money ? lead.ideas : [...(lead?.ideas ?? []), ...QUESTIONS.filter((q) => !lead?.ideas.some((i) => i.label === q.label))].slice(0, 7)), [lead]);
   const panelKeys = useMemo(() => [...new Set([...PANEL_KEYS, ...(lead?.watch ?? ["roce"]), ...sides.map((s) => s.key)])], [lead, sides]);
   const [x, y, size, tint, tall] = [metric("x", lead?.map[0] ?? "peRatio"), metric("y", lead?.map[1] ?? "roce"), metric("size", "marketCap"), metric("tint", "return1y"), metric("tall", lead?.tall ?? "revenue")];
-  const picture = (params.get("pic") ?? "map") as keyof typeof PICTURES;
+  const pictures: Record<string, string> = lead ? { map: PICTURES.map, own: OWN[lead.own].label, heat: PICTURES.heat, lines: PICTURES.lines } : PICTURES;
+  const pic = params.get("pic");
+  const picture = pic && Object.hasOwn(pictures, pic) ? pic : "map";
   const open = params.get("co");
   const [lensText, ofText] = [params.get("lens"), params.get("of")];
   const lens = lensText === "price" || lensText === "years" ? lensText : "business";
@@ -82,7 +86,7 @@ export function ExploreView({ query, choice, mode, columns, onQuery }: {
     set({ board: text });
   }
 
-  const keys = [...new Set(["marketCap", x, y, size, tint, tall, ...panelKeys, ...lineKeys, ...columns.map((c) => c.key as string), ...board.flatMap((c) => c.keys), ...(mode === "city" ? [...CITY_KEYS, ...keysOf(questions)] : [])])].sort().join(",");
+  const keys = [...new Set(["marketCap", x, y, size, tint, tall, ...panelKeys, ...lineKeys, ...columns.map((c) => c.key as string), ...(lead ? OWN[lead.own].keys : []), ...board.flatMap(metricsOf), ...(mode === "city" ? [...CITY_KEYS, ...keysOf(questions)] : [])])].sort().join(",");
   const { data, error } = useSWR<ExploreWire>(`/api/companies/screen/explore?q=${encodeURIComponent(query)}&keys=${keys}${choiceQuery(choice)}`, fetcher, { revalidateOnFocus: false, keepPreviousData: true, refreshInterval: 5 * 60 * 1000 });
 
   const conditions = useMemo(() => { const c = compileScreen(query); return c.ok ? conditionsOf(c.plan.ast, query) : []; }, [query]);
@@ -153,13 +157,13 @@ export function ExploreView({ query, choice, mode, columns, onQuery }: {
           <section className="order-1 flex flex-col rounded-xl border bg-card p-4 lg:order-2">
             <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
               <div className="flex rounded-lg border p-0.5" role="group" aria-label="Picture">
-                {Object.entries(PICTURES).map(([key, label]) => <button key={key} type="button" aria-pressed={picture === key} onClick={() => set({ pic: key === "map" ? null : key })} className={cn("rounded-md px-2.5 py-1 text-xs", picture === key ? "bg-muted font-medium" : "text-muted-foreground hover:text-foreground")}>{label}</button>)}
+                {Object.entries(pictures).map(([key, label]) => <button key={key} type="button" aria-pressed={picture === key} onClick={() => set({ pic: key === "map" ? null : key })} className={cn("rounded-md px-2.5 py-1 text-xs", picture === key ? "bg-muted font-medium" : "text-muted-foreground hover:text-foreground")}>{label}</button>)}
               </div>
               {picture === "map" && <><MetricSelect label="Across" value={x} onChange={(k) => set({ x: k })} /><MetricSelect label="Up" value={y} onChange={(k) => set({ y: k })} /><MetricSelect label="Size" value={size} onChange={(k) => set({ size: k })} /></>}
-              {picture !== "lines" && <MetricSelect label="Colour" value={tint} onChange={(k) => set({ tint: k })} />}
+              {(picture === "map" || picture === "heat") && <MetricSelect label="Colour" value={tint} onChange={(k) => set({ tint: k })} />}
             </div>
             <div className="h-[30rem] shrink-0 lg:h-auto lg:min-h-[34rem] lg:flex-1">
-              {picture === "heat" ? <Heatmap {...shared} tintKey={tint} /> : picture === "lines" ? <Lines {...shared} keys={lineKeys} /> : <MarketMap {...shared} ghosts={moving ? ghosts : undefined} xKey={x} yKey={y} sizeKey={size} tintKey={tint} />}
+              {picture === "own" && lead ? <OwnPicture {...shared} own={lead.own} /> : picture === "heat" ? <Heatmap {...shared} tintKey={tint} /> : picture === "lines" ? <Lines {...shared} keys={lineKeys} /> : <MarketMap {...shared} ghosts={moving ? ghosts : undefined} xKey={x} yKey={y} sizeKey={size} tintKey={tint} />}
             </div>
           </section>
           <aside className="order-3 lg:col-span-2 xl:col-span-1">{panel}</aside>
@@ -169,7 +173,7 @@ export function ExploreView({ query, choice, mode, columns, onQuery }: {
         <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_18rem]">
           {mode === "board"
             ? <Board {...shared} starter={starter} lineKeys={lineKeys} charts={board} onChange={changeBoard} inRanges={inRanges} />
-            : <City {...shared} heightKey={tall} tintKey={tint} lens={lens} questions={questions} question={params.get("ask")} byIndustry={narrowed} measure={measure} set={set} />}
+            : <City {...shared} heightKey={tall} tintKey={tint} lens={lens} questions={questions} question={params.get("ask")} blockBy={choice.families.length > 1 ? "family" : narrowed ? "industry" : "sector"} measure={measure} set={set} />}
           <aside className="space-y-3 xl:sticky xl:top-20">{panel}{filters}</aside>
         </div>
       )}
