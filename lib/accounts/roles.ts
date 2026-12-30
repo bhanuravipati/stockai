@@ -28,4 +28,4 @@ export function roleName(viewer: Viewer): string {
 /** Where a member works now, for the menu. Null for those with one space only. */
 export const spaceName = (viewer: Viewer): "personal" | "organization" | null => (viewer.member ? (viewer.personal ? "personal" : "organization") : null);
 
-export const homeOf = (viewer: Viewer): string => (viewer.superAdmin ? "/admin" : viewer.member?.role === "admin" ? "/team" : "/");
+export const homeOf = (viewer: Viewer): string => (viewer.superAdmin ? "/admin" : viewer.member?.role === "admin" ? "/team" : "/screens");

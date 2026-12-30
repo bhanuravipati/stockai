@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowDownIcon, ArrowRightIcon } from "lucide-react";
 import { StoryStage } from "@/components/home/story-stage";
-import { HeroSearch } from "@/components/search/hero-search";
 import { buttonVariants } from "@/components/ui/button";
+import { getViewer } from "@/lib/accounts/viewer";
 import { ANALYSTS } from "@/lib/visual/facts";
 
 /** The five analysts of a Ready to Buy run (agents/picks), in the colours the picture gives them. */
@@ -41,7 +42,9 @@ function Chapter({ title, children, id }: { title: string; children: ReactNode; 
 
 const inline = "font-medium text-foreground underline underline-offset-4";
 
-export default function HomePage() {
+/** The landing page. Whoever is signed in goes on to the screener. */
+export default async function HomePage() {
+  if (await getViewer()) redirect("/screens");
   return (
     <div className="relative isolate overflow-clip">
       <div
@@ -50,14 +53,16 @@ export default function HomePage() {
       />
       <StoryStage />
 
-      {/* Placed with padding, not alignment, so the search bar stays put when its results open. */}
       <section data-chapter className="relative z-10 mx-auto min-h-[calc(100svh-4rem)] max-w-7xl px-4 pt-[42svh] pb-10 md:px-6 lg:pt-[max(2rem,calc((100svh-34rem)/2))]">
         <div className="flex max-w-xl flex-col gap-5 lg:max-w-[34rem] lg:gap-6">
           <h1 className="text-4xl font-semibold tracking-tight text-balance md:text-6xl">A research team for every NSE and BSE company</h1>
           <p className="text-pretty text-muted-foreground md:text-lg">
-            Look up any company&apos;s financials, ratios, peers and news. Or add its annual report, and AI agents read it, argue over it and check every claim.
+            Screen the whole market and open any company&apos;s figures. Or add an annual report, and AI agents read it, argue over it and check every claim.
           </p>
-          <HeroSearch />
+          <div className="flex flex-wrap gap-3">
+            <Link href="/sign-up" className={buttonVariants({ className: "h-11 px-5" })}>Create your account</Link>
+            <Link href="/our-research" className={buttonVariants({ variant: "outline", className: "h-11 px-5" })}>See how often it is right</Link>
+          </div>
           <a href="#how" className="inline-flex w-fit items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
             See how a report is made <ArrowDownIcon aria-hidden className="size-4" />
           </a>
@@ -108,13 +113,12 @@ export default function HomePage() {
       <Chapter title="Fixed rules give the score, not the AI">
         <p>The checked answers go through the same scoring rules for every company. You can open any point and see its source.</p>
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          <Link href="/ready-to-buy" className={buttonVariants({ className: "h-11 gap-2 px-5" })}>
+          <Link href="/sign-up?next=/ready-to-buy" className={buttonVariants({ className: "h-11 gap-2 px-5" })}>
             Research a company <ArrowRightIcon aria-hidden />
           </Link>
         </div>
         <p className="text-sm md:text-sm">
-          Smaller teams of agents work on <Link href="/sentiment" className={inline}>Sentiment</Link>, <Link href="/research" className={inline}>Research</Link> and your{" "}
-          <Link href="/portfolio" className={inline}>Portfolio</Link>. This is research, not investment advice.
+          Smaller teams of agents work on sentiment, single-company reports and your portfolio. See <Link href="/our-research" className={inline}>how we test them</Link>. This is research, not investment advice.
         </p>
       </Chapter>
     </div>

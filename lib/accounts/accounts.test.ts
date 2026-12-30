@@ -21,17 +21,17 @@ test("the super admin manages admins, an admin manages operators of their own or
 
 test("each kind of person has a name and a first page", () => {
   assert.deepEqual([top, inOrg("admin"), inOrg("operator"), person].map((v) => [roleName(v), homeOf(v)]), [
-    ["Super admin", "/admin"], ["Admin", "/team"], ["Operator", "/"], ["Individual", "/"],
+    ["Super admin", "/admin"], ["Admin", "/team"], ["Operator", "/screens"], ["Individual", "/screens"],
   ]);
 });
 
-test("people can look around without an account", () => {
-  for (const open of ["/", "/company/TCS", "/company/TCS/peers", "/learn/a/b", "/compare", "/industry/x", "/sign-in", "/sign-up", "/invite/abc", "/researching",
+test("a visitor has the landing page, our research and the sign-in pages", () => {
+  for (const open of ["/", "/our-research", "/sign-in", "/sign-up", "/invite/abc", "/researching",
     "/api/search", "/api/cron/refresh", "/api/auth/sign-in/email", "/api/companies/TCS", "/api/companies/M%26M/ratios", "/api/companies/compare"]) assert.equal(needs(open), "nothing", open);
 });
 
 test("reports, lists and everything that spends money need one", () => {
-  for (const closed of ["/portfolio", "/portfolio/TCS", "/ready-to-buy/run/1/TCS", "/ready%2Dto-buy", "/%E0%A4%A", "/screens", "/team", "/company/TCS/research", "/company/TCS/sentiment",
+  for (const closed of ["/portfolio", "/portfolio/TCS", "/company/TCS", "/learn/a/b", "/compare", "/industry/x", "/ready-to-buy/run/1/TCS", "/ready%2Dto-buy", "/%E0%A4%A", "/screens", "/team", "/company/TCS/research", "/company/TCS/sentiment",
     "/api/picks/run", "/api/picks/run/1/ask", "/api/portfolio", "/api/screener-agent/chat", "/api/companies/screen", "/api/companies/TCS/regenerate-insights",
     "/api/companies/TCS/research", "/api/companies/TCS/sentiment/run", "/api/something-new"]) assert.equal(needs(closed), "account", closed);
   for (const top of ["/admin", "/admin/x", "/api/admin/seed-companies"]) assert.equal(needs(top), "super", top);

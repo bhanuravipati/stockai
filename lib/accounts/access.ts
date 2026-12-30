@@ -1,7 +1,7 @@
-/** Which addresses need an account. Pages are open unless listed; API routes are closed unless listed. */
+/** Which addresses need an account. A visitor has the landing page, our research and the sign-in pages. Pages are open unless listed; API routes are closed unless listed. */
 export type Need = "nothing" | "account" | "super";
 
-const ACCOUNT_PAGES = /^\/(portfolio|ready-to-buy|screens|sentiment|research|account|team)(\/|$)|^\/company\/[^/]+\/(research|sentiment)(\/|$)/;
+const ACCOUNT_PAGES = /^\/(company|compare|industry|learn|portfolio|ready-to-buy|screens|sentiment|research|account|team)(\/|$)/;
 const SUPER_PAGES = /^\/admin(\/|$)/;
 
 const OPEN_API = [
