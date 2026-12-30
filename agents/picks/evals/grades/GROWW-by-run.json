@@ -1,0 +1,55 @@
+{
+ "note": "GROWW, Experiment 2, 2026-12-30: same documents, briefs, questions and code (commit 59407af). Grades by Claude against the pages, setups shuffled per question and hidden, before costs were seen. Anything not listed is right, or blank when it has no score.",
+ "runs": {
+  "mix2-haiku-2026-12-30": {
+   "answers": {
+    "governance": [
+     "flawed",
+     "misses the main point: nothing on pledges or related-party dealings"
+    ],
+    "advantage": [
+     "flawed",
+     "answers another question: growth, not an edge over rivals"
+    ],
+    "current_driver": [
+     "wrong",
+     "the shares joined the exchange's F&O list; it reads this as Groww entering a business"
+    ],
+    "clean_record": [
+     "flawed",
+     "mark against its own evidence, and misses two known cases"
+    ],
+    "india": [
+     "flawed",
+     "mark against its own evidence"
+    ]
+   },
+   "objections": {}
+  },
+  "mix2-sonnet-lead-2026-12-30": {
+   "answers": {
+    "cash_backed": [
+     "flawed",
+     "misses the main point: never gives the profit"
+    ],
+    "governance": [
+     "flawed",
+     "misses the main point: nothing on pledges or related-party dealings"
+    ],
+    "news_flow": [
+     "flawed",
+     "misses important news: the strong quarterly results"
+    ],
+    "current_driver": [
+     "flawed",
+     "share price chart talk given as a driver"
+    ],
+    "india": [
+     "flawed",
+     "misses the main point: no current conditions given"
+    ]
+   },
+   "objections": {}
+  }
+ }
+}

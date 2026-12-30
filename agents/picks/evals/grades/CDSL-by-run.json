@@ -1,0 +1,57 @@
+{
+ "note": "CDSL, Experiment 2, 2026-12-30: same documents, briefs, questions and code (commit 59407af). Grades by Claude against the pages, setups shuffled per question and hidden, before costs were seen. Anything not listed is right, or blank when it has no score.",
+ "runs": {
+  "mix2-haiku-2026-12-30": {
+   "answers": {
+    "governance": [
+     "flawed",
+     "says related-party size is unknown; its own page says there were no material ones"
+    ],
+    "latest_results": [
+     "flawed",
+     "partly misread: calls July to September the June quarter"
+    ],
+    "news_flow": [
+     "flawed",
+     "misses important news: the strong quarterly results"
+    ],
+    "current_driver": [
+     "flawed",
+     "mark against its own evidence"
+    ],
+    "expansion": [
+     "flawed",
+     "answers another question: a subsidiary's revenue"
+    ],
+    "india": [
+     "flawed",
+     "misses the main point: no current conditions given"
+    ],
+    "industry_future": [
+     "flawed",
+     "answers another question: who opened accounts last year"
+    ]
+   },
+   "objections": {
+    "objection_2": [
+     "flawed",
+     "not an objection"
+    ]
+   }
+  },
+  "mix2-sonnet-lead-2026-12-30": {
+   "answers": {
+    "governance": [
+     "flawed",
+     "misses the main point: says pledges are unknown; the report says there are none"
+    ]
+   },
+   "objections": {
+    "objection_4": [
+     "flawed",
+     "old: the penalty for that inspection has since been set"
+    ]
+   }
+  }
+ }
+}
