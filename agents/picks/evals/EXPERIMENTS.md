@@ -189,3 +189,10 @@ leaves out is quoted at the end. Replayed on saved reports: the governance answe
 **"nil (0)" thrown out.** The proof asked for a printed 0, so a right "no shares pledged" was refused. A quoted line that says there is none now proves 0.
 
 Not measured: a live run with these changes. That needs AI credit. management_delivery is still weak: it needs last year's call.
+
+
+## The second look: a cut sentence is looked for on the other pages (30 Dec 2026, free)
+
+`picks_agent/further.py`, replayed with `evals/further.py` on 24 saved reports of 18 companies. The checker had cut 121 pieces that say something; code found a page that may prove 11 of them, 14 pages for the checker to read. Read by hand (Claude): 9 are true and worth having back, such as the rise of the repo rate to 6.00% (3 reports) and Groww's statement on related parties; 2 are vague ("growth is well above 25% a year") and are left to the checker. The rest of the 121 are judgements or have no page with their words and figures.
+
+The filters were set while reading these same reports, so expect a little worse on new ones. What the checker then says, and whether more answers become right, needs a live run: not made yet.
