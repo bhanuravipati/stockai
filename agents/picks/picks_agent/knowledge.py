@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from equity_agent.agents.limits import RunTimedOut
-from equity_agent.ingestion.periods import UNNAMED
+from equity_agent.ingestion.periods import UNNAMED, Period, find_periods, same_period
 from equity_agent.ingestion.tables import money_unit
 from equity_agent.tools.search import _COMMON, _words
 from langchain.agents import create_agent
@@ -393,6 +393,52 @@ def _worked_out(sentence: str, printed: set[float]) -> set[float]:
     return right
 
 
+_CELL = re.compile(r"(?:^|\| )([^|:]{2,24}): ([^|]+?)(?= \||$)")
+# "₹1,071 crore a year earlier": the period is told by another one.
+_RELATIVE = re.compile(r"\b(?:earlier|ago|before|prior|previous\w*|preceding|last|same|corresponding|sequential\w*|year-ago)\b", re.I)
+
+
+# "1,909.70 (FY25: 1,623.20)", "against FY25 figures of 615.09": a period that belongs to the figure after it.
+_OPENS = re.compile(r"\b(?:against|versus|vs\.?|compared (?:with|to)|from|and|but|while)\s*(?:in |at |for |as (?:at|on) )?$", re.I)
+
+
+def _periods_said(sentence: str) -> list[tuple[float, list[Period]]]:
+    """Each figure of a sentence with the periods next to it, on either side, that no other figure stands between."""
+    periods = find_periods(sentence)
+    blank = sentence
+    for start, end, _ in periods:
+        blank = blank[:start] + " " * (end - start) + blank[end:]
+    amounts = [(m.start(), m.end(), float(m[1].replace(",", ""))) for m in _WRITTEN.finditer(blank) if not re.fullmatch(r"20\d\d", m[0])]
+    out = []
+    for i, (start, end, value) in enumerate(amounts):
+        left, right = amounts[i - 1][1] if i else 0, amounts[i + 1][0] if i + 1 < len(amounts) else len(sentence)
+        if not _RELATIVE.search(sentence[left:right]) and not re.search(r"\b20\d\d\b", blank[left:right]):  # nor a bare year
+            before, after = [q for q in periods if left <= q[0] < start][-1:], [q for q in periods if end <= q[0] < right and not _OPENS.search(sentence[end : q[0]]) and sentence[q[1] : q[1] + 1] != ":"][:1]
+            out.append((value, [q[2] for q in before + after]))
+    return out
+
+
+def _of_another_period(sentence: str, lines: list[str], quotes: list[str]) -> set[float]:
+    """Figures a sentence gives for one period while the rows of that name print them for another, and something else for this one.
+    A figure that a quote gives in words of its own is left alone."""
+    said, about, wrong = [(x, near) for x, near in _periods_said(sentence) if near], _roots(sentence), set()
+    rows = []
+    for line in lines if said else ():
+        cells = [(q[0][2], _numbers(m[2])) for m in _CELL.finditer(line) if (q := find_periods(m[1]))]
+        if len(cells) >= 2 and _roots(line.partition(" | ")[0]) & about:
+            rows.append(cells)
+    for x, near in said:
+        holding = [cells for cells in rows if any(x in values for _, values in cells)]
+        if not holding or any(x in _numbers(q) and " | " not in q and _roots(q) for q in quotes):
+            continue
+        if all(
+            not any(x in values and any(same_period(p, n) for n in near) for p, values in cells) and any(same_period(p, n) for p, _ in cells for n in near)
+            for cells in holding
+        ):
+            wrong.add(x)
+    return wrong
+
+
 def _unnamed(text: str) -> set[float]:
     """Figures that a page gives only as chart values without saying what they measure."""
     marked, other = set(), set()
@@ -593,6 +639,7 @@ def check(registry: SourceRegistry, passages: list[Passage], found: Found, notes
     # A date may stand elsewhere on the page than the figure it belongs to.
     printed = " ".join(f"{registry.passage(q.page_id)} {titles[q.page_id]}" for q in proved)
     dated = _numbers(printed)
+    rows = [line for p in dict.fromkeys(p.page_id for p in passages) for line in registry.passage(p).split("\n") if " | " in line]
 
     def covers() -> str:
         """The first page of each file quoted."""
@@ -605,7 +652,7 @@ def check(registry: SourceRegistry, passages: list[Passage], found: Found, notes
         dates -= {year for year in map(float, _SHORT_YEAR.findall(sentence)) if 2000 + year in dated}  # FY26 where the page prints 2026
         if dates := dates - dated:
             dates -= _dates_backed(sentence, printed, covers)
-        return (figures - backed - _worked_out(sentence, backed)) | dates
+        return (figures - backed - _worked_out(sentence, backed)) | dates | (_of_another_period(sentence, rows, [q.text for q in proved]) & figures)
 
     kept = [short for x in sentences if (short := x if not unproved(x) else _without_asides(x, unproved))]
     result = "answered" if kept == sentences else "answered in part" if kept else "quotes only"

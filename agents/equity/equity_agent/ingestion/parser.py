@@ -16,12 +16,13 @@ import pypdf
 from docx.table import Table as DocxTable
 from pypdf.errors import LimitReachedError
 
+from .charts import Word, charts
 from .periods import label_columns
 from .tables import Table, declares_unit, money_unit, parse_workbook, read_sheets
 
 __all__ = ["NoTextLayer", "ParsedDoc", "Section", "UnsupportedDocument", "parse_document", "parse_docx", "parse_pdf", "parse_text", "parse_workbook"]
 
-PARSER_VERSION = 5  # raise it when the output changes, so kept results are not reused
+PARSER_VERSION = 6  # raise it when the output changes, so kept results are not reused
 MAX_CHARS = 12_000
 Basis = Literal["consolidated", "standalone"]
 T = TypeVar("T")
@@ -105,11 +106,13 @@ class _Leaf:
     text: str
     sizes: list[tuple[float, str]]
     number: int | None = None
+    charts: list[str] = field(default_factory=list)
 
 
 @dataclass
 class _Fragment:
     x: float
+    y: float
     size: float
     text: str
 
@@ -133,7 +136,7 @@ def _fragments(page: pypdf.PageObject) -> tuple[str, list[_Fragment]]:
     def visit(text, cm, tm, _font, size):
         if text:
             scale = math.hypot(tm[0] * cm[0] + tm[1] * cm[2], tm[0] * cm[1] + tm[1] * cm[3])
-            found.append(_Fragment(tm[4] * cm[0] + tm[5] * cm[2] + cm[4], (size or 1) * (scale or 1), text))
+            found.append(_Fragment(tm[4] * cm[0] + tm[5] * cm[2] + cm[4], tm[4] * cm[1] + tm[5] * cm[3] + cm[5], (size or 1) * (scale or 1), text))
 
     return _page_text(page, visitor_text=visit), found
 
@@ -190,7 +193,7 @@ def _leaves(reader: pypdf.PdfReader) -> tuple[list[_Leaf], bool]:
         parts = _halves(fragments, width / 2) if spreads and number in clear else [(text, fragments)]
         for i, (body, kept) in enumerate(parts):
             sizes = [(round(f.size, 1), f.text.strip()) for f in kept if f.text.strip()]
-            leaves.append(_Leaf(number, "ab"[i] if len(parts) == 2 else "", body, sizes))
+            leaves.append(_Leaf(number, "ab"[i] if len(parts) == 2 else "", body, sizes, charts=charts(Word(f.x, f.y, f.size, f.text) for f in kept)))
     return leaves, len(wide) > len(pages) / 2 and not spreads
 
 
@@ -203,6 +206,7 @@ def _restore_rupee(leaves: list[_Leaf]) -> None:
     if any(_GLYPH_UNIT.search(leaf.text) for leaf in leaves):
         for leaf in leaves:
             leaf.text = _GLYPH_AMOUNT.sub("₹", _GLYPH_UNIT.sub("₹", leaf.text))
+            leaf.charts = [_GLYPH_AMOUNT.sub("₹", _GLYPH_UNIT.sub("₹", c)) for c in leaf.charts]
 
 
 def _lines(text: str) -> list[str]:
@@ -316,8 +320,11 @@ def _split(text: str) -> list[str]:
     return [p for p in [*pieces, current] if p.strip()]
 
 
-def _sections(section_id: str, title: str, text: str, **about) -> list[Section]:
-    pieces = _split(label_columns(text))
+CHARTS = "[The charts on this page, with each value beside its date]"
+
+
+def _sections(section_id: str, title: str, text: str, charts: list[str] | None = None, **about) -> list[Section]:
+    pieces = _split("\n".join([label_columns(text), *([CHARTS, *charts] if charts else [])]))
     return [
         Section(section_id if i == 1 else f"{section_id}-{i}", title if i == 1 else f"{title} (part {i})", piece, **about)
         for i, piece in enumerate(pieces, 1)
@@ -363,7 +370,7 @@ def _read_pdf(data: bytes, company: str | None) -> ParsedDoc:
         title = heading if not chapter or heading.lower().startswith(chapter.lower()) else f"{chapter}: {heading}"
         text = "\n".join(kept)
         sections += _sections(
-            f"p{leaf.page}{leaf.side}", title, text,
+            f"p{leaf.page}{leaf.side}", title, text, leaf.charts,
             page=leaf.page, unit=money_unit(text), basis=_basis(lines, chapter), entity=_entity(kept, slides, owner),
         )
     return ParsedDoc(sections=sections, cover=cover, slides=slides)

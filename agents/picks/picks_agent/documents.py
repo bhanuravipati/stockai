@@ -249,7 +249,7 @@ def _read_pages(path: Path, name: str, cache: Path) -> dict[int, tuple[str, str 
     if path.suffix.lower() in SHEETS:
         return {page: (text, None) for page, text in _sheet_pages(path).items()}
     data = path.read_bytes()
-    kept = cache / "pages" / f"{hashlib.sha256(name.encode() + data).hexdigest()[:24]}-4.json"
+    kept = cache / "pages" / f"{hashlib.sha256(name.encode() + data).hexdigest()[:24]}-5.json"
     if kept.exists():
         return {int(page): (text, basis) for page, (text, basis) in json.loads(kept.read_text(encoding="utf-8")).items()}
     pages: dict[int, list] = {}
