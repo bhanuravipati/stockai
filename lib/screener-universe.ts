@@ -5,13 +5,14 @@
  * Three refreshes, run by `refreshIfDue` on the market clock:
  * - "quotes": one read of Yahoo's list, prices only. Every 15 minutes while the market is open.
  * - "full":   the list, then each company's figures. After each close.
- * - "growth": quarterly growth, and once a week each company's yearly statements and past prices (the `yearly` metrics). After the full one.
+ * - "growth": the last quarters and daily prices (the `recent` metrics), and once a week each company's yearly statements
+ *             and past prices (the `yearly` metrics). After the full one. Then what needs everyone at once: ranks and industries.
  */
 import { prisma } from "./db";
 import type { Prisma } from "./generated/prisma/client";
 import { buildIndex, pickCompanies, screened, type ListingIndex } from "./listings";
 import { closeMissed, lastClose, quotesDue } from "./market-clock";
-import { magicRanks, readAgain, type YearlyMetrics } from "./company-metrics";
+import { placesAmongAll, readAgain, type YearlyMetrics } from "./company-metrics";
 import { PEER_COLUMNS } from "./peer-columns";
 import {
   assemblePeerMetrics,
@@ -19,10 +20,13 @@ import {
   fetchPeerQuoteSummary,
   fetchNiftyGrowth,
   fetchPast,
-  fetchQuarterlyGrowth,
+  fetchNiftyYear,
+  fetchRecent,
   fetchSectors,
   mapWithConcurrency,
   metricsFromPast,
+  metricsFromRecent,
+  quarterlyGrowth,
   snapshotRowToPeerMetrics,
   type PeerFetchResult,
 } from "./yfinance";
@@ -42,7 +46,7 @@ export interface RefreshResult {
 }
 type Outcome = Omit<RefreshResult, "durationMs" | "mode">;
 
-/** Companies at a time: 8 requests in all, or 12 when a company's past is read as well. */
+/** Companies at a time: 8 requests in all, or 16 when a company's past is read as well. */
 const SUMMARY_CONCURRENCY = 8;
 const GROWTH_CONCURRENCY = 4;
 /** Postgres takes 65,535 values in one statement, and a company has about 45. */
@@ -54,6 +58,8 @@ const GROWTH_BUDGET_MS = 240 * 1000;
 const GROWTH_LEFTOVER = 0.05;
 /** Columns the growth step fills. */
 const GROWTH_KEYS: ReadonlySet<string> = new Set(["salesVarQoQ", "profitVarQoQ", "operatingCashFlow", "freeCashFlow"]);
+
+const RECENT_KEYS: ReadonlySet<string> = new Set(["strength", ...PEER_COLUMNS.filter((c) => c.from === "recent").map((c) => c.key)]);
 
 export interface Universe {
   /** Largest first. */
@@ -197,7 +203,7 @@ async function refreshAll(): Promise<Outcome> {
   });
   const parts = Array.from({ length: Math.ceil(rows.length / SAVE_AT_ONCE) }, (_, i) => rows.slice(i * SAVE_AT_ONCE, (i + 1) * SAVE_AT_ONCE));
   await prisma.$transaction([prisma.screenerMetric.deleteMany(), ...parts.map((data) => prisma.screenerMetric.createMany({ data }))]);
-  await saveMagicRanks();
+  await savePlaces();
   return { ok: true, listed: companies.length, upserted: found.length, failed: wanted.length - found.length };
 }
 
@@ -221,14 +227,15 @@ async function refreshQuotes(): Promise<Outcome> {
 }
 
 /** A place among all the others, so it is worked out for everyone at once. */
-async function saveMagicRanks(): Promise<void> {
-  const rows = (await prisma.screenerMetric.findMany()).map(snapshotRowToPeerMetrics);
-  const ranks = [...magicRanks(rows)].map(([symbol, rank]) => ({ symbol, rank }));
+const PLACES = ["magicRank", "relativeStrength", "industryPe", "industryPb", "industrySalesShare"];
+async function savePlaces(): Promise<void> {
+  const rows = (await prisma.screenerMetric.findMany()).map((r) => ({ ...snapshotRowToPeerMetrics(r), strength: (r.yearly as YearlyMetrics | null)?.strength }));
+  const places = [...placesAmongAll(rows)].map(([symbol, found]) => ({ symbol, found }));
   await prisma.$executeRaw`
     UPDATE "ScreenerMetric" m
-    SET "yearly" = (m."yearly" - 'magicRank') || CASE WHEN r.rank IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('magicRank', r.rank) END
-    FROM "ScreenerMetric" s LEFT JOIN jsonb_to_recordset(${JSON.stringify(ranks)}::jsonb) AS r(symbol text, rank int) ON r.symbol = s."symbol"
-    WHERE m."symbol" = s."symbol" AND m."yearly" IS NOT NULL`;
+    SET "yearly" = (m."yearly" - ${PLACES}::text[]) || r.found
+    FROM jsonb_to_recordset(${JSON.stringify(places)}::jsonb) AS r(symbol text, found jsonb)
+    WHERE m."symbol" = r.symbol AND m."yearly" IS NOT NULL`;
 }
 
 /** Oldest first, so a run that stops at its time limit is carried on by the next. */
@@ -239,29 +246,34 @@ async function refreshGrowth(): Promise<Outcome> {
     orderBy: { growthUpdatedAt: { sort: "asc", nulls: "first" } },
     select: { symbol: true, yahooTicker: true, sector: true, industry: true, marketCap: true, peRatio: true, statementRate: true, price: true, yearly: true },
   });
-  const nifty3y = rows.length ? await fetchNiftyGrowth() : null;
+  const [nifty3y, nifty1y] = rows.length ? await Promise.all([fetchNiftyGrowth(), fetchNiftyYear()]) : [null, null];
   let failed = 0;
   let updated = 0;
   await mapWithConcurrency(rows, GROWTH_CONCURRENCY, async ({ symbol, yahooTicker, sector, industry, marketCap, peRatio, statementRate, price, yearly: saved }) => {
     if (Date.now() > stopAt) return;
     try {
-      const [growth, past] = await Promise.all([
-        fetchQuarterlyGrowth(yahooTicker),
+      const [recent, past] = await Promise.all([
+        fetchRecent(yahooTicker),
         readAgain(saved as YearlyMetrics | null, price) ? fetchPast(yahooTicker) : null,
       ]);
       let more = {};
+      let kept = saved as YearlyMetrics | null;
       if (past) {
         const { operatingCashFlow = null, freeCashFlow = null, ...yearly } = metricsFromPast(past, {
           sector: sector ?? undefined, industry: industry ?? undefined, price: price ?? undefined, marketCap: marketCap ?? undefined, peRatio: peRatio ?? undefined, statementRate, nifty3y,
         });
-        more = { operatingCashFlow, freeCashFlow, yearly };
+        more = { operatingCashFlow, freeCashFlow };
+        kept = yearly;
       }
-      await prisma.screenerMetric.updateMany({ where: { symbol }, data: { ...growth, ...more, growthUpdatedAt: new Date() } });
+      // Last time's go first, so that one Yahoo no longer supports does not stay for ever.
+      const steady = Object.fromEntries(Object.entries(kept ?? {}).filter(([key]) => !RECENT_KEYS.has(key)));
+      const yearly = { ...steady, ...metricsFromRecent(recent, { rate: kept?.rate ?? null, nifty1y }) };
+      await prisma.screenerMetric.updateMany({ where: { symbol }, data: { ...quarterlyGrowth(recent.quarters), ...more, yearly, growthUpdatedAt: new Date() } });
       updated++;
     } catch {
       failed++;
     }
   });
-  if (updated) await saveMagicRanks();
+  if (updated) await savePlaces();
   return { ok: true, updated, failed };
 }

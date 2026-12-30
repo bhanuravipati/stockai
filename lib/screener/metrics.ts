@@ -38,6 +38,11 @@ export const ALIASES: Record<string, PeerColumnDef["key"]> = {
   "200dma": "avg200",
   fscore: "piotroski",
   zscore: "altmanZ",
+  mscore: "beneish",
+  ncavps: "ncavPerShare",
+  cwip: "capitalWork",
+  rs: "relativeStrength",
+  netFixedAssets: "netBlock",
   insiders: "insiderHolding",
   promoterHolding: "insiderHolding",
 };

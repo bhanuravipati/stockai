@@ -7,6 +7,7 @@
  * - none: its own column of ScreenerMetric, from Yahoo's summary of the company.
  * - "summary": the `summary` JSON column, from the same Yahoo call.
  * - "yearly": the `yearly` JSON column, worked out from the yearly statements.
+ * - "recent": the `yearly` JSON column too, but read again after every close: the last quarters and a year of daily prices (lib/recent-metrics.ts).
  * - "worked": nowhere. Worked out from the others when read (lib/company-metrics.ts).
  * So a new metric needs no database change.
  */
@@ -21,8 +22,10 @@ export type PeerColumnGroup =
   | "P&L"
   | "Leverage & Liquidity"
   | "Cash Flow"
+  | "Assets & Investment"
   | "Efficiency"
   | "Growth"
+  | "Quarterly Results"
   | "Quality Scores"
   | "Dividends"
   | "Price Trend"
@@ -38,7 +41,7 @@ export interface PeerColumnDef {
   rawFraction?: boolean;
   /** Yahoo sends 45 for 0.45 times. */
   rawPercent?: boolean;
-  from?: "summary" | "yearly" | "worked";
+  from?: "summary" | "yearly" | "recent" | "worked";
   /** What it is and how to read it, in a line. Shown wherever a metric is picked or listed. */
   about: string;
   /** Selected out of the box. */
@@ -60,6 +63,7 @@ export const PEER_COLUMNS: PeerColumnDef[] = [
   { key: "totalAssets", label: "Total Assets", group: "Price & Size", format: "cr", neutral: true, from: "yearly", about: "Everything the company owns, at the last year end" },
   { key: "sharesOutstanding", label: "Shares Outstanding", group: "Price & Size", format: "count", neutral: true, from: "summary", about: "How many shares the company has issued" },
   { key: "employees", label: "Employees", group: "Price & Size", format: "count", neutral: true, from: "summary", about: "Full-time staff" },
+  { key: "industrySalesShare", label: "Share of Industry Sales", group: "Price & Size", format: "percent", rawFraction: true, from: "yearly", about: "Its sales out of those of all companies we screen in its industry" },
 
   // Valuation
   { key: "peRatio", label: "P/E Ratio", group: "Valuation", format: "ratio", default: true, neutral: true, about: "Price over the last 12 months' earnings per share: what you pay for ₹1 of profit" },
@@ -81,6 +85,15 @@ export const PEER_COLUMNS: PeerColumnDef[] = [
   { key: "peVsPast", label: "P/E vs Its Past", group: "Valuation", format: "percent", rawFraction: true, neutral: true, from: "worked", about: "Today's P/E against its usual one at the last three or four year ends. -20% means a fifth cheaper than usual" },
   { key: "pegReal", label: "PEG on Real Growth", group: "Valuation", format: "ratio", neutral: true, from: "worked", about: "P/E over the EPS growth of the last three years, not a forecast. Peter Lynch saw 1 as fair and less as cheap" },
   { key: "priceAheadOfEps3y", label: "Price Ahead of EPS (3Y)", group: "Valuation", format: "percent", rawFraction: true, neutral: true, from: "worked", about: "Yearly price growth less yearly EPS growth, in points. Well above zero means the price ran ahead of profit" },
+  { key: "evToEbit", label: "EV / EBIT", group: "Valuation", format: "ratio", invert: true, from: "worked", about: "Enterprise value for each rupee of profit before interest and tax. Lower is cheaper" },
+  { key: "peAverage3y", label: "P/E on Average Profit (3Y)", group: "Valuation", format: "ratio", invert: true, from: "worked", about: "Price over the average of three years' earnings, so one very good year does not make it look cheap" },
+  { key: "industryPe", label: "Industry P/E", group: "Valuation", format: "ratio", neutral: true, from: "yearly", about: "The middle P/E of the companies we screen in its industry, at least five of them" },
+  { key: "peVsIndustry", label: "P/E vs Industry", group: "Valuation", format: "percent", rawFraction: true, invert: true, from: "worked", about: "-20% means a P/E a fifth lower than its industry's middle one" },
+  { key: "industryPb", label: "Industry P/B", group: "Valuation", format: "ratio", neutral: true, from: "yearly", about: "The middle P/B of the companies we screen in its industry" },
+  { key: "pbVsIndustry", label: "P/B vs Industry", group: "Valuation", format: "percent", rawFraction: true, invert: true, from: "worked", about: "-20% means a P/B a fifth lower than its industry's middle one. Most useful for lenders" },
+  { key: "priceToTangibleBook", label: "Price / Tangible Book", group: "Valuation", format: "ratio", invert: true, from: "worked", about: "Like P/B, but without goodwill and other things that cannot be sold" },
+  { key: "ncavPerShare", label: "NCAV per Share", group: "Valuation", format: "inr", from: "yearly", about: "Current assets less everything owed, per share. Graham bought below two thirds of it" },
+  { key: "grahamUpside", label: "Graham Upside", group: "Valuation", format: "percent", rawFraction: true, from: "worked", about: "How far the Graham Number is above the price. Above zero is cheap by Graham's rule" },
 
   // Profitability
   { key: "roe", label: "ROE", group: "Profitability", format: "percent", rawFraction: true, default: true, about: "Return on equity: profit earned on the owners' money. Heavy debt can push it up" },
@@ -97,6 +110,14 @@ export const PEER_COLUMNS: PeerColumnDef[] = [
   { key: "roceChange3y", label: "ROCE Change (3Y)", group: "Profitability", format: "percent", rawFraction: true, from: "yearly", about: "ROCE now less three years ago, in points. Above zero means a better business. Not for lenders" },
   { key: "returnOnNewCapital", label: "Return on New Capital", group: "Profitability", format: "percent", rawFraction: true, from: "yearly", about: "Extra EBIT earned on the capital added in three years. Shows if growth was worth its cost. Blank if little was added" },
   { key: "otherIncomeShare", label: "Other Income Share", group: "Profitability", format: "percent", rawFraction: true, invert: true, from: "yearly", about: "Profit before tax that came from outside the main business, one-off items included. High means weaker quality" },
+  { key: "grossProfitToAssets", label: "Gross Profit / Assets", group: "Profitability", format: "percent", rawFraction: true, from: "yearly", about: "Novy-Marx's quality test: about 33% or more is strong" },
+  { key: "roeChange3y", label: "ROE Change (3Y)", group: "Profitability", format: "percent", rawFraction: true, from: "yearly", about: "ROE now less ROE three years ago, in points" },
+  { key: "marginChange3y", label: "Operating Margin Change (3Y)", group: "Profitability", format: "percent", rawFraction: true, from: "yearly", about: "EBIT margin now less that of three years ago, in points" },
+  { key: "grossMarginChange1y", label: "Gross Margin Change (1Y)", group: "Profitability", format: "percent", rawFraction: true, from: "yearly", about: "In points. Rising means better prices or cheaper materials" },
+  { key: "lowestRoce4y", label: "Lowest ROCE (4Y)", group: "Profitability", format: "percent", rawFraction: true, from: "yearly", about: "Its worst year of the last four. Above 15% is steady quality" },
+  { key: "lowestRoe4y", label: "Lowest ROE (4Y)", group: "Profitability", format: "percent", rawFraction: true, from: "yearly", about: "Its worst year of the last four. Works for lenders too" },
+  { key: "lowestMargin4y", label: "Lowest Operating Margin (4Y)", group: "Profitability", format: "percent", rawFraction: true, from: "yearly", about: "EBIT margin in the worst of the last four years: what a bad year looks like" },
+  { key: "taxRate", label: "Tax Rate", group: "Profitability", format: "percent", rawFraction: true, neutral: true, from: "yearly", about: "Tax out of profit before tax. Far below 25% deserves a look at why" },
 
   // P&L essentials
   { key: "revenue", label: "Revenue", group: "P&L", format: "cr", neutral: true, about: "Sales over the last 12 months" },
@@ -124,6 +145,12 @@ export const PEER_COLUMNS: PeerColumnDef[] = [
   { key: "totalLiabilities", label: "Total Liabilities", group: "Leverage & Liquidity", format: "cr", invert: true, from: "yearly", about: "Everything the company owes, at the last year end" },
   { key: "workingCapital", label: "Working Capital", group: "Leverage & Liquidity", format: "cr", from: "yearly", about: "What comes in within a year less what is due within a year. Not for lenders" },
   { key: "cashPerShare", label: "Cash per Share", group: "Leverage & Liquidity", format: "inr", from: "summary", about: "Cash held for each share" },
+  { key: "debtChange1y", label: "Debt Change (1Y)", group: "Leverage & Liquidity", format: "cr", invert: true, from: "yearly", about: "Below zero means loans were repaid last year" },
+  { key: "debtChange3y", label: "Debt Change (3Y)", group: "Leverage & Liquidity", format: "cr", invert: true, from: "yearly", about: "Below zero means it owes less than three years ago" },
+  { key: "costOfDebt", label: "Cost of Debt", group: "Leverage & Liquidity", format: "percent", rawFraction: true, invert: true, from: "yearly", about: "Interest over the average debt of the year. High means lenders see risk" },
+  { key: "assetsToEquity", label: "Assets / Equity", group: "Leverage & Liquidity", format: "ratio", invert: true, from: "yearly", about: "How far its own money is stretched. For lenders, around 6 to 10 is common" },
+  { key: "intangiblesToNetWorth", label: "Intangibles / Net Worth", group: "Leverage & Liquidity", format: "percent", rawFraction: true, invert: true, from: "yearly", about: "Goodwill and the like out of net worth. High means past purchases could be written off" },
+  { key: "retainedEarnings", label: "Retained Earnings", group: "Leverage & Liquidity", format: "cr", from: "yearly", about: "Profit kept in the business over all its years" },
 
   // Cash Flow
   { key: "operatingCashFlow", label: "Operating Cash Flow", group: "Cash Flow", format: "cr", about: "From the last yearly statement" },
@@ -134,6 +161,18 @@ export const PEER_COLUMNS: PeerColumnDef[] = [
   { key: "accruals", label: "Accruals", group: "Cash Flow", format: "percent", rawFraction: true, invert: true, from: "yearly", about: "Profit less operating cash flow, over total assets. Above zero means profit not yet received in cash" },
   { key: "fcfMargin", label: "FCF Margin", group: "Cash Flow", format: "percent", rawFraction: true, from: "yearly", about: "Free cash flow as a share of sales. Not for lenders" },
   { key: "capexToSales", label: "Capex / Sales", group: "Cash Flow", format: "percent", rawFraction: true, neutral: true, from: "yearly", about: "Spending on plant and equipment as a share of sales. High means the business needs a lot of money to run" },
+  { key: "cashToEbitda3y", label: "Cash Flow / EBITDA (3Y)", group: "Cash Flow", format: "percent", rawFraction: true, from: "yearly", about: "Operating cash flow of three years over their EBITDA. Above about 70% is healthy" },
+  { key: "cashFlowGrowth3y", label: "Cash Flow Growth (3Y)", group: "Cash Flow", format: "percent", rawFraction: true, from: "yearly", about: "Operating cash flow, a year, over three financial years" },
+  { key: "fcfGrowth3y", label: "FCF Growth (3Y)", group: "Cash Flow", format: "percent", rawFraction: true, from: "yearly", about: "Free cash flow, a year, over three financial years" },
+  { key: "positiveFcfYears", label: "Years of Positive FCF", group: "Cash Flow", format: "count", from: "yearly", about: "How many of the last four years left cash after investments" },
+  { key: "netBlock", label: "Net Block", group: "Assets & Investment", format: "cr", neutral: true, from: "yearly", about: "Land, buildings and machines after depreciation, with leases and work in progress. Not for lenders" },
+  { key: "netBlockGrowth1y", label: "Net Block Growth (1Y)", group: "Assets & Investment", format: "percent", rawFraction: true, from: "yearly", about: "How much its plants and machines grew last year. A big rise means new capacity" },
+  { key: "netBlockGrowth3y", label: "Net Block Growth (3Y)", group: "Assets & Investment", format: "percent", rawFraction: true, from: "yearly", about: "A year, over three financial years. 26% a year is a doubling" },
+  { key: "capitalWork", label: "Capital Work in Progress", group: "Assets & Investment", format: "cr", neutral: true, from: "yearly", about: "Money already spent on plants not yet in use" },
+  { key: "capitalWorkToNetBlock", label: "Work in Progress / Net Block", group: "Assets & Investment", format: "percent", rawFraction: true, neutral: true, from: "yearly", about: "How much of its plants is still being built. High means capacity is on the way" },
+  { key: "capexToDepreciation", label: "Capex / Depreciation", group: "Assets & Investment", format: "ratio", from: "yearly", about: "Above 1 means it is growing its plants, below 1 that it is letting them age" },
+  { key: "liquidAssets", label: "Liquid Assets", group: "Assets & Investment", format: "cr", from: "yearly", about: "Cash, deposits and financial investments together. Not for lenders" },
+  { key: "liquidToMarketCap", label: "Liquid Assets / Market Cap", group: "Assets & Investment", format: "percent", rawFraction: true, from: "worked", about: "How much of the price is covered by cash and investments, before debt" },
 
   // Efficiency
   { key: "assetTurnover", label: "Asset Turnover", group: "Efficiency", format: "ratio", from: "yearly", about: "Sales for each rupee of assets" },
@@ -142,6 +181,10 @@ export const PEER_COLUMNS: PeerColumnDef[] = [
   { key: "inventoryDays", label: "Inventory Days", group: "Efficiency", format: "days", invert: true, from: "yearly", about: "How long goods stay in stock" },
   { key: "payableDays", label: "Payable Days", group: "Efficiency", format: "days", neutral: true, from: "yearly", about: "How long the company takes to pay suppliers" },
   { key: "cashCycle", label: "Cash Conversion Cycle", group: "Efficiency", format: "days", invert: true, from: "yearly", about: "Debtor days plus inventory days less payable days" },
+  { key: "workingCapitalDays", label: "Working Capital Days", group: "Efficiency", format: "days", invert: true, from: "yearly", about: "Days of sales tied up in stock and unpaid bills, less what it owes suppliers" },
+  { key: "fixedAssetTurnover", label: "Fixed Asset Turnover", group: "Efficiency", format: "ratio", from: "yearly", about: "Sales for each rupee of plants and machines" },
+  { key: "debtorDaysChange3y", label: "Debtor Days Change (3Y)", group: "Efficiency", format: "days", invert: true, from: "yearly", about: "Above zero means customers pay later than three years ago" },
+  { key: "inventoryDaysChange3y", label: "Inventory Days Change (3Y)", group: "Efficiency", format: "days", invert: true, from: "yearly", about: "Above zero means stock sits longer than three years ago" },
 
   // Growth
   { key: "revenueGrowth", label: "Revenue Growth", group: "Growth", format: "percent", rawFraction: true, about: "The latest quarter against the same quarter a year ago" },
@@ -161,17 +204,38 @@ export const PEER_COLUMNS: PeerColumnDef[] = [
   { key: "sustainableGrowth", label: "Sustainable Growth", group: "Growth", format: "percent", rawFraction: true, from: "worked", about: "ROE x the part of profit kept: how fast it can grow without new loans or shares" },
   { key: "netWorthGrowth3y", label: "Net Worth Growth (3Y)", group: "Growth", format: "percent", rawFraction: true, from: "yearly", about: "A year, over three financial years" },
   { key: "shareGrowth3y", label: "Share Count Growth (3Y)", group: "Growth", format: "percent", rawFraction: true, invert: true, from: "yearly", about: "A year. Above zero means owners were diluted" },
+  { key: "lowestSalesGrowth3y", label: "Lowest Sales Growth (3Y)", group: "Growth", format: "percent", rawFraction: true, from: "yearly", about: "The slowest of the last three years. Above 10% is growth without a pause" },
+  { key: "shareGrowth1y", label: "Share Count Growth (1Y)", group: "Growth", format: "percent", rawFraction: true, invert: true, from: "yearly", about: "Above zero means owners were diluted last year; below zero, shares were bought back" },
+  { key: "quarterlySales", label: "Quarterly Sales", group: "Quarterly Results", format: "cr", from: "recent", about: "Sales in the latest quarter. Not for lenders" },
+  { key: "salesPrecedingQuarter", label: "Sales Preceding Quarter", group: "Quarterly Results", format: "cr", from: "recent", about: "Sales in the quarter before the latest" },
+  { key: "salesYearAgoQuarter", label: "Sales Year Ago Quarter", group: "Quarterly Results", format: "cr", from: "recent", about: "Sales in the same quarter a year ago" },
+  { key: "quarterlyProfit", label: "Quarterly Profit", group: "Quarterly Results", format: "cr", from: "recent", about: "Net profit in the latest quarter" },
+  { key: "profitPrecedingQuarter", label: "Profit Preceding Quarter", group: "Quarterly Results", format: "cr", from: "recent", about: "Net profit in the quarter before the latest" },
+  { key: "profitYearAgoQuarter", label: "Profit Year Ago Quarter", group: "Quarterly Results", format: "cr", from: "recent", about: "Net profit in the same quarter a year ago. Below zero with a profit now is a turnaround" },
+  { key: "quarterlyOperatingGrowth", label: "Quarterly Operating Profit Growth", group: "Quarterly Results", format: "percent", rawFraction: true, from: "recent", about: "Operating profit, the latest quarter against the same quarter a year ago" },
+  { key: "quarterlyOperatingMargin", label: "Quarterly Operating Margin", group: "Quarterly Results", format: "percent", rawFraction: true, from: "recent", about: "Operating profit out of the latest quarter's sales" },
+  { key: "quarterlyMarginChange1y", label: "Quarterly Margin Change (1Y)", group: "Quarterly Results", format: "percent", rawFraction: true, from: "recent", about: "The latest quarter's operating margin less that of the same quarter a year ago, in points" },
+  { key: "quarterlyNetMargin", label: "Quarterly Net Margin", group: "Quarterly Results", format: "percent", rawFraction: true, from: "recent", about: "Net profit out of the latest quarter's sales" },
+  { key: "quarterlyProfitVsUsual", label: "Quarterly Profit vs Usual", group: "Quarterly Results", format: "percent", rawFraction: true, from: "recent", about: "The latest quarter's profit against the average of the four quarters before it" },
+  { key: "risingSalesQuarters", label: "Quarters of Rising Sales", group: "Quarterly Results", format: "count", from: "recent", about: "How many quarters in a row sales rose on the quarter before, from 0 to 4" },
+  { key: "risingProfitQuarters", label: "Quarters of Rising Profit", group: "Quarterly Results", format: "count", from: "recent", about: "How many quarters in a row profit rose on the quarter before, from 0 to 4" },
+  { key: "profitableQuarters", label: "Profitable Quarters", group: "Quarterly Results", format: "count", from: "recent", about: "How many of the last four quarters made a profit" },
 
   // Quality Scores
   { key: "piotroski", label: "Piotroski Score", group: "Quality Scores", format: "count", from: "yearly", about: "0 to 9: nine checks on profit, debt and efficiency. 7 or more is strong. Not for lenders" },
   { key: "altmanZ", label: "Altman Z Score", group: "Quality Scores", format: "ratio", from: "worked", about: "Risk of failing. Above 3 is safe, below 1.8 is a warning. Not for lenders" },
   { key: "magicRank", label: "Magic Formula Rank", group: "Quality Scores", format: "count", invert: true, from: "yearly", about: "Joel Greenblatt's list of good companies at low prices: high ROCE and high EBIT over enterprise value. 1 is best. Not for finance, utilities, or companies living on one-off gains" },
+  { key: "beneish", label: "Beneish M Score", group: "Quality Scores", format: "ratio", invert: true, from: "yearly", about: "Looks for signs of dressed-up profit. Above about -1.78 deserves a closer look" },
+  { key: "ruleOf40", label: "Rule of 40", group: "Quality Scores", format: "percent", rawFraction: true, from: "yearly", about: "Last year's sales growth plus FCF margin. Software companies aim for 40% or more" },
+  { key: "relativeStrength", label: "Relative Strength", group: "Quality Scores", format: "score", from: "yearly", about: "From 1 to 99: 90 means its price did better than about 90% of the companies we screen over a year, the last three months counting double" },
 
   // Dividends
   { key: "dividendYield", label: "Dividend Yield", group: "Dividends", format: "percent", rawFraction: true, about: "A year's dividends as a share of the price" },
   { key: "payoutRatio", label: "Payout Ratio", group: "Dividends", format: "percent", rawFraction: true, about: "The part of profit paid out as dividends" },
   { key: "avgDividendYield5y", label: "Average Dividend Yield (5Y)", group: "Dividends", format: "percent", from: "summary", about: "The usual dividend yield over five years, to compare with today's" },
   { key: "dividendPerShare", label: "Dividend per Share", group: "Dividends", format: "inr", from: "summary", about: "Dividends for each share in a year" },
+  { key: "dividendGrowth3y", label: "Dividend Growth (3Y)", group: "Dividends", format: "percent", rawFraction: true, from: "yearly", about: "Dividend paid per share, a year, over three financial years" },
+  { key: "dividendToFcf", label: "Dividend / Free Cash Flow", group: "Dividends", format: "percent", rawFraction: true, neutral: true, from: "yearly", about: "Above 100% means the dividend was more than the cash left over" },
 
   // Price Trend
   { key: "return1y", label: "1Y Return", group: "Price Trend", format: "percent", rawFraction: true, from: "summary", about: "How much the price moved in a year, without dividends" },
@@ -190,6 +254,21 @@ export const PEER_COLUMNS: PeerColumnDef[] = [
   { key: "volume", label: "Volume", group: "Price Trend", format: "count", neutral: true, from: "summary", about: "Shares traded on the last full day" },
   { key: "avgVolume", label: "Average Volume", group: "Price Trend", format: "count", neutral: true, from: "summary", about: "Shares traded a day, over three months" },
   { key: "tradedValue", label: "Average Traded Value", group: "Price Trend", format: "cr", neutral: true, from: "worked", about: "Money traded a day. Low means hard to buy or sell in size" },
+  { key: "return1w", label: "1W Return", group: "Price Trend", format: "percent", rawFraction: true, from: "recent", about: "How much the price moved in a week, up to the last close" },
+  { key: "return1m", label: "1M Return", group: "Price Trend", format: "percent", rawFraction: true, from: "recent", about: "How much the price moved in a month, up to the last close" },
+  { key: "return3m", label: "3M Return", group: "Price Trend", format: "percent", rawFraction: true, from: "recent", about: "How much the price moved in three months, up to the last close" },
+  { key: "return6m", label: "6M Return", group: "Price Trend", format: "percent", rawFraction: true, from: "recent", about: "How much the price moved in six months, up to the last close" },
+  { key: "beatNifty1y", label: "Beat the Nifty (1Y)", group: "Price Trend", format: "percent", rawFraction: true, from: "recent", about: "A year's price move less that of the Nifty 50, in points" },
+  { key: "rsi", label: "RSI", group: "Price Trend", format: "score", neutral: true, from: "recent", about: "14-day momentum from 0 to 100. Below 30 is called oversold, above 70 overbought" },
+  { key: "macd", label: "MACD", group: "Price Trend", format: "inr", neutral: true, from: "recent", about: "The 12-day average price less the 26-day one. Above its signal means momentum is turning up" },
+  { key: "macdSignal", label: "MACD Signal", group: "Price Trend", format: "inr", neutral: true, from: "recent", about: "The 9-day average of MACD, to compare it with" },
+  { key: "sinceGoldenCross", label: "Days Since Golden Cross", group: "Price Trend", format: "days", neutral: true, from: "recent", about: "Trading days since the 50-day average rose above the 200-day one. Blank if it is not above, or did so more than about 80 days ago" },
+  { key: "sinceDeathCross", label: "Days Since Death Cross", group: "Price Trend", format: "days", neutral: true, from: "recent", about: "Trading days since the 50-day average fell below the 200-day one. Blank if it is not below, or did so more than about 80 days ago" },
+  { key: "volatility1y", label: "Volatility (1Y)", group: "Price Trend", format: "percent", rawFraction: true, invert: true, from: "recent", about: "How widely the price swings, as a yearly figure. About 25% is calm, above 50% is wild" },
+  { key: "biggestFall1y", label: "Biggest Fall (1Y)", group: "Price Trend", format: "percent", rawFraction: true, from: "recent", about: "The worst drop from a high in the last year, by daily closes" },
+  { key: "volumeWeek", label: "Average Volume (1W)", group: "Price Trend", format: "count", neutral: true, from: "recent", about: "Shares traded a day over the last five trading days" },
+  { key: "volumeYear", label: "Average Volume (1Y)", group: "Price Trend", format: "count", neutral: true, from: "recent", about: "Shares traded a day over the last year" },
+  { key: "volumeSurge", label: "Volume Surge", group: "Price Trend", format: "ratio", neutral: true, from: "recent", about: "This week's volume over the year's average. 5 means five times the usual trading" },
 
   // Ownership & Analysts
   { key: "insiderHolding", label: "Insider Holding", group: "Ownership & Analysts", format: "percent", rawFraction: true, from: "summary", about: "Roughly the promoters' share, as Yahoo reports it" },
@@ -255,8 +334,10 @@ export const PEER_COLUMN_GROUPS: PeerColumnGroup[] = [
   "P&L",
   "Leverage & Liquidity",
   "Cash Flow",
+  "Assets & Investment",
   "Efficiency",
   "Growth",
+  "Quarterly Results",
   "Quality Scores",
   "Dividends",
   "Price Trend",
@@ -284,7 +365,7 @@ function formatByType(column: PeerColumnDef, value: number, crAlreadyScaled: boo
     case "score":
       return String(Math.round(value));
     case "days":
-      return `${Math.round(value).toLocaleString("en-IN")} days`;
+      return `${(Math.round(value) + 0).toLocaleString("en-IN")} days`;
     case "count":
       return Math.round(value).toLocaleString("en-IN");
     case "ratio":

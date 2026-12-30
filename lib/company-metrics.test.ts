@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { indexGrowth, isLender, magicRanks, priceMetrics, readAgain, workedOut, yearlyMetrics, type YearRow } from "./company-metrics";
+import { indexGrowth, isLender, magicRanks, MADE, placesAmongAll, priceMetrics, readAgain, workedOut, yearlyMetrics, type YearRow } from "./company-metrics";
 import { formatPeerValue, getPeerColumn, PEER_COLUMN_GROUPS, PEER_COLUMNS, SCREEN_COLUMNS, toChartValue } from "./peer-columns";
 import { compileScreen, evaluateRow } from "./screener";
 
@@ -151,7 +151,7 @@ test("what follows from today's price and the past", () => {
 });
 
 test("the past is read again after a week, or after a move that may be a split", () => {
-  const saved = { readAt: now, readPrice: 100 };
+  const saved = { readAt: now, readPrice: 100, made: MADE };
   const day = 86_400_000;
   assert.deepEqual([readAgain(null, 100, now), readAgain(saved, 110, now + day), readAgain(saved, 100, now + 8 * day), readAgain(saved, 50, now + day)], [true, false, true, true]);
 });
@@ -181,4 +181,54 @@ test("Debt / Equity is in times: Yahoo's 45 is 0.45", () => {
   assert.ok(plan.ok);
   const matches = (debtToEquity?: number) => evaluateRow(plan.plan.rowAst, { symbol: "A", name: "A", debtToEquity });
   assert.deepEqual([matches(45), matches(150), matches()], [true, false, false]);
+});
+
+test("plants, debt, and the worst of four years", () => {
+  const rows = [
+    row(2023, { netPPE: 200, totalDebt: 300, operatingRevenue: 800, EBIT: 80, cashDividendsPaid: -10 }), row(2024, { netPPE: 250, operatingRevenue: 880 }),
+    row(2025, { netPPE: 320, totalDebt: 100, operatingRevenue: 900, grossProfit: 315 }),
+    row(2026, { netPPE: 400, totalDebt: 100, constructionInProgress: 100, reconciledDepreciation: 25, cashDividendsPaid: -80, taxProvision: 30, pretaxIncome: 120, tangibleBookValue: 450, cashCashEquivalentsAndShortTermInvestments: 50, investmentinFinancialAssets: 20, currentAssets: 700 }),
+  ];
+  const m = read(rows, { rate: 2 });
+  assert.deepEqual([m.netBlock, m.capitalWork, m.liquidAssets, m.debtChange3y, m.debtChange1y, m.tangibleBook, m.eps3y], [800, 200, 140, -400, 0, 900, 20]);
+  near(m.netBlockGrowth1y, 0.25);
+  near(m.netBlockGrowth3y, 2 ** (1 / 3) - 1);
+  near(m.capitalWorkToNetBlock, 0.25);
+  near(m.capexToDepreciation, 2);
+  near(m.costOfDebt, 0.2);
+  near(m.ncavPerShare, 40);
+  near(m.lowestMargin4y, 0.1);
+  near(m.lowestRoce4y, 0.1);
+  near(m.lowestSalesGrowth3y, 900 / 880 - 1);
+  near(m.grossMarginChange1y, 0.05);
+  near(m.marginChange3y, 0.1);
+  near(m.dividendGrowth3y, 1);
+  near(m.dividendToFcf, 0.8);
+  near(m.taxRate, 0.25);
+  near(m.workingCapitalDays, 0.13 * 365);
+  near(m.ruleOf40, 1000 / 900 - 1 + 0.1);
+  assert.equal(m.positiveFcfYears, 4);
+  assert.equal(read(rows.slice(1)).lowestRoce4y, undefined, "three years are not four");
+});
+
+test("Beneish: a company that did not change scores the sum of his weights, less cash behind the profit", () => {
+  const same = { netPPE: 400, reconciledDepreciation: 40, sellingGeneralAndAdministration: 50 };
+  near(read([row(2025, same), row(2026, same)]).beneish, -4.84 + 0.92 + 0.528 + 0.404 + 0.892 + 0.115 - 0.172 - 0.327 + 4.679 * -0.05);
+  assert.equal(read([row(2026, same)]).beneish, undefined);
+});
+
+test("beside everyone else: the industry's middle P/E, sales share, and strength from 1 to 99", () => {
+  const pes = [10, 20, 30, 40, -5, 60];
+  const rows = pes.map((peRatio, i) => ({ symbol: `S${i}`, name: "", industry: "Steel", peRatio, revenue: 100, strength: i / 10 }));
+  const places = placesAmongAll([...rows, { symbol: "ONE", name: "", industry: "Zinc", peRatio: 9, revenue: 5 }]);
+  assert.equal(places.get("S0")!.industryPe, 30);
+  near(places.get("S0")!.industrySalesShare, 1 / 6);
+  assert.deepEqual([places.get("S0")!.relativeStrength, places.get("S5")!.relativeStrength], [1, 99]);
+  assert.deepEqual([places.get("ONE")!.industryPe, places.get("ONE")!.relativeStrength], [undefined, undefined]);
+  near(workedOut({ ...rows[0], industryPe: 30 }).peVsIndustry, 10 / 30 - 1);
+});
+
+test("a metric added later is read at the next refresh, not a week on", () => {
+  assert.equal(readAgain({ readAt: now, made: MADE }, 100, now), false);
+  assert.equal(readAgain({ readAt: now }, 100, now), true);
 });

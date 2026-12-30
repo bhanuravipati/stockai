@@ -5,14 +5,15 @@
 
 import YahooFinance from "yahoo-finance2";
 import { PRICE_RANGES, type PriceRange } from "./price-range";
-import { indexGrowth, isLender, priceMetrics, workedOut, yearlyMetrics, type MonthBar, type YearlyMetrics, type YearRow } from "./company-metrics";
+import { indexGrowth, isLender, MADE, priceMetrics, workedOut, yearlyMetrics, type MonthBar, type YearlyMetrics, type YearRow } from "./company-metrics";
 import { latestYearProfit, statementRate } from "./money";
 import { PEER_COLUMNS } from "./peer-columns";
 import { applyGaps, splitGaps, type SplitEvent, type SplitGap } from "./price-splits";
 import { prisma } from "./db";
 import { INDUSTRY_SECTORS } from "./industry-sectors";
 import { normalizeCompanyName, type MarketRow } from "./listings";
-import { closeMissed } from "./market-clock";
+import { closeMissed, lastClose } from "./market-clock";
+import { lastQuarters, quarterMetrics, trendMetrics, yearMove, type RecentMetrics } from "./recent-metrics";
 import type { ScreenerMetric } from "./generated/prisma/client";
 
 export { PRICE_RANGES, type PriceRange };
@@ -1109,6 +1110,20 @@ export interface PeerMetrics {
   earningsYield?: number; fcfYield?: number; priceToCashFlow?: number; priceToFcf?: number; grahamNumber?: number;
   netDebt?: number; netDebtToEbitda?: number; debtToEbitda?: number; altmanZ?: number; fromHigh?: number; fromLow?: number;
   aboveAvg50?: number; aboveAvg200?: number; avg50Over200?: number; tradedValue?: number; targetUpside?: number;
+  // The same three kinds, added later: `from` in lib/peer-columns.ts says which is which
+  quarterlySales?: number; salesPrecedingQuarter?: number; salesYearAgoQuarter?: number; quarterlyProfit?: number; profitPrecedingQuarter?: number; profitYearAgoQuarter?: number;
+  quarterlyOperatingGrowth?: number; quarterlyOperatingMargin?: number; quarterlyMarginChange1y?: number; quarterlyNetMargin?: number; quarterlyProfitVsUsual?: number; risingSalesQuarters?: number;
+  risingProfitQuarters?: number; profitableQuarters?: number; netBlock?: number; netBlockGrowth1y?: number; netBlockGrowth3y?: number; capitalWork?: number;
+  capitalWorkToNetBlock?: number; capexToDepreciation?: number; liquidAssets?: number; liquidToMarketCap?: number; evToEbit?: number; peAverage3y?: number;
+  industryPe?: number; peVsIndustry?: number; industryPb?: number; pbVsIndustry?: number; priceToTangibleBook?: number; ncavPerShare?: number;
+  grahamUpside?: number; grossProfitToAssets?: number; roeChange3y?: number; marginChange3y?: number; grossMarginChange1y?: number; lowestRoce4y?: number;
+  lowestRoe4y?: number; lowestMargin4y?: number; taxRate?: number; debtChange1y?: number; debtChange3y?: number; costOfDebt?: number;
+  assetsToEquity?: number; intangiblesToNetWorth?: number; retainedEarnings?: number; cashToEbitda3y?: number; cashFlowGrowth3y?: number; fcfGrowth3y?: number;
+  positiveFcfYears?: number; workingCapitalDays?: number; fixedAssetTurnover?: number; debtorDaysChange3y?: number; inventoryDaysChange3y?: number; lowestSalesGrowth3y?: number;
+  shareGrowth1y?: number; beneish?: number; ruleOf40?: number; relativeStrength?: number; dividendGrowth3y?: number; dividendToFcf?: number;
+  return1w?: number; return1m?: number; return3m?: number; return6m?: number; beatNifty1y?: number; rsi?: number;
+  macd?: number; macdSignal?: number; sinceGoldenCross?: number; sinceDeathCross?: number; volatility1y?: number; biggestFall1y?: number;
+  volumeWeek?: number; volumeYear?: number; volumeSurge?: number; industrySalesShare?: number;
 }
 
 export interface PeerComparison {
@@ -1170,7 +1185,7 @@ export interface Past {
   years: YearRow[];
   prices: MonthBar[];
 }
-const NOTHING: Past & QuarterlyGrowth = { salesVarQoQ: null, profitVarQoQ: null, years: [], prices: [] };
+const NOTHING: Past & Recent = { quarters: [], days: [], years: [], prices: [] };
 /** Four full years, and the empty one Yahoo sends before them. */
 const STATEMENT_YEARS = 5;
 
@@ -1213,25 +1228,36 @@ async function fetchYears(ticker: string): Promise<YearRow[]> {
   return (years as YearRow[]).filter((y) => y?.date);
 }
 
-export async function fetchQuarterlyGrowth(ticker: string): Promise<QuarterlyGrowth> {
-  const period1 = new Date();
-  period1.setMonth(period1.getMonth() - 9);
-  const quarterly = await withRetry(() =>
-    yahooFinance.fundamentalsTimeSeries(
-      ticker,
-      { period1: period1.toISOString().split("T")[0], type: "quarterly", module: "financials" },
-      withTimeout()
-    )
+/** Five quarters, and time for the newest to be reported. */
+const QUARTERS_BACK_DAYS = 560;
+/** A year of prices, and enough before it for a 200-day average some months ago. */
+const DAILY_BACK_DAYS = 420;
+
+export interface Recent {
+  quarters: IncomeStatementPeriod[];
+  days: StockHistory[];
+}
+
+/** The last quarters and daily prices. Read after every close. Throws when Yahoo does not answer. */
+export async function fetchRecent(ticker: string): Promise<Recent> {
+  const [quarters, days] = await Promise.all([fetchQuarters(ticker), fetchDays(ticker)]);
+  return { quarters, days };
+}
+
+async function fetchQuarters(ticker: string): Promise<IncomeStatementPeriod[]> {
+  const period1 = addDays(new Date(), -QUARTERS_BACK_DAYS).toISOString().split("T")[0];
+  const rows = await withRetry(() =>
+    yahooFinance.fundamentalsTimeSeries(ticker, { period1, type: "quarterly", module: "financials" }, { ...withTimeout(), validateResult: false })
   );
-  return quarterlyGrowth(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (quarterly as any[])
+  return fillRevenue(
+    (rows as (YearRow & { netInterestIncome?: number })[])
       .filter((el) => el?.date)
       .map((el) => ({
         date: new Date(el.date).toISOString(),
         periodType: "quarterly" as const,
         revenue: el.totalRevenue ?? undefined,
         operatingRevenue: el.operatingRevenue ?? undefined,
+        operatingIncome: el.operatingIncome ?? undefined,
         netIncome: el.netIncome ?? undefined,
         netInterestIncome: el.netInterestIncome ?? undefined,
         costOfRevenue: el.costOfRevenue ?? undefined,
@@ -1240,9 +1266,38 @@ export async function fetchQuarterlyGrowth(ticker: string): Promise<QuarterlyGro
   );
 }
 
+/** Daily bars up to the last close: a day still trading has only part of its volume. */
+async function fetchDays(ticker: string): Promise<StockHistory[]> {
+  const now = new Date();
+  const result = await withRetry(() =>
+    yahooFinance.chart(ticker, { period1: addDays(now, -DAILY_BACK_DAYS), period2: now, interval: "1d" }, withTimeout())
+  );
+  const closed = new Date(lastClose(now.getTime())).toISOString().split("T")[0];
+  const bars = completeBars(result?.quotes ?? []).filter((b) => b.date <= closed);
+  return applyGaps(bars, splitGaps(bars, result?.events?.splits ?? []));
+}
+
+/** What the Nifty 50 moved in a year. */
+export function fetchNiftyYear(): Promise<number | null> {
+  if (niftyYear && Date.now() - niftyYear.at < NIFTY_TTL_MS) return niftyYear.answer;
+  const asked = { at: Date.now(), answer: fetchDays("^NSEI").then(yearMove) };
+  niftyYear = asked;
+  asked.answer.catch(() => { if (niftyYear === asked) niftyYear = null; });
+  return asked.answer;
+}
+let niftyYear: { at: number; answer: Promise<number | null> } | null = null;
+
+/** `rate` turns the quarters into rupees. */
+export function metricsFromRecent({ quarters, days }: Recent, { rate, nifty1y }: { rate: number | null; nifty1y: number | null }): RecentMetrics {
+  return {
+    ...quarterMetrics(quarters.map((q) => ({ date: q.date, sales: q.revenue, operatingProfit: q.operatingIncome, profit: q.netIncome })), { rate }),
+    ...trendMetrics(days, { nifty1y }),
+  };
+}
+
 /** The newest quarter against the one before it. Lenders get no sales growth: see `fillRevenue`. */
 export function quarterlyGrowth(rows: IncomeStatementPeriod[]): QuarterlyGrowth {
-  const [prior, latest] = fillRevenue(rows).sort((a, b) => a.date.localeCompare(b.date)).slice(-2);
+  const [latest, prior] = lastQuarters(fillRevenue(rows), 2);
   const change = (now?: number, before?: number): number | null =>
     now == null || before == null || before === 0 ? null : (now - before) / Math.abs(before);
   return { salesVarQoQ: change(latest?.revenue, prior?.revenue), profitVarQoQ: change(latest?.netIncome, prior?.netIncome) };
@@ -1313,6 +1368,8 @@ export function metricsFromPast(
     ...priceMetrics(prices, years, { rate }),
     ...(nifty3y !== null && { nifty3y }),
     ...(price && { readPrice: price }),
+    ...(rate !== null && { rate }),
+    made: MADE,
     readAt: Date.now(),
   };
 }
@@ -1373,21 +1430,25 @@ type YahooQuoteSummaryResult = Awaited<ReturnType<typeof fetchPeerQuoteSummary>>
 
 async function fetchPeerMetricsUncached(ticker: string, needsGrowth = true): Promise<PeerFetchResult | null> {
   try {
-    const [quote, summary, growth, past, nifty3y] = await Promise.all([
+    const [quote, summary, recent, past, nifty3y, nifty1y] = await Promise.all([
       fetchPeerQuote(ticker),
       fetchPeerQuoteSummary(ticker),
-      needsGrowth ? fetchQuarterlyGrowth(ticker).catch(() => NOTHING) : NOTHING,
+      needsGrowth ? fetchRecent(ticker).catch(() => NOTHING) : NOTHING,
       needsGrowth ? fetchPast(ticker).catch(() => NOTHING) : NOTHING,
       needsGrowth ? fetchNiftyGrowth().catch(() => null) : null,
+      needsGrowth ? fetchNiftyYear().catch(() => null) : null,
     ]);
     const metrics = await assemblePeerMetrics(ticker, quote as Partial<MarketRow>, summary);
     if (!metrics) return null;
     const { statementRate, ...rest } = metrics;
+    const growth = quarterlyGrowth(recent.quarters);
+    const yearly = metricsFromPast(past, { ...rest, statementRate, nifty3y });
     return workedOut({
       ...rest,
       salesVarQoQ: growth.salesVarQoQ ?? undefined,
       profitVarQoQ: growth.profitVarQoQ ?? undefined,
-      ...metricsFromPast(past, { ...rest, statementRate, nifty3y }),
+      ...yearly,
+      ...metricsFromRecent(recent, { rate: yearly.rate ?? null, nifty1y }),
     });
   } catch {
     return null;

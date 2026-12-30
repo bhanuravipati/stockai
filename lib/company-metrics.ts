@@ -13,7 +13,9 @@ export interface YearRow {
   totalAssets?: number; currentAssets?: number; currentLiabilities?: number; workingCapital?: number;
   stockholdersEquity?: number; investedCapital?: number; retainedEarnings?: number; totalLiabilitiesNetMinorityInterest?: number;
   totalDebt?: number; longTermDebt?: number; inventory?: number; accountsReceivable?: number; accountsPayable?: number; ordinarySharesNumber?: number;
-  operatingCashFlow?: number; capitalExpenditure?: number; freeCashFlow?: number;
+  operatingCashFlow?: number; capitalExpenditure?: number; freeCashFlow?: number; reconciledDepreciation?: number; cashDividendsPaid?: number;
+  netPPE?: number; constructionInProgress?: number; goodwillAndOtherIntangibleAssets?: number; tangibleBookValue?: number;
+  cashCashEquivalentsAndShortTermInvestments?: number; investmentinFinancialAssets?: number; taxProvision?: number; sellingGeneralAndAdministration?: number;
 }
 /** One month's closing price. */
 export interface MonthBar { date: string; close: number }
@@ -33,8 +35,19 @@ interface Parts {
   /** When the statements and past prices were read, and the price then. */
   readAt?: number;
   readPrice?: number;
+  /** What turned the statements into rupees, for the quarters read on other days. */
+  rate?: number;
+  /** Which set of metrics was worked out: see `MADE`. */
+  made?: number;
+  /** Earnings per share in rupees, the average of three years, and assets one could sell, in rupees. */
+  eps3y?: number;
+  tangibleBook?: number;
+  /** What relative strength is ranked by (lib/recent-metrics.ts). */
+  strength?: number;
 }
-const PARTS: ReadonlySet<string> = new Set<keyof Parts>(["altmanBase", "price3y", "price5y", "nifty3y", "pastPe", "fcf3y", "readAt", "readPrice"]);
+/** Raise it when `yearlyMetrics` gains a metric, so that every company is read again at the next refresh and not a week later. */
+export const MADE = 2;
+const PARTS: ReadonlySet<string> = new Set<keyof Parts>(["altmanBase", "price3y", "price5y", "nifty3y", "pastPe", "fcf3y", "readAt", "readPrice", "rate", "made", "eps3y", "tangibleBook", "strength"]);
 export type YearlyMetrics = Partial<PeerMetrics> & Parts;
 
 type Num = number | null;
@@ -53,6 +66,11 @@ const OLDEST_YEARS = 2;
 /** Yahoo's share counts move a little without any new shares. */
 const SAME_SHARES = 1.001;
 
+/** Loans costing more than this a year mean the debt was mostly repaid before the year ended. */
+const MOST_COST_OF_DEBT = 0.5;
+/** An industry's middle P/E or P/B means little with fewer companies. */
+const LEAST_IN_INDUSTRY = 5;
+
 /** Below this part of its yearly high, a price has almost always been split and Yahoo's older prices have not. */
 const FORGOTTEN_SPLIT = 0.15;
 
@@ -63,8 +81,9 @@ const IMPOSSIBLE_RISE = 5;
 const READ_AGAIN_MS = 7 * 24 * 60 * 60 * 1000;
 /** Such a move since then may be a split, after which the old prices are wrong. */
 const READ_AGAIN_MOVE = 0.2;
-/** Ten times over: a company with next to no capital, not a very good one. */
-const MOST_ROCE = 10;
+/** Ten times over, up or down: a company with next to no capital or sales, not a very good or bad one. */
+const MOST_TIMES = 10;
+const sane = (r: Num): Num => (r !== null && Math.abs(r) > MOST_TIMES ? null : r);
 const MOST_OTHER_INCOME = 1 / 3;
 /** Less new capital than this share of the old, and its return is only noise. */
 const LEAST_NEW_CAPITAL = 0.1;
@@ -79,12 +98,38 @@ const growthAYear = (now: Num, before: Num, years: number): Num =>
 
 const sales = (y?: YearRow) => num(y?.totalRevenue ?? y?.operatingRevenue);
 const eps = (y?: YearRow) => share(y?.netIncome, y?.ordinarySharesNumber);
-const roe = (y?: YearRow) => share(y?.netIncome, y?.stockholdersEquity);
+const roe = (y?: YearRow) => sane(share(y?.netIncome, y?.stockholdersEquity));
 const freeCash = (y?: YearRow) => num(y?.freeCashFlow) ?? sum(num(y?.operatingCashFlow), num(y?.capitalExpenditure));
 const capital = (y?: YearRow) => (num(y?.totalAssets) === null || num(y?.currentLiabilities) === null ? null : y!.totalAssets! - y!.currentLiabilities!);
-const roce = (y?: YearRow) => { const r = share(y?.EBIT, capital(y)); return r !== null && Math.abs(r) > MOST_ROCE ? null : r; };
+const roce = (y?: YearRow) => sane(share(y?.EBIT, capital(y)));
 const minus = (a: Num, b: Num): Num => (a === null || b === null ? null : a - b);
 const average = (values: Num[]): Num => (values.length < 3 || values.some((v) => v === null) ? null : times(sum(...values), 1 / values.length));
+
+const lowest = (values: Num[]): Num => (values.some((v) => v === null) ? null : Math.min(...(values as number[])));
+const middleOf = (values: number[]) => { const s = [...values].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const margin = (y?: YearRow) => sane(share(y?.EBIT, sales(y)));
+const grossMargin = (y?: YearRow) => sane(share(y?.grossProfit, sales(y)));
+
+/** Beneish's eight signs that profit was dressed up. Above about -1.78 he calls it likely. */
+function beneish(now: YearRow, before?: YearRow): Num {
+  if (!before) return null;
+  const pair = (read: (y: YearRow) => Num) => share(read(now), read(before));
+  const depreciation = (y: YearRow) => share(y.reconciledDepreciation, sum(num(y.reconciledDepreciation), num(y.netPPE)));
+  const soft = (y: YearRow) => minus(1, share(sum(num(y.currentAssets), num(y.netPPE)), y.totalAssets));
+  const softBefore = soft(before);
+  return sum(
+    -4.84,
+    times(pair((y) => share(y.accountsReceivable, sales(y))), 0.92),
+    times(share(grossMargin(before), grossMargin(now)), 0.528),
+    // Nothing soft the year before: no change to speak of.
+    softBefore !== null && softBefore <= 0 ? 0.404 : times(pair(soft), 0.404),
+    times(pair(sales), 0.892),
+    times(share(depreciation(before), depreciation(now)), 0.115),
+    times(pair((y) => share(y.sellingGeneralAndAdministration, sales(y))) ?? 1, -0.172),
+    times(share(minus(num(now.netIncome), num(now.operatingCashFlow)), now.totalAssets), 4.679),
+    times(pair((y) => share(sum(y.longTermDebt ?? 0, num(y.currentLiabilities)), y.totalAssets)), -0.327),
+  );
+}
 
 /** Piotroski's nine yes-or-no questions. Null unless all nine can be answered. */
 function piotroski(now: YearRow, before?: YearRow): Num {
@@ -122,7 +167,6 @@ export function yearlyMetrics(rows: YearRow[], { lender, rate, now = Date.now() 
   const before = back(1);
   const three = back(3);
   const money = (v: Num) => (rate === null ? null : times(v, rate));
-  const margin = (r?: YearRow) => share(r?.EBIT, sales(r));
 
   const debtorDays = times(share(y.accountsReceivable, sales(y)), DAYS);
   const inventoryDays = times(share(y.inventory, y.costOfRevenue), DAYS);
@@ -136,7 +180,28 @@ export function yearlyMetrics(rows: YearRow[], { lender, rate, now = Date.now() 
   const rises = [0, 1, 2].map((n) => minus(sales(back(n)), sales(back(n + 1))));
   const firstNoRise = rises.findIndex((r) => (r ?? 0) <= 0);
 
+  const four = [y, before, back(2), three];
+  const each = <T,>(read: (r?: YearRow) => T) => four.map(read);
+  const dividends = (r?: YearRow) => (num(r?.cashDividendsPaid) === null ? null : Math.abs(r!.cashDividendsPaid!));
+  const ebitda = (r?: YearRow) => sum(num(r?.EBIT), num(r?.reconciledDepreciation));
+  const daysOf = (part: Num, whole: Num) => times(share(part, whole), DAYS);
+  const debtors = (r?: YearRow) => daysOf(num(r?.accountsReceivable), sales(r));
+  const stock = (r?: YearRow) => daysOf(num(r?.inventory), num(r?.costOfRevenue));
+  const usualDebt = before && num(before.totalDebt) !== null && num(y.totalDebt) !== null ? (y.totalDebt! + before.totalDebt!) / 2 : null;
+  const costOfDebt = share(y.interestExpense, usualDebt);
+
   const everyone: Record<string, Num> = {
+    eps3y: money(average(lastThree.map(eps))),
+    tangibleBook: money(num(y.tangibleBookValue)),
+    retainedEarnings: money(num(y.retainedEarnings)),
+    assetsToEquity: share(assets, y.stockholdersEquity),
+    intangiblesToNetWorth: share(y.goodwillAndOtherIntangibleAssets, y.stockholdersEquity),
+    roeChange3y: minus(roe(y), roe(three)),
+    lowestRoe4y: lowest(each(roe)),
+    lowestSalesGrowth3y: lowest([0, 1, 2].map((n) => growth(sales(back(n)), sales(back(n + 1))))),
+    shareGrowth1y: sane(growth(num(y.ordinarySharesNumber), num(before?.ordinarySharesNumber))),
+    dividendGrowth3y: growthAYear(share(dividends(y), y.ordinarySharesNumber), share(dividends(three), three?.ordinarySharesNumber), 3),
+    taxRate: share(y.taxProvision, y.pretaxIncome),
     operatingCashFlow: money(num(y.operatingCashFlow)),
     freeCashFlow: money(freeCash(y)),
     roe3y: average([0, 1, 2].map((n) => roe(back(n)))),
@@ -156,6 +221,33 @@ export function yearlyMetrics(rows: YearRow[], { lender, rate, now = Date.now() 
     totalLiabilities: money(num(y.totalLiabilitiesNetMinorityInterest)),
   };
   const notLenders: Record<string, Num> = lender ? {} : {
+    debtChange1y: money(minus(num(y.totalDebt), num(before?.totalDebt))),
+    debtChange3y: money(minus(num(y.totalDebt), num(three?.totalDebt))),
+    costOfDebt: costOfDebt !== null && costOfDebt > MOST_COST_OF_DEBT ? null : costOfDebt,
+    netBlock: money(num(y.netPPE)),
+    netBlockGrowth1y: growth(num(y.netPPE), num(before?.netPPE)),
+    netBlockGrowth3y: growthAYear(num(y.netPPE), num(three?.netPPE), 3),
+    capitalWork: money(num(y.constructionInProgress)),
+    capitalWorkToNetBlock: share(y.constructionInProgress, y.netPPE),
+    liquidAssets: num(y.cashCashEquivalentsAndShortTermInvestments) === null ? null : money(y.cashCashEquivalentsAndShortTermInvestments! + (num(y.investmentinFinancialAssets) ?? 0)),
+    ncavPerShare: money(share(minus(num(y.currentAssets), num(y.totalLiabilitiesNetMinorityInterest)), y.ordinarySharesNumber)),
+    grossProfitToAssets: share(y.grossProfit, assets),
+    grossMarginChange1y: minus(grossMargin(y), grossMargin(before)),
+    marginChange3y: minus(margin(y), margin(three)),
+    lowestMargin4y: lowest(each(margin)),
+    lowestRoce4y: lowest(each(roce)),
+    cashFlowGrowth3y: growthAYear(num(y.operatingCashFlow), num(three?.operatingCashFlow), 3),
+    fcfGrowth3y: growthAYear(freeCash(y), freeCash(three), 3),
+    cashToEbitda3y: share(sum(...lastThree.map((r) => num(r?.operatingCashFlow))), sum(...lastThree.map(ebitda))),
+    positiveFcfYears: each(freeCash).some((v) => v === null) ? null : each(freeCash).filter((v) => v! > 0).length,
+    capexToDepreciation: num(y.capitalExpenditure) === null ? null : share(Math.abs(y.capitalExpenditure!), y.reconciledDepreciation),
+    dividendToFcf: share(dividends(y), freeCash(y)),
+    workingCapitalDays: debtorDays === null || payableDays === null ? null : daysOf(sum(num(y.accountsReceivable), num(y.inventory) ?? 0, times(num(y.accountsPayable), -1)), sales(y)),
+    fixedAssetTurnover: share(sales(y), y.netPPE),
+    debtorDaysChange3y: minus(debtors(y), debtors(three)),
+    inventoryDaysChange3y: minus(stock(y), stock(three)),
+    ruleOf40: sum(sane(growth(sales(y), sales(before))), sane(share(freeCash(y), sales(y)))),
+    beneish: beneish(y, before),
     roce: roce(y),
     roce3y: average([0, 1, 2].map((n) => roce(back(n)))),
     roic: num(y.EBIT) === null || num(y.taxRateForCalcs) === null ? null : share(y.EBIT! * (1 - y.taxRateForCalcs!), y.investedCapital),
@@ -228,7 +320,7 @@ export function indexGrowth(bars: MonthBar[], years: number, now = Date.now()): 
 
 /** Whether the statements and past prices of a company should be read again. */
 export function readAgain(saved: YearlyMetrics | null | undefined, price: number | null, now = Date.now()): boolean {
-  if (!saved?.readAt || now - saved.readAt > READ_AGAIN_MS) return true;
+  if (!saved?.readAt || saved.made !== MADE || now - saved.readAt > READ_AGAIN_MS) return true;
   return !!saved.readPrice && !!price && Math.abs(price / saved.readPrice - 1) > READ_AGAIN_MOVE;
 }
 
@@ -246,9 +338,35 @@ export function magicRanks(rows: Pick<PeerFetchResult, "symbol" | "sector" | "ro
   return new Map(ranked.sort((a, b) => a.places - b.places || b.good - a.good).map((r, i) => [r.symbol, i + 1]));
 }
 
+type Places = { magicRank?: number; industryPe?: number; industryPb?: number; industrySalesShare?: number; relativeStrength?: number };
+
+/** What can only be said beside everyone else: the magic formula, relative strength from 1 to 99, and a company's industry. */
+export function placesAmongAll(rows: (PeerFetchResult & YearlyMetrics)[]): Map<string, Places> {
+  const places = new Map<string, Places>(rows.map((r) => [r.symbol, {}]));
+  for (const [symbol, rank] of magicRanks(rows)) places.get(symbol)!.magicRank = rank;
+
+  const strong = rows.filter((r) => num(r.strength) !== null).sort((a, b) => a.strength! - b.strength!);
+  strong.forEach((r, i) => { places.get(r.symbol)!.relativeStrength = 1 + Math.floor((98 * i) / Math.max(1, strong.length - 1)); });
+
+  const industries = new Map<string, typeof rows>();
+  for (const r of rows) if (r.industry) industries.set(r.industry, [...(industries.get(r.industry) ?? []), r]);
+  for (const members of industries.values()) {
+    const usual = (key: "peRatio" | "priceToBook") => {
+      const values = members.map((r) => r[key] ?? 0).filter((v) => v > 0);
+      return values.length < LEAST_IN_INDUSTRY ? undefined : middleOf(values);
+    };
+    const [industryPe, industryPb] = [usual("peRatio"), usual("priceToBook")];
+    const all = members.reduce((t, r) => t + Math.max(0, r.revenue ?? 0), 0);
+    for (const r of members) {
+      Object.assign(places.get(r.symbol)!, { industryPe, industryPb, ...((r.revenue ?? 0) > 0 && members.length >= LEAST_IN_INDUSTRY && { industrySalesShare: r.revenue! / all }) });
+    }
+  }
+  return places;
+}
+
 /** Adds what follows from the saved figures and today's price. */
 export function workedOut(saved: PeerFetchResult & YearlyMetrics): PeerFetchResult {
-  const { altmanBase, nifty3y, pastPe, fcf3y } = saved;
+  const { altmanBase, nifty3y, pastPe, fcf3y, eps3y, tangibleBook } = saved;
   let { price3y, price5y } = saved;
   let m = Object.fromEntries(Object.entries(saved).filter(([key]) => !PARTS.has(key))) as unknown as PeerFetchResult;
   const lender = isLender(m.sector, m.industry);
@@ -278,6 +396,12 @@ export function workedOut(saved: PeerFetchResult & YearlyMetrics): PeerFetchResu
     priceToFcf: lender ? null : share(m.marketCap, m.freeCashFlow),
     grahamNumber: (m.trailingEps ?? 0) > 0 && (m.bookValue ?? 0) > 0 ? Math.sqrt(22.5 * m.trailingEps! * m.bookValue!) : null,
     netDebt,
+    peAverage3y: share(m.price, eps3y),
+    priceToTangibleBook: share(m.marketCap, tangibleBook),
+    evToEbit: share(m.enterpriseValue, m.ebit),
+    peVsIndustry: (m.peRatio ?? 0) > 0 ? gap(m.peRatio, m.industryPe) : null,
+    pbVsIndustry: (m.priceToBook ?? 0) > 0 ? gap(m.priceToBook, m.industryPb) : null,
+    liquidToMarketCap: share(m.liquidAssets, m.marketCap),
     netDebtToEbitda: share(netDebt, m.ebitda),
     debtToEbitda: lender ? null : share(m.totalDebt, m.ebitda),
     aboveAvg50: gap(m.price, m.avg50),
@@ -289,6 +413,7 @@ export function workedOut(saved: PeerFetchResult & YearlyMetrics): PeerFetchResu
     targetUpside: gap(m.targetPrice, m.price),
     altmanZ: lender || num(altmanBase) === null || altman === null ? null : altmanBase! + 0.6 * altman,
   };
+  found.grahamUpside = found.grahamNumber === null ? null : gap(found.grahamNumber, m.price);
   for (const [key, value] of Object.entries(found)) if (value !== null && Number.isFinite(value)) (m as unknown as Record<string, number>)[key] = value;
   return m;
 }
