@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronDownIcon, FileSearch, Gauge, GitCompareArrows, GraduationCap, LayoutGrid, LineChart, ListChecks, ScanSearch, type LucideIcon } from "lucide-react";
 import { AccountMenu } from "@/components/accounts/account-menu";
+import { OutsideControl } from "@/components/accounts/nav-links";
 import { HeaderSearch } from "@/components/search/header-search";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -83,6 +84,7 @@ const TOOLS: ToolEntry[] = [
 
 export function SiteHeader() {
   return (
+    <OutsideControl>
     <header className="sticky top-0 z-40 print:hidden border-b border-border/60 bg-background/80 backdrop-blur supports-backdrop-filter:bg-background/60">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 md:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold tracking-tight">
@@ -138,5 +140,6 @@ export function SiteHeader() {
         </div>
       </div>
     </header>
+    </OutsideControl>
   );
 }

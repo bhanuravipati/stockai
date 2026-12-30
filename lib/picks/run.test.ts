@@ -22,6 +22,8 @@ function world(over: Partial<RunDeps> = {}) {
   const rows = new Map<string, SavedRun>();
   const files = new Map<string, CompanyOutput>();
   const research: string[] = [];
+  /** Companies counted toward the month, as "run/symbol". */
+  const counted = new Set<string>();
   const reports: { run: string; symbol: string; reused: boolean }[] = [];
   const fresh = new Map<string, CompanyOutput>();
   const agent = {
@@ -50,10 +52,14 @@ function world(over: Partial<RunDeps> = {}) {
       saveResearch: async (c) => { research.push(c.symbol); return new Date(); },
       saveReport: async (run, c, _p, _o, { reused }) => { reports.push({ run: run.id, symbol: c.symbol, reused }); return judgement; },
     },
+    usage: {
+      take: async (run, symbols) => symbols.forEach((s) => counted.add(`${run.id}/${s}`)),
+      giveBack: async (run, symbols) => symbols.forEach((s) => counted.delete(`${run.id}/${s}`)),
+    },
     ...over,
   };
   const finish = (id: string, symbol: string) => { files.set(`${id}/${symbol}`, output(symbol)); agent.say({ company: symbol, step: "output", state: "done" }); };
-  return { runs: createRuns(deps), deps, agent, rows, files, research, reports, fresh, finish };
+  return { runs: createRuns(deps), deps, agent, rows, files, research, reports, fresh, finish, counted };
 }
 const started = async (w: ReturnType<typeof world>, mode: "sample" | "research" = "research", instructions = "") => {
   const r = await w.runs.start(ME, companies, instructions, mode);
@@ -375,4 +381,42 @@ test("a run is only its owner's: nobody else can see, resume or retry it, or lea
   const again = await w.runs.retry(r.id, acme);
   assert.ok(again && "id" in again);
   assert.equal(w.rows.get(again.id)?.owner, "org-acme");
+});
+
+test("only new research counts toward the month", async () => {
+  const w = world();
+  w.fresh.set("AAA", output("AAA")); // used again, so free
+  const id = await started(w);
+  assert.equal(w.counted.size, 2, "taken before anything starts");
+  await settled();
+  w.finish(id, "BBB");
+  await settled();
+  w.agent.end(0);
+  await settled();
+  assert.deepEqual([...w.counted], [`${id}/BBB`]);
+});
+
+test("a run that stops gives back what it did not research, and takes it again when resumed", async () => {
+  const w = world();
+  const id = await started(w);
+  await settled();
+  w.finish(id, "AAA");
+  await settled();
+  w.agent.end(1, "Error: out of credit");
+  await settled();
+  assert.deepEqual([...w.counted], [`${id}/AAA`]);
+  await w.runs.resume(id, ME);
+  assert.equal(w.counted.size, 2);
+});
+
+test("a full month starts nothing, and leaves the way free for others", async () => {
+  let full = true;
+  const w = world({ usage: { take: async () => { if (full) throw new Error("full"); }, giveBack: async () => {} } });
+  await assert.rejects(w.runs.start(ME, companies, "", "research"), /full/);
+  assert.equal(w.agent.calls.length + w.rows.size, 0);
+  assert.ok("id" in (await w.runs.start(ME, companies, "", "sample")), "a sample is free");
+  w.agent.end(0);
+  await settled();
+  full = false;
+  await started(w);
 });

@@ -22,6 +22,18 @@ export async function requireViewer(next: string): Promise<Viewer> {
   return (await getViewer()) ?? redirect(`/sign-in?next=${encodeURIComponent(next)}`);
 }
 
+export async function requireSuper(): Promise<Viewer> {
+  const viewer = await requireViewer("/admin");
+  return viewer.superAdmin ? viewer : redirect("/");
+}
+
+/** The admin of an organization, for its team pages. */
+export async function requireAdmin() {
+  const viewer = await requireViewer("/team");
+  const { member } = viewer;
+  return member?.role === "admin" ? { ...viewer, member } : redirect("/account");
+}
+
 export const SIGN_IN_FIRST = "Sign in to use this.";
 
 /** The space a request works in, for every route that touches reports or documents. Null when nobody is signed in: answer `signInFirst()`. */

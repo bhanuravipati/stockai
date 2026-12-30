@@ -17,9 +17,13 @@ export const COMMAND_LINE: Space = { owner: null, by: null };
 
 export function spaceOf(viewer: Viewer): Space {
   if (viewer.superAdmin) return { owner: null, by: viewer.id };
-  const owner = viewer.member && !viewer.personal ? `org-${viewer.member.organizationId}` : `person-${viewer.id}`;
+  const owner = viewer.member && !viewer.personal ? orgOwner(viewer.member.organizationId) : `person-${viewer.id}`;
   return { owner, by: viewer.id };
 }
+
+export const orgOwner = (organizationId: string) => `org-${organizationId}`;
+/** The organization's id, when the owner is one. */
+export const organizationIn = (owner: Owner): string | null => (owner?.startsWith("org-") ? owner.slice(4) : null);
 
 /** A folder for one owner's own files. The product's own stay where they always were, in `own`. */
 export function ownerFolder(owner: Owner, own: string, kind: "research" | "picks", env: Record<string, string | undefined> = process.env): string {

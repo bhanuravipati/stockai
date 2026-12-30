@@ -6,7 +6,10 @@ import { readFileSync } from "node:fs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Client } from "pg";
 import { createAuth } from "@/lib/accounts/auth-config";
+import * as dashboard from "@/lib/accounts/dashboard";
 import * as store from "@/lib/accounts/store";
+import { spaceOf } from "@/lib/accounts/space";
+import { giveBack, take, usageOf } from "@/lib/accounts/usage";
 import { PrismaClient } from "@/lib/generated/prisma/client";
 
 const schema = `accounts_check_${process.pid}`;
@@ -27,7 +30,9 @@ async function main() {
   try {
     await sql.query(`SET search_path TO "${schema}"`);
     await sql.query(readFileSync("prisma/migrations/20261230120000_accounts/migration.sql", "utf8"));
+    await sql.query(readFileSync("prisma/migrations/20261230210000_usage_and_limits/migration.sql", "utf8"));
     await flow(prisma);
+    await limits(prisma);
     await google(prisma);
     log("All account checks passed.");
   } finally {
@@ -96,7 +101,11 @@ async function flow(prisma: PrismaClient) {
   await refused(store.invite(prisma, await asha(), acme.id, "OM@x.in"), /already in/);
   await refused(store.team(prisma, await om(), acme.id), /cannot change/);
   await refused(store.setPaused(prisma, await asha(), acme.id, true), /super admin/);
-  await refused(store.overview(prisma, await asha()), /super admin/);
+  for (const read of [dashboard.controlRoom, dashboard.listOrganizations, dashboard.openRequests]) await refused(read(prisma, await asha()), /super admin/);
+  await refused(dashboard.oneOrganization(prisma, await asha(), acme.id), /super admin/);
+  await refused(dashboard.listPeople(prisma, await asha(), "", 1), /super admin/);
+  for (const read of [dashboard.teamOverview, dashboard.teamActivity, dashboard.teamReports]) for (const who of [om, boss, ravi]) await refused(read(prisma, await who()), /admin can/);
+  await refused(dashboard.deleteReport(prisma, await om(), "picks", "x"), /admin can/);
 
   // One organization a person; late, cancelled and paused links do nothing
   const omToBeta = await store.invite(prisma, { ...(await boss())! }, beta.id, "om@x.in");
@@ -130,11 +139,14 @@ async function flow(prisma: PrismaClient) {
 
   // Requests from companies
   for (let i = 0; i < 2; i++) await store.requestAccess(prisma, { name: "N", company: "C", email: "N@c.in", message: "" });
-  const { requests, organizations } = await store.overview(prisma, await boss());
+  const requests = await dashboard.openRequests(prisma, await boss());
   assert.equal(requests.length, 1);
-  assert.equal(organizations.length, 2);
-  await store.closeRequest(prisma, await boss(), requests[0].id);
-  assert.equal((await store.overview(prisma, await boss())).requests.length, 0);
+  assert.equal((await dashboard.listOrganizations(prisma, await boss())).length, 2);
+  await refused(store.acceptRequest(prisma, await asha(), requests[0].id), /super admin/);
+  const twice = await Promise.allSettled([1, 2].map(async () => store.acceptRequest(prisma, await boss(), requests[0].id)));
+  assert.equal(twice.filter((r) => r.status === "fulfilled").length, 1, "a request makes one organization");
+  assert.equal((await dashboard.openRequests(prisma, await boss())).length, 0);
+  assert.ok((await dashboard.listOrganizations(prisma, await boss())).some((o) => o.name === "C" && o.people === 0));
 
   // A new password ends every session; many wrong tries are stopped
   await post("/request-password-reset", { email: "ravi@x.in", redirectTo: "/reset-password" });
@@ -145,6 +157,67 @@ async function flow(prisma: PrismaClient) {
   const tries: number[] = [];
   for (let i = 0; i < 6; i++) tries.push((await post("/sign-in/email", { email: "ravi@x.in", password: "wrong-wrong" })).status);
   assert.ok(tries.includes(401) && tries.at(-1) === 429, `tries: ${tries}`);
+}
+
+/** Monthly limits, usage, and pausing a person. */
+async function limits(prisma: PrismaClient) {
+  const refused = (work: Promise<unknown>, about: RegExp) => assert.rejects(work, (e: Error) => e instanceof store.Refused && about.test(e.message));
+  const viewer = async (email: string) => (await store.viewerOf(prisma, (await prisma.user.findUniqueOrThrow({ where: { email } })).id))!;
+  const [boss, asha, ravi] = [await viewer("boss@x.in"), await viewer("asha@x.in"), await viewer("ravi@x.in")];
+  const [acme, own] = [spaceOf(asha), spaceOf(ravi)];
+
+  // A person starts with two, and nine at once still get two
+  const tries = await Promise.allSettled(Array.from({ length: 9 }, (_, i) => take(prisma, own, "sentiment", `r${i}`, ["TCS"])));
+  assert.equal(tries.filter((t) => t.status === "fulfilled").length, 2);
+  await refused(take(prisma, own, "picks", "more", ["INFY"]), /used all/);
+  const [had] = await prisma.usage.findMany({ where: { owner: own.owner } });
+  await take(prisma, own, "sentiment", had.ref, ["TCS"]); // the same run again is not counted again
+  await giveBack(prisma, had.ref, ["TCS"]);
+  assert.deepEqual(await usageOf(prisma, own.owner), { used: 1, limit: 2 });
+
+  // An organization has its own limit, all or nothing, and last month does not count
+  await prisma.usage.create({ data: { owner: acme.owner, kind: "picks", ref: "old", symbol: "OLD", createdAt: new Date(Date.now() - 40 * 86_400_000) } });
+  await refused(dashboard.setOrganizationLimit(prisma, asha, asha.member!.organizationId, 99), /super admin/);
+  await dashboard.setOrganizationLimit(prisma, boss, asha.member!.organizationId, 3);
+  await refused(take(prisma, acme, "picks", "run", ["A", "B", "C", "D"]), /3 companies left .* needs 4/);
+  await take(prisma, acme, "picks", "run", ["A", "B"]);
+  const seen = await dashboard.teamOverview(prisma, asha);
+  assert.deepEqual([seen.used, seen.limit, seen.people[0]], [2, 3, { name: "asha", used: 2 }]);
+  assert.equal(seen.days.at(-1)?.companies, 2);
+  assert.equal((await dashboard.teamActivity(prisma, asha)).length, 3);
+  await dashboard.setOrganizationLimit(prisma, boss, asha.member!.organizationId, null);
+  assert.equal((await usageOf(prisma, acme.owner)).limit, 20);
+
+  // The total holds everyone, the super admin too
+  await refused(dashboard.setLimits(prisma, ravi, { organization: 9, person: 9, total: 9 }), /super admin/);
+  await dashboard.setLimits(prisma, boss, { organization: 9, person: 5, total: 4 });
+  await take(prisma, spaceOf(boss), "research", "boss", ["X"]);
+  for (const space of [acme, own, spaceOf(boss)]) await refused(take(prisma, space, "research", "late", ["Y"]), /for everyone/);
+  const room = await dashboard.controlRoom(prisma, boss);
+  assert.deepEqual([room.used, room.total, room.organizations.find((o) => o.name === "Acme")?.used], [4, 4, 2]);
+  assert.ok(!/"(TCS|A|B|X)"/.test(JSON.stringify([room, await dashboard.listPeople(prisma, boss, "", 1), await dashboard.oneOrganization(prisma, boss, asha.member!.organizationId)])), "the super admin sees counts, never which companies");
+
+  // Pausing a person: signed out, not let in, and lifted again
+  const auth = createAuth(prisma);
+  const password = randomUUID();
+  const { user } = await auth.api.signUpEmail({ body: { name: "Pat", email: "pat@x.in", password } });
+  const enter = async () => {
+    await prisma.rateLimit.deleteMany();
+    return auth.handler(new Request(`${site}/api/auth/sign-in/email`, { method: "POST", headers: { "content-type": "application/json", origin: site }, body: JSON.stringify({ email: "pat@x.in", password }) }));
+  };
+  assert.equal((await enter()).status, 200);
+  await refused(dashboard.setPersonPaused(prisma, asha, user.id, true), /super admin/);
+  await refused(dashboard.setPersonPaused(prisma, boss, boss.id, true), /cannot be paused/);
+  await dashboard.setPersonPaused(prisma, boss, user.id, true);
+  assert.equal(await prisma.session.count({ where: { userId: user.id } }), 0);
+  assert.equal(await store.viewerOf(prisma, user.id), null);
+  const stopped = await enter();
+  assert.equal(stopped.status, 403);
+  assert.match((await stopped.json()).message, /paused/);
+  assert.equal((await dashboard.listPeople(prisma, boss, "PAT@", 1)).people[0].pausedAt !== null, true);
+  await dashboard.setPersonPaused(prisma, boss, user.id, false);
+  assert.equal((await enter()).status, 200);
+  await prisma.limits.deleteMany();
 }
 
 /** Google sign-in from the button to the session. Google itself is played by `fetch` below; nothing leaves this computer. */

@@ -1,60 +1,37 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { CancelInvitation, InviteForm, RemoveMember } from "@/components/accounts/manage";
-import { PanelPage, Section } from "@/components/accounts/shell";
-import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ROLE_LABEL, type Role } from "@/lib/accounts/roles";
-import { team } from "@/lib/accounts/store";
-import { requireViewer } from "@/lib/accounts/viewer";
+import Link from "next/link";
+import { ActivityList } from "@/components/accounts/activity-list";
+import { Section } from "@/components/accounts/shell";
+import { UsageChart } from "@/components/accounts/usage-chart";
+import { buttonVariants } from "@/components/ui/button";
+import { teamOverview } from "@/lib/accounts/dashboard";
+import { requireAdmin } from "@/lib/accounts/viewer";
 import { prisma } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Team — Nebulion" };
 
 export default async function TeamPage() {
-  const viewer = await requireViewer("/team");
-  if (viewer.member?.role !== "admin") redirect("/account");
-  const { organizationId, organizationName } = viewer.member;
-  const { members, invitations } = await team(prisma, viewer, organizationId);
+  const { used, days, people, latest } = await teamOverview(prisma, await requireAdmin());
+  const most = Math.max(1, ...people.map((p) => p.used));
   return (
-    <PanelPage title={organizationName} about="The people in your organization.">
-      <Section title="Invite an operator">
-        <InviteForm organizationId={organizationId} who="operator" />
-      </Section>
-      <Section title="People">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead className="text-right">Change</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {members.map((m) => (
-              <TableRow key={m.id}>
-                <TableCell>{m.user.name}</TableCell>
-                <TableCell>{m.user.email}</TableCell>
-                <TableCell>
-                  <Badge variant={m.role === "admin" ? "default" : "secondary"}>{ROLE_LABEL[m.role as Role]}</Badge>
-                </TableCell>
-                <TableCell className="text-right">{m.role === "operator" && <RemoveMember id={m.id} />}</TableCell>
-              </TableRow>
+    <>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Section title="Companies researched each day"><UsageChart days={days} height={220} /></Section>
+        <Section title="Who researched this month">
+          <ul className="flex flex-col gap-4 text-sm">
+            {people.slice(0, 8).map((p, i) => (
+              <li key={i}>
+                <p className="mb-1.5 flex justify-between gap-3"><span className="truncate">{p.name}</span><span className="font-medium tabular-nums">{p.used}</span></p>
+                <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-chart-1" style={{ width: `${(p.used / most) * 100}%` }} /></div>
+              </li>
             ))}
-            {invitations.map((i) => (
-              <TableRow key={i.id}>
-                <TableCell className="text-muted-foreground">Invited, not joined yet</TableCell>
-                <TableCell>{i.email}</TableCell>
-                <TableCell>
-                  <Badge variant="outline">{ROLE_LABEL[i.role as Role]}</Badge>
-                </TableCell>
-                <TableCell className="text-right">{i.role === "operator" && <CancelInvitation id={i.id} />}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+          </ul>
+          {people.length === 1 && <Link href="/team/people" className={`${buttonVariants({ variant: "outline", size: "sm" })} mt-5`}>Invite an operator</Link>}
+        </Section>
+      </div>
+      <Section title="Latest">
+        {latest.length ? <ActivityList rows={latest} /> : <p className="text-sm text-muted-foreground">{used ? "" : "Nothing yet. "}Research a company, and it shows here for the whole team.</p>}
       </Section>
-    </PanelPage>
+    </>
   );
 }

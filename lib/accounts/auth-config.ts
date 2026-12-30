@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
 import { mailReady, sendLink } from "./mail";
@@ -24,6 +25,16 @@ export function createAuth(prisma: PrismaClient) {
     socialProviders: googleReady()
       ? { google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET!, prompt: "select_account" } }
       : undefined,
+    databaseHooks: {
+      session: {
+        create: {
+          before: async ({ userId }) => {
+            const user = await prisma.user.findUnique({ where: { id: userId }, select: { pausedAt: true } });
+            if (user?.pausedAt) throw new APIError("FORBIDDEN", { message: "This account is paused. Contact us if you think this is a mistake." });
+          },
+        },
+      },
+    },
     // Google may join an existing account only when that email was confirmed here (the default). Otherwise whoever
     // first signed up with someone else's email would share their account.
     account: { accountLinking: { requireLocalEmailVerified: true } },

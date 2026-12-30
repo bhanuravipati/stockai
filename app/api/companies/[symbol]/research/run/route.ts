@@ -1,6 +1,7 @@
 import { documentsRoot, uploadedFolder } from "@/lib/equity/documents";
 import { baseSymbol } from "@/lib/equity/symbol";
 import { NextRequest, NextResponse } from "next/server";
+import { limitReached, takeOne } from "@/lib/accounts/usage";
 import { signInFirst, spaceFrom } from "@/lib/accounts/viewer";
 import { prisma } from "@/lib/db";
 import { researchJobs, saveReport, todayInIndia } from "@/lib/equity/deps";
@@ -38,16 +39,20 @@ export async function POST(request: NextRequest, { params }: Context) {
     });
     if (!company) return NextResponse.json({ error: `Unknown company ${symbol}` }, { status: 404 });
 
-    const started = researchJobs.start(symbol, async (onProgress) => {
+    const usage = await takeOne(prisma, space, "research", symbol);
+    const started = researchJobs.start(symbol, usage.wrap(async (onProgress) => {
       const docsDir = await uploadedFolder(documentsRoot(space.owner), symbol);
       const input = { symbol, name: company.name, exchange: company.exchange, sector: company.sector, industry: null, today: todayInIndia(), docsDir };
       await saveReport(space, company.id, await runEquityResearch(input, { onProgress, docsRoot: documentsRoot(space.owner) }));
-    }, space.owner);
+    }), space.owner);
     if ("busy" in started) {
+      await usage.undo();
       return NextResponse.json({ error: `${started.busy} is being researched. Wait for it to finish.` }, { status: 409 });
     }
     return NextResponse.json(started, { status: 202 });
   } catch (error) {
+    const full = limitReached(error);
+    if (full) return full;
     console.error("[/api/research/run] Error:", error);
     return NextResponse.json({ error: "Could not start the research" }, { status: 500 });
   }

@@ -459,6 +459,7 @@ model User {
   emailVerified Boolean   @default(false)
   image         String?
   superAdmin    Boolean   @default(false) // set only by scripts/make-super-admin.ts
+  pausedAt      DateTime? // cannot sign in
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
@@ -521,6 +522,7 @@ model Organization {
   id          String       @id @default(cuid())
   name        String
   pausedAt    DateTime?
+  monthlyLimit Int? // null is the standard one
   createdAt   DateTime     @default(now())
   members     Member[]
   invitations Invitation[]
@@ -562,4 +564,27 @@ model AccessRequest {
   createdAt DateTime  @default(now())
 
   @@index([createdAt])
+}
+
+/// How many companies may be researched by AI in a month. One row, made at the first change; until then `STANDARD` in lib/accounts/usage.ts.
+model Limits {
+  id           Int @id @default(1)
+  organization Int
+  person       Int
+  total        Int
+}
+
+/// One company researched by AI. Taken before the run starts, removed when nothing was made (lib/accounts/usage.ts).
+model Usage {
+  id        String   @id @default(cuid())
+  owner     String? // lib/accounts/space.ts
+  madeBy    String?
+  kind      String // sentiment | research | portfolio | picks
+  ref       String // the run it belongs to
+  symbol    String
+  createdAt DateTime @default(now())
+
+  @@unique([ref, symbol])
+  @@index([createdAt])
+  @@index([owner, createdAt])
 }

@@ -1,6 +1,7 @@
 /** The database and the Python agent, wired up for the run routes. */
 import type { NextRequest } from "next/server";
 import type { Owner } from "@/lib/accounts/space";
+import { giveBack, take } from "@/lib/accounts/usage";
 import { agentRunner } from "@/lib/agents/run-agent";
 import { prisma } from "@/lib/db";
 import { todayInIndia } from "@/lib/equity/deps";
@@ -33,6 +34,10 @@ const deps: RunDeps = {
     return output && output.model !== "sample" ? output : null;
   },
   store: runStore,
+  usage: {
+    take: (run, symbols) => take(prisma, run, "picks", run.id, symbols),
+    giveBack: (run, symbols) => giveBack(prisma, run.id, symbols),
+  },
 };
 
 const globalForRuns = globalThis as unknown as { pickRuns?: ReturnType<typeof createRuns> };

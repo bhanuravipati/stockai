@@ -9,7 +9,7 @@ import { CopyLink } from "./copy-link";
 export interface Field {
   name: string;
   label: string;
-  type?: "text" | "email" | "password" | "textarea";
+  type?: "text" | "email" | "password" | "textarea" | "number";
   autoComplete?: string;
   value?: string;
   /** Shown but not changeable. */
@@ -27,6 +27,7 @@ export function AccountForm({
   button,
   submit,
   done,
+  saved,
   inline = false,
 }: {
   fields: Field[];
@@ -34,6 +35,8 @@ export function AccountForm({
   submit: (form: FormData) => Promise<Result>;
   /** Shown in place of the form once it worked. */
   done?: ReactNode;
+  /** Said under the form once it worked; the form stays. */
+  saved?: string;
   inline?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
@@ -86,7 +89,7 @@ export function AccountForm({
               {f.type === "textarea" ? (
                 <textarea {...shared} rows={3} maxLength={1000} className={`${box} py-2`} />
               ) : (
-                <input {...shared} type={f.type ?? "text"} minLength={f.autoComplete === "new-password" ? 8 : undefined} className={`${box} h-10`} />
+                <input {...shared} type={f.type ?? "text"} min={f.type === "number" ? 0 : undefined} minLength={f.autoComplete === "new-password" ? 8 : undefined} className={`${box} h-10`} />
               )}
               {f.hint && (
                 <p id={`hint-${f.name}`} className="text-xs text-muted-foreground">
@@ -108,6 +111,7 @@ export function AccountForm({
             <span className="min-w-0 wrap-anywhere">{result.error}</span>
           </p>
         )}
+        {saved && result && !result.error && <p className="mt-3 text-sm text-muted-foreground">{saved}</p>}
         {result?.invite && <CopyLink path={result.invite} />}
       </div>
     </form>

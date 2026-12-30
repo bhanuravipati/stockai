@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { ConnectGoogle, Problem, SignOutButton } from "@/components/accounts/auth-forms";
 import { Backdrop, PanelPage, Section } from "@/components/accounts/shell";
+import { UsageBar } from "@/components/accounts/usage-bar";
 import { googleReady } from "@/lib/accounts/auth-config";
 import { googleProblem } from "@/lib/accounts/google";
 import { roleName } from "@/lib/accounts/roles";
+import { spaceOf } from "@/lib/accounts/space";
+import { monthStart, usageOf } from "@/lib/accounts/usage";
 import { requireViewer } from "@/lib/accounts/viewer";
 import { prisma } from "@/lib/db";
 
@@ -13,6 +16,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const viewer = await requireViewer("/account");
   const problem = googleProblem((await searchParams).error);
   const google = googleReady() ? await prisma.account.count({ where: { userId: viewer.id, providerId: "google" } }) : null;
+  const { owner } = spaceOf(viewer);
+  const [{ used, limit }, mine] = await Promise.all([
+    usageOf(prisma, owner),
+    prisma.usage.count({ where: { owner, madeBy: viewer.id, createdAt: { gte: monthStart() } } }),
+  ]);
+  const team = viewer.member && !viewer.personal ? viewer.member.organizationName : null;
   const rows = [
     ["Name", viewer.name],
     ["Email", viewer.email],
@@ -43,6 +52,13 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <SignOutButton />
           </div>
         </Section>
+        {limit !== null && (
+          <Section title="AI research this month">
+            <p className="mb-2 text-sm"><span className="font-medium tabular-nums">{used} of {limit}</span> <span className="text-muted-foreground">companies used{team && ` by ${team}, ${mine} by you`}</span></p>
+            <UsageBar used={used} limit={limit} label="Used this month" />
+            <p className="mt-3 text-xs text-muted-foreground">It starts again on the 1st. Runs that fail do not count.</p>
+          </Section>
+        )}
       </PanelPage>
     </div>
   );

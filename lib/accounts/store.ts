@@ -14,7 +14,7 @@ const clean = (email: string) => email.trim().toLowerCase();
 
 export async function viewerOf(prisma: PrismaClient, userId: string): Promise<Viewer | null> {
   const user = await prisma.user.findUnique({ where: { id: userId }, include: { member: { include: { organization: true } } } });
-  if (!user) return null;
+  if (!user || user.pausedAt) return null;
   const { member } = user;
   return {
     id: user.id,
@@ -34,7 +34,7 @@ function mustManage(viewer: Viewer | null, organizationId: string): Role {
   return role;
 }
 
-function mustBeSuper(viewer: Viewer | null) {
+export function mustBeSuper(viewer: Viewer | null) {
   if (!viewer?.superAdmin) throw new Refused("Only the super admin can do this.");
 }
 
@@ -125,22 +125,6 @@ export async function team(prisma: PrismaClient, viewer: Viewer | null, organiza
   return { members, invitations };
 }
 
-export async function overview(prisma: PrismaClient, viewer: Viewer | null) {
-  mustBeSuper(viewer);
-  const [organizations, requests] = await Promise.all([
-    prisma.organization.findMany({
-      orderBy: { createdAt: "desc" },
-      include: {
-        _count: { select: { members: true } },
-        members: { where: { role: "admin" }, select: { id: true, user: { select: { name: true, email: true } } } },
-        invitations: { where: { role: "admin", closedAt: null, expiresAt: { gt: new Date() } }, select: { id: true, email: true } },
-      },
-    }),
-    prisma.accessRequest.findMany({ where: { handledAt: null }, orderBy: { createdAt: "desc" }, take: 100 }),
-  ]);
-  return { organizations, requests };
-}
-
 export async function requestAccess(prisma: PrismaClient, asked: { name: string; company: string; email: string; message: string }) {
   const email = clean(asked.email);
   if (await prisma.accessRequest.findFirst({ where: { email, handledAt: null } })) return; // said once is enough
@@ -148,6 +132,15 @@ export async function requestAccess(prisma: PrismaClient, asked: { name: string;
     throw new Refused("We have too many requests today. Please try again tomorrow.");
   }
   await prisma.accessRequest.create({ data: { ...asked, email } });
+}
+
+/** Turns a request into an organization, once. Returns the invitation for the person who asked. */
+export async function acceptRequest(prisma: PrismaClient, viewer: Viewer | null, id: string): Promise<string> {
+  mustBeSuper(viewer);
+  const { count } = await prisma.accessRequest.updateMany({ where: { id, handledAt: null }, data: { handledAt: new Date() } });
+  const asked = count ? await prisma.accessRequest.findUnique({ where: { id } }) : null;
+  if (!asked) throw new Refused("This request was already handled.");
+  return (await createOrganization(prisma, viewer, asked.company, asked.email)).token;
 }
 
 export async function closeRequest(prisma: PrismaClient, viewer: Viewer | null, id: string) {

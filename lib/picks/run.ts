@@ -68,6 +68,8 @@ export interface RunDeps {
   /** The agent's finished file for one company, or null when there is none it can trust. */
   readOutput(runId: string, symbol: string): Promise<CompanyOutput | null>;
   store: RunStore;
+  /** The monthly limit. `take` throws when it is reached; a company already taken for this run is not taken again. */
+  usage: { take(run: SavedRun, symbols: string[]): Promise<void>; giveBack(run: SavedRun, symbols: string[]): Promise<void> };
 }
 
 type Started = { id: string } | { busy: string };
@@ -243,17 +245,24 @@ export function createRuns(deps: RunDeps) {
     (run.view.sample ? runSample(run) : runResearch(run, save))
       .catch((error) => stop(run.view, message(error, "The research agent could not start.")))
       .then(() => (run.view.sample ? undefined : save()))
+      // Only new research counts: not what failed, was never reached, or was used again.
+      .then(() => (run.view.sample ? undefined : deps.usage.giveBack(run, run.view.companies.filter((c) => c.state !== "done" || c.reused).map((c) => c.symbol))))
       .finally(() => (active = null));
   }
+
+  const waiting = (run: SavedRun) => run.view.companies.filter((c) => c.state === "waiting").map((c) => c.symbol);
 
   async function begin(run: SavedRun): Promise<Started> {
     if (active) return busy(active, run.owner);
     active = run;
     try {
-      // Nothing is spent on a run that cannot be saved.
-      if (!run.view.sample) await deps.store.save(run);
+      if (!run.view.sample) {
+        await deps.usage.take(run, waiting(run));
+        await deps.store.save(run); // nothing is spent on a run that cannot be saved
+      }
     } catch (error) {
       active = null;
+      if (!run.view.sample) await deps.usage.giveBack(run, waiting(run));
       throw error;
     }
     go(run);

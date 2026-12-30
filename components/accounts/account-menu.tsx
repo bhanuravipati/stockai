@@ -12,7 +12,7 @@ import { fetcher } from "@/lib/swr-fetcher";
 
 type Me = { me: { name: string; email: string; role: string; organization: string | null; space: "personal" | "organization" | null; home: string } | null };
 
-const PANEL: Record<string, string> = { "/admin": "Organizations", "/team": "Team" };
+const PANEL: Record<string, string> = { "/admin": "Control room", "/team": "Team" };
 
 /** A full load, so that nothing from the other space stays on the page. */
 function workIn(space: "personal" | "organization") {
