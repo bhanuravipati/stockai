@@ -1,0 +1,98 @@
+"use server";
+
+import { isAPIError } from "better-auth/api";
+import { headers } from "next/headers";
+import { refresh } from "next/cache";
+import { z } from "zod";
+import { prisma } from "@/lib/db";
+import { auth } from "./auth";
+import { homeOf } from "./roles";
+import * as store from "./store";
+import { getViewer } from "./viewer";
+
+/** `invite` is the path of a new invitation, shown once. `go` is where to go next. */
+export type Result = { error?: string; invite?: string; go?: string };
+
+const email = z.email("Enter a valid email address.").max(200);
+const text = (what: string, max = 100) => z.string().trim().min(1, `Enter ${what}.`).max(max, `Keep ${what} under ${max} characters.`);
+const id = z.string().min(1).max(100);
+
+async function answer(work: () => Promise<Result | void>): Promise<Result> {
+  try {
+    return (await work()) ?? {};
+  } catch (error) {
+    if (error instanceof z.ZodError) return { error: error.issues[0].message };
+    if (error instanceof store.Refused || isAPIError(error)) return { error: error.message };
+    console.error("[accounts]", error);
+    return { error: "Something went wrong. Please try again." };
+  }
+}
+
+const inviteLink = (token: string): Result => ({ invite: `/invite/${token}` });
+
+export const createOrganization = async (form: FormData) =>
+  answer(async () => {
+    const asked = z.object({ name: text("the organization's name"), email }).parse(Object.fromEntries(form));
+    const { token } = await store.createOrganization(prisma, await getViewer(), asked.name, asked.email);
+    refresh();
+    return inviteLink(token);
+  });
+
+export const invitePerson = async (organizationId: string, form: FormData) =>
+  answer(async () => {
+    const token = await store.invite(prisma, await getViewer(), id.parse(organizationId), email.parse(form.get("email")));
+    refresh();
+    return inviteLink(token);
+  });
+
+export const setPaused = async (organizationId: string, paused: boolean) =>
+  answer(async () => {
+    await store.setPaused(prisma, await getViewer(), id.parse(organizationId), z.boolean().parse(paused));
+    refresh();
+  });
+
+export const removeMember = async (memberId: string) =>
+  answer(async () => {
+    await store.removeMember(prisma, await getViewer(), id.parse(memberId));
+    refresh();
+  });
+
+export const cancelInvitation = async (invitationId: string) =>
+  answer(async () => {
+    await store.cancelInvitation(prisma, await getViewer(), id.parse(invitationId));
+    refresh();
+  });
+
+export const closeRequest = async (requestId: string) =>
+  answer(async () => {
+    await store.closeRequest(prisma, await getViewer(), id.parse(requestId));
+    refresh();
+  });
+
+export const requestAccess = async (form: FormData) =>
+  answer(async () => {
+    const asked = z
+      .object({ name: text("your name"), company: text("your company"), email, message: z.string().trim().max(1000, "Keep the message under 1000 characters.") })
+      .parse(Object.fromEntries(form));
+    await store.requestAccess(prisma, asked);
+  });
+
+/** Joins with the account that is signed in. */
+export const joinOrganization = async (token: string) =>
+  answer(async () => {
+    const viewer = await getViewer();
+    await store.acceptInvitation(prisma, viewer, id.parse(token));
+    return { go: homeOf((await store.viewerOf(prisma, viewer!.id))!) };
+  });
+
+/** Makes the account for the invited email, signs it in and joins. */
+export const joinWithNewAccount = async (token: string, form: FormData) =>
+  answer(async () => {
+    const asked = z.object({ name: text("your name"), password: z.string().min(8, "Use at least 8 characters.").max(128) }).parse(Object.fromEntries(form));
+    const invitation = await store.findInvitation(prisma, id.parse(token));
+    if (!invitation) throw new store.Refused("This invitation is no longer valid. Ask for a new one.");
+    if (invitation.hasAccount) throw new store.Refused("This email already has an account. Sign in to join.");
+    const { user } = await auth.api.signUpEmail({ body: { ...asked, email: invitation.email }, headers: await headers() });
+    await store.acceptInvitation(prisma, await store.viewerOf(prisma, user.id), token);
+    return { go: homeOf((await store.viewerOf(prisma, user.id))!) };
+  });

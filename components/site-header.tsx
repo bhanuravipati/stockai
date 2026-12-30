@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronDownIcon, FileSearch, Gauge, GitCompareArrows, GraduationCap, LayoutGrid, LineChart, ListChecks, ScanSearch, type LucideIcon } from "lucide-react";
+import { AccountMenu } from "@/components/accounts/account-menu";
 import { HeaderSearch } from "@/components/search/header-search";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -133,6 +134,7 @@ export function SiteHeader() {
         <div className="flex flex-1 items-center justify-end gap-2">
           <HeaderSearch />
           <ThemeToggle />
+          <AccountMenu />
         </div>
       </div>
     </header>

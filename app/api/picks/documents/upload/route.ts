@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
+import { refuse } from "@/lib/accounts/viewer";
 import { agentRunner, failure } from "@/lib/agents/run-agent";
 import { todayInIndia } from "@/lib/equity/deps";
 import { FoundDocumentSchema } from "@/lib/picks/documents-schema";
@@ -23,6 +24,8 @@ const inTurn = takeTurns("documents-check", 2);
 const runCheckAgent = agentRunner("picks", "picks_agent.documents", 10);
 
 export async function GET(request: NextRequest) {
+  const refused = await refuse(request);
+  if (refused) return refused;
   if (!mayRun(request, "GET")) {
     return NextResponse.json({ error: "Uploads can only be viewed on this computer." }, { status: 403 });
   }
@@ -40,6 +43,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const refused = await refuse(request);
+  if (refused) return refused;
   if (!mayRun(request, "POST")) {
     return NextResponse.json({ error: "Documents can only be added from this computer." }, { status: 403 });
   }
@@ -129,6 +134,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const refused = await refuse(request);
+  if (refused) return refused;
   if (!mayRun(request, "POST")) {
     return NextResponse.json({ error: "Documents can only be removed from this computer." }, { status: 403 });
   }

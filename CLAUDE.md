@@ -17,10 +17,10 @@ This `web` app is the frontend/API layer of a larger system. A separate **ai-ser
 - `npm run lint` — ESLint.
 - `npx prisma generate` — regenerate the Prisma client after editing `prisma/schema.prisma` (also runs automatically via `postinstall` and `build`).
 - `npx prisma migrate dev --name <name>` — create and apply a new migration.
-- `npx prisma db seed` — seed the `Company` table from `data/company-master.json` (runs `prisma/seed.ts` via `tsx`, per `prisma.config.ts`). `POST /api/admin/seed-companies` does the same over HTTP (send header `x-admin-secret: <value>` if `ADMIN_SEED_SECRET` is set).
+- `npx prisma db seed` — seed the `Company` table from `data/company-master.json` (runs `prisma/seed.ts` via `tsx`, per `prisma.config.ts`). `POST /api/admin/seed-companies` does the same over HTTP (needs the super admin, or header `x-admin-secret: <value>` when `ADMIN_SEED_SECRET` is set).
 - `npm test` — unit tests in `lib/**/*.test.ts` (Node's test runner). The Python agents have their own: `.venv/Scripts/python -m pytest` inside `agents/sentiment` or `agents/equity`.
 
-Required env vars (see `.env`, not committed): `DATABASE_URL`, `DIRECT_URL` (session-mode pooler, used for migrations), `AI_SERVICE_URL`. Optional: `ADMIN_SEED_SECRET` to gate the admin seed endpoint.
+Required env vars (see `.env`, not committed): `DATABASE_URL`, `DIRECT_URL` (session-mode pooler, used for migrations), `AI_SERVICE_URL`. Optional: `ADMIN_SEED_SECRET` to call the admin endpoints from a script. When hosted: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`; for Google sign-in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 
 ## Architecture
 
@@ -45,7 +45,9 @@ Required env vars (see `.env`, not committed): `DATABASE_URL`, `DIRECT_URL` (ses
 
 **"Tool" pages share one shape.** `/compare`, `/industry/[sector]`, and `/screens/new` (and the Peers tab) all follow: a server `page.tsx` wrapping a `"use client"` view in `<Suspense>`, SWR (`lib/swr-fetcher.ts`'s `fetcher`/`extractErrorMessage`) for data, and **URL search params as the source of truth** (`router.replace(..., { scroll: false })`) rather than component state — this is what makes "Copy link" reproduce the exact view. When adding a new filter/column/page control to one of these, follow this URL-state pattern rather than `useState`.
 
-**No auth/user model exists anywhere in this app.** Any "save this for later" feature (peer-column selection, saved screens) persists to `localStorage` on the client, guarded with `typeof window === "undefined"` checks and try/catch (see `app/company/[symbol]/peers/page.tsx`'s `loadStoredColumnKeys` or `lib/screener/storage.ts`) — don't reach for a Prisma model or cookie-based session for this kind of state.
+**Accounts.** Spec: `docs/superpowers/specs/2026-12-30-accounts-and-organizations-design.md`; code in `lib/accounts`. Better Auth does identity only; organizations, roles (super admin > admin > operator, or an individual) and invites are ours in `store.ts`, and `roles.ts` is the one place that says who manages whom. `proxy.ts` is the gate and `access.ts` its list: API routes are closed unless listed as open. Upload routes are outside the proxy (it cuts bodies at 10 MB) and call `refuse` themselves. `npm run check:accounts` runs the whole flow in a throwaway database schema; `npm run make:super-admin -- EMAIL` makes the super admin. The local database has no migration history: never run `prisma migrate dev` on it (it may offer a reset); apply a migration's SQL with `prisma db execute --file`. Reports have no owner yet (next phase), so every signed-in person sees all of them.
+
+**Saved lists are still per browser** (peer columns, saved screens, portfolio): `localStorage`, guarded with `typeof window === "undefined"` checks and try/catch (see `lib/screener/storage.ts`), until they move to the account.
 
 **Prisma client generation.** The generated client lives at `lib/generated/prisma` (custom `output` path in `schema.prisma`, not the default `@prisma/client`), and that directory is gitignored. Anything that constructs a `PrismaClient` directly (`lib/db.ts`, `prisma/seed.ts`) must import from `@/lib/generated/prisma/client` and pass the `PrismaPg` driver adapter (`@prisma/adapter-pg` + `DATABASE_URL`) — this schema uses Prisma 7's driver-adapter model, not the legacy query engine binary.
 

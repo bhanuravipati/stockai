@@ -422,3 +422,116 @@ model PickReport {
   @@unique([runId, companyId])
   @@index([companyId, createdAt])
 }
+
+// Accounts. User, Session, Account, Verification and RateLimit are Better Auth's; the rest are ours (lib/accounts).
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  superAdmin    Boolean   @default(false) // set only by scripts/make-super-admin.ts
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  member        Member?
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String? // hashed
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+}
+
+model Organization {
+  id          String       @id @default(cuid())
+  name        String
+  pausedAt    DateTime?
+  createdAt   DateTime     @default(now())
+  members     Member[]
+  invitations Invitation[]
+}
+
+model Member {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String       @unique // one organization a person
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role           String // admin | operator
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId])
+}
+
+model Invitation {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email          String
+  role           String // admin | operator
+  tokenHash      String       @unique
+  expiresAt      DateTime
+  closedAt       DateTime? // accepted, cancelled or replaced
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, email])
+}
+
+model AccessRequest {
+  id        String    @id @default(cuid())
+  name      String
+  company   String
+  email     String
+  message   String
+  handledAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([createdAt])
+}

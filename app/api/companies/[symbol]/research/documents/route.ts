@@ -1,6 +1,7 @@
 import { mkdir, readdir, stat, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
+import { refuse } from "@/lib/accounts/viewer";
 import { checkUpload, companyFolder, documentsRoot, safeFileName } from "@/lib/equity/documents";
 import { baseSymbol } from "@/lib/equity/symbol";
 import { runAllowed } from "@/lib/sentiment/run-access";
@@ -28,6 +29,8 @@ const folderOf = async (params: Context["params"]) => companyFolder(documentsRoo
 
 /** The PDFs kept for this company, which the next research run will read. */
 export async function GET(request: NextRequest, { params }: Context) {
+  const refused = await refuse(request);
+  if (refused) return refused;
   if (!allowed(request, "GET")) return NextResponse.json({ canUpload: false, files: [] });
   try {
     return NextResponse.json({ canUpload: true, files: await list(await folderOf(params)) });
@@ -37,6 +40,8 @@ export async function GET(request: NextRequest, { params }: Context) {
 }
 
 export async function POST(request: NextRequest, { params }: Context) {
+  const refused = await refuse(request);
+  if (refused) return refused;
   if (!allowed(request, "POST")) return NextResponse.json({ error: "Adding documents is switched off here." }, { status: 403 });
   try {
     const folder = await folderOf(params);
@@ -61,6 +66,8 @@ export async function POST(request: NextRequest, { params }: Context) {
 }
 
 export async function DELETE(request: NextRequest, { params }: Context) {
+  const refused = await refuse(request);
+  if (refused) return refused;
   if (!allowed(request, "POST")) return NextResponse.json({ error: "Removing documents is switched off here." }, { status: 403 });
   try {
     const folder = await folderOf(params);

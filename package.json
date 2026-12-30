@@ -11,6 +11,8 @@
     "lint": "eslint",
     "export:vocab": "tsx scripts/export-screener-vocab.ts",
     "test": "node --import tsx --test \"lib/**/*.test.ts\"",
+    "check:accounts": "tsx scripts/check-accounts.ts",
+    "make:super-admin": "tsx scripts/make-super-admin.ts",
     "analyze": "tsx scripts/analyze.ts",
     "import:research": "tsx scripts/import-research.ts",
     "mcp:stock-data": "tsx scripts/stock-data-mcp.ts"
@@ -21,6 +23,7 @@
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
+    "better-auth": "1.7.32",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
