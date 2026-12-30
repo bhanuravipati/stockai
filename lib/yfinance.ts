@@ -911,6 +911,7 @@ export interface StockRatios {
   exDividendDate?: string;
   // Growth
   earningsGrowth?: number;
+  earningsQuarterlyGrowth?: number;
   revenueGrowth?: number;
   // Cash flow & balance sheet
   freeCashflow?: number;
@@ -972,6 +973,7 @@ export async function getFinancialRatios(
         ? new Date(sd.exDividendDate).toISOString().split("T")[0]
         : undefined,
       earningsGrowth: fd?.earningsGrowth,
+      earningsQuarterlyGrowth: ks?.earningsQuarterlyGrowth,
       revenueGrowth: fd?.revenueGrowth,
       freeCashflow: fd?.freeCashflow,
       operatingCashflow: fd?.operatingCashflow,

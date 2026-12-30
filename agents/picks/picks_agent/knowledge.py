@@ -297,6 +297,50 @@ def _label_near(lines: list[str], at: int, about: set[str]) -> str | None:
     return " ".join(line.strip() for line in lines[min(nearest[0], at): max(nearest[0], at) + 1]) if nearest else None
 
 
+_BAR_QUARTER = re.compile(r"^\W*Q([1-4])\s?FY\s?'?(\d\d)\W*$", re.I)
+_A_QUARTER = re.compile(r"\bQ([1-4])\s?FY\s?'?(\d\d)\b", re.I)
+
+
+def _in_series(lines: list[str], at: int, sentence: str, about: set[str]) -> str | None:
+    """A bar of a chart that prints each value above its quarter, with the chart's name somewhere among the bars. The bars of
+    one chart are quarters in a row, and the next chart starts again. Every bar the sentence gives must be given for its own
+    quarter, the nearest one written, as one quoted run proves all its values."""
+    def bar(i: int) -> tuple[float, int] | None:
+        if not 0 <= i < len(lines) - 1 or not (m := _BAR_QUARTER.match(lines[i + 1])) or _roots(lines[i]) or "%" in lines[i] or len(values := _numbers(lines[i])) != 1:
+            return None
+        return next(iter(values)), int(m[2]) * 4 + int(m[1])
+
+    if not bar(at):
+        return None
+    bars, names = {at: bar(at)}, []
+    for step in (-1, 1):
+        i, last, passed = at + step, bars[at][1], []
+        while 0 <= i < len(lines):
+            if found := bar(i):
+                if found[1] != last + step:
+                    break
+                bars[i], last = found, found[1]
+                names, passed = names + passed, []
+            elif not _BAR_QUARTER.match(lines[i]) and "%" not in lines[i]:  # a growth badge names nothing
+                if not _roots(lines[i]):
+                    break
+                passed.append(i)  # the chart's only if another of its bars follows
+            i += step
+    if len(bars) < 3 or len(names) != 1:
+        return None
+    label, written = _roots(lines[names[0]]), [(m.start(), int(m[2]) * 4 + int(m[1])) for m in _A_QUARTER.finditer(sentence)]
+    if _numbers(lines[names[0]]) or len(label & about) < LABEL_SHARE * len(label) or not written:
+        return None
+    values = dict(bars.values())
+    amounts = [(m.start(), float(m[1].replace(",", ""))) for m in _WRITTEN.finditer(_A_QUARTER.sub(lambda q: " " * len(q[0]), sentence)) if not m[2]]
+    for start, value in amounts:
+        # A quarter on the far side of another amount belongs to that one.
+        near = [w for w in written if not any(min(start, w[0]) < other < max(start, w[0]) for other, _ in amounts)]
+        if value in values and (not near or min(near, key=lambda w: abs(w[0] - start))[1] != values[value]):
+            return None
+    return " ".join(line.strip() for line in lines[min(names[0], at): max(names[0], at + 1) + 1])
+
+
 def _line_for(missing: set[float], sentence: str, passages: list[Passage], quoted: set[str]) -> Quote | None:
     """The printed line with most of these figures that speaks of the same thing, so that code can quote what the reader forgot to."""
     about, best = _roots(sentence), None
@@ -306,7 +350,7 @@ def _line_for(missing: set[float], sentence: str, passages: list[Passage], quote
             if UNNAMED in line or not missing & _numbers(line):
                 continue
             ways = [(text, bool(n), None) for n, text in enumerate(_printed(lines, at))]
-            if near := _label_near(lines, at, about):
+            if near := _label_near(lines, at, about) or _in_series(lines, at, sentence, about):
                 ways.append((near, True, 1))
             for text, joined, enough in ways:
                 has, same = missing & _numbers(text), about & _roots(text)
