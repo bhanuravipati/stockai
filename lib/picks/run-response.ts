@@ -7,7 +7,7 @@ export async function startedResponse(begin: () => Promise<{ id: string } | { bu
   try {
     const started = await begin();
     if (!started) return NextResponse.json({ error: "There is nothing left to do in this run." }, { status: 404 });
-    if ("busy" in started) return NextResponse.json({ error: "A run is already going.", runId: started.busy }, { status: 409 });
+    if ("busy" in started) return NextResponse.json({ error: "A run is already going.", runId: started.busy || undefined }, { status: 409 });
     return NextResponse.json({ runId: started.id }, { status: 202 });
   } catch (error) {
     console.error("[picks] a run could not start:", error);

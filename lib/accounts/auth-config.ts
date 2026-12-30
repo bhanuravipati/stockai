@@ -22,8 +22,12 @@ export function createAuth(prisma: PrismaClient) {
       ? { sendOnSignUp: true, sendVerificationEmail: ({ user, url }) => sendLink(user.email, "confirm your email", url) }
       : undefined,
     socialProviders: googleReady()
-      ? { google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET! } }
+      ? { google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET!, prompt: "select_account" } }
       : undefined,
+    // Google may join an existing account only when that email was confirmed here (the default). Otherwise whoever
+    // first signed up with someone else's email would share their account.
+    account: { accountLinking: { requireLocalEmailVerified: true } },
+    onAPIError: { errorURL: "/sign-in" },
     // In the database, so that a restart or a second server does not give more tries.
     rateLimit: { enabled: true, storage: "database" },
     plugins: [nextCookies()], // must stay last

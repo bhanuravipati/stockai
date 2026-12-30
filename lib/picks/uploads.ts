@@ -1,5 +1,6 @@
 import { copyFile, mkdir, readdir, rename, stat, unlink } from "node:fs/promises";
 import path from "node:path";
+import { ownerFolder, type Owner } from "@/lib/accounts/space";
 import { checkUpload, safeFileName } from "@/lib/equity/documents";
 import { isSymbol } from "@/lib/portfolio/symbols";
 import { DOCUMENT_ORDER, type AddedFile } from "./document-slots";
@@ -12,8 +13,8 @@ const DOCUMENT_KINDS = DOCUMENT_ORDER.map((d) => d.kind);
 const MAX_SHEET_BYTES = 5 * 1024 * 1024;
 const VALID_KINDS: ReadonlySet<string> = new Set(DOCUMENT_KINDS);
 
-export const uploadsRoot = (env: Record<string, string | undefined> = process.env): string =>
-  path.resolve(process.cwd(), env.PICKS_UPLOADS_DIR || "agents/picks/uploads");
+export const uploadsRoot = (owner: Owner, env: Record<string, string | undefined> = process.env): string =>
+  ownerFolder(owner, env.PICKS_UPLOADS_DIR || "agents/picks/uploads", "picks", env);
 
 export const isDocumentKind = (value: unknown): value is DocumentKind =>
   typeof value === "string" && VALID_KINDS.has(value);

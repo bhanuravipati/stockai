@@ -20,11 +20,16 @@ export interface ResearchInput {
   docsDir?: string;
 }
 
-const runAgent = agentRunner("equity", "equity_agent", 30);
+const runAgent = (env?: Record<string, string>) => agentRunner("equity", "equity_agent", 30, [], env);
 
 export async function runEquityResearch(
   input: ResearchInput,
-  { run = runAgent, onProgress }: { run?: Spawn; onProgress?: (step: ResearchStep, state: "working" | "done") => void } = {}
+  { docsRoot, run = runAgent(docsRoot ? { EQUITY_DOCS_DIR: docsRoot } : {}), onProgress }: {
+    /** The only documents this run may read. */
+    docsRoot?: string;
+    run?: Spawn;
+    onProgress?: (step: ResearchStep, state: "working" | "done") => void;
+  } = {}
 ): Promise<ResearchReport> {
   const { code, stdout, stderr } = await run(JSON.stringify(input), (line) => {
     const progress = parseStep(line);

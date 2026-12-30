@@ -15,7 +15,7 @@ const OPEN_API = [
   /^\/api\/companies\/[^/]+\/(balance-sheet|cagr|cash-flow|history|income-statement|live|news|peers|ratios)$/,
 ];
 
-/** These take large files, which the proxy would cut at 10 MB, so they check for themselves with `refuse`. */
+/** These take large files, which the proxy would cut at 10 MB, so they check for themselves with `spaceFrom`. */
 export const CHECKS_ITSELF = [/^\/api\/picks\/documents\/upload$/, /^\/api\/companies\/[^/]+\/research\/documents$/];
 
 export function needs(pathname: string): Need {

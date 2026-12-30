@@ -332,6 +332,8 @@ model ScreenerMetric {
 // One saved sentiment verdict per analysis run. Kept as history so verdicts
 // can later be compared with what the share price did.
 model SentimentReport {
+  owner     String? // lib/accounts/space.ts; null is the product's own
+  madeBy    String? // the user who ran it
   id             String   @id @default(cuid())
   companyId      String
   company        Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
@@ -347,6 +349,8 @@ model SentimentReport {
 
 // One saved equity research report per run, with its score out of 100.
 model EquityReport {
+  owner     String? // lib/accounts/space.ts; null is the product's own
+  madeBy    String? // the user who ran it
   id        String   @id @default(cuid())
   companyId String
   company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
@@ -362,6 +366,8 @@ model EquityReport {
 
 // One saved portfolio health check per run, with its sentiment.
 model HealthReport {
+  owner     String? // lib/accounts/space.ts; null is the product's own
+  madeBy    String? // the user who ran it
   id        String   @id @default(cuid())
   companyId String
   company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
@@ -384,6 +390,8 @@ model CompanyProfile {
 
 /// One "Ready to Buy" research run of up to 10 companies.
 model PickRun {
+  owner      String? // lib/accounts/space.ts; null is the product's own
+  madeBy     String? // the user who started it
   id         String       @id @default(cuid())
   status     String // running | done | stopped
   params     Json // { instructions, previousRunId, error }
@@ -391,6 +399,8 @@ model PickRun {
   createdAt  DateTime     @default(now())
   finishedAt DateTime?
   reports    PickReport[]
+
+  @@index([owner, createdAt])
 }
 
 /// The paid part. Reused for 7 days when the instructions and added files are the same.

@@ -1,10 +1,14 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { signInFirst, spaceFrom } from "@/lib/accounts/viewer";
 import { prisma } from "@/lib/db";
 
 /** The latest saved analysis of each company, newest first. */
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const space = await spaceFrom(request);
+  if (!space) return signInFirst();
   try {
     const rows = await prisma.sentimentReport.findMany({
+      where: { owner: space.owner },
       distinct: ["companyId"],
       orderBy: { createdAt: "desc" },
       take: 10,

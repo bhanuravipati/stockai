@@ -27,8 +27,8 @@ async function withTempDir(fn: (dir: string) => Promise<void>) {
 }
 
 test("uploadsRoot defaults under agents/picks/uploads and honors PICKS_UPLOADS_DIR", () => {
-  assert.equal(uploadsRoot({}), path.resolve(process.cwd(), "agents/picks/uploads"));
-  assert.equal(uploadsRoot({ PICKS_UPLOADS_DIR: "/custom/uploads" }), path.resolve("/custom/uploads"));
+  assert.equal(uploadsRoot(null, {}), path.resolve(process.cwd(), "agents/picks/uploads"));
+  assert.equal(uploadsRoot(null, { PICKS_UPLOADS_DIR: "/custom/uploads" }), path.resolve("/custom/uploads"));
 });
 
 test("isDocumentKind and kindLimit match the six kinds", () => {

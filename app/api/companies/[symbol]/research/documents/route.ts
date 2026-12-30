@@ -1,8 +1,9 @@
 import { mkdir, readdir, stat, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
-import { refuse } from "@/lib/accounts/viewer";
+import { signInFirst, spaceFrom } from "@/lib/accounts/viewer";
 import { checkUpload, companyFolder, documentsRoot, safeFileName } from "@/lib/equity/documents";
+import type { Owner } from "@/lib/accounts/space";
 import { baseSymbol } from "@/lib/equity/symbol";
 import { runAllowed } from "@/lib/sentiment/run-access";
 
@@ -25,26 +26,26 @@ async function list(folder: string) {
   return files.sort((a, b) => b.addedAt.localeCompare(a.addedAt));
 }
 
-const folderOf = async (params: Context["params"]) => companyFolder(documentsRoot(), baseSymbol((await params).symbol));
+const folderOf = async (owner: Owner, params: Context["params"]) => companyFolder(documentsRoot(owner), baseSymbol((await params).symbol));
 
 /** The PDFs kept for this company, which the next research run will read. */
 export async function GET(request: NextRequest, { params }: Context) {
-  const refused = await refuse(request);
-  if (refused) return refused;
+  const space = await spaceFrom(request);
+  if (!space) return signInFirst();
   if (!allowed(request, "GET")) return NextResponse.json({ canUpload: false, files: [] });
   try {
-    return NextResponse.json({ canUpload: true, files: await list(await folderOf(params)) });
+    return NextResponse.json({ canUpload: true, files: await list(await folderOf(space.owner, params)) });
   } catch {
     return NextResponse.json({ error: "Not a company symbol." }, { status: 400 });
   }
 }
 
 export async function POST(request: NextRequest, { params }: Context) {
-  const refused = await refuse(request);
-  if (refused) return refused;
+  const space = await spaceFrom(request);
+  if (!space) return signInFirst();
   if (!allowed(request, "POST")) return NextResponse.json({ error: "Adding documents is switched off here." }, { status: 403 });
   try {
-    const folder = await folderOf(params);
+    const folder = await folderOf(space.owner, params);
     const uploads = (await request.formData()).getAll("files").filter((f): f is File => f instanceof File);
     if (!uploads.length) return NextResponse.json({ error: "Choose at least one PDF." }, { status: 400 });
 
@@ -66,11 +67,11 @@ export async function POST(request: NextRequest, { params }: Context) {
 }
 
 export async function DELETE(request: NextRequest, { params }: Context) {
-  const refused = await refuse(request);
-  if (refused) return refused;
+  const space = await spaceFrom(request);
+  if (!space) return signInFirst();
   if (!allowed(request, "POST")) return NextResponse.json({ error: "Removing documents is switched off here." }, { status: 403 });
   try {
-    const folder = await folderOf(params);
+    const folder = await folderOf(space.owner, params);
     const name = safeFileName(request.nextUrl.searchParams.get("name") ?? "");
     if (!name) return NextResponse.json({ error: "Say which document." }, { status: 400 });
     await unlink(path.join(folder, name)).catch(() => undefined);

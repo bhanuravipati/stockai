@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactNode } from "react";
+import { CircleAlertIcon, CircleCheckIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Result } from "@/lib/accounts/actions";
 import { CopyLink } from "./copy-link";
@@ -18,7 +19,7 @@ export interface Field {
 }
 
 const box =
-  "w-full rounded-lg border border-input bg-transparent px-3 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 read-only:text-muted-foreground md:text-sm dark:bg-input/30";
+  "w-full rounded-lg border border-input bg-transparent px-3 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 read-only:bg-muted read-only:text-muted-foreground md:text-sm dark:bg-input/30 dark:read-only:bg-muted/40";
 
 /** One form for every account page. `submit` returns what to do next; what was typed stays when there is a problem. */
 export function AccountForm({
@@ -54,11 +55,18 @@ export function AccountForm({
     setBusy(false);
   }
 
-  if (done && result && !result.error) return <div role="status">{done}</div>;
+  if (done && result && !result.error) {
+    return (
+      <div role="status" className="flex items-start gap-2.5 rounded-lg border bg-muted/50 p-3">
+        <CircleCheckIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-gain-text" />
+        {done}
+      </div>
+    );
+  }
 
   return (
     // "post", so that a password never lands in the address if this is sent before the page is ready
-    <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form method="post" onSubmit={onSubmit}>
       <div className={inline ? "flex flex-col gap-3 sm:flex-row sm:items-end" : "flex flex-col gap-4"}>
         {fields.map((f) => {
           const shared = {
@@ -88,12 +96,18 @@ export function AccountForm({
             </div>
           );
         })}
-        <Button type="submit" disabled={busy} className="h-10 px-4">
+        <Button type="submit" disabled={busy} className="h-10 gap-2 px-4">
+          {busy && <LoaderCircleIcon aria-hidden className="motion-safe:animate-spin" />}
           {busy ? "Please wait…" : button}
         </Button>
       </div>
       <div aria-live="polite">
-        {result?.error && <p className="text-sm text-destructive">{result.error}</p>}
+        {result?.error && (
+          <p className="mt-4 flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm">
+            <CircleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
+            <span className="min-w-0 wrap-anywhere">{result.error}</span>
+          </p>
+        )}
         {result?.invite && <CopyLink path={result.invite} />}
       </div>
     </form>

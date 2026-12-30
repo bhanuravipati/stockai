@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { createRuns, type Prepared, type RunDeps, type SavedRun, type StartCompany } from "./run";
 import type { Spawn } from "@/lib/agents/run-agent";
 import type { CompanyOutput } from "./types";
+import { COMMAND_LINE as ME } from "@/lib/accounts/space";
 
 const companies: StartCompany[] = [
   { symbol: "AAA", exchange: "NSE", name: "A Ltd", sector: null, industry: "Widgets" },
@@ -55,12 +56,12 @@ function world(over: Partial<RunDeps> = {}) {
   return { runs: createRuns(deps), deps, agent, rows, files, research, reports, fresh, finish };
 }
 const started = async (w: ReturnType<typeof world>, mode: "sample" | "research" = "research", instructions = "") => {
-  const r = await w.runs.start(companies, instructions, mode);
+  const r = await w.runs.start(ME, companies, instructions, mode);
   assert.ok("id" in r);
   await settled();
   return r.id;
 };
-const view = async (w: ReturnType<typeof world>, id: string) => (await w.runs.get(id))!;
+const view = async (w: ReturnType<typeof world>, id: string) => (await w.runs.get(id, null))!;
 
 test("a sample run asks Yahoo and the database for nothing", async () => {
   const never = async () => { throw new Error("must not be called"); };
@@ -103,7 +104,7 @@ test("a finished company is saved with its score; a failed one can be tried agai
   assert.deepEqual([v.companies[1].state, v.companies[1].error], ["failed", "check failed: away"]);
   assert.deepEqual(w.research, ["AAA"]);
 
-  const again = await w.runs.retry(id);
+  const again = await w.runs.retry(id, ME);
   assert.ok(again && "id" in again && again.id !== id);
   await settled();
   const input = w.agent.calls[1].input;
@@ -148,7 +149,7 @@ test("an agent that dies leaves a stopped run, which resumes with the same id", 
   assert.deepEqual([v.status, v.error, v.canResume], ["stopped", "Research failed: out of memory", true]);
   assert.deepEqual(v.companies.map((c) => c.state), ["done", "waiting"]);
 
-  assert.deepEqual(await w.runs.resume(id), { id });
+  assert.deepEqual(await w.runs.resume(id, ME), { id });
   await settled();
   assert.equal(w.agent.calls[1].input.runId, id);
   assert.deepEqual(w.agent.calls[1].input.companies.map((c) => c.symbol), ["BBB"]);
@@ -170,7 +171,7 @@ test("after a server restart a running run reads as stopped, and work finished m
   const after = { ...before, runs: createRuns(before.deps) };
   const v = await view(after, id);
   assert.deepEqual([v.status, v.canResume], ["stopped", true]);
-  await after.runs.resume(id);
+  await after.runs.resume(id, ME);
   await settled();
   assert.deepEqual(after.agent.calls[1].input.companies.map((c) => c.symbol), ["BBB"]);
   assert.equal((await view(after, id)).companies[0].state, "done");
@@ -178,15 +179,15 @@ test("after a server restart a running run reads as stopped, and work finished m
 
 test("only one run at a time, even when two start together", async () => {
   const w = world();
-  const [first, second] = await Promise.all([w.runs.start(companies, "", "research"), w.runs.start(companies, "", "research")]);
+  const [first, second] = await Promise.all([w.runs.start(ME, companies, "", "research"), w.runs.start(ME, companies, "", "research")]);
   assert.ok("id" in first);
   assert.deepEqual(second, { busy: first.id });
   await settled();
   assert.equal(w.agent.calls.length, 1);
   w.agent.end(1, "stop");
   await settled();
-  assert.ok("id" in (await w.runs.start(companies, "", "sample")));
-  assert.ok("busy" in (await w.runs.resume(first.id))!, "resume waits its turn too");
+  assert.ok("id" in (await w.runs.start(ME, companies, "", "sample")));
+  assert.ok("busy" in (await w.runs.resume(first.id, ME))!, "resume waits its turn too");
 });
 
 test("a company the agent never reports on is failed, not left waiting", async () => {
@@ -212,17 +213,17 @@ test("a result that cannot be read or saved fails that company only", async () =
 test("the run cannot be created when it cannot be saved, so nothing is spent", async () => {
   const w = world();
   w.deps.store.save = async () => { throw new Error("database away"); };
-  await assert.rejects(w.runs.start(companies, "", "research"), /database away/);
+  await assert.rejects(w.runs.start(ME, companies, "", "research"), /database away/);
   assert.equal(w.agent.calls.length, 0);
   w.deps.store.save = async () => {};
-  assert.ok("id" in (await w.runs.start(companies, "", "research")), "the failed start does not block the next");
+  assert.ok("id" in (await w.runs.start(ME, companies, "", "research")), "the failed start does not block the next");
 });
 
 test("unknown, unfinished and sample runs cannot be resumed or retried", async () => {
   const w = world();
-  assert.equal(await w.runs.get("nope"), null);
-  assert.equal(await w.runs.resume("nope"), null);
-  assert.equal(await w.runs.retry("nope"), null);
+  assert.equal(await w.runs.get("nope", null), null);
+  assert.equal(await w.runs.resume("nope", ME), null);
+  assert.equal(await w.runs.retry("nope", ME), null);
 });
 
 test("a slow earlier save cannot turn a finished run back into a running one", async () => {
@@ -258,7 +259,7 @@ test("research is filed under the documents it was started with, even after a re
   w.agent.say({ company: "BBB", step: "documents", state: "done" });
   w.agent.end(1, "died");
   await settled();
-  await w.runs.resume(id);
+  await w.runs.resume(id, ME);
   await settled();
   w.finish(id, "BBB");
   w.agent.end(0);
@@ -285,7 +286,7 @@ test("a PDF added before a stopped run is resumed counts for companies that had 
   w.agent.end(1, "died");
   await settled();
   documents = "new";
-  await w.runs.resume(id);
+  await w.runs.resume(id, ME);
   await settled();
   w.finish(id, "AAA");
   w.finish(id, "BBB");
@@ -297,7 +298,7 @@ test("a PDF added before a stopped run is resumed counts for companies that had 
 test("a run keeps how its companies were chosen", async () => {
   const w = world();
   const funnel = { screened: 500, matched: 64, inIndustries: 18, leftOut: [] };
-  const r = await w.runs.start(companies, "", "research", funnel);
+  const r = await w.runs.start(ME, companies, "", "research", funnel);
   assert.ok("id" in r);
   await settled();
   assert.deepEqual((await view(w, r.id)).funnel, funnel);
@@ -327,7 +328,7 @@ test("a stopped run whose documents were already read carries on without asking 
   w.agent.end(1, "Research failed: away");
   await settled();
   there = false;
-  await w.runs.resume(id);
+  await w.runs.resume(id, ME);
   await settled();
   assert.deepEqual(w.agent.calls[1].input.companies.map((c) => c.symbol), ["AAA"]);
 });
@@ -344,4 +345,34 @@ test("the log says what happened, in order, and keeps counting after old lines a
   assert.deepEqual([log.at(-1)?.kind, log.at(-1)?.text, log.at(-2)?.text], ["fail", "away", "search 599"]);
   assert.ok(log.every((l, i) => i === 0 || l.n === log[i - 1].n + 1));
   assert.equal(a.state, "failed");
+});
+
+test("a run is only its owner's: nobody else can see, resume or retry it, or learn its id", async () => {
+  const w = world();
+  const acme = { owner: "org-acme", by: "asha" };
+  const other = { owner: "org-beta", by: "bela" };
+  const r = await w.runs.start(acme, companies, "", "research");
+  assert.ok("id" in r);
+  await settled();
+  assert.ok(await w.runs.get(r.id, "org-acme"));
+  for (const owner of ["org-beta", "person-asha", null]) assert.equal(await w.runs.get(r.id, owner), null);
+  assert.equal(await w.runs.ownerOf(r.id), "org-acme");
+  assert.equal(await w.runs.ownerOf("unknown"), undefined);
+  assert.deepEqual(await w.runs.start(other, companies, "", "research"), { busy: "" });
+  assert.deepEqual(await w.runs.start(acme, companies, "", "research"), { busy: r.id });
+
+  w.agent.say({ company: "AAA", step: "output", state: "failed", error: "no" });
+  w.agent.end(1, "stopped");
+  await settled();
+  assert.equal(await w.runs.resume(r.id, other), null);
+  assert.ok("id" in (await w.runs.resume(r.id, acme))!);
+  await settled();
+  w.finish(r.id, "BBB");
+  await settled();
+  w.agent.end(0);
+  await settled();
+  assert.equal(await w.runs.retry(r.id, other), null);
+  const again = await w.runs.retry(r.id, acme);
+  assert.ok(again && "id" in again);
+  assert.equal(w.rows.get(again.id)?.owner, "org-acme");
 });

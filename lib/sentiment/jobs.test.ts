@@ -62,3 +62,12 @@ test("research and sentiment jobs keep separate steps and slots", async () => {
   assert.deepEqual(research.get("TCS")?.steps, { documents: "waiting", report: "done" });
   assert.equal(sentiment.get("TCS")?.state, "running");
 });
+
+test("another owner cannot see a run, nor learn which company it is about", () => {
+  const jobs = createJobs(STEP_IDS);
+  jobs.start("TCS", () => new Promise(() => {}), "org-acme");
+  assert.equal(jobs.get("tcs", "org-acme")?.state, "running");
+  assert.equal(jobs.get("TCS", "org-beta"), null);
+  assert.equal(jobs.get("TCS"), null);
+  assert.deepEqual(jobs.start("INFY", async () => {}, "org-beta"), { busy: "Another company" });
+});

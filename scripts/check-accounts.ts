@@ -13,6 +13,8 @@ const schema = `accounts_check_${process.pid}`;
 const site = "http://localhost:3999";
 process.env.BETTER_AUTH_URL = site;
 process.env.BETTER_AUTH_SECRET = randomUUID() + randomUUID();
+process.env.GOOGLE_CLIENT_ID = "check-client";
+process.env.GOOGLE_CLIENT_SECRET = "check-secret";
 const links: string[] = [];
 const { log } = console;
 console.log = (...said) => (String(said[0]).includes("[mail]") ? links.push(String(said[0])) : log(...said));
@@ -26,6 +28,7 @@ async function main() {
     await sql.query(`SET search_path TO "${schema}"`);
     await sql.query(readFileSync("prisma/migrations/20261230120000_accounts/migration.sql", "utf8"));
     await flow(prisma);
+    await google(prisma);
     log("All account checks passed.");
   } finally {
     await prisma.$disconnect();
@@ -142,6 +145,74 @@ async function flow(prisma: PrismaClient) {
   const tries: number[] = [];
   for (let i = 0; i < 6; i++) tries.push((await post("/sign-in/email", { email: "ravi@x.in", password: "wrong-wrong" })).status);
   assert.ok(tries.includes(401) && tries.at(-1) === 429, `tries: ${tries}`);
+}
+
+/** Google sign-in from the button to the session. Google itself is played by `fetch` below; nothing leaves this computer. */
+async function google(prisma: PrismaClient) {
+  const auth = createAuth(prisma);
+  let says = {};
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init) => {
+    const url = String(input instanceof Request ? input.url : input);
+    assert.equal(url, "https://oauth2.googleapis.com/token");
+    assert.match(String(init?.body), /redirect_uri=http%3A%2F%2Flocalhost%3A3999%2Fapi%2Fauth%2Fcallback%2Fgoogle/);
+    const part = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
+    return Response.json({ access_token: "a", token_type: "Bearer", expires_in: 3600, id_token: `${part({ alg: "none" })}.${part({ iss: "https://accounts.google.com", aud: "check-client", ...says })}.x` });
+  };
+  const jar = (r: Response, had = "") => [had, ...r.headers.getSetCookie().map((c) => c.split(";")[0])].filter(Boolean).join("; ");
+  /** Presses the button, lets "Google" answer, and says where the person ends up. */
+  async function press(path: string, profile: object, { cookie = "", answer = "code=c" } = {}) {
+    says = profile;
+    await prisma.rateLimit.deleteMany();
+    const asked = await auth.handler(new Request(`${site}/api/auth${path}`, {
+      method: "POST", headers: { "content-type": "application/json", origin: site, cookie },
+      body: JSON.stringify({ provider: "google", callbackURL: "/portfolio", errorCallbackURL: "/sign-in?next=%2Fportfolio" }),
+    }));
+    const to = new URL((await asked.json()).url);
+    assert.equal(to.origin, "https://accounts.google.com");
+    assert.equal(to.searchParams.get("redirect_uri"), `${site}/api/auth/callback/google`);
+    const back = await auth.handler(new Request(`${site}/api/auth/callback/google?${answer}&state=${to.searchParams.get("state")}`, { headers: { cookie: jar(asked, cookie) } }));
+    return { to: back.headers.get("location") ?? "", cookie: jar(back) };
+  }
+  const who = async (cookie: string) => (await auth.api.getSession({ headers: new Headers({ cookie }) }))?.user.email;
+  const profile = (email: string, more = {}) => ({ sub: `g-${email}`, email, email_verified: true, name: "Gita", ...more });
+  try {
+    // A new person, then the same person again
+    const gita = await press("/sign-in/social", profile("gita@x.in", { superAdmin: true }));
+    assert.equal(gita.to, "/portfolio");
+    assert.equal(await who(gita.cookie), "gita@x.in");
+    assert.equal(await who((await press("/sign-in/social", profile("gita@x.in"))).cookie), "gita@x.in");
+    const [saved] = await prisma.user.findMany({ where: { email: "gita@x.in" } });
+    assert.ok(saved.emailVerified && !saved.superAdmin);
+
+    // An invited person may use Google with the invited email
+    const boss = await prisma.user.findFirstOrThrow({ where: { superAdmin: true } });
+    const { token } = await store.createOrganization(prisma, await store.viewerOf(prisma, boss.id), "Gamma", "gita@x.in");
+    await store.acceptInvitation(prisma, await store.viewerOf(prisma, saved.id), token);
+    assert.equal((await store.viewerOf(prisma, saved.id))?.member?.role, "admin");
+
+    // A password account whose email was never confirmed is not joined by itself, and its owner is told
+    const password = randomUUID();
+    await auth.api.signUpEmail({ body: { name: "Pia", email: "pia@x.in", password } });
+    const refusedPia = await press("/sign-in/social", profile("pia@x.in"));
+    assert.equal(refusedPia.to, "/sign-in?next=%2Fportfolio&error=account_not_linked");
+    assert.equal(await who(refusedPia.cookie), undefined);
+
+    // Signed in with the password they can connect it, but only the Google account with the same email
+    const entered = await auth.handler(new Request(`${site}/api/auth/sign-in/email`, { method: "POST", headers: { "content-type": "application/json", origin: site }, body: JSON.stringify({ email: "pia@x.in", password }) }));
+    const cookie = jar(entered);
+    assert.match((await press("/link-social", profile("other@x.in"), { cookie })).to, /error=email_does_not_match/);
+    assert.equal((await press("/link-social", profile("pia@x.in"), { cookie })).to, "/portfolio");
+    assert.equal(await who((await press("/sign-in/social", profile("pia@x.in"))).cookie), "pia@x.in");
+
+    // Leaving Google half way, and an answer nobody asked for
+    assert.match((await press("/sign-in/social", {}, { answer: "error=access_denied" })).to, /^\/sign-in\?.*error=access_denied/);
+    const forged = await auth.handler(new Request(`${site}/api/auth/callback/google?code=c&state=forged`));
+    assert.match(forged.headers.get("location") ?? "", /^\/sign-in\?error=/);
+    assert.equal(forged.headers.getSetCookie().some((c) => /session_token=[^;]/.test(c)), false);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
 }
 
 main().catch((error) => {

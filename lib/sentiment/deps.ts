@@ -1,4 +1,5 @@
 /** The database, Yahoo and the agent, wired up for both the command line and the web app. */
+import { COMMAND_LINE, type Space } from "@/lib/accounts/space";
 import { prisma } from "@/lib/db";
 import type { AnalyzeDeps } from "./analyze";
 import { fetchNumbers } from "./fetch-numbers";
@@ -7,7 +8,7 @@ import { runPythonResearch } from "./research";
 
 const json = (value: unknown) => JSON.parse(JSON.stringify(value));
 
-export function prismaDeps(): AnalyzeDeps {
+export function prismaDeps({ owner, by }: Space = COMMAND_LINE): AnalyzeDeps {
   return {
     findCompany: (symbol) => prisma.company.findUnique({ where: { symbol } }),
     fetchNumbers,
@@ -15,6 +16,8 @@ export function prismaDeps(): AnalyzeDeps {
     save: async (companyId, report) => {
       await prisma.sentimentReport.create({
         data: {
+          owner,
+          madeBy: by,
           companyId,
           verdict: report.verdict,
           score: report.score,

@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { CHECKS_ITSELF, needs, safeNext } from "./access";
+import { googleProblem } from "./google";
 import { homeOf, manages, roleName, type Role, type Viewer } from "./roles";
 
 const person: Viewer = { id: "1", name: "A", email: "a@a.in", superAdmin: false, member: null };
@@ -43,11 +44,18 @@ test("the routes that check for themselves are the only ones the proxy leaves ou
   assert.equal(own.length, CHECKS_ITSELF.length);
   for (const file of own) {
     const code = readFileSync(path.join(root, file), "utf8");
-    assert.equal(code.match(/await refuse\(request\)/g)?.length, code.match(/export async function (GET|POST|PUT|PATCH|DELETE)/g)?.length, file);
+    assert.equal(code.match(/await spaceFrom\(request\)/g)?.length, code.match(/export async function (GET|POST|PUT|PATCH|DELETE)/g)?.length, file);
   }
 });
 
 test("signing in returns only to this site", () => {
   assert.equal(safeNext("/portfolio?a=1"), "/portfolio?a=1");
   for (const bad of ["https://evil.com", "//evil.com", "/\\evil.com", "/\t/evil.com", "/.//evil.com", "javascript:alert(1)", "", undefined, ["/a"]]) assert.equal(safeNext(bad), null, String(bad));
+});
+
+test("what Google sends back is told in our own words, never its text", () => {
+  assert.equal(googleProblem(undefined), null);
+  assert.match(googleProblem("account_not_linked")!, /password/);
+  assert.doesNotMatch(googleProblem("<b>call this number</b>")!, /number/);
+  assert.doesNotMatch(googleProblem("toString")!, /function/);
 });

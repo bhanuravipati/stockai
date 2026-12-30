@@ -1,14 +1,15 @@
 /** Rules for the PDFs a person adds for one company. The research agent reads whatever is in that company's folder. */
 import { readdir } from "node:fs/promises";
 import path from "node:path";
+import { ownerFolder, type Owner } from "@/lib/accounts/space";
 
 export const MAX_FILES = 10;
 export const MAX_BYTES = 50 * 1024 * 1024;
 const SYMBOL = /^[A-Z0-9&_-]{1,30}$/;
 
-/** The documents folder the agent reads, the same one `agents/equity/equity_agent/server.py` names. */
-export const documentsRoot = (env: Record<string, string | undefined> = process.env): string =>
-  path.resolve(process.cwd(), env.EQUITY_DOCS_DIR || "research_spec/stock_doc");
+/** The documents folder the agent reads. The product's own is the one `agents/equity/equity_agent/server.py` names; a run is told of any other. */
+export const documentsRoot = (owner: Owner, env: Record<string, string | undefined> = process.env): string =>
+  ownerFolder(owner, env.EQUITY_DOCS_DIR || "research_spec/stock_doc", "research", env);
 
 export function safeFileName(name: string): string {
   const base = name.split(/[\\/]/).pop() ?? "";

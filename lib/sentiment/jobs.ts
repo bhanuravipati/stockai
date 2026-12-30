@@ -1,4 +1,5 @@
 /** Analyses running inside this server. One at a time; lost if the server restarts. */
+import type { Owner } from "@/lib/accounts/space";
 import { STEP_IDS, type StepId, type StepState } from "./progress";
 
 export interface Job<Id extends string = StepId> {
@@ -10,12 +11,14 @@ export interface Job<Id extends string = StepId> {
 }
 
 export function createJobs<Id extends string>(stepIds: readonly Id[]) {
-  const jobs = new Map<string, Job<Id>>();
+  const jobs = new Map<string, { owner: Owner; job: Job<Id> }>();
+  const key = (symbol: string, owner: Owner) => `${owner ?? ""} ${symbol.toUpperCase()}`;
 
   return {
-    start(symbol: string, work: (onProgress: (step: Id, state: StepState) => void) => Promise<void>): { job: Job<Id> } | { busy: string } {
-      const running = [...jobs.values()].find((j) => j.state === "running");
-      if (running) return { busy: running.symbol };
+    /** `busy` names the company only to the owner of that run. */
+    start(symbol: string, work: (onProgress: (step: Id, state: StepState) => void) => Promise<void>, owner: Owner = null): { job: Job<Id> } | { busy: string } {
+      const running = [...jobs.values()].find((j) => j.job.state === "running");
+      if (running) return { busy: running.owner === owner ? running.job.symbol : "Another company" };
 
       const job: Job<Id> = {
         symbol: symbol.toUpperCase(),
@@ -23,7 +26,7 @@ export function createJobs<Id extends string>(stepIds: readonly Id[]) {
         steps: Object.fromEntries(stepIds.map((id) => [id, "waiting"])) as Job<Id>["steps"],
         startedAt: new Date().toISOString(),
       };
-      jobs.set(job.symbol, job);
+      jobs.set(key(symbol, owner), { owner, job });
 
       const finish = (state: "done" | "failed") => {
         for (const id of stepIds) if (job.steps[id] === "working") job.steps[id] = state;
@@ -40,7 +43,7 @@ export function createJobs<Id extends string>(stepIds: readonly Id[]) {
       );
       return { job };
     },
-    get: (symbol: string): Job<Id> | null => jobs.get(symbol.toUpperCase()) ?? null,
+    get: (symbol: string, owner: Owner = null): Job<Id> | null => jobs.get(key(symbol, owner))?.job ?? null,
   };
 }
 

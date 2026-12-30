@@ -8,6 +8,8 @@ export interface Viewer {
   superAdmin: boolean;
   /** Null for a person on their own, and while their organization is paused. */
   member: { organizationId: string; organizationName: string; role: Role } | null;
+  /** A member who switched to their own space for now. */
+  personal?: boolean;
 }
 
 export const ROLE_LABEL: Record<Role, string> = { admin: "Admin", operator: "Operator" };
@@ -22,5 +24,8 @@ export function roleName(viewer: Viewer): string {
   if (viewer.superAdmin) return "Super admin";
   return viewer.member ? ROLE_LABEL[viewer.member.role] : "Individual";
 }
+
+/** Where a member works now, for the menu. Null for those with one space only. */
+export const spaceName = (viewer: Viewer): "personal" | "organization" | null => (viewer.member ? (viewer.personal ? "personal" : "organization") : null);
 
 export const homeOf = (viewer: Viewer): string => (viewer.superAdmin ? "/admin" : viewer.member?.role === "admin" ? "/team" : "/");

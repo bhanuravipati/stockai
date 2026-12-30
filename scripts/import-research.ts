@@ -4,6 +4,7 @@
  */
 import "dotenv/config";
 import { readFile } from "node:fs/promises";
+import { COMMAND_LINE } from "@/lib/accounts/space";
 import { prisma } from "@/lib/db";
 import { saveReport } from "@/lib/equity/deps";
 import { parseReport } from "@/lib/equity/research";
@@ -17,7 +18,7 @@ async function main() {
     create: { symbol: report.symbol, name: report.companyName, exchange: report.exchange, sector: report.classification.sector },
     update: {},
   });
-  await saveReport(company.id, report);
+  await saveReport(COMMAND_LINE, company.id, report);
   console.log(`Saved the ${report.symbol} report of ${report.asOf}: ${report.score?.overall ?? "no"} score.`);
 }
 

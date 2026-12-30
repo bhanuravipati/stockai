@@ -58,3 +58,6 @@ __pycache__/
 /agents/picks/runs/
 /agents/picks/cache/
 /agents/picks/uploads/
+
+# what customers add for their own research
+/customer_files/

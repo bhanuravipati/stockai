@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { JoinButton, JoinNewForm, SignOutButton } from "@/components/accounts/auth-forms";
+import { GoogleButton, JoinButton, JoinNewForm, SignOutButton } from "@/components/accounts/auth-forms";
 import { CardPage } from "@/components/accounts/shell";
+import { buttonVariants } from "@/components/ui/button";
+import { googleReady } from "@/lib/accounts/auth-config";
 import { ROLE_LABEL } from "@/lib/accounts/roles";
 import { findInvitation } from "@/lib/accounts/store";
 import { getViewer } from "@/lib/accounts/viewer";
@@ -21,8 +23,10 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   if (viewer && viewer.email !== email) {
     return (
       <CardPage title={title} about={about}>
-        <p className="text-sm">You are signed in as {viewer.email}. Sign out to join with the invited email.</p>
-        <SignOutButton next={`/invite/${token}`} />
+        <p className="text-sm wrap-anywhere">You are signed in as {viewer.email}. Sign out to join with the invited email.</p>
+        <div className="grid [&>button]:h-10">
+          <SignOutButton next={`/invite/${token}`} />
+        </div>
       </CardPage>
     );
   }
@@ -31,11 +35,17 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
       {viewer ? (
         <JoinButton token={token} />
       ) : hasAccount ? (
-        <p className="text-sm [&_a]:underline [&_a]:underline-offset-4">
-          This email already has an account. <Link href={`/sign-in?next=${encodeURIComponent(`/invite/${token}`)}`}>Sign in to join</Link>
-        </p>
+        <>
+          <p className="text-sm">This email already has an account.</p>
+          <Link href={`/sign-in?next=${encodeURIComponent(`/invite/${token}`)}`} className={buttonVariants({ className: "h-10" })}>
+            Sign in to join
+          </Link>
+        </>
       ) : (
-        <JoinNewForm token={token} email={email} />
+        <>
+          {googleReady() && <GoogleButton next={`/invite/${token}`} from={`/sign-in?next=${encodeURIComponent(`/invite/${token}`)}`} />}
+          <JoinNewForm token={token} email={email} />
+        </>
       )}
     </CardPage>
   );

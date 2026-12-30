@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { signInFirst, spaceFrom } from "@/lib/accounts/viewer";
 import { prisma } from "@/lib/db";
 import { readReport, savedCompanies } from "@/lib/portfolio/deps";
 import { cleanSymbols } from "@/lib/portfolio/symbols";
@@ -6,11 +7,13 @@ import { isRecent } from "@/lib/sentiment/run-access";
 
 /** The latest saved check of each company in the list. Never spends AI credit. */
 export async function GET(request: NextRequest) {
+  const space = await spaceFrom(request);
+  if (!space) return signInFirst();
   try {
     const symbols = cleanSymbols((request.nextUrl.searchParams.get("symbols") ?? "").split(","));
     const companies = await savedCompanies(symbols);
     const rows = await prisma.healthReport.findMany({
-      where: { companyId: { in: [...companies.values()].map((c) => c.id) } },
+      where: { owner: space.owner, companyId: { in: [...companies.values()].map((c) => c.id) } },
       orderBy: [{ companyId: "asc" }, { createdAt: "desc" }],
       distinct: ["companyId"],
     });

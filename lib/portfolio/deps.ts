@@ -1,4 +1,5 @@
 /** The database, Yahoo and the agent, wired up for the web app. */
+import type { Space } from "@/lib/accounts/space";
 import { prisma } from "@/lib/db";
 import { todayInIndia } from "@/lib/equity/deps";
 import { resolveCompany } from "@/lib/queries";
@@ -31,9 +32,9 @@ export async function companyToCheck(symbol: string) {
   return (await savedCompanies([symbol])).get(symbol) ?? (await resolveCompany(symbol)).company;
 }
 
-export async function saveHealthReport(companyId: string, report: HealthReport): Promise<void> {
+export async function saveHealthReport({ owner, by }: Space, companyId: string, report: HealthReport): Promise<void> {
   await prisma.healthReport.create({
-    data: { companyId, health: report.health, sentiment: report.sentiment, report: JSON.parse(JSON.stringify(report)) },
+    data: { owner, madeBy: by, companyId, health: report.health, sentiment: report.sentiment, report: JSON.parse(JSON.stringify(report)) },
   });
 }
 

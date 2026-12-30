@@ -1,18 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
+import { signInFirst, spaceFrom } from "@/lib/accounts/viewer";
 import { prisma } from "@/lib/db";
 import { parseReport } from "@/lib/equity/research";
 
 /** The latest saved research report and earlier scores. This route never spends AI credit. */
-export async function GET(_request: NextRequest, { params }: { params: Promise<{ symbol: string }> }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ symbol: string }> }) {
+  const space = await spaceFrom(request);
+  if (!space) return signInFirst();
   try {
     const { symbol } = await params;
     const company = await prisma.company.findUnique({ where: { symbol: symbol.toUpperCase() } });
     if (!company) return NextResponse.json({ report: null, createdAt: null, history: [] });
 
     const [latest, history] = await Promise.all([
-      prisma.equityReport.findFirst({ where: { companyId: company.id }, orderBy: { createdAt: "desc" } }),
+      prisma.equityReport.findFirst({ where: { owner: space.owner, companyId: company.id }, orderBy: { createdAt: "desc" } }),
       prisma.equityReport.findMany({
-        where: { companyId: company.id },
+        where: { owner: space.owner, companyId: company.id },
         orderBy: { createdAt: "desc" },
         take: 20,
         select: { createdAt: true, score: true, band: true },

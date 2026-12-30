@@ -1,32 +1,49 @@
 import type { Metadata } from "next";
-import { SignOutButton } from "@/components/accounts/auth-forms";
-import { PanelPage, Section } from "@/components/accounts/shell";
+import { ConnectGoogle, Problem, SignOutButton } from "@/components/accounts/auth-forms";
+import { Backdrop, PanelPage, Section } from "@/components/accounts/shell";
+import { googleReady } from "@/lib/accounts/auth-config";
+import { googleProblem } from "@/lib/accounts/google";
 import { roleName } from "@/lib/accounts/roles";
 import { requireViewer } from "@/lib/accounts/viewer";
+import { prisma } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Account — Nebulion" };
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ error?: string | string[] }> }) {
   const viewer = await requireViewer("/account");
+  const problem = googleProblem((await searchParams).error);
+  const google = googleReady() ? await prisma.account.count({ where: { userId: viewer.id, providerId: "google" } }) : null;
   const rows = [
     ["Name", viewer.name],
     ["Email", viewer.email],
     ["Role", roleName(viewer)],
     ...(viewer.member ? [["Organization", viewer.member.organizationName]] : []),
+    ...(google ? [["Google", "Connected"]] : []),
   ];
   return (
-    <PanelPage title="Account" about="Who you are signed in as.">
-      <Section title="Your details">
-        <dl className="mb-4 grid grid-cols-[8rem_1fr] gap-y-2 text-sm">
-          {rows.map(([label, value]) => (
-            <div key={label} className="contents">
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="break-words">{value}</dd>
+    <div className="relative isolate min-h-[calc(100svh-4rem)] overflow-clip">
+      <Backdrop />
+      <PanelPage title="Account" about="Who you are signed in as.">
+        <Section title="Your details">
+          <dl className="mb-4 divide-y border-y text-sm">
+            {rows.map(([label, value]) => (
+              <div key={label} className="grid gap-x-4 gap-y-0.5 py-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="font-medium wrap-anywhere">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {problem && (
+            <div className="mb-4">
+              <Problem>{problem}</Problem>
             </div>
-          ))}
-        </dl>
-        <SignOutButton />
-      </Section>
-    </PanelPage>
+          )}
+          <div className="flex flex-wrap items-center gap-3 [&>button]:h-10">
+            {google === 0 && <ConnectGoogle />}
+            <SignOutButton />
+          </div>
+        </Section>
+      </PanelPage>
+    </div>
   );
 }

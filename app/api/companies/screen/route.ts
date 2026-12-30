@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { signInFirst, spaceFrom } from "@/lib/accounts/viewer";
 import { after } from "next/server";
 import { usesReports, withScores } from "@/lib/picks/report-metrics";
 import { mayRun } from "@/lib/picks/run-deps";
@@ -18,6 +19,8 @@ const TARGET_UNIVERSE_COMPANIES = 500;
 const PAGE_SIZE = 50;
 
 export async function GET(request: NextRequest) {
+  const space = await spaceFrom(request);
+  if (!space) return signInFirst();
   const query = request.nextUrl.searchParams.get("q") ?? "";
   const pageParam = Number(request.nextUrl.searchParams.get("page") ?? "1");
   const page = Number.isFinite(pageParam) && pageParam >= 1 ? Math.floor(pageParam) : 1;
@@ -61,7 +64,7 @@ export async function GET(request: NextRequest) {
       after(() => refreshUniverse("full").catch((e) => console.error("[screen] background refresh failed:", e)));
     }
 
-    const scores = needsReports ? await latestScores() : null;
+    const scores = needsReports ? await latestScores(space.owner) : null;
     if (scores) universe = withScores(universe, scores);
 
     const matches = universe
