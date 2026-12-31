@@ -22,7 +22,7 @@ from sentiment_agent.health import CheckedFlag
 from sentiment_agent.sources import SourceRegistry
 from sentiment_agent.tools import Limits, make_tools, untrusted
 
-from . import audit, guards, musts, overlooked
+from . import audit, gaps, guards, musts, overlooked
 from .budget import CreditSpent
 from .closing import close, marks_text
 from .contract import CompanyInput, Domain, Question
@@ -268,7 +268,7 @@ def _save_tool(
             else:
                 answers[a.question_id] = kept = a.model_copy(update={"source_ids": ids})
                 if name:
-                    problems += [*guards.problems(kept, registry, name), *overlooked.notes(kept, registry, name, today.isoformat()), *musts.notes(kept, registry, documents)]
+                    problems += [*guards.problems(kept, registry, name), *overlooked.notes(kept, registry, name, today.isoformat()), *musts.notes(kept, registry, documents), *gaps.notes(kept, registry, name, today.isoformat())]
         def disproved(flag: CheckedFlag) -> bool:
             wrong = clean_audit and flag.type == "auditor" and bool(_ON_OPINION.search(flag.detail)) and not _LEFT.search(flag.detail)
             if wrong:

@@ -10,7 +10,7 @@ from sentiment_agent.contract import Answer
 from sentiment_agent.health import _numbers
 from sentiment_agent.sources import SourceRegistry
 
-from . import basis, consistent, musts, overlooked
+from . import basis, consistent, gaps, musts, overlooked
 from .knowledge import _CELLS, _NAMED, _SENTENCE, LABEL_WITHIN, _figures_and_dates, _roots
 
 SERIOUS_CRORE, GRAVE_CRORE = 10, 1000  # below the first a fine is routine; from the second it alone can stop a purchase
@@ -444,7 +444,9 @@ def finish(answers: list[Answer], registry: SourceRegistry, name: str, industry:
     answers = [basis.fix(consistent.fix(a, registry), registry, name) for a in answers]
     marked = complete([a if a.question_id == "crowd_mood" else fair_mark(a, registry, name, industry) for a in answers], registry, name, documents)
     marked = [musts.add(a, registry, documents) for a in marked]
-    return [overlooked.add(a, registry, name, today) for a in marked] if today else marked
+    if not today:
+        return marked
+    return gaps.fill([overlooked.add(a, registry, name, today) for a in marked], registry, name, documents, today)
 
 
 _CHANGE = re.compile(r"\s*(\()?,?\s*\b(up|down) from (?=((?:₹|Rs\.?|INR)?\s*\d[\d,]*(?:\.\d+)?\s*(?:%|per ?cent|(?:lakh )?crores?|lakhs?|million|billion)?))\3([^,.;()]*)(\))?", re.I)

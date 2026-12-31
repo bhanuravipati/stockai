@@ -196,3 +196,12 @@ Not measured: a live run with these changes. That needs AI credit. management_de
 `picks_agent/further.py`, replayed with `evals/further.py` on 24 saved reports of 18 companies. The checker had cut 121 pieces that say something; code found a page that may prove 11 of them, 14 pages for the checker to read. Read by hand (Claude): 9 are true and worth having back, such as the rise of the repo rate to 6.00% (3 reports) and Groww's statement on related parties; 2 are vague ("growth is well above 25% a year") and are left to the checker. The rest of the 121 are judgements or have no page with their words and figures.
 
 The filters were set while reading these same reports, so expect a little worse on new ones. What the checker then says, and whether more answers become right, needs a live run: not made yet.
+
+
+## The gap check: what a full answer holds and this one leaves out (30 Dec 2026, free)
+
+`picks_agent/gaps.py`, replayed with `evals/gaps.py` on the same 24 saved reports (432 answers). It fills 18: the quarter just reported in answers on news (10), today's repo rate on India (4), a target the answer denied (2), the fall of the gold price (1, its mark from 1 to 0) and profit beside cash (1). All five facts that the Haiku and Sonnet mix had on a page and never put in an answer (IIFL guidance and world, Groww cash, news and India) are now there.
+
+Read by hand (Claude): 16 are right and wanted. One target may be a joint venture's and not the company's (QPOWER, 50% growth for FY28). One repeats a slip of the answer it is taken from (CDSL, "June quarter (July-September)"). A first version repeated a target the answer already gave; mended.
+
+It was built from these five cases and mended on these reports, so expect less on new ones. A filled line quotes a page: it states the fact but does not weigh it. Whether a grader now calls the answers right was not measured.

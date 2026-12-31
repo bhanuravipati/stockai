@@ -46,6 +46,7 @@ _DENIES = re.compile(r"\b(?:no|not|without|never)\b[^.;]{0,60}\b(?:targets?|goal
 _MEASURE = re.compile(r"\b(?:AUM|assets? under management|loan book|order ?book|balance[- ]sheet|revenue|sales|turnover|profit|PAT|EBITDA|margins?|RoA?E|RoCE|branches|stores|(?:module|cell|production|manufacturing|installed) capacity)\b", re.I)
 _SIZE = re.compile(r"(?:₹|\bRs\.?|\bINR|\$)\s*\d|\d\s*(?:%|per ?cent|GW|MW|crore|billion|bn|branches|stores)", re.I)
 _BY_YEAR = re.compile(r"\b(?:by|in|for)\s+(?:the end of\s+)?(?:FY\s?'?(?:20)?(\d{2})(?:\s?[-–]\s?(\d{2}))?|20(\d{2})(?:\s?[-–]\s?(\d{2}))?)\b", re.I)
+_FULL_YEAR = re.compile(r"\b(?:full|this|current)[- ](?:fiscal |financial )?year\b", re.I)
 _SUBJECT = re.compile(r"^\W*([A-Z][\w&]*(?:\s+[A-Z][\w&]*)*)\s+(?:targets?|aims?|plans?|expects?|has|is)\b")
 _ITSELF = re.compile(r"^(?:the|our|its|it|we|management|company)\b", re.I)
 
@@ -188,6 +189,8 @@ def _target(registry: SourceRegistry, name: str, first_year: int, told: str) -> 
     found = []
     for source, sentence, company in _own_sentences(registry, name):
         years = [int(b or d or a or int(c)) for a, b, c, d in _BY_YEAR.findall(sentence)]
+        if not years and _FULL_YEAR.search(sentence) and (now := _QUARTER.search(source.title)):
+            years = [int(now[2])]  # "for the full year", on a page about one of its quarters
         subject = _SUBJECT.search(sentence)
         others = subject and not company.search(subject[1]) and not _ITSELF.search(subject[1])
         if years and max(years) >= first_year and _HOPE.search(sentence) and _MEASURE.search(sentence) and _SIZE.search(sentence) and not others and not _BROKEN.search(sentence):
