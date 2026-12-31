@@ -3,7 +3,7 @@
  * Yahoo Finance uses .NS (NSE) and .BO (BSE) suffixes for Indian stocks.
  */
 
-import { yearlyHistory } from "./company-history";
+import { yearlyHistory, type Split } from "./company-history";
 import YahooFinance from "yahoo-finance2";
 import { PRICE_RANGES, type PriceRange } from "./price-range";
 import { indexGrowth, isLender, MADE, priceMetrics, workedOut, yearlyMetrics, type MonthBar, type YearlyMetrics, type YearRow } from "./company-metrics";
@@ -1102,9 +1102,9 @@ export interface PeerMetrics {
   workingCapital?: number; capex?: number; cashToProfit?: number; fcfMargin?: number; capexToSales?: number;
   assetTurnover?: number; inventoryTurnover?: number; debtorDays?: number; inventoryDays?: number; payableDays?: number;
   cashCycle?: number; salesGrowth1y?: number; salesGrowth3y?: number; profitGrowth1y?: number; profitGrowth3y?: number;
-  epsGrowth1y?: number; epsGrowth3y?: number; netWorthGrowth3y?: number; shareGrowth3y?: number; piotroski?: number;
+  epsGrowth1y?: number; epsGrowth3y?: number; netWorthGrowth3y?: number; bookValueGrowth1y?: number; bookValueGrowth3y?: number; risingBookYears?: number; shareGrowth3y?: number; piotroski?: number;
   marketCapGrowth3y?: number; priceGrowth3y?: number; priceGrowth5y?: number; beatNifty3y?: number; biggestFall5y?: number;
-  peVsPast?: number; priceAheadOfEps3y?: number; pegReal?: number; fcfYield3y?: number;
+  peVsPast?: number; priceAheadOfEps3y?: number; pegReal?: number; fcfYield3y?: number; growthForPrice?: number; worthGap?: number;
   ebitGrowth3y?: number; salesSpeedUp?: number; risingSalesYears?: number; sustainableGrowth?: number;
   roceChange3y?: number; returnOnNewCapital?: number; otherIncomeShare?: number;
   debtToEquityChange3y?: number; cashToProfit3y?: number; accruals?: number; magicRank?: number;
@@ -1183,12 +1183,13 @@ export interface QuarterlyGrowth {
   profitVarQoQ: number | null;
 }
 
-/** The yearly statements as Yahoo sends them, and each month's closing price. */
+/** The yearly statements as Yahoo sends them, each month's closing price, and the splits and bonuses in between. */
 export interface Past {
   years: YearRow[];
   prices: MonthBar[];
+  splits: Split[];
 }
-const NOTHING: Past & Recent = { quarters: [], days: [], years: [], prices: [] };
+const NOTHING: Past & Recent = { quarters: [], days: [], years: [], prices: [], splits: [] };
 /** Four full years, and the empty one Yahoo sends before them. */
 const STATEMENT_YEARS = 5;
 
@@ -1197,24 +1198,24 @@ const PRICE_YEARS = 6;
 
 // These throw when Yahoo does not answer, so the refresher can tell that from "Yahoo has no figures".
 export async function fetchPast(ticker: string): Promise<Past> {
-  const [years, prices] = await Promise.all([fetchYears(ticker), fetchMonths(ticker)]);
-  return { years, prices };
+  const [years, { bars, splits }] = await Promise.all([fetchYears(ticker), fetchMonths(ticker)]);
+  return { years, prices: bars, splits: splits.filter((s) => s.denominator > 0).map((s) => ({ date: new Date(s.date), times: s.numerator / s.denominator })) };
 }
 
-async function fetchMonths(ticker: string): Promise<MonthBar[]> {
+async function fetchMonths(ticker: string): Promise<{ bars: MonthBar[]; splits: SplitEvent[] }> {
   const now = new Date();
   const result = await withRetry(() =>
     yahooFinance.chart(ticker, { period1: addDays(now, -PRICE_YEARS * 366), period2: now, interval: "1mo" }, withTimeout())
   );
   const bars = completeBars(result?.quotes ?? []);
   const splits = result?.events?.splits ?? [];
-  return splits.length ? applyGaps(bars, await gapsFromDaily(ticker, bars, splits)) : bars;
+  return { bars: splits.length ? applyGaps(bars, await gapsFromDaily(ticker, bars, splits)) : bars, splits };
 }
 
 /** What the Nifty 50 grew a year over three years. */
 export function fetchNiftyGrowth(): Promise<number | null> {
   if (niftyGrowth && Date.now() - niftyGrowth.at < NIFTY_TTL_MS) return niftyGrowth.answer;
-  const asked = { at: Date.now(), answer: fetchMonths("^NSEI").then((bars) => indexGrowth(bars, 3)) };
+  const asked = { at: Date.now(), answer: fetchMonths("^NSEI").then(({ bars }) => indexGrowth(bars, 3)) };
   niftyGrowth = asked;
   asked.answer.catch(() => { if (niftyGrowth === asked) niftyGrowth = null; });
   return asked.answer;
@@ -1361,7 +1362,7 @@ const SNAPSHOT_GROWTH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** The metrics one company's past gives, in rupees. */
 export function metricsFromPast(
-  { years, prices }: Past,
+  { years, prices, splits }: Past,
   { sector, industry, price, marketCap, peRatio, statementRate: label, nifty3y }: Pick<PeerFetchResult, "sector" | "industry" | "price" | "marketCap" | "peRatio"> & { statementRate: number | null; nifty3y: number | null }
 ): YearlyMetrics {
   const profit = latestYearProfit(years.map((y) => ({ date: new Date(y.date).toISOString(), periodType: "annual", netIncome: y.netIncome })));
@@ -1373,7 +1374,7 @@ export function metricsFromPast(
     ...(nifty3y !== null && { nifty3y }),
     ...(price && { readPrice: price }),
     ...(rate !== null && { rate }),
-    history: yearlyHistory(years, prices, { rate, shares: marketCap && price ? marketCap / price : null }),
+    history: yearlyHistory(years, prices, { rate, shares: marketCap && price ? marketCap / price : null, splits }),
     flows: flowsOf(years, { lender: isLender(sector, industry), rate }),
     made: MADE,
     readAt: Date.now(),

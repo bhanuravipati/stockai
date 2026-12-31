@@ -10,12 +10,13 @@ import type { Explored } from "@/lib/screener/explore";
 import type { Side } from "@/lib/screener/families";
 import { standing } from "@/lib/screener/shapes";
 import { cn } from "@/lib/utils";
+import { PanelBooks } from "./book-years";
 import { figure, figures } from "./shared";
 
 /** More than three shapes on one another cannot be told apart. */
 export const MOST_PINS = 3;
 /** What the table under the shape always starts with. */
-export const PANEL_KEYS = ["price", "changePercent", "marketCap", "peRatio", "return1y"];
+export const PANEL_KEYS = ["price", "changePercent", "marketCap", "peRatio", "return1y", "bookValueGrowth3y"];
 const INKS = ["var(--chart-1)", "var(--chart-3)", "var(--chart-7)"];
 const R = 74;
 const CORNERS = 6;
@@ -103,6 +104,7 @@ export function CompanyPanel({ company, canClose, pins, among, against, sides, k
           ))}
         </tbody>
       </table>
+      <PanelBooks people={people} />
     </div>
   );
 }

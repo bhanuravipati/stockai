@@ -1,9 +1,9 @@
-/** The stage of the three simple worlds: one kind of piece, plain boxes to stand on, and names. Knows nothing of companies. */
+/** The stage of the simple worlds: one kind of piece, plain boxes to stand on, and names. Knows nothing of companies. */
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
-export type Shape = "person" | "coin";
+export type Shape = "person" | "coin" | "block";
 export interface Piece {
   /** Keeps a piece itself from one picture to the next, so it moves and is not made anew. */
   key: string;
@@ -35,6 +35,7 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 function shapeOf(shape: Shape): THREE.BufferGeometry {
   if (shape === "coin") return new THREE.CylinderGeometry(0.5, 0.5, 0.86, 28).translate(0, 0.43, 0);
+  if (shape === "block") return new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
   const body = new THREE.CylinderGeometry(0.17, 0.36, 0.62, 20).translate(0, 0.31, 0);
   const head = new THREE.SphereGeometry(0.22, 20, 14).translate(0, 0.78, 0);
   return mergeGeometries([body, head])!;

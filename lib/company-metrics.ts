@@ -2,9 +2,9 @@
  * Metrics we work out ourselves, because Yahoo gives none or gives them wrong. Pure and client-safe.
  * `yearlyMetrics` reads the yearly statements; `workedOut` needs today's price, so it runs when the figures are read, not when saved.
  */
-import type { YearFigures } from "./company-history";
+import { bookGrowth, type YearFigures } from "./company-history";
 import { isBankLayout, provisions, type BankRow, type Flow } from "./money-flow";
-import { worthItsBook } from "./picks/fair-price";
+import { bookValue, cashValue, LONG_TERM_GROWTH, worthItsBook } from "./picks/fair-price";
 import type { PeerFetchResult, PeerMetrics } from "./yfinance";
 
 /** One year of Yahoo's statements, by its own names. Money is in the currency the company reports in. */
@@ -46,13 +46,13 @@ interface Parts {
   tangibleBook?: number;
   /** What relative strength is ranked by (lib/recent-metrics.ts). */
   strength?: number;
-  /** Its last years, for the 3D market's time machine. Empty when Yahoo has none. */
+  /** Its last years, for the 3D market's time machine and book value. Empty when Yahoo has none. */
   history?: YearFigures[];
   /** Where every ₹100 it earned went, year by year (lib/money-flow.ts). */
   flows?: Flow[];
 }
-/** Raise it when `yearlyMetrics` gains a metric, so that every company is read again at the next refresh and not a week later. */
-export const MADE = 3;
+/** Raise it when `yearlyMetrics` or the history gains a figure, so that every company is read again at the next refresh and not a week later. */
+export const MADE = 4;
 const PARTS: ReadonlySet<string> = new Set<keyof Parts>(["altmanBase", "price3y", "price5y", "nifty3y", "pastPe", "fcf3y", "readAt", "readPrice", "rate", "made", "eps3y", "tangibleBook", "strength", "history", "flows"]);
 export type YearlyMetrics = Partial<PeerMetrics> & Parts;
 
@@ -412,6 +412,7 @@ export function workedOut(saved: PeerFetchResult & YearlyMetrics): PeerFetchResu
   const priceGrowth3y = growthAYear(num(m.price), num(price3y), 3);
   const kept = num(m.payoutRatio) !== null && m.payoutRatio! >= 0 && m.payoutRatio! <= 1 ? 1 - m.payoutRatio! : null;
   const found: Record<string, Num> = {
+    ...bookGrowth(saved.history),
     priceGrowth3y,
     priceGrowth5y: growthAYear(num(m.price), num(price5y), 5),
     marketCapGrowth3y: priceGrowth3y === null || num(m.shareGrowth3y) === null ? null : (1 + priceGrowth3y) * (1 + m.shareGrowth3y!) - 1,
@@ -445,6 +446,11 @@ export function workedOut(saved: PeerFetchResult & YearlyMetrics): PeerFetchResu
     targetUpside: gap(m.targetPrice, m.price),
     altmanZ: lender || num(altmanBase) === null || altman === null ? null : altmanBase! + 0.6 * altman,
   };
+  found.growthForPrice = (m.peRatio ?? 0) > 0 && (m.epsGrowth3y ?? 0) > 0 ? (100 * (m.epsGrowth3y! + (num(m.dividendYield) ?? 0))) / m.peRatio! : null;
+  // The lower of the two growths: profit that outruns sales does not do so for ten years.
+  const cash = (m.positiveFcfYears ?? 0) >= 3 ? found.fcfYield3y : null;
+  const worth = lender ? share(bookValue(num(m.bookValue), num(m.roe)), m.price) : cash === null ? null : cashValue({ yearly: [cash, cash, cash], growth: Math.min(num(m.salesGrowth3y) ?? LONG_TERM_GROWTH, num(m.epsGrowth3y) ?? LONG_TERM_GROWTH) });
+  found.worthGap = worth === null ? null : worth - 1;
   found.grahamUpside = found.grahamNumber === null ? null : gap(found.grahamNumber, m.price);
   for (const [key, value] of Object.entries(found)) if (value !== null && Number.isFinite(value)) (m as unknown as Record<string, number>)[key] = value;
   return m;

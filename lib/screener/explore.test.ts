@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { compileScreen } from "./evaluator";
 import { conditionsOf, funnel, pack, readPicked, unpack, withValue, writePicked } from "./explore";
-import { readBoard, STARTER, writeBoard } from "./board";
+import { metricsOf, readBoard, STARTER, writeBoard } from "./board";
 import { bins, grouped, scaleOf, standing, treemap } from "./shapes";
 
 const read = (query: string) => { const c = compileScreen(query); assert.ok(c.ok, query); return conditionsOf(c.plan.ast, query); };
@@ -41,7 +41,8 @@ test("what is picked survives the address, and nonsense is dropped", () => {
 
 test("the board survives the address, and an unreadable chart is left out", () => {
   const board = readBoard(STARTER)!;
-  assert.equal(board.length, 7);
+  assert.equal(board.length, 8);
+  assert.deepEqual([board.at(-1)!.kind, metricsOf(board.at(-1)!)], ["book", ["bookValueGrowth3y"]]);
   assert.equal(writeBoard(board), STARTER);
   assert.deepEqual(readBoard("map:8x2:peRatio,spread:5x1:roe,constructor:4x1,top:4x2:roe")!.map((c) => c.kind), ["top"]);
   assert.deepEqual(readBoard(""), []);

@@ -8,7 +8,7 @@
  * - "growth": the last quarters and daily prices (the `recent` metrics), and once a week each company's yearly statements
  *             and past prices (the `yearly` metrics). After the full one. Then what needs everyone at once: ranks and industries.
  */
-import type { YearFigures } from "./company-history";
+import { keepYears, type YearFigures } from "./company-history";
 import type { Flow } from "./money-flow";
 import { prisma } from "./db";
 import type { Prisma } from "./generated/prisma/client";
@@ -104,7 +104,7 @@ export const readUniverse = (): Promise<Universe> =>
     };
   });
 
-/** Each company's last years. Read only for the time machine, so it is not held with the rest until someone opens it. */
+/** Each company's last years. Read only for the time machine and book value, so it is not held with the rest until someone opens these. */
 export const readHistory = (): Promise<Record<string, YearFigures[]>> =>
   held((market.history ??= { readAt: 0 }), async () => {
     const rows = await prisma.$queryRaw<{ symbol: string; history: YearFigures[] }[]>`SELECT "symbol", "yearly"->'history' AS history FROM "ScreenerMetric" WHERE jsonb_array_length("yearly"->'history') > 0`;
@@ -278,7 +278,7 @@ async function refreshGrowth(): Promise<Outcome> {
           sector: sector ?? undefined, industry: industry ?? undefined, price: price ?? undefined, marketCap: marketCap ?? undefined, peRatio: peRatio ?? undefined, statementRate, nifty3y,
         });
         more = { operatingCashFlow, freeCashFlow };
-        kept = yearly;
+        kept = { ...yearly, history: keepYears(kept?.history, yearly.history ?? []) };
       }
       // Last time's go first, so that one Yahoo no longer supports does not stay for ever.
       const steady = Object.fromEntries(Object.entries(kept ?? {}).filter(([key]) => !RECENT_KEYS.has(key)));

@@ -15,10 +15,12 @@ import { CITY_KEYS, keysOf, QUESTIONS } from "@/lib/screener/city";
 import { conditionsOf, funnel, isPicked, NOTHING_PICKED, readPicked, unpack, withValue, writePicked, type ExploreWire, type Picked } from "@/lib/screener/explore";
 import { boardOf, choiceQuery, leadOf, linesOf, nameOf, sidesOf, type Choice } from "@/lib/screener/families";
 import { OWN } from "@/lib/screener/pictures";
+import { VALUE_KEYS } from "@/lib/screener/value";
 import { WORLD_KEYS } from "@/lib/screener/worlds";
 import { extractErrorMessage, fetcher } from "@/lib/swr-fetcher";
 import { cn } from "@/lib/utils";
 import { Board } from "./board";
+import { BookYears } from "./book-years";
 import { CompanyPanel, MOST_PINS, PANEL_KEYS } from "./company-panel";
 import { Filters, Funnel } from "./filters";
 import { Heatmap } from "./heatmap";
@@ -33,7 +35,7 @@ import { Industries } from "./small-charts";
 const World = dynamic(() => import("./worlds/world"), { ssr: false, loading: () => <Skeleton className="h-[68svh] min-h-96" /> });
 
 export type ExploreMode = "explorer" | "board" | "city";
-const PICTURES = { map: "Map", heat: "Heatmap", lines: "Lines" } as const;
+const PICTURES = { map: "Map", heat: "Heatmap", book: "Book value", lines: "Lines" } as const;
 const ROWS = 50;
 
 /** One part of the page's address. Written without asking the server for the page again. */
@@ -63,7 +65,7 @@ export function ExploreView({ query, choice, mode, columns, onQuery }: {
   const questions = useMemo(() => (lead?.money ? lead.ideas : [...(lead?.ideas ?? []), ...QUESTIONS.filter((q) => !lead?.ideas.some((i) => i.label === q.label))].slice(0, 7)), [lead]);
   const panelKeys = useMemo(() => [...new Set([...PANEL_KEYS, ...(lead?.watch ?? ["roce"]), ...sides.map((s) => s.key)])], [lead, sides]);
   const [x, y, size, tint, tall] = [metric("x", lead?.map[0] ?? "peRatio"), metric("y", lead?.map[1] ?? "roce"), metric("size", "marketCap"), metric("tint", "return1y"), metric("tall", lead?.tall ?? "revenue")];
-  const pictures: Record<string, string> = lead ? { map: PICTURES.map, own: OWN[lead.own].label, heat: PICTURES.heat, lines: PICTURES.lines } : PICTURES;
+  const pictures: Record<string, string> = lead ? { map: PICTURES.map, own: OWN[lead.own].label, heat: PICTURES.heat, book: PICTURES.book, lines: PICTURES.lines } : PICTURES;
   const pic = params.get("pic");
   const picture = pic && Object.hasOwn(pictures, pic) ? pic : "map";
   const open = params.get("co");
@@ -72,7 +74,7 @@ export function ExploreView({ query, choice, mode, columns, onQuery }: {
   const measure = ofText === "profit" || ofText === "value" ? ofText : "sales";
   /** Links from before there were other worlds point into the city. */
   const worldText = params.get("world");
-  const world = worldText === "follow" || worldText === "stairs" || worldText === "coins" || worldText === "race" || worldText === "city" ? worldText : ["lens", "ask", "tall"].some((k) => params.has(k)) ? "city" : "follow";
+  const world = worldText === "follow" || worldText === "value" || worldText === "stairs" || worldText === "coins" || worldText === "race" || worldText === "city" ? worldText : ["lens", "ask", "tall"].some((k) => params.has(k)) ? "city" : "follow";
   const pinned = useMemo(() => (params.get("pins") ?? "").split(",").filter(Boolean).slice(0, MOST_PINS), [params]);
   const pickedText = params.get("sel");
   const picked = useMemo(() => readPicked(pickedText), [pickedText]);
@@ -90,7 +92,7 @@ export function ExploreView({ query, choice, mode, columns, onQuery }: {
     set({ board: text });
   }
 
-  const keys = [...new Set(["marketCap", x, y, size, tint, tall, ...panelKeys, ...lineKeys, ...columns.map((c) => c.key as string), ...(lead ? OWN[lead.own].keys : []), ...board.flatMap(metricsOf), ...(mode === "city" ? [...CITY_KEYS, ...WORLD_KEYS, ...keysOf(questions)] : [])])].sort().join(",");
+  const keys = [...new Set(["marketCap", x, y, size, tint, tall, ...panelKeys, ...lineKeys, ...columns.map((c) => c.key as string), ...(lead ? OWN[lead.own].keys : []), ...board.flatMap(metricsOf), ...(mode === "city" ? [...CITY_KEYS, ...WORLD_KEYS, ...VALUE_KEYS, ...keysOf(questions)] : [])])].sort().join(",");
   const { data, error } = useSWR<ExploreWire>(`/api/companies/screen/explore?q=${encodeURIComponent(query)}&keys=${keys}${choiceQuery(choice)}`, fetcher, { revalidateOnFocus: false, keepPreviousData: true, refreshInterval: 5 * 60 * 1000 });
 
   const conditions = useMemo(() => { const c = compileScreen(query); return c.ok ? conditionsOf(c.plan.ast, query) : []; }, [query]);
@@ -167,7 +169,7 @@ export function ExploreView({ query, choice, mode, columns, onQuery }: {
               {(picture === "map" || picture === "heat") && <MetricSelect label="Colour" value={tint} onChange={(k) => set({ tint: k })} />}
             </div>
             <div className="h-[30rem] shrink-0 lg:h-auto lg:min-h-[34rem] lg:flex-1">
-              {picture === "own" && lead ? <OwnPicture {...shared} own={lead.own} /> : picture === "heat" ? <Heatmap {...shared} tintKey={tint} /> : picture === "lines" ? <Lines {...shared} keys={lineKeys} /> : <MarketMap {...shared} ghosts={moving ? ghosts : undefined} xKey={x} yKey={y} sizeKey={size} tintKey={tint} />}
+              {picture === "own" && lead ? <OwnPicture {...shared} own={lead.own} /> : picture === "heat" ? <Heatmap {...shared} tintKey={tint} /> : picture === "book" ? <BookYears {...shared} /> : picture === "lines" ? <Lines {...shared} keys={lineKeys} /> : <MarketMap {...shared} ghosts={moving ? ghosts : undefined} xKey={x} yKey={y} sizeKey={size} tintKey={tint} />}
             </div>
           </section>
           <aside className="order-3 lg:col-span-2 xl:col-span-1">{panel}</aside>
@@ -177,7 +179,7 @@ export function ExploreView({ query, choice, mode, columns, onQuery }: {
         <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_18rem]">
           {mode === "board"
             ? <Board {...shared} starter={starter} lineKeys={lineKeys} charts={board} onChange={changeBoard} inRanges={inRanges} />
-            : <World {...shared} world={world} trade={params.get("trade")} heightKey={tall} tintKey={tint} lens={lens} questions={questions} question={params.get("ask")} blockBy={choice.families.length > 1 ? "family" : narrowed ? "industry" : "sector"} measure={measure} set={set} />}
+            : <World {...shared} world={world} trade={params.get("trade")} styleId={params.get("style")} mix={params.get("mix")} heightKey={tall} tintKey={tint} lens={lens} questions={questions} question={params.get("ask")} blockBy={choice.families.length > 1 ? "family" : narrowed ? "industry" : "sector"} measure={measure} set={set} />}
           <aside className="space-y-3 xl:sticky xl:top-20">{panel}{filters}</aside>
         </div>
       )}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import useSWR from "swr";
 import { CheckIcon, PlusIcon } from "lucide-react";
 import { formatChartValue, getPeerColumn, type PeerColumnDef } from "@/lib/peer-columns";
+import { QUESTIONS, type Question } from "@/lib/screener/city";
 import type { FamilyWire } from "@/lib/screener/family-figures";
 import { FAMILIES, leadOf, SHARED, type Choice, type Family } from "@/lib/screener/families";
 import { fetcher } from "@/lib/swr-fetcher";
@@ -57,6 +58,7 @@ export function IndustryFilter({ choice, used, onChoose, onCondition, onIdea }: 
         {FAMILIES.map((f) => <Pill key={f.key} on={families.includes(f)} label={f.label} n={data?.families[f.key].count} onClick={() => pick(f)} />)}
       </div>
 
+      {!families.length && <div className="border-t pt-3"><Ready ideas={QUESTIONS} onIdea={onIdea} /></div>}
       {families.length > 0 && (
         <div className="space-y-4 border-t pt-3">
           {inside.length > 1 && (
@@ -76,16 +78,22 @@ export function IndustryFilter({ choice, used, onChoose, onCondition, onIdea }: 
               {absent.map((a) => `${a.without}: no ${a.label} there, so a condition on it leaves them out.`).join(" ")}{ready.length > 0 && " The ready screens below fit."}
             </p>
           )}
-          {ready.length > 0 && <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs text-muted-foreground">Ready screens</span>
-            {ready.map((i) => (
-              <button key={i.id} type="button" title={i.query} onClick={() => onIdea(i.query)} className="rounded-full border px-2.5 py-1 text-xs hover:bg-muted">{i.label}</button>
-            ))}
-          </div>}
+          {ready.length > 0 && <Ready ideas={ready} onIdea={onIdea} />}
           {lead?.missing && <p className="text-xs text-muted-foreground">{lead.missing}</p>}
         </div>
       )}
     </section>
+  );
+}
+
+function Ready({ ideas, onIdea }: { ideas: Question[]; onIdea: (query: string) => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="mr-1 text-xs text-muted-foreground">Ready screens</span>
+      {ideas.map((i) => (
+        <button key={i.id} type="button" title={i.query} onClick={() => onIdea(i.query)} className="rounded-full border px-2.5 py-1 text-xs hover:bg-muted">{i.label}</button>
+      ))}
+    </div>
   );
 }
 

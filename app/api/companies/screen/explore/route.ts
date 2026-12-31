@@ -7,7 +7,7 @@ import { pack, type ExploreWire } from "@/lib/screener/explore";
 // A refresh, when one was missed, goes on after the answer is sent.
 export const maxDuration = 300;
 
-const MOST_KEYS = 120;
+const MOST_KEYS = 160;
 
 /** Every company the screen looks at, with only the asked figures, so the charts follow a slider without asking again. */
 export async function GET(request: NextRequest) {
