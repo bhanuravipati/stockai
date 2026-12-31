@@ -179,7 +179,7 @@ export function ExploreView({ query, choice, mode, columns, onQuery }: {
         <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_18rem]">
           {mode === "board"
             ? <Board {...shared} starter={starter} lineKeys={lineKeys} charts={board} onChange={changeBoard} inRanges={inRanges} />
-            : <World {...shared} world={world} trade={params.get("trade")} styleId={params.get("style")} mix={params.get("mix")} heightKey={tall} tintKey={tint} lens={lens} questions={questions} question={params.get("ask")} blockBy={choice.families.length > 1 ? "family" : narrowed ? "industry" : "sector"} measure={measure} set={set} />}
+            : <World {...shared} world={world} trade={params.get("trade")} styleId={params.get("style")} mix={params.get("mix")} weighing={params.get("weigh") === "1"} off={params.get("off")} heightKey={tall} tintKey={tint} lens={lens} questions={questions} question={params.get("ask")} blockBy={choice.families.length > 1 ? "family" : narrowed ? "industry" : "sector"} measure={measure} set={set} />}
           <aside className="space-y-3 xl:sticky xl:top-20">{panel}{filters}</aside>
         </div>
       )}

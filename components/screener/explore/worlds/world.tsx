@@ -23,11 +23,12 @@ const WORLDS = {
 export type WorldName = keyof typeof WORLDS;
 
 /** The 3D market: six worlds, each with one question. */
-export default function World({ world, trade, styleId, mix, ...city }: ComponentProps<typeof City> & { world: WorldName; trade: string | null; styleId: string | null; mix: string | null }) {
+export default function World({ world, trade, styleId, mix, weighing, off, ...city }: ComponentProps<typeof City> & { world: WorldName; trade: string | null; styleId: string | null; mix: string | null; weighing: boolean; off: string | null }) {
   const motion = useMotionAllowed();
   const { companies, chosen, open, onOpen, set } = city;
   const inside = useMemo(() => (chosen ? companies.filter((c) => chosen.has(c.symbol)) : companies), [companies, chosen]);
   const shared: WorldProps = { companies: inside, open, onOpen, motion };
+  const onScale = world === "value" && weighing && inside.some((c) => c.symbol === open);
   return (
     <div className="min-w-0 space-y-3">
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-6" role="group" aria-label="3D view">
@@ -40,9 +41,9 @@ export default function World({ world, trade, styleId, mix, ...city }: Component
       </div>
       {world === "city" ? <City {...city} /> : (
         <section className="space-y-3 rounded-xl border bg-card p-4">
-          {world !== "coins" && <p className="text-sm"><strong>{WORLDS[world].asks}</strong> <span className="text-muted-foreground">{WORLDS[world].rule}</span></p>}
-          {!inside.length ? <p className="p-8 text-center text-sm text-muted-foreground">No company to show.</p> : world === "follow" ? <Follow {...shared} everyone={companies} trade={trade} set={set} /> : world === "value" ? <Towers {...shared} styleId={styleId} mix={mix} set={set} /> : world === "stairs" ? <Stairs {...shared} /> : world === "coins" ? <Coins {...shared} /> : <Race {...shared} measure={city.measure} set={set} />}
-          <p className="text-[11px] text-muted-foreground">Point at anything to read it. Click to open the company. Drag to look from the side.</p>
+          {world !== "coins" && <p className="text-sm"><strong>{onScale ? "Is it worth its price?" : WORLDS[world].asks}</strong> <span className="text-muted-foreground">{onScale ? "Your ₹100 is on the left, and what it gets is on the right. The heavier side goes down." : WORLDS[world].rule}</span></p>}
+          {!inside.length ? <p className="p-8 text-center text-sm text-muted-foreground">No company to show.</p> : world === "follow" ? <Follow {...shared} everyone={companies} trade={trade} set={set} /> : world === "value" ? <Towers {...shared} styleId={styleId} mix={mix} weighing={weighing} off={off} set={set} /> : world === "stairs" ? <Stairs {...shared} /> : world === "coins" ? <Coins {...shared} /> : <Race {...shared} measure={city.measure} set={set} />}
+          <p className="text-[11px] text-muted-foreground">Point at anything to read it. {world === "value" ? onScale ? "" : "Click a tower to put that company on the scale." : "Click to open the company."} Drag to look from the side.</p>
         </section>
       )}
     </div>

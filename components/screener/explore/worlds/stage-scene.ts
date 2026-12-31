@@ -10,6 +10,10 @@ export interface Piece {
   /** The company it belongs to. */
   id: string;
   x: number; y: number; z: number; w: number; h: number; color: string;
+  /** How deep, when not as deep as wide. */
+  d?: number;
+  /** Turned about its foot, in radians, as the beam of a scale is. */
+  turn?: number;
   /** Milliseconds before it sets off. */
   wait?: number;
 }
@@ -90,7 +94,8 @@ export function makeStage(host: HTMLElement, shape: Shape, { motion, name, onHov
   let atHome = true;
   const spare = new THREE.Vector3();
   const matrix = new THREE.Matrix4();
-  const none = new THREE.Quaternion();
+  const turned = new THREE.Quaternion();
+  const FRONT = new THREE.Vector3(0, 0, 1);
   const WHITE = new THREE.Color("#ffffff");
 
   function place(now: number): boolean {
@@ -108,13 +113,13 @@ export function makeStage(host: HTMLElement, shape: Shape, { motion, name, onHov
       }
       const mix = (a: number, b: number) => a + (b - a) * k;
       const climbs = Math.abs(p.y - old.y) > 0.01;
-      return { ...p, x: mix(old.x, p.x), y: mix(old.y, p.y) + (climbs ? Math.sin(Math.PI * t) * hop : 0), z: mix(old.z, p.z), w: mix(old.w, p.w), h: mix(old.h, p.h), tone: old.tone.clone().lerp(tones[i], k) };
+      return { ...p, x: mix(old.x, p.x), y: mix(old.y, p.y) + (climbs ? Math.sin(Math.PI * t) * hop : 0), z: mix(old.z, p.z), w: mix(old.w, p.w), h: mix(old.h, p.h), turn: mix(old.turn ?? 0, p.turn ?? 0), tone: old.tone.clone().lerp(tones[i], k) };
     });
     byKey = new Map(current.map((p) => [p.key, p]));
     current.forEach((p, i) => {
       const on = p.id === marked;
       const grow = on && shape === "person" ? 1.2 : 1;
-      mesh.setMatrixAt(i, matrix.compose(spare.set(p.x, p.y, p.z), none, new THREE.Vector3(p.w * grow, p.h * grow, p.w * grow)));
+      mesh.setMatrixAt(i, matrix.compose(spare.set(p.x, p.y, p.z), turned.setFromAxisAngle(FRONT, p.turn ?? 0), new THREE.Vector3(p.w * grow, p.h * grow, (p.w && (p.d ?? p.w)) * grow)));
       mesh.setColorAt(i, on && shape === "person" ? WHITE : p.tone);
     });
     mesh.count = current.length;

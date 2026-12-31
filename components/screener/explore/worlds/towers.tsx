@@ -6,9 +6,11 @@ import { CheckIcon, FlagIcon, LayersIcon, MinusIcon, RotateCcwIcon, XIcon } from
 import { Button } from "@/components/ui/button";
 import { formatChartValue, getPeerColumn } from "@/lib/peer-columns";
 import { initialsOf, photoOf } from "@/lib/screener/investor-photos";
+import { readOff } from "@/lib/screener/scale";
 import { CHOICES, MOST_BLOCKS, MOST_WEIGHT, readMix, STYLES, styleOf, towers, wantsText, writeMix, type Block, type Part, type Style, type Tower } from "@/lib/screener/value";
 import { cn } from "@/lib/utils";
 import { Pager, useNarrow } from "./parts";
+import { Scale } from "./scale";
 import { Stage, type Label } from "./stage";
 import type { WorldProps } from "./world";
 
@@ -25,7 +27,17 @@ const label = (key: string) => getPeerColumn(key)!.label;
 const figureOf = (p: Part) => (p.value === null ? "Loss or no growth" : formatChartValue(getPeerColumn(p.key)!, p.value));
 
 /** One tower for each company, one block for each thing that makes a good price. Taller fits the chosen idea better. */
-export function Towers({ companies, open, onOpen, motion, styleId, mix, set }: WorldProps & { styleId: string | null; mix: string | null; set: (next: Record<string, string | null>) => void }) {
+interface TowersProps extends WorldProps { styleId: string | null; mix: string | null; /** The open company is on the scale. */ weighing: boolean; /** The measures taken off it. */ off: string | null; set: (next: Record<string, string | null>) => void }
+export function Towers({ weighing, off, ...props }: TowersProps) {
+  const { companies, open, motion, set } = props;
+  const taken = useMemo(() => readOff(off), [off]);
+  const company = weighing ? companies.find((c) => c.symbol === open) : undefined;
+  if (company) return <Scale company={company} off={taken} onOff={(next) => set({ off: next.join(",") || null })} onBack={() => set({ weigh: null, off: null })} motion={motion} />;
+  return <Skyline {...props} />;
+}
+
+function Skyline({ companies, open, motion, styleId, mix, set }: Omit<TowersProps, "weighing" | "off">) {
+  const onOpen = (symbol: string) => set({ co: symbol, weigh: "1" });
   const narrow = useNarrow();
   const size = narrow ? 4 : 10;
   const style = styleOf(styleId);

@@ -7,7 +7,7 @@
 ## Approaches
 1. **Towers (chosen):** one block for each thing that counts, so the ranking and its reason are one picture.
 2. Bargain map (cheap against healthy): shows traps best, not the reason.
-3. Weighing scale: easiest, but for few companies. Comes next, opened from a tower.
+3. Weighing scale: easiest, but for few companies. Built next, opened from a tower (below).
 
 ## Rules
 - A block's height is its weight times how the company stands among those on the screen. With a limit: over half when it is met (bright), under half when not (dark). A full tower is 100.
@@ -16,6 +16,15 @@
 - Warnings never change a tower; they can be left out with one tick.
 - The mix is in the link (`style`, `mix=key:weight`), 0 to 3, six blocks at most.
 - Nothing here moves our own score or fair price.
+
+## The weighing scale
+Click a tower. Left: ₹100 of price. Right: what it gets, as the plain average of up to five measures, each in ₹ for each ₹100:
+- **Profit** and **what it owns:** ₹100 at its industry's usual P/E and P/B.
+- **Future cash:** `worthGap` (DCF at 13% a year; for lenders from book value and ROE).
+- **Growth:** Lynch's rule, a fair P/E equals growth plus dividend.
+- **Its usual price:** ₹100 at its own usual P/E.
+
+A loss, no growth or owing more than it owns weighs nothing; when over a third of the profit came from outside the business, only the business's own part is weighed in the three measures made from profit (found on Vodafone Idea, whose one-off gain gave a P/E of 2.9); an unknown figure is left out. Each counts at most ₹250, at least two are needed, and within ₹10 the scale is "about level". When the measures are far apart (three times, and over ₹100) the page says not to lean on the total. Any measure can be taken off (`off` in the link).
 
 ## The ideas and their sources
 | Idea | From | Ours |

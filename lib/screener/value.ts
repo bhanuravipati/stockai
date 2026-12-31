@@ -219,4 +219,6 @@ export function towers(companies: Explored[], blocks: Block[], style?: Style): T
 
 /** Every figure any tower may read, so that changing the mix needs no new request. */
 export const valueKeys = (blocks: { key: string }[]) => [...new Set(["marketCap", "netIncome", "peRatio", "epsGrowth3y", "debtToEquity", "cashToProfit3y", "otherIncomeShare", ...blocks.flatMap((b) => [b.key, FOR_LENDERS[b.key]?.key ?? b.key])])];
-export const VALUE_KEYS = valueKeys([...ALLOWED].map((key) => ({ key })));
+/** What the weighing scale reads besides (`scale.ts`). */
+const SCALE_KEYS = ["industryPe", "peVsIndustry", "industryPb", "pbVsIndustry", "priceToBook", "worthGap", "growthForPrice", "peVsPast", "netWorth"];
+export const VALUE_KEYS = [...new Set([...valueKeys([...ALLOWED].map((key) => ({ key }))), ...SCALE_KEYS])];
