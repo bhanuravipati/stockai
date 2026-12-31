@@ -10,17 +10,40 @@ Nebulion — an NSE/BSE Indian stock research web app (Next.js App Router). Sear
 
 This `web` app is the frontend/API layer of a larger system. A separate **ai-service** (reached via `AI_SERVICE_URL`, default `http://localhost:8000`) owns background scraping jobs and the Angel One live-tick WebSocket bridge; this repo only calls into it, never runs it.
 
+Installing it on a new computer: `SETUP.md`. What each page does and where things are: `README.md`.
+
+## Working rules
+
+The owner's standing choices. They hold in every session.
+
+- **AI credit:** never start anything that calls a paid model without a yes for a named amount. Such commands are marked SPENDS AI CREDIT below. Tests, replays and evaluations of saved runs are free.
+- **Git:** commit or push only when asked. This repository is **public**: no keys, personal details, customer files, run output or copied company documents. Work is on `feature/equity-research`; `main` is far behind.
+- **General, never special:** no company or sector is ever named in the logic. A fix must hold for any company.
+- **Something to see:** each phase ends with something to try in the browser. Pictures must tell a story a first-time investor understands, not be abstract shapes.
+- **Test runs** use companies of one industry, not a mix.
+- **Honest results:** say what was not tested. Never tune on the `held` or `fresh` questions. Log each experiment in `agents/picks/evals/EXPERIMENTS.md`, also those that failed.
+- **A wrong claim must never pass.** That comes before a complete answer.
+- **Writing for the owner and in the app:** plain, short words; no jargon.
+- **Two sessions may share this folder:** look at `git status` first, and commit only your own files.
+
+## Where things stand (31 December 2026)
+
+- **How right the research is:** on 54 graded answers (IIFL, CDSL, Groww), all Haiku got 34 right at about $0.17 a report; Sonnet as lead, challenger, checker and writer with Haiku analysts got 43 at about $0.64. `.env` was not switched to that mix; that is the owner's choice.
+- **Why answers fail:** mostly the fact was on a page the team had read, and did not reach the answer. Plan in four parts: `docs/superpowers/specs/2026-12-30-fact-sheets-design.md`. Parts 1 (`further.py`) and 2 (`gaps.py`) are built and replayed on saved reports, but **not yet tried in a live run**.
+- **Next:** (1) a live run of the same three companies, about $2, to see whether it beats 43 of 54; (2) only then parts 3 (a shared fact sheet) and 4 (one stronger writer per question). Suggested and not agreed: a trace page for each run. LangGraph's own trace is in `agents/picks/runs/checkpoints.sqlite`, but the `mix*` runs are not in it.
+- **Before going live:** a production build of the latest work, the hosted database brought up to date, `CRON_SECRET`, `fill-history.ts` and `fill-flows.ts`.
+
 ## Commands
 
 - `npm run dev` — start the dev server (Turbopack). Auto-picks the next free port if 3000 is taken — check the terminal output for the actual URL.
 - `npm run build` — runs `prisma generate && next build`. Always run this (or at least `npx tsc --noEmit`) before pushing; the Prisma client is generated code and gitignored, so a plain `next build` without `prisma generate` first will fail on a fresh checkout with `Module not found: Can't resolve '@/lib/generated/prisma/client'`.
 - `npm run lint` — ESLint.
 - `npx prisma generate` — regenerate the Prisma client after editing `prisma/schema.prisma` (also runs automatically via `postinstall` and `build`).
-- `npx prisma migrate dev --name <name>` — create and apply a new migration.
+- `npx prisma db push` then `npx prisma db seed` — set up an **empty** database. Not `migrate deploy`: the migrations lack part of the history and fail on an empty database. Never `migrate dev` (see Accounts).
 - `npx prisma db seed` — seed the `Company` table from `data/company-master.json` (runs `prisma/seed.ts` via `tsx`, per `prisma.config.ts`). `POST /api/admin/seed-companies` does the same over HTTP (needs the super admin, or header `x-admin-secret: <value>` when `ADMIN_SEED_SECRET` is set).
-- `npm test` — unit tests in `lib/**/*.test.ts` (Node's test runner). The Python agents have their own: `.venv/Scripts/python -m pytest` inside `agents/sentiment` or `agents/equity`.
+- `npm test` — unit tests in `lib/**/*.test.ts` (Node's test runner). The Python agents have their own: `.venv/Scripts/python -m pytest` inside `agents/sentiment`, `agents/equity` or `agents/picks` (about 900 tests there; run its files in two or three parts side by side).
 
-Required env vars (see `.env`, not committed): `DATABASE_URL`, `DIRECT_URL` (session-mode pooler, used for migrations), `AI_SERVICE_URL`. Optional: `ADMIN_SEED_SECRET` to call the admin endpoints from a script. When hosted: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`; for Google sign-in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+Required env vars (see `.env`, not committed): `DATABASE_URL`, `DIRECT_URL` (session-mode pooler, used for migrations), `AI_SERVICE_URL`. For AI research: `ANTHROPIC_API_KEY`, `SENTIMENT_MODEL` and the `*_RUN_ENABLED` switches (`env.example` explains each). Optional: `ADMIN_SEED_SECRET` to call the admin endpoints from a script. When hosted: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`; for Google sign-in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 
 ## Architecture
 
