@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { PlayIcon, SaveIcon, LinkIcon, ChevronDownIcon, SparklesIcon } from "lucide-react";
+import Link from "next/link";
+import { PlayIcon, MicroscopeIcon, SaveIcon, LinkIcon, ChevronDownIcon, SparklesIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { QueryEditor } from "@/components/screener/query-editor";
@@ -24,6 +25,7 @@ import {
   type SavedScreen,
   type ScreenError,
 } from "@/lib/screener";
+import { analyseLink } from "@/lib/screener/analyse";
 import { choiceQuery, EVERYONE, leadOf, readChoice, withCondition, writeChoice, type Choice } from "@/lib/screener/families";
 import { resolvePeerColumns, SCREENER_BASE_COLUMN_KEYS, type PeerColumnDef } from "@/lib/peer-columns";
 
@@ -340,11 +342,17 @@ export function ScreenEditorView() {
 
     <div ref={results} className={view === "table" ? "mx-auto max-w-5xl scroll-mt-20 space-y-4 px-4 pb-10 md:px-6" : "mx-auto max-w-[100rem] scroll-mt-20 space-y-4 px-4 pb-10 md:px-6"}>
       {qParam && (
-        <Tabs value={view} onValueChange={(v) => updateUrl({ view: v as string })}>
-          <TabsList>
-            {Object.entries(VIEWS).map(([key, label]) => <TabsTrigger key={key} value={key}>{label}</TabsTrigger>)}
-          </TabsList>
-        </Tabs>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Tabs value={view} onValueChange={(v) => updateUrl({ view: v as string })}>
+            <TabsList>
+              {Object.entries(VIEWS).map(([key, label]) => <TabsTrigger key={key} value={key}>{label}</TabsTrigger>)}
+            </TabsList>
+          </Tabs>
+          <Button size="sm" variant="outline" nativeButton={false} render={<Link href={analyseLink({ q: qParam, ...writeChoice(choice), screen: screenId })} />}>
+            <MicroscopeIcon />
+            Analyse these companies
+          </Button>
+        </div>
       )}
       {qParam && view !== "table" ? (
         <ExploreView key={choiceQuery(choice)} query={qParam} choice={choice} mode={view as ExploreMode} columns={columns} onQuery={handleSlide} />

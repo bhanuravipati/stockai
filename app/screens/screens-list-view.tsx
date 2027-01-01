@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { PlusIcon, PlayIcon, PencilIcon, Trash2Icon, ScanSearch } from "lucide-react";
+import { PlusIcon, PlayIcon, MicroscopeIcon, PencilIcon, Trash2Icon, ScanSearch } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatRelativeDate } from "@/lib/format";
 import { loadScreens, deleteScreen, type SavedScreen } from "@/lib/screener";
+import { analyseLink } from "@/lib/screener/analyse";
 import { choiceQuery, nameOf, readChoice } from "@/lib/screener/families";
 
 export function ScreensListView() {
@@ -71,7 +72,7 @@ export function ScreensListView() {
                   <p className="text-xs text-muted-foreground">
                     {screen.lastRunAt ? `Last run ${formatRelativeDate(screen.lastRunAt)}` : "Never run"}
                   </p>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Button
                       size="sm"
                       nativeButton={false}
@@ -88,6 +89,15 @@ export function ScreensListView() {
                     >
                       <PencilIcon />
                       Edit
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      nativeButton={false}
+                      render={<Link href={analyseLink({ q: screen.query, in: screen.in, only: screen.only, screen: screen.id })} />}
+                    >
+                      <MicroscopeIcon />
+                      Analyse
                     </Button>
                     <Button variant="ghost" size="icon-sm" onClick={() => handleDelete(screen)} aria-label={`Delete ${screen.name}`}>
                       <Trash2Icon />

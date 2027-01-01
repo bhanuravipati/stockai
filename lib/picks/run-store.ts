@@ -184,6 +184,19 @@ export async function latestScores(owner: Owner): Promise<Map<string, ReportMetr
   return scoresFrom(rows.flatMap((row) => cardsOf([row], { companies: [] }).map((card) => ({ card, at: row.createdAt.toISOString() }))));
 }
 
+/** What the newest report on each of these companies says by today's rules at the standard settings, by company id. */
+export async function latestVerdicts(owner: Owner, companyIds: string[]) {
+  const rows = await prisma.pickReport.findMany({
+    where: { run: { owner }, companyId: { in: companyIds } },
+    orderBy: { createdAt: "desc" }, distinct: ["companyId"],
+    select: { report: true, createdAt: true, runId: true, companyId: true, company: { select: { symbol: true } } },
+  });
+  return new Map(rows.flatMap((row) => cardsOf([row], { companies: [] }).map((card) => {
+    const { total, verdict } = judge(card, { hold: "medium", risk: "medium" });
+    return [row.companyId, { verdict, score: total, at: row.createdAt.toISOString(), runId: row.runId }] as const;
+  })));
+}
+
 /** Average input tokens of recent research, for the estimate shown before starting. Null before there is any. */
 export async function usualInputTokens(): Promise<number | null> {
   const rows = await prisma.pickResearch.findMany({ orderBy: { createdAt: "desc" }, take: ESTIMATE_FROM, select: { output: true } });

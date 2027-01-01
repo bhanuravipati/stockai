@@ -85,13 +85,13 @@ function Analysis({ symbol }: { symbol: string }) {
   const base = `/api/companies/${encodeURIComponent(symbol)}/sentiment`;
   const report = useSWR<{ report: Report | null; history: HistoryRow[] }>(base, fetcher);
   const run = useSWR<RunStatus>(`${base}/run`, fetcher, {
-    refreshInterval: (status) => (status?.job?.state === "running" ? 2000 : 0),
+    refreshInterval: (status) => (status?.job?.state === "running" || status?.job?.state === "queued" ? 2000 : 0),
   });
   const [problem, setProblem] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
 
   const job = run.data?.job ?? null;
-  const running = job?.state === "running";
+  const running = job?.state === "running" || job?.state === "queued";
   const reload = report.mutate;
   useEffect(() => {
     if (job?.state === "done") reload();
@@ -140,7 +140,7 @@ function Analysis({ symbol }: { symbol: string }) {
       {job && running && (
         <div className="space-y-2">
           <StepList steps={job.steps} />
-          <p className="text-sm text-muted-foreground">This usually takes 3 to 10 minutes. You can leave the page and come back.</p>
+          <p className="text-sm text-muted-foreground">{job.state === "queued" ? "Waiting for the companies before it." : "This usually takes 3 to 10 minutes."} You can leave the page and come back.</p>
         </div>
       )}
 

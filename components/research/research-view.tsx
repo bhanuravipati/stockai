@@ -18,7 +18,7 @@ const STEP_LABEL: Record<ResearchStep, string> = {
 type StepState = "waiting" | "working" | "done" | "failed";
 interface RunStatus {
   canRun: boolean;
-  job: { state: "running" | "done" | "failed"; steps: Partial<Record<ResearchStep, StepState>>; error?: string } | null;
+  job: { state: "queued" | "running" | "done" | "failed"; steps: Partial<Record<ResearchStep, StepState>>; error?: string } | null;
 }
 interface Saved {
   report: EquityReport | null;
@@ -60,11 +60,11 @@ function Steps({ steps }: { steps: Partial<Record<ResearchStep, StepState>> }) {
 export function ResearchView({ symbol }: { symbol: string }) {
   const base = `/api/companies/${encodeURIComponent(symbol)}/research`;
   const saved = useSWR<Saved>(base, fetcher);
-  const run = useSWR<RunStatus>(`${base}/run`, fetcher, { refreshInterval: (s) => (s?.job?.state === "running" ? 2000 : 0) });
+  const run = useSWR<RunStatus>(`${base}/run`, fetcher, { refreshInterval: (s) => (s?.job?.state === "running" || s?.job?.state === "queued" ? 2000 : 0) });
   const [problem, setProblem] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const job = run.data?.job ?? null;
-  const running = job?.state === "running";
+  const running = job?.state === "running" || job?.state === "queued";
   const reload = saved.mutate;
   useEffect(() => {
     if (job?.state === "done") reload();
@@ -116,7 +116,7 @@ export function ResearchView({ symbol }: { symbol: string }) {
       {running && job && (
         <div className="space-y-2">
           <Steps steps={job.steps} />
-          <p className="text-sm text-r-soft">This can take several minutes. You can leave the page and come back.</p>
+          <p className="text-sm text-r-soft">{job.state === "queued" ? "Waiting for the companies before it." : "This can take several minutes."} You can leave the page and come back.</p>
         </div>
       )}
       {job?.state === "failed" && (

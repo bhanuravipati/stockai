@@ -25,8 +25,8 @@ test("a limit is all or nothing, and says what is left", () => {
 
 test("every route that starts a paid run counts it", () => {
   const routes = readdirSync("app/api", { recursive: true, encoding: "utf8" }).filter((f) => path.basename(f) === "route.ts").map((f) => path.join("app/api", f));
-  const starts = routes.filter((f) => /[jJ]obs\.start\(|healthQueue\.add\(|pickRuns\.(start|resume|retry)\(/.test(readFileSync(f, "utf8")));
-  assert.equal(starts.length, 6);
+  const starts = routes.filter((f) => /[jJ]obs\.(start|add)\(|healthQueue\.add\(|pickRuns\.(start|resume|retry)\(/.test(readFileSync(f, "utf8")));
+  assert.equal(starts.length, 7);
   for (const f of starts) assert.match(readFileSync(f, "utf8"), /await take(One)?\(prisma, space|startedResponse\(/, f);
   assert.match(readFileSync("lib/picks/run-deps.ts", "utf8"), /take\(prisma, run, "picks"/);
 });

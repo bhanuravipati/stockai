@@ -68,6 +68,12 @@ export function overLimit(asked: number, used: number, limit: number | null, use
   return usedByAll + asked > total ? "AI research is full for this month, for everyone. Saved reports and company pages still work." : null;
 }
 
+/** Why this owner cannot have `asked` more companies researched this month, or null. */
+export async function problemWith(db: Db, owner: Owner, asked: number): Promise<string | null> {
+  const [{ used, limit }, usedByAll, { total }] = await Promise.all([usageOf(db, owner), db.usage.count({ where: { createdAt: { gte: monthStart() } } }), readLimits(db)]);
+  return overLimit(asked, used, limit, usedByAll, total, !!organizationIn(owner));
+}
+
 /** Takes one for each company, or none and says why. Those already taken for this `ref` do not count twice. */
 export async function take(prisma: PrismaClient, { owner, by }: Space, kind: UsageKind, ref: string, symbols: string[]): Promise<void> {
   await prisma.$transaction(async (tx) => {
@@ -75,9 +81,7 @@ export async function take(prisma: PrismaClient, { owner, by }: Space, kind: Usa
     const had = new Set((await tx.usage.findMany({ where: { ref }, select: { symbol: true } })).map((u) => u.symbol));
     const asked = [...new Set(symbols)].filter((s) => !had.has(s));
     if (!asked.length) return;
-    const { used, limit } = await usageOf(tx, owner);
-    const [usedByAll, { total }] = [await tx.usage.count({ where: { createdAt: { gte: monthStart() } } }), await readLimits(tx)];
-    const problem = overLimit(asked.length, used, limit, usedByAll, total, !!organizationIn(owner));
+    const problem = await problemWith(tx, owner, asked.length);
     if (problem) throw new Refused(problem);
     await tx.usage.createMany({ data: asked.map((symbol) => ({ owner, madeBy: by, kind, ref, symbol })) });
   });
