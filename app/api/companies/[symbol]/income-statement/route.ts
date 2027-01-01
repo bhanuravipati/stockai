@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { triggerScrape } from "@/lib/ai-service-client";
-import { getIncomeStatement } from "@/lib/yfinance";
+import { getIncomeStatement, reportsNetRevenue } from "@/lib/yfinance";
+import { statementsResponse } from "@/lib/statements-response";
 
 export async function GET(
   _request: NextRequest,
@@ -14,6 +15,8 @@ export async function GET(
     const company = await prisma.company.findUnique({
       where: { symbol: symbol.toUpperCase() },
     });
+
+    const exchange = company?.exchange || (symbol.includes(".") ? undefined : "NSE");
 
     const cached = company
       ? await prisma.financialStatement.findMany({
@@ -51,7 +54,8 @@ export async function GET(
         totalExpenses: stmt.totalExpenses ?? undefined,
         netIncomeCommonStockholders: stmt.netIncomeCommonStockholders ?? undefined,
       }));
-      return NextResponse.json({ statements });
+      // The saved table has no column for the only top line a lender has, so lenders are always read live.
+      if (!reportsNetRevenue(statements)) return await statementsResponse(statements, { symbol, exchange, income: statements });
     }
 
     // No cached data yet — fetch live from Yahoo Finance so the tab isn't blank,
@@ -60,10 +64,9 @@ export async function GET(
       triggerScrape(symbol, "financials");
     }
 
-    const exchange = company?.exchange || (symbol.includes(".") ? undefined : "NSE");
     const statements = await getIncomeStatement(symbol, exchange);
 
-    return NextResponse.json({ statements, refreshing: statements.length === 0 });
+    return await statementsResponse(statements, { symbol, exchange, income: statements, more: { netRevenue: reportsNetRevenue(statements) } });
   } catch (error) {
     console.error("[/api/income-statement] Error:", error);
     return NextResponse.json(

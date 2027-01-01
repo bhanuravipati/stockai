@@ -5,7 +5,10 @@ import useSWR from "swr";
 import { format } from "date-fns";
 import { fetcher, extractErrorMessage } from "@/lib/swr-fetcher";
 import { Skeleton } from "@/components/ui/skeleton";
-import { FinancialTable, type RowDef, type StatementRow } from "@/components/company/financial-table";
+import type { RowDef, StatementRow } from "@/components/company/financial-table";
+import { PeriodToggleTable } from "@/components/company/period-toggle-table";
+import { ConvertedNote } from "@/components/company/converted-note";
+import { splitPeriods, type StatementsAnswer } from "@/lib/statements";
 import { StatementSection } from "@/components/company/statement-section";
 import { ProfitLossDashboard } from "@/components/company/profit-loss-dashboard";
 
@@ -13,6 +16,7 @@ interface IncomeStatement {
   date: string;
   periodType?: "annual" | "quarterly";
   revenue?: number;
+  operatingRevenue?: number;
   grossProfit?: number;
   operatingIncome?: number;
   netIncome?: number;
@@ -38,9 +42,9 @@ interface IncomeStatement {
   netIncomeCommonStockholders?: number;
 }
 
-interface IncomeStatementResponse {
-  statements: IncomeStatement[];
-  refreshing?: boolean;
+interface IncomeStatementResponse extends StatementsAnswer<IncomeStatement> {
+  /** Lenders and insurers: their top line is what is left after the interest they pay. */
+  netRevenue?: boolean;
 }
 
 const ROWS: RowDef[] = [
@@ -68,6 +72,13 @@ const ROWS: RowDef[] = [
   { key: "dilutedEps", label: "Diluted EPS (₹)", format: "eps" },
   { key: "basicAverageShares", label: "Basic Average Shares", format: "shares" },
   { key: "dilutedAverageShares", label: "Diluted Average Shares", format: "shares" },
+];
+
+/** A bank, lender or insurer has no cost of goods, and its income is counted after the interest it pays. */
+const NOT_FOR_LENDERS = new Set(["revenue", "costOfRevenue", "grossProfit", "operatingIncome", "ebit", "ebitda", "normalizedEbitda"]);
+const LENDER_ROWS: RowDef[] = [
+  { key: "operatingRevenue", label: "Total Income (after interest paid)", emphasis: true },
+  ...ROWS.filter((row) => !NOT_FOR_LENDERS.has(row.key)),
 ];
 
 export default function ProfitLossPage({
@@ -123,17 +134,20 @@ export default function ProfitLossPage({
     );
   }
 
-  const rows = statements.map((stmt) => ({
-    ...stmt,
-    periodLabel: format(new Date(stmt.date), "MMM yyyy"),
-  }));
+  const netRevenue = data?.netRevenue ?? false;
+  const shown = netRevenue ? LENDER_ROWS : ROWS;
+  const { annual, quarterly } = splitPeriods(
+    statements.map((stmt) => ({ ...stmt, periodLabel: format(new Date(stmt.date), "MMM yyyy") })),
+    shown.filter((row) => row.emphasis).map((row) => row.key)
+  );
 
   return (
     <div className="space-y-6">
       <StatementSection
         title="Profit & Loss Statement"
-        table={<FinancialTable statements={rows as StatementRow[]} rows={ROWS} />}
-        dashboard={<ProfitLossDashboard statements={rows} />}
+        note={data?.converted && <ConvertedNote converted={data.converted} />}
+        table={<PeriodToggleTable annual={annual as StatementRow[]} quarterly={quarterly as StatementRow[]} rows={shown} />}
+        dashboard={<ProfitLossDashboard statements={[...annual, ...quarterly]} netRevenue={netRevenue} />}
       />
     </div>
   );

@@ -11,7 +11,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!mayRun(request, "GET")) return NextResponse.json({ error: "Research runs can only be seen on this computer." }, { status: 403 });
   const { id } = await params;
   if (!isRunId(id) || !(await isOwnRun(id, space.owner))) return NextResponse.json({ error: "This run is not known." }, { status: 404 });
-  const run = (await pickRuns.get(id, space.owner)) ?? (await readRunFromDisk(runsRoot(), id));
+  const saved = await pickRuns.get(id, space.owner);
+  const run = saved ?? (await readRunFromDisk(runsRoot(), id));
   if (!run) return NextResponse.json({ error: "This run is no longer known. The server may have restarted." }, { status: 404 });
   if (run.sample || !run.companies.some((c) => c.state === "done")) return NextResponse.json({ ...run, cards: [] });
   // Null says the results are there but could not be read, which is not the same as having none.
@@ -19,5 +20,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     console.error(`[picks] could not read the results of run ${id}:`, error);
     return null;
   });
-  return NextResponse.json({ ...run, cards });
+  // A finished company without a saved report had it deleted, so its verdict is not told either.
+  const have = saved && cards && new Set(cards.map((c) => c.symbol));
+  const companies = have ? run.companies.map((c) => (c.state === "done" && !have.has(c.symbol) ? { ...c, judgement: null, gone: true } : c)) : run.companies;
+  return NextResponse.json({ ...run, companies, cards });
 }

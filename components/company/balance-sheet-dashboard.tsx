@@ -3,6 +3,7 @@ import { CompositionBars } from "@/components/company/composition-bars";
 import { KpiStat } from "@/components/company/kpi-stat";
 import { formatCr } from "@/lib/format";
 import { CHART_COLORS } from "@/lib/colors";
+import { forTrend } from "@/lib/statements";
 
 interface BalanceSheetPeriod {
   periodLabel: string;
@@ -21,6 +22,9 @@ interface BalanceSheetPeriod {
   netDebt?: number;
 }
 
+/** A figure Yahoo does not give is a dash, never ₹0. */
+const cr = (value?: number | null) => formatCr(value == null ? null : value / 1e7);
+
 function pctChange(current?: number | null, previous?: number | null): number | null {
   if (current == null || previous == null || previous === 0) return null;
   return ((current - previous) / Math.abs(previous)) * 100;
@@ -36,10 +40,7 @@ export function BalanceSheetDashboard({ statements }: { statements: BalanceSheet
     return <p className="text-sm text-muted-foreground">No data available for this period.</p>;
   }
 
-  // Comparing a full year against a single prior quarter produces misleading
-  // deltas, so trends/KPIs default to annual periods when enough exist.
-  const annual = statements.filter((s) => s.periodType !== "quarterly");
-  const statementsForTrend = annual.length > 1 ? annual : statements;
+  const statementsForTrend = forTrend(statements);
 
   const latest = statementsForTrend[statementsForTrend.length - 1];
   const previous = statementsForTrend.length > 1 ? statementsForTrend[statementsForTrend.length - 2] : undefined;
@@ -86,18 +87,18 @@ export function BalanceSheetDashboard({ statements }: { statements: BalanceSheet
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <KpiStat
             label="Total Assets"
-            value={formatCr((latest.totalAssets ?? 0) / 1e7)}
+            value={cr(latest.totalAssets)}
             delta={pctChange(latest.totalAssets, previous?.totalAssets)}
           />
           <KpiStat
             label="Total Liabilities"
-            value={formatCr((latest.totalLiabilities ?? 0) / 1e7)}
+            value={cr(latest.totalLiabilities)}
             delta={pctChange(latest.totalLiabilities, previous?.totalLiabilities)}
             invertDelta
           />
           <KpiStat
             label="Stockholders' Equity"
-            value={formatCr((latest.stockholdersEquity ?? 0) / 1e7)}
+            value={cr(latest.stockholdersEquity)}
             delta={pctChange(latest.stockholdersEquity, previous?.stockholdersEquity)}
           />
           <KpiStat
@@ -113,18 +114,18 @@ export function BalanceSheetDashboard({ statements }: { statements: BalanceSheet
           />
           <KpiStat
             label="Cash & Equivalents"
-            value={formatCr((latest.cashAndCashEquivalents ?? 0) / 1e7)}
+            value={cr(latest.cashAndCashEquivalents)}
             delta={pctChange(latest.cashAndCashEquivalents, previous?.cashAndCashEquivalents)}
           />
           <KpiStat
             label="Total Debt"
-            value={formatCr((latest.totalDebt ?? 0) / 1e7)}
+            value={cr(latest.totalDebt)}
             delta={pctChange(latest.totalDebt, previous?.totalDebt)}
             invertDelta
           />
           <KpiStat
             label="Working Capital"
-            value={formatCr((latest.workingCapital ?? 0) / 1e7)}
+            value={cr(latest.workingCapital)}
             delta={pctChange(latest.workingCapital, previous?.workingCapital)}
           />
         </div>

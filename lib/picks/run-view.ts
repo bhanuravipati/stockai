@@ -39,6 +39,8 @@ export interface RunCompany {
   reused: boolean;
   /** The result at the standard settings. Null until done, and always null for sample data. */
   judgement: Judgement | null;
+  /** Finished, but its saved report was deleted since. */
+  gone?: boolean;
 }
 
 /** A finished company did every step there was: "value" was added after the first runs were saved. */

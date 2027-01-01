@@ -9,6 +9,7 @@ const OPEN_API = [
   /^\/api\/me$/,
   /^\/api\/cron\//, // checks CRON_SECRET itself
   /^\/api\/search$/,
+  /^\/api\/screener\/compile$/, // the screener agent, another program without an account, checks its queries here; it reads no data
   /^\/api\/learn\//,
   /^\/api\/companies\/(compare|industry)$/,
   /^\/api\/companies\/(?!screen$)[^/]+$/,

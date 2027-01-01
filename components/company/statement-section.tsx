@@ -8,12 +8,15 @@ export function StatementSection({
   table,
   dashboard,
   actions,
+  note,
 }: {
   title: string;
   table: React.ReactNode;
   dashboard: React.ReactNode;
   /** Optional extra controls (e.g. an "Edit columns" button) shown next to the Table/Dashboard toggle. */
   actions?: React.ReactNode;
+  /** Shown above both the table and the dashboard. */
+  note?: React.ReactNode;
 }) {
   const [view, setView] = useState<"table" | "dashboard">("table");
 
@@ -31,6 +34,7 @@ export function StatementSection({
           </Tabs>
         </div>
       </div>
+      {note && <div className="mb-4">{note}</div>}
       {view === "table" ? table : dashboard}
     </div>
   );

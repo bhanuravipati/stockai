@@ -569,8 +569,8 @@ export async function getIncomeStatement(
       ),
     ]);
 
-    const byDate = new Map<string, IncomeStatementPeriod>();
-    // Annual first so it wins when a quarterly period lands on the same fiscal year-end date.
+    const byPeriod = new Map<string, IncomeStatementPeriod>();
+    // The year and its last quarter end on the same day and are both kept.
     const tagged = [
       ...(annual as any[]).map((el) => ({ el, periodType: "annual" as const })),
       ...(quarterly as any[]).map((el) => ({ el, periodType: "quarterly" as const })),
@@ -578,8 +578,9 @@ export async function getIncomeStatement(
     for (const { el, periodType } of tagged) {
       if (!el.date) continue;
       const date = new Date(el.date).toISOString().split("T")[0];
-      if (byDate.has(date)) continue;
-      byDate.set(date, {
+      const key = `${date} ${periodType}`;
+      if (byPeriod.has(key)) continue;
+      byPeriod.set(key, {
         date,
         periodType,
         revenue: el.totalRevenue ?? undefined,
@@ -610,7 +611,7 @@ export async function getIncomeStatement(
       });
     }
 
-    return fillRevenue([...byDate.values()]).sort(
+    return fillRevenue([...byPeriod.values()]).sort(
       (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
     );
   } catch (error) {
@@ -680,8 +681,8 @@ export async function getBalanceSheet(
       ),
     ]);
 
-    const byDate = new Map<string, BalanceSheetPeriod>();
-    // Annual first so it wins when a quarterly period lands on the same fiscal year-end date.
+    const byPeriod = new Map<string, BalanceSheetPeriod>();
+    // The year and its last quarter end on the same day and are both kept.
     const tagged = [
       ...(annual as any[]).map((stmt) => ({ stmt, periodType: "annual" as const })),
       ...(quarterly as any[]).map((stmt) => ({ stmt, periodType: "quarterly" as const })),
@@ -689,8 +690,9 @@ export async function getBalanceSheet(
     for (const { stmt, periodType } of tagged) {
       if (!stmt.date) continue;
       const date = new Date(stmt.date).toISOString().split("T")[0];
-      if (byDate.has(date)) continue;
-      byDate.set(date, {
+      const key = `${date} ${periodType}`;
+      if (byPeriod.has(key)) continue;
+      byPeriod.set(key, {
         date,
         periodType,
         totalAssets: stmt.totalAssets ?? undefined,
@@ -719,7 +721,7 @@ export async function getBalanceSheet(
       });
     }
 
-    return [...byDate.values()].sort(
+    return [...byPeriod.values()].sort(
       (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
     );
   } catch (error) {
@@ -781,8 +783,8 @@ export async function getCashFlow(
       ),
     ]);
 
-    const byDate = new Map<string, CashFlowPeriod>();
-    // Annual first so it wins when a quarterly period lands on the same fiscal year-end date.
+    const byPeriod = new Map<string, CashFlowPeriod>();
+    // The year and its last quarter end on the same day and are both kept.
     const tagged = [
       ...(annual as any[]).map((stmt) => ({ stmt, periodType: "annual" as const })),
       ...(quarterly as any[]).map((stmt) => ({ stmt, periodType: "quarterly" as const })),
@@ -790,8 +792,9 @@ export async function getCashFlow(
     for (const { stmt, periodType } of tagged) {
       if (!stmt.date) continue;
       const date = new Date(stmt.date).toISOString().split("T")[0];
-      if (byDate.has(date)) continue;
-      byDate.set(date, {
+      const key = `${date} ${periodType}`;
+      if (byPeriod.has(key)) continue;
+      byPeriod.set(key, {
         date,
         periodType,
         operatingCashFlow: stmt.operatingCashFlow ?? undefined,
@@ -815,7 +818,7 @@ export async function getCashFlow(
       });
     }
 
-    return [...byDate.values()].sort(
+    return [...byPeriod.values()].sort(
       (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
     );
   } catch (error) {

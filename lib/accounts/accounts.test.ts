@@ -27,7 +27,7 @@ test("each kind of person has a name and a first page", () => {
 
 test("a visitor has the landing page, our research and the sign-in pages", () => {
   for (const open of ["/", "/our-research", "/sign-in", "/sign-up", "/invite/abc", "/researching",
-    "/api/search", "/api/cron/refresh", "/api/auth/sign-in/email", "/api/companies/TCS", "/api/companies/M%26M/ratios", "/api/companies/compare"]) assert.equal(needs(open), "nothing", open);
+    "/api/search", "/api/cron/refresh", "/api/auth/sign-in/email", "/api/companies/TCS", "/api/companies/M%26M/ratios", "/api/companies/compare", "/api/screener/compile"]) assert.equal(needs(open), "nothing", open);
 });
 
 test("reports, lists and everything that spends money need one", () => {
