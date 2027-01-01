@@ -7,9 +7,11 @@
  * - "full":   the list, then each company's figures. After each close.
  * - "growth": the last quarters and daily prices (the `recent` metrics), and once a week each company's yearly statements
  *             and past prices (the `yearly` metrics). After the full one. Then what needs everyone at once: ranks and industries.
+ * The first two also keep the day in the daily record (`daily-record-store.ts`).
  */
 import { keepYears, type YearFigures } from "./company-history";
 import type { Flow } from "./money-flow";
+import { saveDay } from "./daily-record-store";
 import { prisma } from "./db";
 import type { Prisma } from "./generated/prisma/client";
 import { buildIndex, pickCompanies, screened, type ListingIndex } from "./listings";
@@ -219,12 +221,15 @@ async function refreshAll(): Promise<Outcome> {
   const parts = Array.from({ length: Math.ceil(rows.length / SAVE_AT_ONCE) }, (_, i) => rows.slice(i * SAVE_AT_ONCE, (i + 1) * SAVE_AT_ONCE));
   await prisma.$transaction([prisma.screenerMetric.deleteMany(), ...parts.map((data) => prisma.screenerMetric.createMany({ data }))]);
   await savePlaces();
+  await saveDay(list.map((q) => q.regularMarketTime), now);
   return { ok: true, listed: companies.length, upserted: found.length, failed: wanted.length - found.length };
 }
 
 /** Prices for every screened company in one statement. */
 async function refreshQuotes(): Promise<Outcome> {
-  const quotes = (await fetchMarketList())
+  const list = await fetchMarketList();
+  const now = new Date();
+  const quotes = list
     .filter((q) => q.regularMarketPrice != null && (q.marketCap ?? 0) > 0)
     .map((q) => ({
       ticker: q.symbol, price: q.regularMarketPrice, change: q.regularMarketChangePercent ?? null, cap: q.marketCap,
@@ -234,10 +239,11 @@ async function refreshQuotes(): Promise<Outcome> {
     UPDATE "ScreenerMetric" m
     SET "price" = q.price, "changePercent" = q.change, "marketCap" = q.cap, "fiftyTwoWeekHigh" = COALESCE(q.high, m."fiftyTwoWeekHigh"),
         "fiftyTwoWeekLow" = COALESCE(q.low, m."fiftyTwoWeekLow"), "peRatio" = q.pe, "trailingEps" = COALESCE(q.eps, m."trailingEps"),
-        "quotesUpdatedAt" = ${new Date()}
+        "quotesUpdatedAt" = ${now}
     FROM jsonb_to_recordset(${JSON.stringify(quotes)}::jsonb)
       AS q(ticker text, price float8, change float8, cap float8, high float8, low float8, pe float8, eps float8)
     WHERE m."yahooTicker" = q.ticker`;
+  await saveDay(list.map((q) => q.regularMarketTime), now);
   return { ok: true, updated };
 }
 

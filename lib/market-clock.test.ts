@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { closeMissed, lastClose, quotesDue } from "./market-clock";
+import { closeMissed, lastClose, quotesDue, tradingDay } from "./market-clock";
 
 const at = (s: string) => Date.parse(`${s}+05:30`);
 
@@ -29,4 +29,17 @@ test("prices are due every 15 minutes, only while the market is open", () => {
   assert.equal(quotesDue(saved, at("2026-12-30T16:00:00")), false);
   assert.equal(quotesDue(saved, at("2026-12-31T09:14:00")), false);
   assert.equal(quotesDue(null, at("2027-01-02T11:00:00")), false);
+});
+
+test("figures belong to the day Yahoo last saw trading, and are final after its close", () => {
+  const friday = [new Date(at("2026-12-31T15:29:00")), new Date(at("2027-01-01T15:30:00"))];
+  assert.deepEqual(tradingDay(friday, at("2027-01-01T16:05:00")), { day: "2027-01-01", settled: true });
+  // Read on Sunday, or on a holiday when nothing traded: still Friday's.
+  assert.deepEqual(tradingDay(friday, at("2027-01-03T12:00:00")), { day: "2027-01-01", settled: true });
+  assert.deepEqual(tradingDay([...friday, new Date(at("2027-01-04T10:05:00"))], at("2027-01-04T10:20:00")), { day: "2027-01-04", settled: false });
+});
+
+test("no market time, or only one from the future, gives no day", () => {
+  assert.equal(tradingDay([], at("2027-01-01T16:05:00")), null);
+  assert.equal(tradingDay([new Date(at("2027-01-09T10:00:00"))], at("2027-01-01T16:05:00")), null);
 });

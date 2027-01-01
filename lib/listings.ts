@@ -10,6 +10,8 @@ export interface MarketRow {
   marketCap?: number;
   sharesOutstanding?: number;
   regularMarketPrice?: number;
+  /** When it last traded, in seconds. */
+  regularMarketTime?: number;
   regularMarketChangePercent?: number;
   fiftyTwoWeekHigh?: number;
   fiftyTwoWeekLow?: number;

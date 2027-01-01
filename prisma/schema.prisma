@@ -347,6 +347,43 @@ model Listing {
   updatedAt    DateTime @default(now())
 }
 
+/// A trading day whose figures were kept. The day is the one Yahoo last saw trading, never just today's date.
+model MarketDay {
+  day       DateTime      @id @db.Date
+  settled   Boolean // saved after the close; until then the day is replaced by every refresh
+  companies Int
+  savedAt   DateTime
+  figures   DailyFigure[]
+}
+
+/// What a company's figures were on one trading day, in the units of ScreenerMetric. It cannot be filled in later, so never clear it. Keys: lib/daily-record.ts.
+model DailyFigure {
+  symbol String
+  day    DateTime  @db.Date
+  market MarketDay @relation(fields: [day], references: [day], onDelete: Restrict)
+
+  price              Float? @db.Real
+  marketCap          Float? @db.Real
+  peRatio            Float? @db.Real
+  priceToBook        Float? @db.Real
+  evToEbitda         Float? @db.Real
+  dividendYield      Float? @db.Real
+  trailingEps        Float? @db.Real
+  forwardEps         Float? @db.Real
+  targetPrice        Float? @db.Real
+  analysts           Float? @db.Real
+  roe                Float? @db.Real
+  roce               Float? @db.Real
+  debtToEquity       Float? @db.Real
+  revenueGrowth      Float? @db.Real
+  earningsGrowth     Float? @db.Real
+  insiderHolding     Float? @db.Real
+  institutionHolding Float? @db.Real
+
+  @@id([symbol, day])
+  @@index([day])
+}
+
 // One saved sentiment verdict per analysis run. Kept as history so verdicts
 // can later be compared with what the share price did.
 model SentimentReport {

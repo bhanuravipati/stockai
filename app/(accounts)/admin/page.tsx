@@ -5,12 +5,16 @@ import { OrganizationsTable } from "@/components/accounts/organizations-table";
 import { UsageChart } from "@/components/accounts/usage-chart";
 import { controlRoom } from "@/lib/accounts/dashboard";
 import { requireSuper } from "@/lib/accounts/viewer";
+import { recordStatus } from "@/lib/daily-record-store";
 import { prisma } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Control room — Nebulion" };
 
+const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
 export default async function ControlRoomPage() {
   const { organizations, people, requests, used, total, days } = await controlRoom(prisma, await requireSuper());
+  const record = await recordStatus().catch(() => null);
   const waiting = organizations.filter((o) => !o.admins.length && !o.paused);
   const full = organizations.filter((o) => !o.paused && o.used >= o.limit);
   const todo = [
@@ -39,6 +43,17 @@ export default async function ControlRoomPage() {
           )}
         </Panel>
       </div>
+      <Panel title="Daily market record">
+        {record ? (
+          <p className="text-sm">
+            {record.days} {record.days === 1 ? "day" : "days"} kept since {date.format(record.since)}. Newest: {date.format(record.last.day)}, {record.last.companies.toLocaleString("en-IN")} companies
+            {record.last.settled ? "." : ", saved while the market was open. It is replaced after the close, if the app is running then."}
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">No day is kept yet. The first one comes with the next refresh of the market.</p>
+        )}
+        <p className="mt-2 max-w-prose text-sm text-muted-foreground">A day is kept only if the app runs that day, best after 4 pm. A missed day cannot be filled in later.</p>
+      </Panel>
       <Panel title="Organizations" flush><OrganizationsTable rows={[...organizations].sort((a, b) => b.used - a.used).slice(0, 10)} /></Panel>
     </ControlPage>
   );

@@ -7,6 +7,7 @@ import { formatINR, formatPercent } from "@/lib/format";
 import { gainLossText } from "@/lib/colors";
 import { PriceHistoryChart } from "@/components/charts/price-history-chart";
 import { TimeframeSelector } from "@/components/charts/timeframe-selector";
+import { DailyRecordCard } from "@/components/company/daily-record-card";
 import { StatTile } from "@/components/company/stat-tile";
 import { ReturnCalculator } from "@/components/company/return-calculator";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -215,6 +216,8 @@ export function OverviewClient({ symbol }: { symbol: string }) {
           </div>
         )}
       </div>
+
+      <DailyRecordCard key={symbol} symbol={symbol} />
 
       {/* Investment Return Calculator — driven by the same CAGR data as the tiles above */}
       {cagr && (cagr.oneYear != null || cagr.threeYear != null || cagr.fiveYear != null || cagr.tenYear != null || cagr.lifetime != null) && (

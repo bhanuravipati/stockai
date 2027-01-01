@@ -23,6 +23,14 @@ export function lastClose(now: number): number {
   return midnight + SETTLED * MINUTE - IST;
 }
 
+/** The day that figures read `now` belong to: the last one Yahoo saw any trading on, so a holiday is never a day. Settled once its close has passed. */
+export function tradingDay(marketTimes: Date[], now: number): { day: string; settled: boolean } | null {
+  const newest = marketTimes.reduce((max, t) => (t.getTime() <= now && t.getTime() > max ? t.getTime() : max), 0);
+  if (!newest) return null;
+  const { midnight } = india(newest);
+  return { day: new Date(midnight).toISOString().slice(0, 10), settled: now >= midnight + SETTLED * MINUTE - IST };
+}
+
 /** Nothing saved since the last close. `grace`: how long after a close the older figures may still be used. */
 export const closeMissed = (savedAt: Date | null, now: number, grace = 0): boolean => !savedAt || savedAt.getTime() < lastClose(now - grace);
 
