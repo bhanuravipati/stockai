@@ -69,7 +69,10 @@ export function PeerColumnEditor({
                       data-checked={selectedSet.has(column.key as string)}
                       onSelect={() => toggle(column.key as string)}
                     >
-                      {column.label}
+                      <span>
+                        {column.label}
+                        <span className="block text-xs text-muted-foreground">{column.about}</span>
+                      </span>
                     </CommandItem>
                   ))}
                 </CommandGroup>

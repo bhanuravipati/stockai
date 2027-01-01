@@ -111,11 +111,12 @@ function scanRaw(input: string): RawToken[] {
   return tokens;
 }
 
-const MAX_PHRASE_WINDOW = 6;
+/** "P/E on Average Profit (3Y)" is nine pieces. */
+const MAX_PHRASE_WINDOW = 9;
 
-/** Whether a raw token can appear mid-phrase in a multi-word metric label ("Debt / Equity", "Sales Var (QoQ)"). */
+/** Whether a raw token can appear mid-phrase in a multi-word metric label ("Debt / Equity", "Sales Var (QoQ)", "Rule of 40"). */
 function isPhraseMember(t: RawToken): boolean {
-  return t.type === "word" || t.type === "lparen" || t.type === "rparen" || (t.type === "arith" && t.text === "/");
+  return t.type === "word" || t.type === "number" || t.type === "lparen" || t.type === "rparen" || (t.type === "arith" && t.text === "/");
 }
 
 export function tokenize(input: string): ScreenToken[] {
@@ -135,7 +136,7 @@ export function tokenize(input: string): ScreenToken[] {
         // would end there (normalizing strips the trailing punctuation,
         // which would otherwise make e.g. "Total Debt /" falsely match
         // "Total Debt" and swallow the division operator with it).
-        if (len > 1 && last.type !== "word" && last.type !== "rparen") continue;
+        if (len > 1 && last.type !== "word" && last.type !== "number" && last.type !== "rparen") continue;
         let ok = true;
         for (let k = 1; k < len; k++) {
           if (!isPhraseMember(raw[i + k])) {

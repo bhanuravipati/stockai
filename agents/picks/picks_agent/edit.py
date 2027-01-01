@@ -15,7 +15,7 @@ from sentiment_agent.sources import SourceRegistry
 from sentiment_agent.tools import untrusted
 
 from .budget import CreditSpent
-from .closing import MARKS, WORDS, _proved, evidence
+from .closing import MARKS, WORDS, _given, _proved, evidence
 from .contract import CompanyInput, Question
 from .knowledge import _SENTENCE, WHOLE_CHARS, Knowledge, Passage, Quote, _numbers, _subject, answer_format, passages_of
 
@@ -154,9 +154,9 @@ def edit(
             if edited.keep and draft:
                 return q.id, None
             edited = edited.model_copy(update={"reason": _finished(edited.reason)})
-            new = _proved(edited, q.id, {p.page_id for p in passages}, registry, company.name)
+            new, unproved = _proved(edited, q.id, {p.page_id for p in passages}, registry, company.name, _given(q.text, company))
             if new is None:
-                entry |= {"result": "edit: not proved" if edited.score is not None else "edit: nothing found", "refused": edited.reason}
+                entry |= {"result": "edit: not proved" if edited.score is not None else "edit: nothing found", "refused": edited.reason, "unproved": unproved}
                 return q.id, None
             if draft and not wins(q, draft, new):
                 entry |= {"result": "edit: no better", "refused": new.reason}

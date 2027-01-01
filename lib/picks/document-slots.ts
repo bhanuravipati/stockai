@@ -9,6 +9,7 @@ export const DOCUMENT_ORDER: { kind: DocumentKind; label: string; hint: string; 
   { kind: "transcript", label: "Earnings call transcript", hint: "The latest call, and the one before it if you have it", limit: 2 },
   { kind: "presentation", label: "Investor presentation", hint: "From the latest results", limit: 1 },
   { kind: "shareholding", label: "Shareholding pattern", hint: "Excel, CSV or PDF", limit: 1 },
+  { kind: "results_file", label: "Results data file", hint: "The consolidated XBRL file (.xml) of the latest quarter from NSE or BSE, and the same quarter last year. Gives exact sales and profit", limit: 2 },
   { kind: "other_document", label: "Other documents", hint: "Anything else about this company, such as a credit rating report. Up to 3 PDFs", limit: 3 },
 ];
 

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
+import { signInFirst, spaceFrom } from "@/lib/accounts/viewer";
 import { agentRunner, failure } from "@/lib/agents/run-agent";
 import { todayInIndia } from "@/lib/equity/deps";
 import { FoundDocumentSchema } from "@/lib/picks/documents-schema";
@@ -23,6 +24,8 @@ const inTurn = takeTurns("documents-check", 2);
 const runCheckAgent = agentRunner("picks", "picks_agent.documents", 10);
 
 export async function GET(request: NextRequest) {
+  const space = await spaceFrom(request);
+  if (!space) return signInFirst();
   if (!mayRun(request, "GET")) {
     return NextResponse.json({ error: "Uploads can only be viewed on this computer." }, { status: 403 });
   }
@@ -35,11 +38,13 @@ export async function GET(request: NextRequest) {
   if (!company) {
     return NextResponse.json({ error: "Company not found in the market snapshot." }, { status: 400 });
   }
-  const files = await listUploads(uploadsRoot(), symbol);
+  const files = await listUploads(uploadsRoot(space.owner), symbol);
   return NextResponse.json({ files });
 }
 
 export async function POST(request: NextRequest) {
+  const space = await spaceFrom(request);
+  if (!space) return signInFirst();
   if (!mayRun(request, "POST")) {
     return NextResponse.json({ error: "Documents can only be added from this computer." }, { status: 403 });
   }
@@ -82,7 +87,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "This file name cannot be used." }, { status: 400 });
   }
 
-  const root = uploadsRoot();
+  const root = uploadsRoot(space.owner);
   const tempPath = path.join(root, `.tmp-${randomUUID()}${path.extname(cleanedName).toLowerCase()}`);
 
   try {
@@ -129,6 +134,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const space = await spaceFrom(request);
+  if (!space) return signInFirst();
   if (!mayRun(request, "POST")) {
     return NextResponse.json({ error: "Documents can only be removed from this computer." }, { status: 403 });
   }
@@ -153,7 +160,7 @@ export async function DELETE(request: NextRequest) {
   }
 
   try {
-    const files = await removeUpload(uploadsRoot(), symbol, kind, name);
+    const files = await removeUpload(uploadsRoot(space.owner), symbol, kind, name);
     return NextResponse.json({ files });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Invalid file name.";

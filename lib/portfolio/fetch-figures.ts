@@ -97,7 +97,7 @@ export async function fetchFigures(symbol: string, exchange: string, name: strin
     statementRate: rate,
     items: [
       ...peerItems(figures.peers, sector),
-      ...fundamentalItems({ sector, roe: ratios.roe, debtToEquity: ratios.debtToEquity, quarterProfitGrowth: ratios.earningsGrowth }, figures),
+      ...fundamentalItems({ sector, roe: ratios.roe, debtToEquity: ratios.debtToEquity, quarterProfitGrowth: ratios.earningsQuarterlyGrowth }, figures),
     ],
     headlines: news.map((n) => ({ title: n.title, url: n.link, date: n.publishedAt.slice(0, 10) })),
   };

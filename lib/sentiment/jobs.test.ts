@@ -62,3 +62,75 @@ test("research and sentiment jobs keep separate steps and slots", async () => {
   assert.deepEqual(research.get("TCS")?.steps, { documents: "waiting", report: "done" });
   assert.equal(sentiment.get("TCS")?.state, "running");
 });
+
+test("another owner cannot see a run, nor learn which company it is about", () => {
+  const jobs = createJobs(STEP_IDS);
+  jobs.start("TCS", () => new Promise(() => {}), "org-acme");
+  assert.equal(jobs.get("tcs", "org-acme")?.state, "running");
+  assert.equal(jobs.get("TCS", "org-beta"), null);
+  assert.equal(jobs.get("TCS"), null);
+  assert.deepEqual(jobs.start("INFY", async () => {}, "org-beta"), { busy: "Another company" });
+});
+
+test("a queue runs one after another, and a single start waits for all of it", async () => {
+  const jobs = createJobs(STEP_IDS);
+  const [a, b] = [deferred(), deferred()];
+  assert.equal(jobs.add("A", () => a.promise), true);
+  assert.equal(jobs.add("B", () => b.promise), true);
+  assert.equal(jobs.add("b", () => b.promise), false, "a second click must not pay twice");
+  assert.deepEqual(jobs.all().map((j) => [j.symbol, j.state]), [["A", "running"], ["B", "queued"]]);
+  a.resolve();
+  await settle();
+  assert.deepEqual(jobs.all().map((j) => j.state), ["done", "running"]);
+  assert.deepEqual(jobs.start("C", async () => {}), { busy: "B" });
+  b.resolve();
+  await settle();
+  assert.ok("job" in jobs.start("C", async () => {}));
+});
+
+test("the queue goes on after a single start", async () => {
+  const jobs = createJobs(STEP_IDS);
+  const first = deferred();
+  jobs.start("A", () => first.promise);
+  jobs.add("B", async () => {});
+  assert.equal(jobs.get("B")?.state, "queued");
+  first.resolve();
+  await settle();
+  assert.equal(jobs.get("B")?.state, "done");
+});
+
+test("stopping drops only this owner's waiting ones", async () => {
+  const jobs = createJobs(STEP_IDS);
+  const first = deferred();
+  jobs.add("A", () => first.promise, "org-acme");
+  jobs.add("B", async () => {}, "org-acme");
+  jobs.add("C", async () => {}, "org-beta");
+  assert.deepEqual(jobs.stopWaiting("org-acme"), ["B"]);
+  assert.deepEqual(jobs.all("org-acme").map((j) => j.symbol), ["A"]);
+  first.resolve();
+  await settle();
+  assert.equal(jobs.get("C", "org-beta")?.state, "done");
+  assert.equal(jobs.get("B", "org-acme"), null);
+});
+
+test("two failures in a row stop the rest of that queue, one does not", async () => {
+  const jobs = createJobs(STEP_IDS);
+  const ran: string[] = [];
+  const work = (name: string, ok: boolean) => async () => {
+    ran.push(name);
+    if (!ok) throw new Error("no credit");
+  };
+  jobs.add("A", work("A", false), "me");
+  jobs.add("B", work("B", true), "me");
+  jobs.add("C", work("C", false), "me");
+  jobs.add("D", work("D", false), "me");
+  jobs.add("E", work("E", true), "me");
+  jobs.add("X", work("X", true), "other");
+  for (let i = 0; i < 8; i++) await settle();
+  assert.deepEqual(ran, ["A", "B", "C", "D", "X"]);
+  assert.equal(jobs.get("E", "me")?.state, "failed");
+  assert.match(jobs.get("E", "me")!.error!, /^Not started/);
+  jobs.add("E", work("E", true), "me");
+  await settle();
+  assert.equal(jobs.get("E", "me")?.state, "done", "trying again starts afresh");
+});

@@ -9,6 +9,7 @@ import {
   CommandInput,
   CommandList,
 } from "@/components/ui/command";
+import { opening } from "@/components/opening";
 import { Button } from "@/components/ui/button";
 import { CompanyResultItem } from "./company-result-item";
 import { useCompanySearch } from "./use-company-search";
@@ -34,6 +35,7 @@ export function HeaderSearch() {
   function handleSelect(symbol: string) {
     setOpen(false);
     setQuery("");
+    opening(`/company/${symbol}`);
     router.push(`/company/${symbol}`);
   }
 

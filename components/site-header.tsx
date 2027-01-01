@@ -1,5 +1,9 @@
 import Link from "next/link";
-import { ChevronDownIcon, FileSearch, Gauge, GitCompareArrows, GraduationCap, LayoutGrid, LineChart, ListChecks, ScanSearch, type LucideIcon } from "lucide-react";
+import { ChevronDownIcon, FileSearch, Gauge, GitCompareArrows, GraduationCap, LayoutGrid, ListChecks, ScanSearch, type LucideIcon } from "lucide-react";
+import { AccountMenu } from "@/components/accounts/account-menu";
+import { OutsideControl } from "@/components/accounts/nav-links";
+import { Brand } from "@/components/brand";
+import { LandingHeader } from "@/components/landing-header";
 import { HeaderSearch } from "@/components/search/header-search";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +16,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { getViewer } from "@/lib/accounts/viewer";
 import { cn } from "@/lib/utils";
 
 interface ToolEntry {
@@ -80,16 +85,14 @@ const TOOLS: ToolEntry[] = [
   },
 ];
 
-export function SiteHeader() {
+/** Signing in and out load the page anew, so the header never stays behind. */
+export async function SiteHeader() {
+  if (!(await getViewer())) return <LandingHeader />;
   return (
+    <OutsideControl>
     <header className="sticky top-0 z-40 print:hidden border-b border-border/60 bg-background/80 backdrop-blur supports-backdrop-filter:bg-background/60">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold tracking-tight">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <LineChart className="size-4.5" />
-          </span>
-          <span className="hidden sm:inline">Nebulion</span>
-        </Link>
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 md:px-6">
+        <Brand />
         <DropdownMenu>
           <DropdownMenuTrigger
             className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "data-popup-open:[&>svg]:rotate-180 [&>svg]:transition-transform")}
@@ -133,8 +136,10 @@ export function SiteHeader() {
         <div className="flex flex-1 items-center justify-end gap-2">
           <HeaderSearch />
           <ThemeToggle />
+          <AccountMenu />
         </div>
       </div>
     </header>
+    </OutsideControl>
   );
 }

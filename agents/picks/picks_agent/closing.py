@@ -3,6 +3,7 @@
 Five analysts work apart, so a fact one opens is lost to the one who needs it, and which questions end up blank changes
 from run to run. Code decides what is asked here and with which words, so this step looks for the same things every time.
 Why: docs/superpowers/research/2026-12-23-open-problems.md (P2, P3, P5)."""
+import re
 from typing import Literal
 
 from equity_agent.agents.limits import RunTimedOut
@@ -18,7 +19,7 @@ from sentiment_agent.tools import untrusted
 from . import guards
 from .budget import CreditSpent
 from .contract import CompanyInput, Question
-from .knowledge import MIN_QUOTE_WORDS, Knowledge, Passage, Quote, _plain, answer_format, shown_to_reader
+from .knowledge import _SENTENCE, MIN_QUOTE_WORDS, Knowledge, Passage, Quote, _plain, _worked_out, answer_format, shown_to_reader
 
 EACH = 12  # passages from the documents, and as many from the web; evals/retriever.py: 7 showed too few of the right pages
 WHOLE = 4  # pages shown entire; the analysts' three showed 55% of the figures here, four 58%
@@ -94,25 +95,49 @@ def marks_text(question_id: str) -> str:
     return f"\n  What the points mean: {MARKS[question_id]}" if question_id in MARKS else ""
 
 
-def _proved(closed: Closed, question_id: str, shown: set[str], registry: SourceRegistry, name: str) -> Answer | None:
-    """The answer, if every quote used is on a page it was shown and every figure is on a page it quotes."""
+_AMOUNT = re.compile(r"(\d[\d,]*(?:\.\d+)?)[\s-]*(lakh|lac|crore|cr|million|mn|billion|bn)\b", re.I)
+_WORTH = {"lakh": 1e5, "lac": 1e5, "crore": 1e7, "cr": 1e7, "million": 1e6, "mn": 1e6, "billion": 1e9, "bn": 1e9}
+
+
+def _same_amount(sentence: str, printed: set[float]) -> set[float]:
+    """Figures that a printed one in the same sentence gives in another unit: 6,171.53 lakh is about 61.7 crore."""
+    found = [(float(m[1].replace(",", "")), len(m[1].partition(".")[2]), _WORTH[m[2].lower()]) for m in _AMOUNT.finditer(sentence)]
+    return {
+        x for x, places, unit in found if x not in printed
+        and any(y in printed and other != unit and abs(y * other / unit - x) <= 0.5 * 10**-places + 1e-9 for y, _, other in found)
+    }
+
+
+def _given(question: str, company: CompanyInput) -> set[float]:
+    """Figures the reader has from us and not from a page. A small round one of the company's could stand in an answer by chance."""
+    ours = set().union(*(_numbers(e.text) for e in company.evidence)) if company.evidence else set()
+    return _numbers(question) | {x for x in ours if x >= 1000}
+
+
+def _proved(closed: Closed, question_id: str, shown: set[str], registry: SourceRegistry, name: str, given: set[float]) -> tuple[Answer | None, list[str]]:
+    """The answer, if every quote used is on a page it was shown and every figure is on a page it quotes or follows from one; else what is not proved."""
     if closed.score is None or not closed.reason.strip():
-        return None
+        return None, []
     ids = list(dict.fromkeys(
         q.page_id for q in closed.quotes
         if q.page_id in shown and len(_plain(q.text).split()) >= MIN_QUOTE_WORDS and _plain(q.text) in _plain(registry.passage(q.page_id))
     ))
     if not ids:
-        return None
-    missing = guards._figures(closed.reason) - set().union(*(_numbers(registry.passage(i)) for i in ids))
-    while missing:  # a true figure quoted from too few pages: name the page that has it, and the reviewer reads it there
+        return None, ["no quote is on a page it was shown"]
+
+    def lacking() -> set[float]:
+        printed = set().union(*(_numbers(registry.passage(i)) for i in ids))
+        return set().union(*(
+            guards._figures(s) - printed - given - _worked_out(s, printed) - _same_amount(s, printed) for s in _SENTENCE.split(closed.reason.strip())
+        ))
+
+    while missing := lacking():  # a true figure quoted from too few pages: name the page that has it, and the reviewer reads it there
         best = max(sorted(shown - set(ids), key=lambda i: int(i[1:])), key=lambda i: len(missing & _numbers(registry.passage(i))), default=None)
         if best is None or not missing & _numbers(registry.passage(best)):
-            return None
+            return None, [f"{x:g}" for x in sorted(missing)]
         ids.append(best)
-        missing -= _numbers(registry.passage(best))
     settled = guards.settle(Answer(question_id=question_id, score=closed.score, reason=closed.reason.strip(), source_ids=ids), registry, name)
-    return settled if settled.score is not None else None
+    return (settled, []) if settled.score is not None else (None, ["the page says it of others, or of another subject"])
 
 
 def evidence(registry: SourceRegistry, documents: Knowledge, web: Knowledge, words: list[str], question: str, name: str) -> list[Passage]:
@@ -173,7 +198,7 @@ def close(
         if closed is None:  # it ran out of calls before it answered
             entry["result"] = "closing failed: no answer"
             return q.id, None
-        settled = _proved(closed, q.id, {p.page_id for p in passages}, registry, company.name)
+        settled, unproved = _proved(closed, q.id, {p.page_id for p in passages}, registry, company.name, _given(q.text, company))
         if settled and about and before and before.score is not None:
             told = [*(said if q.id == CONDUCT else news), settled.reason]
             left = guards.open_matters(registry, company.name, told, page_kinds)
@@ -182,7 +207,7 @@ def close(
         if settled:
             entry["result"] = "closing: settled"
         elif closed.score is not None:
-            entry |= {"result": "closing: not proved", "refused": closed.reason}
+            entry |= {"result": "closing: not proved", "refused": closed.reason, "unproved": unproved or ["it leaves an open matter out"]}
         return q.id, settled
 
     done = RunnableLambda(one).batch(todo, {"callbacks": callbacks, "max_concurrency": SIDE_BY_SIDE})

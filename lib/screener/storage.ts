@@ -10,6 +10,9 @@ export interface SavedScreen {
   id: string;
   name: string;
   query: string;
+  /** The industry filter, written as in the page's address. */
+  in?: string;
+  only?: string;
   createdAt: string;
   updatedAt: string;
   lastRunAt?: string;

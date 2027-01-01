@@ -152,7 +152,7 @@ export function ScreenStep({
         </div>
         {snapshotDate && data && (
           <p className="text-xs text-muted-foreground">
-            Snapshot: {snapshotDate} · the largest {data.universeSize} or so companies
+            Snapshot: {snapshotDate} · the {data.universeSize.toLocaleString("en-IN")} largest companies
           </p>
         )}
       </div>
@@ -247,7 +247,7 @@ export function ScreenStep({
 
       {activeQuery && !isLoading && !error && data && data.matches.length === 0 && (
         <div className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
-          No companies matched this screen across the largest {data.universeSize} or so companies. Try loosening a condition and running again.
+          No companies matched this screen across the {data.universeSize.toLocaleString("en-IN")} largest companies. Try loosening a condition and running again.
           <ResearchNote researched={data.researched} />
         </div>
       )}
@@ -257,7 +257,7 @@ export function ScreenStep({
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>
               <span className="font-medium text-foreground">{activeMatches.length}</span> of{" "}
-              {data.matches.length} matches kept (from the largest {data.universeSize} or so companies).
+              {data.matches.length} matches kept (from the {data.universeSize.toLocaleString("en-IN")} largest companies).
             </span>
             {noIndustryCount > 0 && (
               <Badge variant="outline">

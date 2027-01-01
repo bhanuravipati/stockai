@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { isRunId, readCompanyOutput, readRunFromDisk, runsRoot } from "./disk";
+import { isRunId, livesOnDisk, readCompanyOutput, readRunFromDisk, runsRoot } from "./disk";
 import { COMPANY_STEPS } from "./run-view";
 
 const fixturePath = path.join(
@@ -139,4 +139,11 @@ test("readCompanyOutput loads and validates fixture output and rejects bad paths
     );
     assert.equal(await readCompanyOutput(root, id, "M&M"), null);
   });
+});
+
+test("a run in the database answers from there alone, so a deleted report does not come back from its files", () => {
+  assert.equal(livesOnDisk({ sample: false }), false);
+  // Samples and runs made on the command line have only their files.
+  assert.equal(livesOnDisk({ sample: true }), true);
+  assert.equal(livesOnDisk(null), true);
 });

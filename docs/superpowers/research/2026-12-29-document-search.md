@@ -138,3 +138,63 @@ The Zen and Sigma run left one kind of mistake: the figure is on the page, but b
 **Replayed free on 64 saved runs:** three hits, all the known mistakes, no false one. The rules were written from those same mistakes, so this shows they do no harm; it does not show how many new ones they will catch. Tables are read only on pages whose title has the company's name, not its ticker alone.
 
 **Second searches:** in four runs (Zen, Sigma, CDSL, Groww) 134 were made, and three brought a page that an answer cited and no other question had found (an estimate: the log does not mark which pages came second). The new rule keeps 71 and two of the three; the one lost was a detail of related party amounts. The saving in tokens is not measured.
+
+## Which RAG techniques help here (29 December 2026)
+
+One technique switched at a time on the 134 labelled questions. No AI, no pipeline code changed. "Shown" = the passage with the answer reached the reader. Today: 115.
+
+| Technique | Shown | Gained / lost | Verdict |
+|---|---|---|---|
+| One query (the question only) instead of several | 102 | +8 / -21 | keep several queries (RAG-Fusion) |
+| Fusion k = 60, the course's value, instead of our 10 | 109 | +0 / -6 | keep 10 |
+| No glossary of report words | 97 | +0 / -18 | keep: the strongest part |
+| No choice of document kind (routing) | 105 | +0 / -10 | keep |
+| Passages of 2,500 characters | 104 | +2 / -13 | no |
+| Passages of 800 (26 shown) | 117 | +9 / -7 | not alone |
+| **Two sizes: 14 of 1,500 plus 9 of 700, one whole page** | **120** | **+5 / -0** | best without AI; 6% less text than today |
+| 20 passages, one whole page | 119 | +4 / -0 | 16% more text |
+| Words fed back from the best results | 109-111 | +2 / -6 to -8 | no |
+| Two rounds of search, no AI between | 113 | +4 / -6 | no |
+| Small embedding model (MiniLM) beside BM25 | 112-116 | about even | no clear gain |
+| HyDE beside the phrases / in place of them | 124 / 126 | +10 / -1, +13 / -2 | see below |
+
+**HyDE.** Tried on 60 plain-word questions. The imagined passages were written by hand, by someone who had seen some of the answers, so this is a best case. It helps by turning plain words into report words.
+
+**The AI already does that.** 25 of the 134 questions have search words the model itself wrote in a recorded run (`big-1.json`). With the test's own words 23 of 25 were shown; with the model's, 25 of 25. The labelled words ("outside book checkers") are harder than what the model writes, so the 115 understates real use, and gains measured on it, HyDE's above all, may not appear in a run. 25 is a small sample.
+
+**What others found.** [Better Together](https://aclanthology.org/2026.emnlp-industry.143.pdf): over a strong pipeline a single rewriting method adds little (0.2 to 3.7 points); joining different ones helps on hard company data and can hurt elsewhere. [When do expansions fail](https://aclanthology.org/2024.findings-eacl.134.pdf): expansion helps weak retrievers and generally harms strong ones. Both read as summaries.
+
+**Not tested:** a reranking model and strong embeddings (Harrier was too slow for this laptop, Voyage waits for a key), RAPTOR, ColBERT.
+
+## The closing step refused true answers (29 December 2026)
+
+In 49 saved company runs it was asked 188 questions, about four a company: 90 settled, 79 still open, 19 answered but refused as "not proved" (16 different texts).
+
+**Cause.** Every figure had to be printed on a page. So "the last 90 days" from the question, "from 200 to 160, down 20%", and "6,171.53 lakh (61.7 crore)" cost a whole answer. The reader of the analysts' questions already allowed sums; this step and the edit step did not.
+
+**Change** (`closing.py`, `edit.py`). A figure is also proved when it is in the question, is one of the company figures we gave the reader (1,000 or more only), follows from printed figures in the same sentence, or is the same amount in another unit. A wrong sum or unit is still refused. The log now has `unproved`, the reason.
+
+**Replayed free on the 16:** four now have every figure proved (Groww and Sigma news, Sigma latest results, BEL conduct). Two had every figure proved before and were refused for another reason that was not logged. Quotes were not saved, so the replay checks figures only and does not show that the four would have been accepted.
+
+**Correction.** The "figures of the answer shown 58%" in `evals/retriever.py` replays this step's search over answers that were mostly written by the analysts. It is not the share of figures missing from this step's own answers.
+
+**Open.** `management_delivery` is the question most often left blank (17 of the 79). It needs a promise made earlier and its result, so probably an older call or report.
+
+## The results file filed with the exchange (29 December 2026)
+
+Sales, profit and growth of the latest quarter were read from PDF tables, where the quarter, the year and "group or parent" are easy to mix up. The XBRL (.xml) file a company files with NSE or BSE tags each figure with its period and says whose accounts it is.
+
+**Built.** An optional slot, "Results data file", two files a company. `results_file.py` reads it by code: the quarter, consolidated or standalone, sales, income, profit before tax, tax and net profit, in crore. It writes one page the readers can search and cite, with a table `basis.py` checks answers against. Growth is worked out by code, and only from a file of the same quarter a year earlier on the same basis. Left out: a segment's figures, and anything given twice with different values. A file with a DTD or entities is refused.
+
+**Where the format came from.** [nse-xbrl](https://github.com/innerkorehq/nse-xbrl) (its sample file), [jugaad-xbrl](https://pypi.org/project/jugaad-xbrl/) (amounts are full rupees), [the bank and insurer names](https://github.com/Pareshking/NSE-BSE-Insider-Tracker/pull/310), [where to download](https://www.tigzig.com/vigil/india-xbrl-filings). The name differs by layout (banks: `InterestEarned`, `ProfitLossForThePeriod`); prefixes differ too, so only the last part of a name counts.
+
+**Not proved yet.** No file downloaded from NSE or BSE has been read: the tests use files we wrote in that layout. Unknown: whether a real file also holds the year-ago quarter (it is used if so). Insurers' names were taken from that pull request, not from a file.
+
+## A hundred questions with known answers (29 December 2026)
+
+`evals/hundred.py` and `evals/hundred.json`. The older sets (20 and 14 questions) were too small to tell a fix from luck. This one has 100 questions on 22 companies, with the answers read from the saved pages and written down before any run: 70 for tuning, and 30 held back on six companies the 70 never touch (BEL, Britannia, Eicher, Coforge, Tenneco, Oberoi). Those six were in earlier test runs of ours, so they are new to this test, not to the project.
+
+- Only the answer's own sentences are graded, in any unit. The older grader also read the quotes, so a wrong answer beside the right table could pass; scores from the two are not comparable.
+- The parent's figure given as the group's is wrong, not partly right. Six questions have no answer in the documents, and silence is right there.
+- `BEFORE AFTER` lists what a change fixed and broke, and how often luck alone would do that.
+- `check` proves every answer is on its named page. Claude wrote the questions and answers from those pages; no one else has reviewed them.

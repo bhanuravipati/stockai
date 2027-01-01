@@ -46,6 +46,7 @@ _DENIES = re.compile(r"\b(?:no|not|without|never)\b[^.;]{0,60}\b(?:targets?|goal
 _MEASURE = re.compile(r"\b(?:AUM|assets? under management|loan book|order ?book|balance[- ]sheet|revenue|sales|turnover|profit|PAT|EBITDA|margins?|RoA?E|RoCE|branches|stores|(?:module|cell|production|manufacturing|installed) capacity)\b", re.I)
 _SIZE = re.compile(r"(?:₹|\bRs\.?|\bINR|\$)\s*\d|\d\s*(?:%|per ?cent|GW|MW|crore|billion|bn|branches|stores)", re.I)
 _BY_YEAR = re.compile(r"\b(?:by|in|for)\s+(?:the end of\s+)?(?:FY\s?'?(?:20)?(\d{2})(?:\s?[-–]\s?(\d{2}))?|20(\d{2})(?:\s?[-–]\s?(\d{2}))?)\b", re.I)
+_FULL_YEAR = re.compile(r"\b(?:full|this|current)[- ](?:fiscal |financial )?year\b", re.I)
 _SUBJECT = re.compile(r"^\W*([A-Z][\w&]*(?:\s+[A-Z][\w&]*)*)\s+(?:targets?|aims?|plans?|expects?|has|is)\b")
 _ITSELF = re.compile(r"^(?:the|our|its|it|we|management|company)\b", re.I)
 
@@ -66,6 +67,12 @@ _NAMED_SIZE = {
 }
 _NOT_GIVEN = re.compile(r"\b(?:did not|does not|do not|didn't|not|no)\b(?=[^.;]*\b(?:give|gave|given|disclos\w+|state[ds]?|provided?|figures?|numbers?|found)\b)", re.I)
 _REACHED = r"[^.;,]{{0,40}}\b(?:rose|grew|increased|fell|declined|was|were|stood at|reached|of|to|at|up|down)\b[^.;,]{{0,30}}\d"
+
+
+# "we spend between INR400 crores to INR500 crores a year", "a guidance of about INR350 CR-INR450 CR for this fiscal year": capex.
+_SPENDS = re.compile(r"\b(?:spend(?:ing)?|capex|invest(?:ing)?)\b[^.;?]{0,90}?(?:₹|\bRs\.?|\bINR)\s*\d[\d,.]*(?:\s*(?:crores?|cr|million|billion)\b)?(?:\s*(?:to|and|-|–)\s*(?:₹|Rs\.?|INR)?\s*\d[\d,.]*)?", re.I)
+_A_YEAR = re.compile(r"\b(?:a|per|every|each|this|next|current|coming) (?:fiscal |financial )?(?:year|annum)\b|\bannually\b", re.I)
+_WE = re.compile(r"\b(?:we|our)\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -182,6 +189,8 @@ def _target(registry: SourceRegistry, name: str, first_year: int, told: str) -> 
     found = []
     for source, sentence, company in _own_sentences(registry, name):
         years = [int(b or d or a or int(c)) for a, b, c, d in _BY_YEAR.findall(sentence)]
+        if not years and _FULL_YEAR.search(sentence) and (now := _QUARTER.search(source.title)):
+            years = [int(now[2])]  # "for the full year", on a page about one of its quarters
         subject = _SUBJECT.search(sentence)
         others = subject and not company.search(subject[1]) and not _ITSELF.search(subject[1])
         if years and max(years) >= first_year and _HOPE.search(sentence) and _MEASURE.search(sentence) and _SIZE.search(sentence) and not others and not _BROKEN.search(sentence):
@@ -197,6 +206,23 @@ def unseen_target(answer: Answer, registry: SourceRegistry, name: str, today: st
         return None
     found = _target(registry, name, _this_year(today) + 2, answer.reason)
     return None if found and any(_SIZE.search(s) and _BY_YEAR.search(s) and _HOPE.search(s) for s in _SENTENCE.split(answer.reason)) else found
+
+
+def yearly_plan(answer: Answer, registry: SourceRegistry) -> Seen | None:
+    """What management says it spends or will invest in a year, in its newest report, when the answer on its plans leaves it out."""
+    from .guards import _figures
+
+    if answer.question_id != "guidance" or answer.score is None:
+        return None
+    found = []
+    for source, sentence in _own_reports(registry):
+        when = max(_quarters(source.title), default=0)
+        if when and not sentence.endswith("?") and _WE.search(sentence) and _SPENDS.search(sentence) and _A_YEAR.search(sentence):
+            found.append((-when, len(found), Seen(sentence, source.id)))
+    if not found:
+        return None
+    seen = min(found)[2]
+    return None if _figures(_SPENDS.search(seen.line)[0]) & _figures(answer.reason) else seen
 
 
 def own_growth(answer: Answer, registry: SourceRegistry, name: str) -> Seen | None:
@@ -274,6 +300,8 @@ def notes(answer: Answer, registry: SourceRegistry, name: str, today: str) -> li
         rows.append(f'{answer.question_id}: it was larger before: "{bigger.line}" [{bigger.page}]. Say that it shrank, and mark it so')
     if target := unseen_target(answer, registry, name, today):
         rows.append(f'{answer.question_id} says there is no target, but a page already read gives one: "{target.line}" [{target.page}]. Correct it, and weigh it in the score')
+    if plan := yearly_plan(answer, registry):
+        rows.append(f'{answer.question_id}: management gives what it plans to spend in a year: "{plan.line}" [{plan.page}]. Give it, and say what it is for')
     if own := own_growth(answer, registry, name):
         rows.append(f'{answer.question_id}: {own.line} Say so, and what each growth is measured against [{own.page}]')
     if bought := bought_growth(answer, registry, name):
@@ -303,6 +331,8 @@ def add(answer: Answer, registry: SourceRegistry, name: str, today: str) -> Answ
                          (given_after_all(answer, registry, name), "But a page read does give it")):
         if found and found.line not in answer.reason:
             answer = answer.model_copy(update={"reason": f'{answer.reason.rstrip()} {words}: "{found.line}"', "source_ids": list(dict.fromkeys([*answer.source_ids, found.page]))})
+    if (plan := yearly_plan(answer, registry)) and plan.line not in answer.reason:
+        answer = answer.model_copy(update={"reason": f'{answer.reason.rstrip()} On its spending, management said: "{plan.line}"', "source_ids": list(dict.fromkeys([*answer.source_ids, plan.page]))})
     if own := own_growth(answer, registry, name):
         answer = answer.model_copy(update={"reason": f"{answer.reason.rstrip()} {own.line}", "source_ids": list(dict.fromkeys([*answer.source_ids, own.page]))})
     if bought := bought_growth(answer, registry, name):

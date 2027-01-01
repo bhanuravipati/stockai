@@ -7,13 +7,13 @@ const file = (kind: DocumentKind, name = "mine.pdf") => ({ kind, name, size: 1 }
 
 test("only the annual report is required, and it comes first", () => {
   assert.deepEqual(documentSlots([]).map((s) => [s.kind, s.required]), [
-    ["annual_report", true], ["transcript", false], ["presentation", false], ["shareholding", false], ["other_document", false],
+    ["annual_report", true], ["transcript", false], ["presentation", false], ["shareholding", false], ["results_file", false], ["other_document", false],
   ]);
 });
 
 test("each added file is shown in its own place", () => {
   const slots = documentSlots([file("transcript", "q2.pdf"), file("transcript", "q1.pdf"), file("other_document")]);
-  assert.deepEqual(slots.map((s) => s.files.length), [0, 2, 0, 0, 1]);
+  assert.deepEqual(slots.map((s) => s.files.length), [0, 2, 0, 0, 0, 1]);
 });
 
 test("the optional documents never stand in for the annual report", () => {

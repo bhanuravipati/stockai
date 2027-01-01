@@ -44,7 +44,7 @@ export function ReferenceChips({ onInsert }: { onInsert: (text: string) => void 
       <div>
         <p className="mb-1.5 text-xs font-medium text-muted-foreground">Metrics</p>
         <Tabs value={group} onValueChange={(v) => setGroup(v as typeof group)}>
-          <TabsList variant="line" className="h-auto flex-wrap justify-start">
+          <TabsList variant="line" className="flex-wrap justify-start gap-y-2 group-data-horizontal/tabs:h-auto">
             {GROUPS.map((g) => (
               <TabsTrigger key={g} value={g} className="text-xs">
                 {g}
@@ -55,17 +55,23 @@ export function ReferenceChips({ onInsert }: { onInsert: (text: string) => void 
             <TabsContent key={g} value={g}>
               <div className="flex flex-wrap gap-1.5 pt-2">
                 {SCREEN_COLUMNS.filter((c) => c.group === g).map((col) => (
-                  <button
-                    key={col.key as string}
-                    type="button"
-                    onClick={() => onInsert(col.label)}
-                    className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs hover:bg-muted"
-                  >
-                    {col.label}
-                    <Badge variant="secondary" className="h-4 px-1 text-[10px]">
-                      {unitLabel(col)}
-                    </Badge>
-                  </button>
+                  <Tooltip key={col.key as string}>
+                    <TooltipTrigger
+                      render={
+                        <button
+                          type="button"
+                          onClick={() => onInsert(col.label)}
+                          className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs hover:bg-muted"
+                        />
+                      }
+                    >
+                      {col.label}
+                      <Badge variant="secondary" className="h-4 px-1 text-[10px]">
+                        {unitLabel(col)}
+                      </Badge>
+                    </TooltipTrigger>
+                    <TooltipContent>{col.about}</TooltipContent>
+                  </Tooltip>
                 ))}
               </div>
             </TabsContent>

@@ -1,18 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { refreshUniverse, type RefreshMode } from "@/lib/screener-universe";
 
-// A full refresh fans out ~500 quoteSummary calls (plus discovery + batch
-// quotes) — comfortably 1-3 minutes. Same Vercel caveat as the screen route:
-// Hobby-tier caps duration at 60s regardless of this value.
+// Full takes about a minute, growth about four.
 export const maxDuration = 300;
 
 const MODES: RefreshMode[] = ["full", "quotes", "growth"];
 
 /**
- * POST /api/admin/refresh-universe?mode=full|quotes|growth[&includeGrowth=1]
- * Refreshes the ScreenerMetric snapshot. Cron-triggered from ai-service's
- * scheduler; also run manually once to bootstrap an empty table
- * (`mode=full&includeGrowth=1`). Gated exactly like /api/admin/seed-companies:
+ * POST /api/admin/refresh-universe?mode=full|quotes|growth
+ * Refreshes the ScreenerMetric snapshot. The server does
+ * this by itself (lib/screener-universe.ts, `refreshIfDue`); this is for doing it by hand. Gated exactly like /api/admin/seed-companies:
  * set ADMIN_SEED_SECRET and pass it as `x-admin-secret` — left open when the
  * env var is unset so local dev is unaffected.
  */
@@ -29,11 +26,10 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     );
   }
-  const includeGrowth = request.nextUrl.searchParams.get("includeGrowth") === "1";
 
   try {
-    console.log(`[refresh-universe] Starting mode=${modeParam}${includeGrowth ? " (with growth)" : ""}...`);
-    const result = await refreshUniverse(modeParam as RefreshMode, { includeGrowth });
+    console.log(`[refresh-universe] Starting mode=${modeParam}...`);
+    const result = await refreshUniverse(modeParam as RefreshMode);
     console.log(`[refresh-universe] ✓`, result);
     return NextResponse.json(result);
   } catch (error) {

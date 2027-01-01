@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from equity_agent.agents.limits import RunTimedOut
-from equity_agent.ingestion.periods import UNNAMED
+from equity_agent.ingestion.periods import UNNAMED, Period, find_periods, same_period
 from equity_agent.ingestion.tables import money_unit
 from equity_agent.tools.search import _COMMON, _words
 from langchain.agents import create_agent
@@ -24,7 +24,7 @@ from sentiment_agent.health import _numbers
 from sentiment_agent.sources import SourceRegistry
 from sentiment_agent.tools import untrusted
 
-from .wording import report_words
+from .wording import plain_periods, quarters, report_words
 
 # evals/retriever.py, 29 Dec 2026: 14 places, two a page and three pages whole found 115 of 134; 12, no limit and four found 108 for the same reading.
 PASSAGE, OVERLAP, SHOWN, EACH_PAGE = 1500, 250, 14, 2
@@ -33,6 +33,7 @@ GLOSSARY = 0.7  # weight of the glossary's phrases beside the analyst's own: 1.0
 GROUP = 3  # places kept for the group's accounts, whose notes read almost like the parent's
 CONSOLIDATED, STANDALONE = "(consolidated accounts)", "(standalone accounts)"  # as documents.py names a page
 WHOLE, WHOLE_CHARS = 3, 9000  # best pages shown entire, so a table keeps all its rows; a longer page stays in parts
+SHORT_CHARS = 2 * PASSAGE - OVERLAP  # a page of two pieces is shown whole too: 4% more to read, and no table loses its top half
 MAX_PHRASES, MAX_QUOTES, QUOTE_CHARS = 5, 3, 400
 SAME_WORDS, SAME_SHARE = 3, 0.6  # shared words that make two questions one
 ASKS, OPENS = 14, 3  # for each analyst
@@ -45,13 +46,15 @@ UNSURE = 0.5  # weight of a passage that has no figure, and of one whose web pag
 # A document a question names is searched even when the analyst chose another.
 _SAYS = {"annual_report": r"annual report", "transcript": r"transcript|(?:earnings|conference|analyst) call", "presentation": r"presentation"}
 _AMOUNT = re.compile(r"\d[\d,]*\.?\d*\s?(?:%|per cent|crore|cr\b|lakh|billion|million)", re.I)
+ROWS = 0.2  # weight of the best table row beside the whole passage: at 0.5 and 1.0 known questions were lost (evals/EXPERIMENTS.md)
+ROW_PLACES = 60
 SMOOTH = 10  # how much being first for one phrase counts against being good for several
 
 PROMPT = """You answer one question about a company, only from the passages you are given. Never use your memory.
 
 - found: true when the passages answer the question or any part of it, false only when they answer none of it. Many questions ask several things at once: answer each part the passages do answer. A near miss, such as another year or another company's figure, is not an answer to that part.
 - missing: what the question asks for and the passages do not give, in a few words. Empty when the main facts are answered: do not list an exact date, a reason, a breakdown or a wording that would only make the answer fuller, nor a thing the passages say does not exist.
-- A company's own name for a thing counts: revenue may be printed as total income, net sales or turnover, net profit as PAT or profit for the period. Use the printed name in your answer, so the reader sees which it is.
+- A company's own name for a thing counts: revenue may be printed as total income, net sales or turnover, net profit as PAT or profit for the period. Use the printed name in your answer, so the reader sees which it is. When both revenue from operations and total income are given, revenue is revenue from operations.
 - tryWords: always, for the missing parts first, and in case your answer does not stand: up to four short phrases for a second search of the same documents. Every company has its own wording, so think what this kind of company, a manufacturer, lender, IT firm or other, would print as the table heading or line for this, and use the style of the passages. Dividends may stand under "appropriation of profit", flats sold under "pre-sales". Not the words of the question.
 - answer: at most three short sentences: the fact, its figures exactly as written with their unit, and the period or date it belongs to. Say who claims it if it is a target or an opinion. Mention it when passages disagree.
 - Consolidated accounts cover the whole group, standalone accounts the parent company alone. Always say which one a figure is from when its page says so. When both are shown, answer from the consolidated accounts.
@@ -83,6 +86,11 @@ def _pieces(text: str) -> list[str]:
     return [*pieces, text[start:]]
 
 
+def _label(line: str) -> set[str]:
+    """The name a table row starts with."""
+    return {w for w in _words(plain_periods(line.split(" | ", 1)[0])) if not w.isdigit()} - _COMMON
+
+
 def passages_of(registry: SourceRegistry, page_id: str) -> list[Passage]:
     text = registry.passage(page_id)
     title = next((s.title for s in registry.all() if s.id == page_id), page_id)
@@ -100,18 +108,19 @@ class Knowledge:
         self._registry = registry
         known = {s.id for s in registry.all()}
         self._all = [(kind, p) for page, kind in page_kinds.items() if page in known for p in passages_of(registry, page)]
-        words = [_words(p.text) for _, p in self._all]
+        words = [_words(plain_periods(p.text)) for _, p in self._all]
         self._texts = [f" {' '.join(w)} " for w in words]
-        self._counts = [Counter(w + _words(p.title)) for w, (_, p) in zip(words, self._all)]
+        self._counts = [Counter(w + _words(plain_periods(p.title))) for w, (_, p) in zip(words, self._all)]
         self._sizes = [sum(c.values()) for c in self._counts]
         self._where: dict[str, list[int]] = defaultdict(list)
         for i, counts in enumerate(self._counts):
             for word in counts:
                 self._where[word].append(i)
+        self._rows = [[frozenset(label) for line in p.text.split("\n") if " | " in line and (label := _label(line))] for _, p in self._all]
 
     def _ranked(self, phrase: str, allowed: set[int]) -> list[int]:
         """BM25, as in equity_agent.tools.search, over passages and not pages."""
-        terms = set(_words(phrase)) - _COMMON
+        terms = set(_words(plain_periods(f"{phrase} {quarters(phrase)}"))) - _COMMON
         average = sum(self._sizes[i] for i in allowed) / len(allowed)
         scores: dict[int, float] = defaultdict(float)
         for term in terms:
@@ -120,18 +129,30 @@ class Knowledge:
             for i in hits:
                 count = self._counts[i][term]
                 scores[i] += rare * count * 2.5 / (count + 1.5 * (0.25 + 0.75 * self._sizes[i] / average))
-        together = f" {' '.join(_words(phrase))} "
+        together = f" {' '.join(_words(plain_periods(phrase)))} "
         if len(terms) > 1:
             for i in scores:
                 if together in self._texts[i]:
                     scores[i] *= 1.5
         return sorted(scores, key=lambda i: (-scores[i], i))
 
+    def _by_row(self, phrase: str, allowed: set[int]) -> list[int]:
+        """Passages by their best table row: "Power and fuel" is one line among forty, too little to lift its whole passage."""
+        asked, scores = set(_words(plain_periods(phrase))) - _COMMON, {}
+        worth = lambda words: sum(math.log(1 + (len(self._all) - (n := len(self._where.get(w, ()))) + 0.5) / (n + 0.5)) for w in words)  # noqa: E731
+        for i in allowed:
+            best = max((worth(both) ** 2 / worth(label) for label in self._rows[i] if (both := label & asked)), default=0)
+            if best:
+                scores[i] = best
+        return sorted(scores, key=lambda i: (-scores[i], i))[:ROW_PLACES]
+
     def _total(self, phrases: list[tuple[str, float]], allowed: set[int]) -> dict[int, float]:
         total: dict[int, float] = defaultdict(float)
         for phrase, weight in phrases:
             for place, i in enumerate(self._ranked(phrase, allowed)):
                 total[i] += weight / (SMOOTH + place)
+            for place, i in enumerate(self._by_row(phrase, allowed)):
+                total[i] += ROWS * weight / (SMOOTH + place)
         return total
 
     def spread(self, words: list[str], question: str, kinds: tuple[str, ...], company: re.Pattern, most: int) -> list[Passage]:
@@ -197,7 +218,7 @@ def _plain(text: str) -> str:
 
 # Months in full or as printed short: "margin 48.37%" and "declined 8.2%" are no dates.
 _MONTH = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
-_DATE = re.compile(rf"\b\d{{1,2}}(?:st|nd|rd|th)?\s+{_MONTH}\b|\b{_MONTH}\s+\d{{1,2}}\b(?!,\d{{3}})|\bFY\s?'?\d{{2,4}}(?:-\d{{2}})?\b|\b[QH]\d\b|\b(?:19|20)\d{{2}}(?:-\d{{2}})?\b(?![,.]\d)", re.I)
+_DATE = re.compile(rf"\b\d{{1,2}}(?:st|nd|rd|th)?\s+{_MONTH}\b|\b{_MONTH}\s+\d{{1,2}}\b(?!,\d{{3}})|\bFY\s?'?\d{{2,4}}(?:-\d{{2}})?\b|\bF\s?['’]\s?\d\d\b|\b[QH]\d\b|\b(?:19|20)\d{{2}}(?:-\d{{2}})?\b(?![,.]\d)", re.I)
 
 
 def _figures_and_dates(text: str) -> tuple[set[float], set[float]]:
@@ -205,9 +226,44 @@ def _figures_and_dates(text: str) -> tuple[set[float], set[float]]:
     return _numbers(_DATE.sub(" ", text)), _numbers(" ".join(_DATE.findall(text)))
 
 
-# Numbers that name something and measure nothing: Note 17A, Section 188(1), Form AOC-2, M10R cells.
+def _dates_backed(sentence: str, text: str, covers: Callable[[], str]) -> set[float]:
+    """The numbers of a sentence's dates that `text`, the quoted pages and their titles, prints in another form, and of
+    the day a call was held, which only the first page of its file prints (`covers`). A balance date must stand on the page
+    itself: reports print old ones throughout."""
+    backed: set[float] = set()
+    for m in _YEARS.finditer(sentence):
+        end = int(m[1]) + 1
+        if f"{end % 100:02}" == m[2] and re.search(rf"\bFY\s?'?(?:20)?{m[2]}\b|\b{_MONTH}\s+\d{{1,2}},?\s+{end}\b|\b\d{{1,2}}\s+{_MONTH},?\s+{end}\b|\bMar-{m[2]}\b", text, re.I):
+            backed |= {float(m[1]), float(m[2])}
+    for m in _DAY.finditer(sentence):
+        day, month, year = int(m[1] or m[4]), (m[2] or m[3])[:3].lower(), int(m[5])
+        if quarter := _QUARTER_ENDS.get((day, month)):
+            if re.search(rf"\b{quarter}\s?FY\s?'?(?:20)?{(year + (month != 'mar')) % 100:02}\b", text, re.I):
+                backed |= {float(day), float(year)}
+        elif day < 31 and (day, month) not in _BALANCE_DAYS:
+            held = any((int(d[1] or d[4]), (d[2] or d[3])[:3].lower(), int(d[5])) == (day, month, year) for d in _DAY.finditer(covers()))
+            backed |= {float(day), float(year)} if held else set()
+    told = _with_months(text)
+    backed |= {float(m[1]) for m in _MONTHS_OF.finditer(sentence) if m[0].lower() in told.lower()}  # the quarter's months, which the reader was given
+    for m in _MONTH_YEAR.finditer(sentence):
+        if re.search(rf"\b{m[1][:3]}[a-z]*\.?\s*['’]\s?{m[2][2:]}\b", text, re.I):
+            backed.add(float(m[2]))
+    return backed
+
+
+_YEARS = re.compile(r"\b(20\d\d)-(\d\d)\b")
+_DAY = re.compile(rf"\b(?:(\d{{1,2}})(?:st|nd|rd|th)?\s+({_MONTH})|({_MONTH})\s+(\d{{1,2}})(?:st|nd|rd|th)?),?\s+(20\d\d)\b", re.I)
+_MONTHS_OF = re.compile(rf"\b{_MONTH} to {_MONTH} (20\d\d)\b", re.I)
+_MONTH_YEAR = re.compile(rf"\b({_MONTH})\s+(20\d\d)\b", re.I)
+_BALANCE_DAYS = {(1, "apr"), (28, "feb"), (29, "feb"), (30, "apr"), (30, "jun"), (30, "sep"), (30, "nov")}  # and any 31st
+_QUARTER_ENDS = {(30, "jun"): "Q1", (30, "sep"): "Q2", (31, "dec"): "Q3", (31, "mar"): "Q4"}
+
+
+# Numbers that name something and measure nothing: Note 17A, Note 36.3, Section 188(1), Form AOC-2, M10R cells. Not the
+# amount in "the report notes 264.29 million users".
 _NAMED = re.compile(
-    r"\b(?:notes?|sections?|forms?|rules?|clauses?|annexures?|schedules?|regulations?|stage|ind as|pages?|no\.)\s*(?:no\.?\s*)?(?:[A-Z]+-)?\d+[A-Z]?(?:\(\w+\))*"
+    r"\b(?:notes?|sections?|forms?|rules?|clauses?|annexures?|schedules?|regulations?|stage|ind as|pages?|slides?|tables?|p\.|no\.)\s*(?:no\.?\s*)?(?:[A-Z]+-)?"
+    r"\d+(?:\.\d{1,2})*[A-Z]?(?:\(\w+\))*(?![.,]?\d)(?!\s?(?:%|(?:per ?cent|crores?|cr|lakhs?|lacs?|million|mn|billion|bn)\b))"
     r"|\b(?!(?:INR|USD|EUR|Rs|FY|Q|H)\d)[A-Z]+\d+[A-Z]*\b", re.I)
 _SENTENCE = re.compile(r"(?<!\bMr\.)(?<!\bMs\.)(?<!\bDr\.)(?<!\bMrs\.)(?<!\bNo\.)(?<!\bRs\.)(?<!\bLtd\.)(?<=[.!?])\s+(?=[A-Z₹])")
 _SHORT_YEAR = re.compile(r"\bFY\s?'?(\d\d)\b", re.I)
@@ -261,6 +317,50 @@ def _label_near(lines: list[str], at: int, about: set[str]) -> str | None:
     return " ".join(line.strip() for line in lines[min(nearest[0], at): max(nearest[0], at) + 1]) if nearest else None
 
 
+_BAR_QUARTER = re.compile(r"^\W*Q([1-4])\s?FY\s?'?(\d\d)\W*$", re.I)
+_A_QUARTER = re.compile(r"\bQ([1-4])\s?FY\s?'?(\d\d)\b", re.I)
+
+
+def _in_series(lines: list[str], at: int, sentence: str, about: set[str]) -> str | None:
+    """A bar of a chart that prints each value above its quarter, with the chart's name somewhere among the bars. The bars of
+    one chart are quarters in a row, and the next chart starts again. Every bar the sentence gives must be given for its own
+    quarter, the nearest one written, as one quoted run proves all its values."""
+    def bar(i: int) -> tuple[float, int] | None:
+        if not 0 <= i < len(lines) - 1 or not (m := _BAR_QUARTER.match(lines[i + 1])) or _roots(lines[i]) or "%" in lines[i] or len(values := _numbers(lines[i])) != 1:
+            return None
+        return next(iter(values)), int(m[2]) * 4 + int(m[1])
+
+    if not bar(at):
+        return None
+    bars, names = {at: bar(at)}, []
+    for step in (-1, 1):
+        i, last, passed = at + step, bars[at][1], []
+        while 0 <= i < len(lines):
+            if found := bar(i):
+                if found[1] != last + step:
+                    break
+                bars[i], last = found, found[1]
+                names, passed = names + passed, []
+            elif not _BAR_QUARTER.match(lines[i]) and "%" not in lines[i]:  # a growth badge names nothing
+                if not _roots(lines[i]):
+                    break
+                passed.append(i)  # the chart's only if another of its bars follows
+            i += step
+    if len(bars) < 3 or len(names) != 1:
+        return None
+    label, written = _roots(lines[names[0]]), [(m.start(), int(m[2]) * 4 + int(m[1])) for m in _A_QUARTER.finditer(sentence)]
+    if _numbers(lines[names[0]]) or len(label & about) < LABEL_SHARE * len(label) or not written:
+        return None
+    values = dict(bars.values())
+    amounts = [(m.start(), float(m[1].replace(",", ""))) for m in _WRITTEN.finditer(_A_QUARTER.sub(lambda q: " " * len(q[0]), sentence)) if not m[2]]
+    for start, value in amounts:
+        # A quarter on the far side of another amount belongs to that one.
+        near = [w for w in written if not any(min(start, w[0]) < other < max(start, w[0]) for other, _ in amounts)]
+        if value in values and (not near or min(near, key=lambda w: abs(w[0] - start))[1] != values[value]):
+            return None
+    return " ".join(line.strip() for line in lines[min(names[0], at): max(names[0], at + 1) + 1])
+
+
 def _line_for(missing: set[float], sentence: str, passages: list[Passage], quoted: set[str]) -> Quote | None:
     """The printed line with most of these figures that speaks of the same thing, so that code can quote what the reader forgot to."""
     about, best = _roots(sentence), None
@@ -270,7 +370,7 @@ def _line_for(missing: set[float], sentence: str, passages: list[Passage], quote
             if UNNAMED in line or not missing & _numbers(line):
                 continue
             ways = [(text, bool(n), None) for n, text in enumerate(_printed(lines, at))]
-            if near := _label_near(lines, at, about):
+            if near := _label_near(lines, at, about) or _in_series(lines, at, sentence, about):
                 ways.append((near, True, 1))
             for text, joined, enough in ways:
                 has, same = missing & _numbers(text), about & _roots(text)
@@ -287,10 +387,14 @@ def _line_for(missing: set[float], sentence: str, passages: list[Passage], quote
 _WRITTEN = re.compile(r"(?<![\w.,])(\d[\d,]*(?:\.\d+)?)(\s?(?:%|per cent|percent))?")
 
 
+_TOTAL = re.compile(r"\b(?:total\w*|together|combined|sum)\b", re.I)
+
+
 def _worked_out(sentence: str, printed: set[float]) -> set[float]:
     """Figures no page prints but which follow from two or more printed ones in the same sentence: a change, its percentage, a total."""
     found = [(float(m[1].replace(",", "")), len(m[1].partition(".")[2]), bool(m[2])) for m in _WRITTEN.finditer(_NAMED.sub(" ", _DATE.sub(" ", sentence)))]
     known = list(dict.fromkeys(x for x, _, percent in found if x in printed and not percent))
+    shares = [x for x, places, percent in found if x in printed and percent and places]
     right = set()
     for x, places, percent in found:
         if x in printed or not x:
@@ -299,12 +403,60 @@ def _worked_out(sentence: str, printed: set[float]) -> set[float]:
         pairs = [(a, b) for a in known for b in known if a != b and b]
         if percent:
             fits = any(abs(abs(a - b) / b * 100 - x) <= off for a, b in pairs)
+            if not fits and _TOTAL.search(sentence):  # two customers' shares added up, when the sentence says so
+                fits = any(abs(sum(shares[i:j]) - x) <= 1e-6 for i in range(len(shares)) for j in range(i + 2, len(shares) + 1))
         else:
             totals = [sum(known[i:j]) for i in range(len(known)) for j in range(i + 2, len(known) + 1)]
             fits = any(abs(y - x) <= off for y in [*(abs(a - b) for a, b in pairs), *totals])
         if fits:
             right.add(x)
     return right
+
+
+_CELL = re.compile(r"(?:^|\| )([^|:]{2,24}): ([^|]+?)(?= \||$)")
+# "₹1,071 crore a year earlier": the period is told by another one.
+_RELATIVE = re.compile(r"\b(?:earlier|ago|before|prior|previous\w*|preceding|last|same|corresponding|sequential\w*|year-ago)\b", re.I)
+
+
+# "1,909.70 (FY25: 1,623.20)", "against FY25 figures of 615.09": a period that belongs to the figure after it.
+_OPENS = re.compile(r"\b(?:against|versus|vs\.?|compared (?:with|to)|from|and|but|while)\s*(?:in |at |for |as (?:at|on) )?$", re.I)
+
+
+def _periods_said(sentence: str) -> list[tuple[float, list[Period]]]:
+    """Each figure of a sentence with the periods next to it, on either side, that no other figure stands between."""
+    periods = find_periods(sentence)
+    blank = sentence
+    for start, end, _ in periods:
+        blank = blank[:start] + " " * (end - start) + blank[end:]
+    amounts = [(m.start(), m.end(), float(m[1].replace(",", ""))) for m in _WRITTEN.finditer(blank) if not re.fullmatch(r"20\d\d", m[0])]
+    out = []
+    for i, (start, end, value) in enumerate(amounts):
+        left, right = amounts[i - 1][1] if i else 0, amounts[i + 1][0] if i + 1 < len(amounts) else len(sentence)
+        if not _RELATIVE.search(sentence[left:right]) and not re.search(r"\b20\d\d\b", blank[left:right]):  # nor a bare year
+            before, after = [q for q in periods if left <= q[0] < start][-1:], [q for q in periods if end <= q[0] < right and not _OPENS.search(sentence[end : q[0]]) and sentence[q[1] : q[1] + 1] != ":"][:1]
+            out.append((value, [q[2] for q in before + after]))
+    return out
+
+
+def _of_another_period(sentence: str, lines: list[str], quotes: list[str]) -> set[float]:
+    """Figures a sentence gives for one period while the rows of that name print them for another, and something else for this one.
+    A figure that a quote gives in words of its own is left alone."""
+    said, about, wrong = [(x, near) for x, near in _periods_said(sentence) if near], _roots(sentence), set()
+    rows = []
+    for line in lines if said else ():
+        cells = [(q[0][2], _numbers(m[2])) for m in _CELL.finditer(line) if (q := find_periods(m[1]))]
+        if len(cells) >= 2 and _roots(line.partition(" | ")[0]) & about:
+            rows.append(cells)
+    for x, near in said:
+        holding = [cells for cells in rows if any(x in values for _, values in cells)]
+        if not holding or any(x in _numbers(q) and " | " not in q and _roots(q) for q in quotes):
+            continue
+        if all(
+            not any(x in values and any(same_period(p, n) for n in near) for p, values in cells) and any(same_period(p, n) for p, _ in cells for n in near)
+            for cells in holding
+        ):
+            wrong.add(x)
+    return wrong
 
 
 def _unnamed(text: str) -> set[float]:
@@ -316,8 +468,10 @@ def _unnamed(text: str) -> set[float]:
 
 
 def shown_to_reader(registry: SourceRegistry, passages: list[Passage], most: int | None = None) -> list[Passage]:
-    """Small pieces are best to search and whole pages best to read: the first few pages entire, then the other pieces."""
+    """Small pieces are best to search and whole pages best to read: the first few pages and every short one entire, then the other pieces."""
     whole = {i for i in list(dict.fromkeys(p.page_id for p in passages))[: most or WHOLE] if len(registry.passage(i)) <= WHOLE_CHARS}
+    if most is None:  # not measured for the closing step, which sets its own number
+        whole |= {p.page_id for p in passages if len(registry.passage(p.page_id)) <= SHORT_CHARS}
     shown: dict[tuple[str, str], Passage] = {}
     for p in passages:
         text = registry.passage(p.page_id) if p.page_id in whole else p.text
@@ -359,7 +513,7 @@ class Asked:
 
 def answer_format(model, schema=Found):
     """Claude models above Haiku refuse a forced tool call (Sonnet 5.6: error 400), so they get the API's own format."""
-    name = str(getattr(model, "model", ""))
+    name = str(getattr(model, "model", "")).removeprefix("anthropic/")  # as OpenRouter writes it
     return ProviderStrategy(schema) if name.startswith("claude-") and "haiku" not in name else ToolStrategy(schema)
 
 
@@ -403,12 +557,19 @@ def ask(
     return text
 
 
+def _with_months(title: str) -> str:
+    """A page's title with the months of its quarter. A company with a calendar year calls October to December its Q4, and a
+    question about the December quarter was answered from the call about September."""
+    months = {"1": ("April to June", -1), "2": ("July to September", -1), "3": ("October to December", -1), "4": ("January to March", 0)}
+    return re.sub(r"(?<=, )Q([1-4]) FY(\d\d)(?=, page )", lambda m: f"{m[0]} ({months[m[1]][0]} {2000 + int(m[2]) + months[m[1]][1]})", title)
+
+
 def _ask(model, registry: SourceRegistry, question: str, passages: list[Passage], notes: dict) -> tuple[str, str, list[str], set[str]]:
     """The text, how it went, words for a second search, and pages with part of the answer. `notes` gets what was not passed on."""
     if not passages:
         return "Nothing matches those words. Try the words a report would use.", "no passages", [], set()
     looked = ", ".join(dict.fromkeys(p.page_id for p in passages))
-    shown = "\n".join(f"[{p.page_id}]\n{untrusted(p.page_id, f'{p.title}\n{p.text}')}" for p in passages)
+    shown = "\n".join(f"[{p.page_id}]\n{untrusted(p.page_id, f'{_with_months(p.title)}\n{p.text}')}" for p in passages)
     # No callbacks are passed: called from a tool, this inherits the run's, and passing them would count it twice.
     agent = create_agent(
         model, [], system_prompt=PROMPT, middleware=[ModelCallLimitMiddleware(run_limit=2, exit_behavior="end")],
@@ -432,7 +593,7 @@ _FULLER = re.compile(r"\b(?:exact|explicit(?:ly)?|specific|separate|named|itemi[
 # The facts a report is marked on. Of 134 second searches for a part still open, on four companies, three gave an answer a page
 # that no other question had found. This keeps 71 of them, and two of the three.
 _MAIN = [re.compile(p, re.I) for p in (
-    r"\brevenues?\b|\bsales\b|\btotal income\b|\bturnover\b", r"\bprofits?\b|\bPAT\b|\bloss\b", r"\bmargins?\b|\bEBITDA\b",
+    r"\brevenues?\b|\bsales\b|\btotal income\b|\bturnover\b", r"\bprofits?\b|\bprofitab\w+|\bPAT\b|\bloss\b", r"\bmargins?\b|\bEBITDA\b",
     r"\border ?(?:book|inflow|intake)s?\b|\bAUM\b|\bloan book\b|\bpipeline\b", r"\bcash (?:flow|generated|used)\b|\boperating activities\b",
     r"\bdebt\b|\bborrowings?\b", r"\btargets?\b|\bguidance\b", r"\bpledg\w+|\bencumb\w+", r"\bcapex\b|\bcapacity\b|\bcommissioning\b",
     r"\b(?:largest|top|major) (?:\w+ ){0,3}customers?\b", r"\bcontingent\b", r"\brelated part(?:y|ies)\b", r"\bmarket share\b", r"\bGNPA\b|\bNPAs?\b|\bnet interest\b")]
@@ -441,6 +602,7 @@ _MAIN = [re.compile(p, re.I) for p in (
 def _worth_asking(missing: str, question: str | None = None) -> bool:
     """Whether a part still open is more than a detail and, where the question is known, a main fact it asked for."""
     asked = [m for m in _MAIN if m.search(question)] if question is not None else [re.compile(r"\S")]
+    missing = re.sub(r"\s*\([^()]*\)", "", missing)  # what was found instead, which says nothing of what is missing
     return any(not _FULLER.search(part) and any(m.search(part) for m in asked) for part in missing.split(";"))
 
 
@@ -451,6 +613,28 @@ def _on_page(registry: SourceRegistry, passages: list[Passage], quotes: list[Quo
         q for q in quotes
         if q.page_id in pages and len(_plain(q.text).split()) >= MIN_QUOTE_WORDS and _plain(q.text) in _plain(registry.passage(q.page_id))
     ][:MAX_QUOTES]
+
+
+_ASIDE = re.compile(r"\s*\([^()]*\)|,\s+(?:up|down|an? (?:rise|fall|increase|decrease|growth|decline|gain|drop) of)\b(?:[^,;.()]|[.,](?=\d))*", re.I)
+# An aside that says what the figure is, or is not, cannot go without changing what is said.
+_NEEDED = re.compile(r"\b(?:not|no|only|excl\w*|except|without|before|after|standalone|consolidated|group|parent|subsidiar\w*|target\w*|estimat\w*|provisional|loss|restated)\b", re.I)
+
+
+def _without_asides(sentence: str, unproved: Callable[[str], set[float]]) -> str | None:
+    """The sentence without the asides whose figures are not proved, when what is left stands by itself."""
+    for m in reversed(list(_ASIDE.finditer(sentence))):
+        if _figures_and_dates(_NAMED.sub(" ", m[0]))[0] & unproved(sentence) and not _NEEDED.search(m[0]):
+            sentence = sentence[: m.start()] + sentence[m.start() + len(m[0].rstrip()):]
+    return sentence if not unproved(sentence) and _figures_and_dates(_NAMED.sub(" ", sentence))[0] else None
+
+
+_NONE_OF_IT = re.compile(r"\b(?:no|nil|none|not|never|zero|neither)\b", re.I)
+
+
+def _nought(sentence: str, quotes: list[str]) -> set[float]:
+    """0, when a quoted line about the same thing says there is none: "nil (0)" is right though no page prints the 0."""
+    about = _roots(sentence)
+    return {0.0} if any(_NONE_OF_IT.search(q) and len(_roots(q) & about) >= 2 for q in quotes) else set()
 
 
 def check(registry: SourceRegistry, passages: list[Passage], found: Found, notes: dict, question: str | None = None) -> tuple[str, str, list[str], set[str]]:
@@ -476,21 +660,31 @@ def check(registry: SourceRegistry, passages: list[Passage], found: Found, notes
         proved.sort(key=lambda q: STANDALONE in titles[q.page_id])
     nameless = {q.page_id: _unnamed(registry.passage(q.page_id)) for q in proved}
     said, quoted = _figures_and_dates(_NAMED.sub(" ", found.answer))[0], set().union(*(_numbers(q.text) - nameless[q.page_id] for q in proved))
-    if not proved or (said and not said & quoted):  # a heading quoted for a figure proves nothing
+    if not proved or (said and not said & (quoted | _nought(found.answer, [q.text for q in proved]))):  # a heading quoted for a figure proves nothing
         notes.setdefault("refused", []).append({"answer": found.answer, "quotes": [[q.page_id, q.text] for q in found.quotes]})
         return f"The answer could not be proved from a page, so it is left out. Pages looked at: {looked}.", "not proved", words, set()
     lines = [f'[{q.page_id}] {titles[q.page_id]}: "{q.text.strip()[:QUOTE_CHARS]}"' for q in proved]
     backed = set().union(*(_numbers(f"{q.text} {titles[q.page_id]}") - nameless[q.page_id] for q in proved))
     # A date may stand elsewhere on the page than the figure it belongs to.
-    dated = set().union(*(_numbers(f"{registry.passage(q.page_id)} {titles[q.page_id]}") for q in proved))
+    printed = " ".join(f"{registry.passage(q.page_id)} {titles[q.page_id]}" for q in proved)
+    dated = _numbers(printed)
+    rows = [line for p in dict.fromkeys(p.page_id for p in passages) for line in registry.passage(p).split("\n") if " | " in line]
+
+    def covers() -> str:
+        """The first page of each file quoted."""
+        files = {titles[q.page_id].partition(", page ")[0] for q in proved}
+        first = {name: s.id for s in reversed(registry.all()) if (name := s.title.partition(", page ")[0]) in files}
+        return " ".join(map(registry.passage, first.values()))
 
     def unproved(sentence: str) -> set[float]:
         figures, dates = _figures_and_dates(_NAMED.sub(" ", sentence))
         dates -= {year for year in map(float, _SHORT_YEAR.findall(sentence)) if 2000 + year in dated}  # FY26 where the page prints 2026
-        return (figures - backed - _worked_out(sentence, backed)) | (dates - dated)
+        if dates := dates - dated:
+            dates -= _dates_backed(sentence, printed, covers)
+        return (figures - backed - _worked_out(sentence, backed) - _nought(sentence, [q.text for q in proved])) | dates | (_of_another_period(sentence, rows, [q.text for q in proved]) & figures)
 
-    kept = [x for x in sentences if not unproved(x)]
-    result = "answered" if len(kept) == len(sentences) else "answered in part" if kept else "quotes only"
+    kept = [short for x in sentences if (short := x if not unproved(x) else _without_asides(x, unproved))]
+    result = "answered" if kept == sentences else "answered in part" if kept else "quotes only"
     if kept:
         lines.insert(0, " ".join(kept) + ("" if result == "answered" else " (A part was left out, as its figures could not be matched to a printed line.)"))
     if result != "answered":

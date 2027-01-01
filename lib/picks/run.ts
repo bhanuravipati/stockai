@@ -3,6 +3,7 @@
  * A running run lives in memory and is saved at every change, so a restarted server can carry it on.
  */
 import { randomUUID } from "node:crypto";
+import type { Owner, Space } from "@/lib/accounts/space";
 import { failure, type Spawn } from "@/lib/agents/run-agent";
 import { needsAnnualReport } from "./document-slots";
 import { parsePickLine, parsePickLog, type PickLog, type PickProgress } from "./progress";
@@ -34,7 +35,7 @@ export interface Prepared {
 
 export type RunMode = "sample" | "research";
 
-export interface SavedRun {
+export interface SavedRun extends Space {
   id: string;
   instructions: string;
   previousRunId: string | null;
@@ -47,8 +48,8 @@ export interface SavedRun {
 export interface RunStore {
   save(run: SavedRun): Promise<void>;
   load(id: string): Promise<SavedRun | null>;
-  /** Stands for the instructions and the person's own documents as they are now. */
-  researchKey(company: StartCompany, instructions: string): Promise<string>;
+  /** Stands for the owner, the instructions and the owner's own documents as they are now, so research is never reused for another. */
+  researchKey(company: StartCompany, instructions: string, owner: Owner): Promise<string>;
   /** Paid research young enough to use again, or null. */
   freshResearch(company: StartCompany, key: string): Promise<{ output: CompanyOutput; researchedAt: Date } | null>;
   /** Returns when the research counts as done. */
@@ -57,16 +58,18 @@ export interface RunStore {
 }
 
 export interface RunDeps {
-  spawn(mode: RunMode): Spawn;
+  spawn(mode: RunMode, owner: Owner): Spawn;
   today(): string;
   questions: RunInput["questions"];
   /** Whether the person has added one. */
-  hasAnnualReport(symbol: string): Promise<boolean>;
+  hasAnnualReport(symbol: string, owner: Owner): Promise<boolean>;
   /** Null when Yahoo has no price for the company. */
   prepare(company: StartCompany): Promise<Prepared | null>;
   /** The agent's finished file for one company, or null when there is none it can trust. */
   readOutput(runId: string, symbol: string): Promise<CompanyOutput | null>;
   store: RunStore;
+  /** The monthly limit. `take` throws when it is reached; a company already taken for this run is not taken again. */
+  usage: { take(run: SavedRun, symbols: string[]): Promise<void>; giveBack(run: SavedRun, symbols: string[]): Promise<void> };
 }
 
 type Started = { id: string } | { busy: string };
@@ -143,7 +146,9 @@ function stop(view: SavedRun["view"], reason: string) {
 
 export function createRuns(deps: RunDeps) {
   const live = new Map<string, SavedRun>();
-  let active: string | null = null;
+  let active: SavedRun | null = null;
+  /** The run that is going, named only to its owner. */
+  const busy = (going: SavedRun, owner: Owner) => ({ busy: going.owner === owner ? going.id : "" });
 
   /** Saves one after another, so an older state can never overwrite a newer one. */
   function saver(run: SavedRun) {
@@ -157,7 +162,7 @@ export function createRuns(deps: RunDeps) {
       runId: run.id, today: deps.today(), previousRunId: null, instructions: run.instructions, questions: deps.questions,
       companies: run.companies.map((c) => ({ ...c, evidence: [], headlines: [] })),
     };
-    const result = await deps.spawn("sample")(JSON.stringify(input), (text) => {
+    const result = await deps.spawn("sample", run.owner)(JSON.stringify(input), (text) => {
       const line = hear(view, text);
       const company = view.companies.find((c) => c.symbol === line?.company);
       if (!company || line?.step !== "output" || line.state !== "done") return;
@@ -189,13 +194,13 @@ export function createRuns(deps: RunDeps) {
         if (!prepared) return fail(view, entry(company.symbol), "Yahoo Finance has no price for this company, so it was not researched.");
         ready.set(company.symbol, prepared);
         // Once its documents have been read, what it was read with stays; until then a newly added PDF counts.
-        if (!run.keys[company.symbol] || !entry(company.symbol).done.length) run.keys[company.symbol] = await deps.store.researchKey(company, run.instructions);
+        if (!run.keys[company.symbol] || !entry(company.symbol).done.length) run.keys[company.symbol] = await deps.store.researchKey(company, run.instructions, run.owner);
         // Finished just before a server stopped: already paid for.
         const written = await deps.readOutput(run.id, company.symbol);
         if (written) return await take(company, written);
         const fresh = await deps.store.freshResearch(company, run.keys[company.symbol]);
         if (fresh) return await take(company, fresh.output, fresh.researchedAt);
-        if (!entry(company.symbol).done.includes("documents") && !(await deps.hasAnnualReport(company.symbol))) fail(view, entry(company.symbol), needsAnnualReport([company.name]));
+        if (!entry(company.symbol).done.includes("documents") && !(await deps.hasAnnualReport(company.symbol, run.owner))) fail(view, entry(company.symbol), needsAnnualReport([company.name]));
       } catch (error) {
         fail(view, entry(company.symbol), message(error, "Its figures could not be read."));
       } finally {
@@ -210,7 +215,7 @@ export function createRuns(deps: RunDeps) {
         companies: todo.map((c) => ready.get(c.symbol)!.input),
       };
       let taking = Promise.resolve();
-      const result = await deps.spawn("research")(JSON.stringify(input), (text) => {
+      const result = await deps.spawn("research", run.owner)(JSON.stringify(input), (text) => {
         const line = hear(view, text);
         if (!line) return; // a log line is saved with the next change, not one by one
         const company = todo.find((c) => c.symbol === line.company);
@@ -240,17 +245,24 @@ export function createRuns(deps: RunDeps) {
     (run.view.sample ? runSample(run) : runResearch(run, save))
       .catch((error) => stop(run.view, message(error, "The research agent could not start.")))
       .then(() => (run.view.sample ? undefined : save()))
+      // Only new research counts: not what failed, was never reached, or was used again.
+      .then(() => (run.view.sample ? undefined : deps.usage.giveBack(run, run.view.companies.filter((c) => c.state !== "done" || c.reused).map((c) => c.symbol))))
       .finally(() => (active = null));
   }
 
+  const waiting = (run: SavedRun) => run.view.companies.filter((c) => c.state === "waiting").map((c) => c.symbol);
+
   async function begin(run: SavedRun): Promise<Started> {
-    if (active) return { busy: active };
-    active = run.id;
+    if (active) return busy(active, run.owner);
+    active = run;
     try {
-      // Nothing is spent on a run that cannot be saved.
-      if (!run.view.sample) await deps.store.save(run);
+      if (!run.view.sample) {
+        await deps.usage.take(run, waiting(run));
+        await deps.store.save(run); // nothing is spent on a run that cannot be saved
+      }
     } catch (error) {
       active = null;
+      if (!run.view.sample) await deps.usage.giveBack(run, waiting(run));
       throw error;
     }
     go(run);
@@ -265,10 +277,16 @@ export function createRuns(deps: RunDeps) {
     return saved;
   }
 
-  const newRun = (companies: StartCompany[], instructions: string, mode: RunMode, previousRunId: string | null, funnel?: RunFunnel): SavedRun => {
+  /** Null too when it is someone else's: they are not told that it exists. */
+  async function findFor(id: string, owner: Owner) {
+    const run = await find(id);
+    return run?.owner === owner ? run : null;
+  }
+
+  const newRun = ({ owner, by }: Space, companies: StartCompany[], instructions: string, mode: RunMode, previousRunId: string | null, funnel?: RunFunnel): SavedRun => {
     const id = randomUUID();
     return {
-      id, instructions, previousRunId, companies, keys: {},
+      id, owner, by, instructions, previousRunId, companies, keys: {},
       view: {
         id, status: "running", sample: mode === "sample", briefs: "waiting", error: null, startedAt: new Date().toISOString(), ...(funnel && { funnel }),
         companies: companies.map(({ symbol, name, industry }) => ({
@@ -282,19 +300,22 @@ export function createRuns(deps: RunDeps) {
   const canRetry = ({ view }: SavedRun) => !view.sample && view.status !== "running" && !canResume({ view } as SavedRun) && view.companies.some((c) => c.state === "failed");
 
   return {
-    async get(id: string): Promise<RunView | null> {
-      const run = await find(id);
+    /** Whose run this is; undefined when it is not known. */
+    ownerOf: async (id: string): Promise<Owner | undefined> => (await find(id))?.owner,
+
+    async get(id: string, owner: Owner): Promise<RunView | null> {
+      const run = await findFor(id, owner);
       return run && { ...run.view, canResume: canResume(run), canRetry: canRetry(run) };
     },
 
-    start: (companies: StartCompany[], instructions: string, mode: RunMode, funnel?: RunFunnel): Promise<Started> =>
-      begin(newRun(companies, instructions, mode, null, funnel)),
+    start: (space: Space, companies: StartCompany[], instructions: string, mode: RunMode, funnel?: RunFunnel): Promise<Started> =>
+      begin(newRun(space, companies, instructions, mode, null, funnel)),
 
     /** Carries on a stopped run under the same id. Null when there is nothing to resume. */
-    async resume(id: string): Promise<Started | null> {
-      const run = await find(id);
+    async resume(id: string, { owner }: Space): Promise<Started | null> {
+      const run = await findFor(id, owner);
       if (!run || !canResume(run)) return null;
-      if (active) return { busy: active };
+      if (active) return busy(active, run.owner);
       run.view.status = "running";
       run.view.startedAt = new Date().toISOString();
       run.view.error = null;
@@ -307,11 +328,11 @@ export function createRuns(deps: RunDeps) {
     },
 
     /** A new run of only the companies that failed; it copies the steps they had finished. */
-    async retry(id: string): Promise<Started | null> {
-      const run = await find(id);
+    async retry(id: string, space: Space): Promise<Started | null> {
+      const run = await findFor(id, space.owner);
       if (!run || !canRetry(run)) return null;
       const failed = run.companies.filter((c) => run.view.companies.some((v) => v.symbol === c.symbol && v.state === "failed"));
-      return begin(newRun(failed, run.instructions, "research", id));
+      return begin(newRun(space, failed, run.instructions, "research", id));
     },
   };
 }

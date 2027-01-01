@@ -33,9 +33,9 @@ def load_model():
     name = _model_name()
     if not name:
         raise SetupError("EQUITY_MODEL is not set. Set it to provider:model in .env.")
-    from langchain.chat_models import init_chat_model
+    from sentiment_agent.models import open_model
 
-    return init_chat_model(name, max_retries=3, timeout=180, max_tokens=16_000)
+    return open_model(name, max_retries=3, timeout=180, max_tokens=16_000)
 
 
 def _model_name() -> str:

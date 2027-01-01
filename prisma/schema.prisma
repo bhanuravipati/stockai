@@ -321,17 +321,74 @@ model ScreenerMetric {
   dividendYield Float?
   payoutRatio   Float?
 
+  // Metrics that need no column of their own (`from` in lib/peer-columns.ts)
+  summary       Json? // from the same call as the columns above
+  yearly        Json? // worked out from the yearly statements
+  statementRate Float? // rupees for one unit of the currency the statements are in
+
   fundamentalsUpdatedAt DateTime // full-refresh (quoteSummary) freshness
   quotesUpdatedAt       DateTime? // batch-quote freshness
-  growthUpdatedAt       DateTime? // QoQ (fundamentalsTimeSeries) freshness
+  growthUpdatedAt       DateTime? // statements (fundamentalsTimeSeries) freshness
 
   @@index([marketCap(sort: Desc)])
   @@index([sector, marketCap(sort: Desc)])
 }
 
+// Every listed company with a market value, for search (lib/listings.ts).
+// Replaced whole by each full refresh. Company holds only those someone opened.
+model Listing {
+  symbol       String   @id // no suffix, except where an NSE company has the same ticker
+  yahooTicker  String
+  name         String
+  previousName String?
+  exchange     String
+  sector       String?
+  marketCap    Float
+  updatedAt    DateTime @default(now())
+}
+
+/// A trading day whose figures were kept. The day is the one Yahoo last saw trading, never just today's date.
+model MarketDay {
+  day       DateTime      @id @db.Date
+  settled   Boolean // saved after the close; until then the day is replaced by every refresh
+  companies Int
+  savedAt   DateTime
+  figures   DailyFigure[]
+}
+
+/// What a company's figures were on one trading day, in the units of ScreenerMetric. It cannot be filled in later, so never clear it. Keys: lib/daily-record.ts.
+model DailyFigure {
+  symbol String
+  day    DateTime  @db.Date
+  market MarketDay @relation(fields: [day], references: [day], onDelete: Restrict)
+
+  price              Float? @db.Real
+  marketCap          Float? @db.Real
+  peRatio            Float? @db.Real
+  priceToBook        Float? @db.Real
+  evToEbitda         Float? @db.Real
+  dividendYield      Float? @db.Real
+  trailingEps        Float? @db.Real
+  forwardEps         Float? @db.Real
+  targetPrice        Float? @db.Real
+  analysts           Float? @db.Real
+  roe                Float? @db.Real
+  roce               Float? @db.Real
+  debtToEquity       Float? @db.Real
+  revenueGrowth      Float? @db.Real
+  earningsGrowth     Float? @db.Real
+  insiderHolding     Float? @db.Real
+  institutionHolding Float? @db.Real
+
+  @@id([symbol, day])
+  @@index([day])
+}
+
 // One saved sentiment verdict per analysis run. Kept as history so verdicts
 // can later be compared with what the share price did.
 model SentimentReport {
+  owner     String? // lib/accounts/space.ts; null is the product's own
+  madeBy    String? // the user who ran it
   id             String   @id @default(cuid())
   companyId      String
   company        Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
@@ -347,6 +404,8 @@ model SentimentReport {
 
 // One saved equity research report per run, with its score out of 100.
 model EquityReport {
+  owner     String? // lib/accounts/space.ts; null is the product's own
+  madeBy    String? // the user who ran it
   id        String   @id @default(cuid())
   companyId String
   company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
@@ -362,6 +421,8 @@ model EquityReport {
 
 // One saved portfolio health check per run, with its sentiment.
 model HealthReport {
+  owner     String? // lib/accounts/space.ts; null is the product's own
+  madeBy    String? // the user who ran it
   id        String   @id @default(cuid())
   companyId String
   company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
@@ -384,6 +445,8 @@ model CompanyProfile {
 
 /// One "Ready to Buy" research run of up to 10 companies.
 model PickRun {
+  owner      String? // lib/accounts/space.ts; null is the product's own
+  madeBy     String? // the user who started it
   id         String       @id @default(cuid())
   status     String // running | done | stopped
   params     Json // { instructions, previousRunId, error }
@@ -391,6 +454,8 @@ model PickRun {
   createdAt  DateTime     @default(now())
   finishedAt DateTime?
   reports    PickReport[]
+
+  @@index([owner, createdAt])
 }
 
 /// The paid part. Reused for 7 days when the instructions and added files are the same.
@@ -421,4 +486,142 @@ model PickReport {
 
   @@unique([runId, companyId])
   @@index([companyId, createdAt])
+}
+
+// Accounts. User, Session, Account, Verification and RateLimit are Better Auth's; the rest are ours (lib/accounts).
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  superAdmin    Boolean   @default(false) // set only by scripts/make-super-admin.ts
+  pausedAt      DateTime? // cannot sign in
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  member        Member?
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String? // hashed
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+}
+
+model Organization {
+  id          String       @id @default(cuid())
+  name        String
+  pausedAt    DateTime?
+  monthlyLimit Int? // null is the standard one
+  createdAt   DateTime     @default(now())
+  members     Member[]
+  invitations Invitation[]
+}
+
+model Member {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String       @unique // one organization a person
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role           String // admin | operator
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId])
+}
+
+model Invitation {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email          String
+  role           String // admin | operator
+  tokenHash      String       @unique
+  expiresAt      DateTime
+  closedAt       DateTime? // accepted, cancelled or replaced
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, email])
+}
+
+model AccessRequest {
+  id        String    @id @default(cuid())
+  name      String
+  company   String
+  email     String
+  message   String
+  handledAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([createdAt])
+}
+
+/// How many companies may be researched by AI in a month. One row, made at the first change; until then `STANDARD` in lib/accounts/usage.ts.
+model Limits {
+  id           Int @id @default(1)
+  organization Int
+  person       Int
+  total        Int
+}
+
+/// One company researched by AI. Taken before the run starts, removed when nothing was made (lib/accounts/usage.ts).
+model Usage {
+  id        String   @id @default(cuid())
+  owner     String? // lib/accounts/space.ts
+  madeBy    String?
+  kind      String // sentiment | research | portfolio | picks
+  ref       String // the run it belongs to
+  symbol    String
+  createdAt DateTime @default(now())
+
+  @@unique([ref, symbol])
+  @@index([createdAt])
+  @@index([owner, createdAt])
 }

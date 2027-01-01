@@ -1,4 +1,5 @@
 /** Saved reports and the prices since. Server only. */
+import type { Owner } from "@/lib/accounts/space";
 import { prisma } from "@/lib/db";
 import { getMarketSeries, getPriceHistory, mapWithConcurrency } from "@/lib/yfinance";
 import type { Close } from "./beta";
@@ -11,8 +12,9 @@ const NIFTY = "^NSEI";
 const AT_ONCE = 3;
 const DAY_MS = 86_400_000;
 
-export async function readTrackRecord(now = new Date()): Promise<TrackRecord> {
+export async function readTrackRecord(owner: Owner, now = new Date()): Promise<TrackRecord> {
   const saved = await prisma.pickReport.findMany({
+    where: { run: { owner } },
     select: { runId: true, score: true, verdict: true, createdAt: true, report: true, company: { select: { symbol: true, exchange: true } } },
   });
   const today = indiaDay(now);

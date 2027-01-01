@@ -160,7 +160,9 @@ function Lane({ company, view, index, href }: { company: RunCompany; view: RunVi
       </div>
 
       <div className="flex items-center justify-between gap-3 lg:flex-col lg:items-end lg:gap-1.5">
-        {state === "done" ? (
+        {state === "done" && company.gone ? (
+          <span className="text-sm text-muted-foreground">No saved report</span>
+        ) : state === "done" ? (
           <>
             {judgement && (
               <span className="flex items-center gap-2">

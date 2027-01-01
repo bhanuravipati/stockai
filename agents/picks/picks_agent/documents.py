@@ -20,6 +20,7 @@ from equity_agent.ingestion.tables import read_sheets
 from pypdf import PdfReader
 from sentiment_agent.sources import SourceRegistry
 
+from . import results_file
 from .company import write_json
 from .contract import SYMBOL
 
@@ -29,6 +30,7 @@ WANTED = {
     "transcript": (2, "earnings-call transcript"),
     "presentation": (1, "investor presentation"),
     "shareholding": (1, "shareholding pattern"),
+    "results_file": (2, "results file"),
     "other_document": (3, "other document"),
 }
 REQUIRED = "annual_report"
@@ -51,6 +53,7 @@ MIN_REPORT_PAGES = 40  # shorter is a meeting notice or an extract
 _NOT_THE_COMPANYS = re.compile(r"\bC\s?M\s?P\b|\btarget\s+price\b|\bAI[\s-]generated\b[^.]{0,60}\b(?:inaccura|error|mistake)", re.I)
 # Only the shareholding pattern may be a spreadsheet: people keep it as one.
 SHEETS = (".xlsx", ".csv")
+TAGGED = ".xml"  # the results file, and only that
 _HOLDERS = re.compile(r"\b(?:promoters?|public|share\s*-?holders?|share\s*-?holding|FIIs?|DIIs?|category)\b", re.I)
 # Only the accounts have these. A board's report published alone passes every other test.
 _ACCOUNTS = re.compile(r"cash\s+flows?\s+(?:from|used\s+in|generated\s+from)\s*(?:/?\s*\(?used in\)?\s*)?operating\s+activities|(?:from|in)\)?\s+operating\s+activities", re.I)
@@ -89,7 +92,7 @@ def _period_problem(kind: str, period: str, today: date) -> str | None:
     if kind == "annual_report":
         return None if (order - 1) // 4 >= _latest_year(today) - 1 else f"it is for {period}, too old"
     year, quarter = latest_quarter(today)
-    latest, back = year * 4 + quarter, 1 if kind == "shareholding" else 3
+    latest, back = year * 4 + quarter, 1 if kind == "shareholding" else 5 if kind == "results_file" else 3  # last year's quarter is wanted too
     return None if latest - back <= order <= latest + 1 else f"it is for {period}, not a recent quarter"
 
 
@@ -227,12 +230,26 @@ def _check_sheet(path: Path, symbol: str, name: str, today: date) -> tuple[str, 
     return "used", "You added it." + (f" Note: {'; '.join(notes)}." if notes else ""), period, len(pages)
 
 
+def _check_results(path: Path, symbol: str, name: str, today: date) -> tuple[str, str, str]:
+    """(status, reason, period) of an added results file."""
+    got = results_file.read(path.read_bytes())
+    known = got.symbol == symbol or (bool(got.company) and _is_company(got.company, symbol, name))
+    if not known and (got.company or got.symbol):
+        return "wrong_company", f"It names {(got.company or got.symbol)[:80]}, not {name}.", ""
+    notes = [] if known else ["it does not name the company, so please make sure it is the right one"]
+    if got.basis == "standalone":
+        notes.append("it is of the parent company alone. If the company also files consolidated results, add that file instead")
+    if problem := _period_problem("results_file", got.period, today):
+        notes.append(problem)
+    return "used", "You added it." + (f" Note: {'; '.join(notes)}." if notes else ""), got.period
+
+
 def _read_pages(path: Path, name: str, cache: Path) -> dict[int, tuple[str, str | None]]:
     """The text of each page, and whether its accounts are consolidated or standalone. Kept, because a long report takes minutes to read."""
     if path.suffix.lower() in SHEETS:
         return {page: (text, None) for page, text in _sheet_pages(path).items()}
     data = path.read_bytes()
-    kept = cache / "pages" / f"{hashlib.sha256(name.encode() + data).hexdigest()[:24]}-4.json"
+    kept = cache / "pages" / f"{hashlib.sha256(name.encode() + data).hexdigest()[:24]}-5.json"
     if kept.exists():
         return {int(page): (text, basis) for page, (text, basis) in json.loads(kept.read_text(encoding="utf-8")).items()}
     pages: dict[int, list] = {}
@@ -269,6 +286,14 @@ def check_upload(path: Path, title: str, kind: str, symbol: str, name: str, toda
     def result(status: str, reason: str, period: str | None = None, pages: int = 0) -> dict:
         return {"kind": kind, "title": title[:TITLE_CHARS], "period": period, "status": status, "reason": reason, "url": None, "pages": pages}
 
+    if (path.suffix.lower() == TAGGED) != (kind == "results_file"):
+        return result("wrong_kind", "Only the results file can be an XML file. Add it there." if kind != "results_file" else "Add the XBRL file (.xml) of the results here.")
+    if kind == "results_file":
+        try:
+            status, reason, period = _check_results(path, symbol, name, today)
+        except results_file.NotResults as error:
+            return result("unreadable", f"This file could not be used: {error}.")
+        return result(status, reason, period or None, 1 if status == "used" else 0)
     if path.suffix.lower() in SHEETS:
         if kind != "shareholding":
             return result("wrong_kind", "Only the shareholding pattern can be an Excel file. Add this one as a PDF.")
@@ -316,26 +341,32 @@ def find(symbol: str, name: str, today: date, out: Path, cache: Path, user_docs:
     def record(kind, title, period, status, reason, pages=0):
         documents.append({"kind": kind, "title": title[:TITLE_CHARS], "period": period, "status": status, "reason": reason, "url": None, "pages": pages})
 
-    def use(kind, path, period, address, reason):
-        pages = _read_pages(path, name, cache)
+    def use(kind, path, period, address, reason, others=()):
+        title = path.name
+        if kind == "results_file":
+            got = results_file.read(path.read_bytes())
+            title, pages = f"{name}, results filed with the exchange", {1: (results_file.page(got, [results_file.read(p.read_bytes()) for p in others]), got.basis)}
+        else:
+            pages = _read_pages(path, name, cache)
         if kind == "annual_report" and not any(_ACCOUNTS.search(text) for text, _ in pages.values()):
             reason += f" {NO_ACCOUNTS}, so cash flow and the audit may stay open."
         folder = out / "docs" / (kind if not used[kind] else f"{kind}_{used[kind] + 1}")
-        ids = _save_pages(pages, path.name, period, address, folder, registry)
+        ids = _save_pages(pages, title, period, address, folder, registry)
         page_kinds.update(dict.fromkeys(ids, kind))
         used[kind] += 1
         record(kind, path.name, period, "used", reason, len(ids))
 
     for kind, (count, _) in WANTED.items():
-        kinds = (".pdf", *SHEETS) if kind == "shareholding" else (".pdf",)
+        kinds = (".pdf", *SHEETS) if kind == "shareholding" else (TAGGED,) if kind == "results_file" else (".pdf",)
         added = [p for p in (uploads / symbol / kind).glob("*") if p.suffix.lower() in kinds] if uploads else []
-        for path in sorted(added, key=lambda p: -p.stat().st_mtime)[:count]:
-            checked = check_upload(path, path.name, kind, symbol, name, today)
+        added = sorted(added, key=lambda p: -p.stat().st_mtime)[:count]
+        looked = {path: check_upload(path, path.name, kind, symbol, name, today) for path in added}
+        for path, checked in looked.items():
             if checked["status"] != "used":
                 documents.append(checked)
                 continue
             try:
-                use(kind, path, checked["period"], f"file:{kind}/{path.name}", checked["reason"])
+                use(kind, path, checked["period"], f"file:{kind}/{path.name}", checked["reason"], [p for p in added if p != path and looked[p]["status"] == "used"] if kind == "results_file" else ())
             except Exception as error:  # noqa: BLE001 — one bad file must not hide the others
                 record(kind, path.name, None, "unreadable", f"Your file could not be read: {str(error)[:150]}")
 

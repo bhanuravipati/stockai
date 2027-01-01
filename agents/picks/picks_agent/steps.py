@@ -11,7 +11,7 @@ from sentiment_agent.health import _numbers
 from sentiment_agent.review import review_with_trims
 from sentiment_agent.sources import SourceRegistry
 
-from . import consistent, guards
+from . import consistent, further, guards
 from .agree import agree
 from .budget import COMPANY_SECONDS, Budget, tokens
 from .cash import cash_answer, says_little
@@ -77,7 +77,7 @@ class Research:
         if REQUIRED in report["missing"]:  # before any AI step, so nothing is spent
             refused = next((d["reason"] for d in report["documents"] if d["kind"] == REQUIRED), None)
             raise ValueError(f"its annual report cannot be used. {refused}" if refused else "no annual report was added. Add it on the Ready to Buy page, then try again.")
-        gaps = [f"No {WANTED[kind][1]} was added." for kind in report["missing"] if kind != "other_document"]
+        gaps = [f"No {WANTED[kind][1]} was added." for kind in report["missing"] if kind not in ("other_document", "results_file")]
         return {"documents": report["documents"], "gaps": gaps}
 
     def team(self, context: Context, registry: SourceRegistry, callbacks: list) -> dict:
@@ -124,9 +124,14 @@ class Research:
         by_id = {a.question_id: a for a in checked} | {q: Answer.model_validate(a) for q, a in by_code.items()}
         saved, removed, trimmed = self._proven_parts(answers, removed, registry, callbacks) if removed else ({}, removed, [])
         by_id |= saved
+        judge = lambda claims: review_with_trims(claims, [], registry, self.lead_model, callbacks, self.web)[0]  # noqa: E731
+        again, returned = further.look([a for a in answers if not a.question_id.startswith("objection_")], by_id, registry, judge)
+        by_id |= again
+        removed = [r for r in removed if r["id"].removeprefix("a:") not in again]
+        proven = {n for r in returned for n in _numbers(r["claim"])}
         by_id |= {q: a.model_copy(update={"reason": f"{a.reason.rstrip()} {aside[q]}"}) for q, a in by_id.items() if aside.get(q) and a.score is not None}
         # The checker can pass in an objection the very fact it has just refused in an answer.
-        refused = [(set(r["sourceIds"]), _numbers(r["claim"])) for r in [*removed, *trimmed] if not r["id"].startswith("a:objection_")]
+        refused = [(set(r["sourceIds"]), _numbers(r["claim"]) - proven) for r in [*removed, *trimmed] if not r["id"].startswith("a:objection_")]
         repeats = {o["id"] for o in objections if any(set(o["sourceIds"]) & pages and _numbers(o["text"]) & figures for pages, figures in refused)}
         kept = [o for o in objections if by_id[o["id"]].score is not None and o["id"] not in repeats]
         # Last, when every page is in: what a court has done since. Code reads it off the pages, so it needs no checker.
@@ -163,6 +168,7 @@ class Research:
             "removed": removed,
             "trimmed": trimmed,
             "shortened": shortened,  # cut down by the checker to what the pages say
+            "returned": returned,  # cut, then proven on another page
             "gaps": ["A point against the company was taken out, because a fact in it could not be confirmed."] * bool(repeats) + uncompared,
         }
 

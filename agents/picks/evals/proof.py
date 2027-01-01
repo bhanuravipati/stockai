@@ -1,7 +1,7 @@
 """Whether code proves the right figures of a reader's answer and refuses the wrong ones. Free: no AI.
 
 Replays the answers saved in runs/ of which a part was left out, and a copy of each in which one figure is swapped for
-another of the same pages. Run from `agents/picks`: .venv/Scripts/python evals/proof.py [--show]
+another of the same pages, and one in which a year is moved. Run from `agents/picks`: .venv/Scripts/python evals/proof.py [--show]
 """
 import json
 import random
@@ -59,9 +59,23 @@ def swapped(shown, sentence: str, chance: random.Random) -> str | None:
     return sentence[: spot.start()] + chance.choice(others) + sentence[spot.end():] if others else None
 
 
+_YEAR = re.compile(r"\b(FY\s?'?)(\d\d)\b(?!-)|\b(20)(\d\d)\b(?![-,.]\d)")
+
+
+def misdated(sentence: str, chance: random.Random) -> str | None:
+    """The sentence with one year moved by one to three years, to one it does not name."""
+    spots = list(_YEAR.finditer(sentence))
+    if not spots:
+        return None
+    m = chance.choice(spots)
+    old = int(m[2] or m[4])
+    others = [y for y in range(old - 3, old + 4) if not re.search(rf"(?:FY\s?'?|20|-){y}\b", sentence)]
+    return f"{sentence[: m.start()]}{m[1] or m[3]}{chance.choice(others)}{sentence[m.end():]}" if others else None
+
+
 def main(show: bool) -> None:
     chance = random.Random(7)
-    good = bad = tried = fooled = 0
+    good = bad = tried = fooled = years = late = 0
     for registry, pages, answer in answers():
         shown = passages(registry, pages)
         yes, no = kept(registry, shown, answer)
@@ -72,7 +86,10 @@ def main(show: bool) -> None:
             if wrong := swapped(shown, sentence, chance):
                 tried += 1
                 fooled += bool(kept(registry, shown, wrong)[0])
-    print(f"sentences kept {good} of {good + bad} ({good / (good + bad):.0%}); wrong figures let through {fooled} of {tried} ({fooled / tried:.0%})")
+            if wrong := misdated(sentence, chance):
+                years += 1
+                late += bool(kept(registry, shown, wrong)[0])
+    print(f"sentences kept {good} of {good + bad} ({good / (good + bad):.0%}); wrong figures let through {fooled} of {tried} ({fooled / tried:.0%}); wrong years {late} of {years} ({late / years:.0%})")
 
 
 if __name__ == "__main__":

@@ -98,7 +98,7 @@ export default function RatiosPage({
     { label: "Price to Book", value: ratios?.priceToBook, format: "number", description: "P/B Ratio" },
     { label: "PEG Ratio", value: ratios?.pegRatio, format: "number", description: "P/E-to-growth" },
     { label: "Beta", value: ratios?.beta, format: "number", description: "Volatility vs. market" },
-    { label: "Debt to Equity", value: ratios?.debtToEquity, format: "number", description: "Leverage ratio" },
+    { label: "Debt to Equity", value: ratios?.debtToEquity == null ? undefined : ratios.debtToEquity / 100, format: "number", description: "Times equity" },
     { label: "ROE", value: asPercent(ratios?.roe), format: "percent", description: "Return on Equity" },
     { label: "ROA", value: asPercent(ratios?.roa), format: "percent", description: "Return on Assets" },
     { label: "Current Ratio", value: ratios?.currentRatio, format: "number", description: "Liquidity" },

@@ -1,0 +1,1397 @@
+[
+ {
+  "id": "cdsl-quarter",
+  "text": "<untrusted-web-page source=\"s361\">\nConsolidated, for the 6 months ended September 30, 2026: total income INR757.80 crores against INR636.53 crores in the first half of the previous year; net profit INR290.97 crores against INR242.34 crores. These figures are from the CFO's remarks on the Q2 FY27 earnings call.\n[s361] cdsl_transcript.pdf, Q2 FY27, page 5: \"On a consolidated total income for 6 months ended 30th September 2026 is achieved at INR757.80 crores as against INR636.53 crores of the first half of the previous year. The consolidated net profit for the 6 months ended September 30th is at INR290.97 crores as against INR242.34 crores for the previous year.\"\n</untrusted-web-page>",
+  "pages": [
+   "s361",
+   "s362",
+   "s370",
+   "s367",
+   "s364",
+   "s363",
+   "s359",
+   "s372",
+   "s366",
+   "s368",
+   "s360"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "cdsl-year",
+  "text": "<untrusted-web-page source=\"s75, s290, s157\">\nConsolidated revenue from operations was ₹ 1,14,491.87 Lakh for FY 2025-26 against ₹ 1,08,228.26 Lakh for FY 2024-25, up 6%. Consolidated profit after tax (PAT) was ₹ 45,507.66 Lakh for FY 2025-26 against ₹ 52,632.64 Lakh for FY 2024-25, down 14%. \"Profit for the year\" is taken as PAT, the company's own profit figure in the consolidated statement of profit and loss.\n[s75] cdsl_annual.pdf, FY26, page 73 (amounts in INR Lakh): \"the revenue from operations of the Company for the year ended March 31, 2026 is at ₹ 1,14,491.87 Lakh as against ₹ 1,08,228.26 Lakh\"\n[s290] cdsl_annual.pdf, FY26, page 288 (amounts in INR Lakh): \"Net Profit after tax (5-6) | FY26: 45,507.66 | FY25: 52,632.64\"\n[s157] cdsl_annual.pdf, FY26, page 155: \"d) EBITDA decreased to ` 67,945.61 lakh in FY 2025-26 as against ` 74,134.71 lakh in FY 2024-25. Profit after tax decreased by 14% to\"\n</untrusted-web-page>",
+  "pages": [
+   "s75",
+   "s331",
+   "s290",
+   "s347",
+   "s297",
+   "s344",
+   "s76",
+   "s157",
+   "s296",
+   "s293",
+   "s342"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "cdsl-cash",
+  "text": "<untrusted-web-page source=\"s293\">\nConsolidated net cash flows generated from operating activities (A) were INR 46,662.17 lakh in FY26 (year ended March 31, 2026) and INR 54,347.25 lakh in FY25 (year ended March 31, 2025). The \"cash flows generated from operations\" subtotal before direct taxes was 62,187.49 lakh and 68,986.64 lakh respectively.\n[s293] cdsl_annual.pdf, FY26, page 291 (consolidated accounts) (amounts in INR Lakh): \"Net Cash flows generated from operating Activities (A) | Mar-26: 46,662.17 | FY25: 54,347.25\"\n[s293] cdsl_annual.pdf, FY26, page 291 (consolidated accounts) (amounts in INR Lakh): \"Cash flows generated from operations | Mar-26: 62,187.49 | FY25: 68,986.64\"\n</untrusted-web-page>",
+  "pages": [
+   "s293",
+   "s294",
+   "s230",
+   "s231",
+   "s297",
+   "s333",
+   "s331",
+   "s304",
+   "s334",
+   "s300"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "cdsl-share",
+  "text": "<untrusted-web-page source=\"s153, s154, s16\">\nCDSL holds an 80% market share of India's demat accounts, by number of depository accounts, as of March 31, 2026 (FY 2025-26). That is over 18.01 crore accounts (18.01 crore active accounts as on March 31, 2026), out of the industry total of 22.45 crore demat accounts.\n[s153] cdsl_annual.pdf, FY26, page 151: \"CDSL commands over 18.01 crore accounts (80% account share),\"\n[s154] cdsl_annual.pdf, FY26, page 152: \"CDSL commands the largest demat account base in India over 18.01 crore active accounts as on March 31, 2026\"\n[s16] cdsl_annual.pdf, FY26, page 16: \"India’s depository industry crossed 22.45 crore demat accounts, while CDSL crossed 18 crore demat accounts and maintained an 80% market share.\"\n</untrusted-web-page>",
+  "pages": [
+   "s16",
+   "s154",
+   "s34",
+   "s6",
+   "s19",
+   "s153",
+   "s372",
+   "s361",
+   "s381",
+   "s366",
+   "s379"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "cdsl-dividend",
+  "text": "<untrusted-web-page source=\"s76, s254\">\nThe Board recommended a final dividend of ₹ 12.75 per equity share (face value ₹ 10) for FY 2025-26, subject to shareholder approval. The year before, the final dividend paid during FY 2025-26 for FY 2024-25 was ₹ 12.50 per share.\n[s76] cdsl_annual.pdf, FY26, page 74: \"The Board of Directors has recommended Final Dividend of ₹ 12.75 per Equity Share of the face value of ₹ 10 per share for the financial year 2025-26, subject to the approval of the Shareholders.\"\n[s254] cdsl_annual.pdf, FY26, page 252 (amounts in INR Lakh): \"During the year ended March 31, 2026, the company has paid final dividend of ` 12.50 per share declared for the year ended March 31, 2025.\"\n</untrusted-web-page>",
+  "pages": [
+   "s76",
+   "s19",
+   "s319",
+   "s254",
+   "s88",
+   "s253",
+   "s57",
+   "s55",
+   "s321",
+   "s133",
+   "s54",
+   "s221"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "groww-year",
+  "text": "<untrusted-web-page source=\"s208\">\nConsolidated revenue from operations was ₹46,445.79 million in FY26 versus ₹39,017.23 million in FY25. Consolidated profit for the year was ₹20,830.00 million in FY26 versus ₹18,243.73 million in FY25.\n[s208] groww_annual.pdf, FY26, page 209 (consolidated accounts) (amounts in INR Mn): \"Revenue from operations | FY26: 46,445.79 | FY25: 39,017.23\"\n[s208] groww_annual.pdf, FY26, page 209 (consolidated accounts) (amounts in INR Mn): \"Profit for the year | FY26: 20,830.00 | FY25: 18,243.73\"\n</untrusted-web-page>",
+  "pages": [
+   "s53",
+   "s208",
+   "s46",
+   "s194",
+   "s249",
+   "s219",
+   "s225",
+   "s215",
+   "s173",
+   "s188"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "groww-cash",
+  "text": "<untrusted-web-page source=\"s50, s212\">\nNet cash generated from/(used in) operating activities was ₹(206.03) million in FY26 (used, not generated) versus ₹(9,621.60) million in FY25, both consolidated, for the years ended March 31, 2026 and 2025. Cash generated from operations before taxes was ₹7,116.99 million in FY26 and ₹9,432.76 million in FY25.\n[s50] groww_annual.pdf, FY26, page 51 (consolidated accounts) (amounts in INR Mn): \"Net cash used in operating activities reduced significantly to ₹206.03 million in FY 2025-26 from ₹9,621.60 million in FY 2024-25.\"\n[s212] groww_annual.pdf, FY26, page 213 (consolidated accounts) (amounts in INR Mn): \"Cash generated from operations | FY26: 7,116.99 | FY25: 9,432.76\"\n</untrusted-web-page>",
+  "pages": [
+   "s225",
+   "s50",
+   "s261",
+   "s212",
+   "s221",
+   "s152",
+   "s213",
+   "s142",
+   "s219",
+   "s148"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "groww-share",
+  "text": "<untrusted-web-page source=\"s293\">\nThe MTF book was ₹4,351 Cr in Q2 FY27, against ₹1,668 Cr in Q2 FY26 (groww_ppt.pdf, Q2 FY27, page 5). Market share of the margin trading facility was 2.7% in Q2 FY27, against 1.6% in Q2 FY26.\n[s293] groww_ppt.pdf, Q2 FY27, page 5: \"₹1,668 Cr\n1.6%\nQ2 FY26\nMTF Book\n₹4,351 Cr\n2.7%\nQ2 FY27\"\n</untrusted-web-page>",
+  "pages": [
+   "s293",
+   "s235",
+   "s281",
+   "s283",
+   "s46",
+   "s260",
+   "s152",
+   "s226",
+   "s280",
+   "s16",
+   "s276",
+   "s294",
+   "s298"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "groww-driver",
+  "text": "<untrusted-web-page source=\"s294, s295\">\nThe share of Equity Derivatives in Total Income declined 12.2pp YoY, which the company attributes to market adjustments to CAS (Closing Auction System). The passage says Equity Derivatives revenue declined 14.3% QoQ, the bulk of which it attributes to CAS. The company expects recovery once SEBI's consultation paper recommendations take effect.\n[s294] groww_ppt.pdf, Q2 FY27, page 6: \"While the share of Equity Derivatives in Total Income declined 12.2pp YoY, driven by market adjustments to CAS, we believe this will recover once the recommendations from SEBI’s consultation paper go into effect.\"\n[s295] groww_ppt.pdf, Q2 FY27, page 7: \"While our Equity Derivatives revenue declined 14.3% QoQ, the bulk of which we attribute to CAS, this was in-line with the decline that the industry has seen.\"\n</untrusted-web-page>",
+  "pages": [
+   "s295",
+   "s281",
+   "s283",
+   "s282",
+   "s284",
+   "s276",
+   "s275",
+   "s277",
+   "s294",
+   "s296"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "groww-quarter",
+  "text": "<untrusted-web-page source=\"s294\">\nThe asset management arm is Groww AMC. Its AUM is ₹7,179 crores, expanding 145% YoY (Q2 FY27 shareholders' letter/investor summary). Profitability of Groww AMC is not given: the passages report PAT of the consolidated group, up 54% YoY with a PAT margin of 47%, not Groww AMC's own profit.\n[s294] groww_ppt.pdf, Q2 FY27, page 6: \"our AMC AUM expanding 145% YoY to ₹7,179 crores.\"\n[s294] groww_ppt.pdf, Q2 FY27, page 6: \"Consolidated expenses increased 29% YoY, with PAT 54% higher YoY, delivering a PAT margin of 47% (+3.0pp YoY).\"\nNot in the pages read: Groww AMC's own profit or loss; its standalone profitability.\n</untrusted-web-page>",
+  "pages": [
+   "s298",
+   "s288",
+   "s286",
+   "s284",
+   "s283",
+   "s275",
+   "s292",
+   "s281",
+   "s282",
+   "s294"
+  ],
+  "result": "answered",
+  "leftOpen": "Groww AMC's own profit or loss; its standalone profitability."
+ },
+ {
+  "id": "zen-quarter",
+  "text": "<untrusted-web-page source=\"s263, s286\">\nConsolidated revenue from operations for H1 FY2027 was Rs.486.8 Crores (Rs.486.77 Crores), against Rs.331.8 Crores in H1 FY2026. Profit after tax attributable to shareholders (adjusted for non-controlling interest) was Rs.124 Crores (Rs.124.00 Crores) in H1 FY2027, against Rs.107.2 Crores (Rs.107.15 Crores) in H1 FY2026.\n[s263] zen_transcripts.pdf, Q2 FY27, page 4: \"consolidated revenue from the operations for H1 FY2027 was Rs.486.8 Crores, a growth of 46.7% over Rs.331.8 Crores in H1 FY2026.\"\n[s263] zen_transcripts.pdf, Q2 FY27, page 4: \"profit after tax attributable to shareholders was Rs.124 Crores compared with Rs.107.2 Crores in H1 FY2026.\"\n[s286] zen_inv_presntation.pdf, Q2 FY27, page 6 (amounts in INR Cr): \"Profit After Tax (Adjusted for Non-Controlling Interest) | Q2 FY27: 89.54 | Q1 FY27: 34.46 | Q2 FY26: 59.40 | H1 FY27: 124.00 | H1 FY26: 107.15\"\n[s286] zen_inv_presntation.pdf, Q2 FY27, page 6 (amounts in INR Cr): \"Sales | Q2 FY27: 345.13 | Q1 FY27: 141.64 | Q2 FY26: 173.57 | H1 FY27: 486.77 | H1 FY26: 331.79\"\n</untrusted-web-page>",
+  "pages": [
+   "s263",
+   "s262",
+   "s285",
+   "s284",
+   "s283",
+   "s286",
+   "s272",
+   "s264",
+   "s268",
+   "s273"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "zen-year",
+  "text": "<untrusted-web-page source=\"s202\">\nConsolidated revenue from operations was ₹68,769.00 lakhs in FY26 against ₹97,364.16 lakhs in FY25 (year ended 31 March 2026 vs 2025). Consolidated profit for the year was ₹21,792.52 lakhs in FY26 against ₹29,933.46 lakhs in FY25. The profit for the year is before splitting out non-controlling interests; attributable to equity holders of the parent it was ₹19,345.19 lakhs vs ₹28,024.41 lakhs.\n[s202] zen_annual.pdf, FY26, page 202 (consolidated accounts) (amounts in INR Lakh): \"Revenue from operations 25 68,769.00 97,364.16\"\n[s202] zen_annual.pdf, FY26, page 202 (consolidated accounts) (amounts in INR Lakh): \"9 Profit for the year (7-8) 21,792.52 29,933.46\"\n[s202] zen_annual.pdf, FY26, page 202 (consolidated accounts) (amounts in INR Lakh): \"Equity holders of the parent 19,345.19 28,024.41\"\n</untrusted-web-page>",
+  "pages": [
+   "s202",
+   "s42",
+   "s258",
+   "s246",
+   "s193",
+   "s44",
+   "s195",
+   "s252",
+   "s5",
+   "s143",
+   "s184",
+   "s249",
+   "s207"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "zen-cash",
+  "text": "<untrusted-web-page source=\"s203\">\nConsolidated Net Cash from operating activities (A) was INR 24,460.35 lakh in FY26 (year ended 31 Mar 2026), compared with INR 3,103.46 lakh in FY25.\n[s203] zen_annual.pdf, FY26, page 203 (amounts in INR Lakh): \"Net Cash from/(used in) operating activities (A) | Mar-26: 24,460.35 | FY25: 3,103.46\"\n</untrusted-web-page>",
+  "pages": [
+   "s220",
+   "s157",
+   "s248",
+   "s203",
+   "s216",
+   "s249",
+   "s144",
+   "s193",
+   "s204",
+   "s210",
+   "s196",
+   "s212"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "zen-orders",
+  "text": "<untrusted-web-page source=\"s263, s287\">\nThe consolidated order book stood at Rs.1375.7 Crores as of September 30, 2026 (equipment Rs.995 Crores, AMC Rs.380.7 Crores). During Q2 FY27 the company secured new order inflows of Rs.481.8 Crores (₹481.81 crore in the investor presentation) and executed Rs.345.1 Crores of orders.\n[s263] zen_transcripts.pdf, Q2 FY27, page 4: \"the consolidated order book stood at Rs.1375.7 Crores as of September 30, 2026, comprising an equipment order book of Rs.995 Crores and an AMC order book of Rs.380.7 Crores. During the quarter we executed Rs.345.1 Crores of orders and secured new order inflows of Rs.481.8 Crores.\"\n[s287] zen_inv_presntation.pdf, Q2 FY27, page 7 (consolidated accounts) (amounts in INR Cr): \"New Orders bagged in Q2FY27 481.81 Cr\"\n</untrusted-web-page>",
+  "pages": [
+   "s263",
+   "s287",
+   "s5",
+   "s283",
+   "s273",
+   "s274",
+   "s272",
+   "s279",
+   "s266",
+   "s288",
+   "s20"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "zen-guidance",
+  "text": "<untrusted-web-page source=\"s277, s266\">\nThe CFO said Rs.1200 Crores to Rs.1300 Crores is what management is comfortable with as topline for this financial year (FY2027), with Rs.485 Crores already done. Management does stand by it: the CFO repeated it in the Q2 FY27 call, and the revenue figure is his stated comfort level rather than a firm guarantee. Note that the Rs.4000 Crores two-year figure was qualified by the CEO as dependent on government order placement, which he said may be delayed.\n[s277] zen_transcripts.pdf, Q2 FY27, page 18: \"Like we answered one of the earlier participants Rs.1200 Crores to Rs.1300 Crores is what\nwe are comfortable as a topline for this financial year. We have already done 485, so the\nremaining should be done in the next two quarters.\"\n[s266] zen_transcripts.pdf, Q2 FY27, page 7: \"So, we expect those things to\nhappen, but we do not know when they will happen.\"\n[s266] zen_transcripts.pdf, Q2 FY27, page 7: \"Rs.4000 Crore that we made for two financial years was based on the government\"\n</untrusted-web-page>",
+  "pages": [
+   "s262",
+   "s283",
+   "s272",
+   "s263",
+   "s277",
+   "s266",
+   "s268",
+   "s264",
+   "s286",
+   "s294"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "sigma-quarter",
+  "text": "<untrusted-web-page source=\"s220, s241\">\nLatest quarter (Q2 FY27) consolidated revenue from operations was INR 417 crore, with operational EBITDA of INR 82.28 crore per the CFO's commentary; the investor presentation shows an operational EBITDA of 86 and a margin of 20.6%, while the transcript cites 19.7%. Revenue in the quarter before (Q1 FY27) was INR 374 crore.\n[s220] sigma_transcript.pdf, Q2 FY27, page 4: \"Revenue from operations stood at INR417 crores compared with INR374 crores in Q1\"\n[s220] sigma_transcript.pdf, Q2 FY27, page 4: \"Operational EBITDA stood at INR82.28 crores compared with INR61 crores in Q1 at a robust margin of 19.7%.\"\n[s241] sigma_ppt.pdf, Q2 FY27, page 7 (amounts in INR Cr): \"EBITDA Margin (%) | Q1 FY27: 16.3 | Q2 FY27: 20.6\"\n[s241] sigma_ppt.pdf, Q2 FY27, page 7 (amounts in INR Cr): \"Operational EBITDA | Q1 FY27: 61 | Q2 FY27: 86\"\n</untrusted-web-page>",
+  "pages": [
+   "s238",
+   "s241",
+   "s219",
+   "s221",
+   "s232",
+   "s229",
+   "s220",
+   "s224",
+   "s222",
+   "s228",
+   "s240"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "sigma-year",
+  "text": "<untrusted-web-page source=\"s45, s160\">\nConsolidated revenue from operations for FY26 (year ended 31 March 2026) was Rs. 49,187.74 lakhs, against Rs. 10,735.60 lakhs for the year ended 31 March 2025. Consolidated profit for the period (Profit/(Loss) for the period, after share of associate's profit) was Rs. 26,804.31 lakhs for FY26, against a loss of Rs. (1,398.46) lakhs for FY25 per the Director's Report; the consolidated P&L statement shows Profit/(Loss) after Tax of Rs. 26,804.31 lakhs against Rs. (1,398.47) lakhs.\n[s45] sigma_annual.pdf, FY26, page 45 (amounts in INR Lakh): \"Revenues from operations 15,764.16 10,735.60 49,187.74 10,735.60\"\n[s45] sigma_annual.pdf, FY26, page 45 (amounts in INR Lakh): \"Profit/(Loss) for the period 20,062.91 2,529.67 26,804.31 (1,398.46)\"\n[s160] sigma_annual.pdf, FY26, page 160: \"Profit/(Loss) after Tax | Mar-26: 26,804.31 | Mar-25: (1,398.47)\"\n</untrusted-web-page>",
+  "pages": [
+   "s45",
+   "s153",
+   "s90",
+   "s112",
+   "s151",
+   "s191",
+   "s132",
+   "s163",
+   "s18",
+   "s198",
+   "s160",
+   "s197",
+   "s183"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "sigma-cash",
+  "text": "<untrusted-web-page source=\"s163\">\nThe consolidated cash flow statement shows Net Cash from / (Used in) Operating Activities [A] of (21,007.40) Lakhs in FY26 (year ended 31 March 2026), i.e. cash used rather than brought in. The year before (FY25) it was 1,937.56 Lakhs.\n[s163] sigma_annual.pdf, FY26, page 163: \"Net Cash from / (Used in) Operating Activities [A] | Mar-26: (21,007.40) | FY25: 1,937.56\"\n</untrusted-web-page>",
+  "pages": [
+   "s163",
+   "s115",
+   "s204",
+   "s202",
+   "s151",
+   "s147",
+   "s166",
+   "s149",
+   "s169",
+   "s118",
+   "s25",
+   "s155"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "sigma-orders",
+  "text": "<untrusted-web-page source=\"s220, s21, s89\">\nThe order book is about Rs. 8,000 crore as of April 2026 (FY26 annual report), and the Q2 FY27 earnings call put it at about INR 10,000 plus crores, with 90% of that from international customers. The annual report also says it exceeds Rs. 8,000 crore by July 2026 and reaches over Rs. 9,600 crore with the Rolls-Royce agreement of Rs. 1,600 crore.\n[s220] sigma_transcript.pdf, Q2 FY27, page 4: \"Our order book as on date is about 10,000 plus crores. Out of which 90% is international\"\n[s21] sigma_annual.pdf, FY26, page 21: \"Approximately 75% of the company’s order book of around Rs. 8,000 Crore as of April 2026 was linked to aerospace.\"\n[s89] sigma_annual.pdf, FY26, page 89: \"Rolls-Royce long-term agreement of Rs. 1,600 crore,\"\n</untrusted-web-page>",
+  "pages": [
+   "s226",
+   "s26",
+   "s224",
+   "s89",
+   "s24",
+   "s20",
+   "s225",
+   "s21",
+   "s220",
+   "s33",
+   "s254",
+   "s238",
+   "s242"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "sigma-guidance",
+  "text": "<untrusted-web-page source=\"s220\">\nManagement is targeting FY27 revenue of \"close to INR1,900 to INR2,000 crores\" with an EBITDA margin of \"about 20%\", per the Q2 FY27 earnings call transcript (Sunil Kalidindi, Group CEO). The same call also targets an EBITDA margin improvement of about 200 to 400 basis points by the end of FY27.\n[s220] sigma_transcript.pdf, Q2 FY27, page 4: \"On guidance for FY27, we're targeting about close to\nINR1,900 to INR2,000 crores with a margin of about 20% EBITDA.\"\n[s220] sigma_transcript.pdf, Q2 FY27, page 4: \"manufacturing to India, we're also targeting an EBITDA margin improvement of about 200 to\"\n[s220] sigma_transcript.pdf, Q2 FY27, page 4: \"400 basis points by the end of FY27. And a further 400 to 600 basis points by the end of FY28.\"\n</untrusted-web-page>",
+  "pages": [
+   "s241",
+   "s220",
+   "s240",
+   "s219",
+   "s223",
+   "s228",
+   "s221",
+   "s233",
+   "s242",
+   "s238",
+   "s229"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "emmvee-quarter",
+  "text": "<untrusted-web-page source=\"s190, s164\">\nQ2 FY27 (quarter ended 30 September 2026): revenue from operations INR15,764 mn, up 39% from INR11,310 mn in Q2 FY26. EBITDA INR5,569 mn, up 39% from INR3,994 mn. Profit after tax INR3,820 mn, up 61% from INR2,379 mn. (A part was left out, as its figures could not be matched to a printed line.)\n[s190] emmvee_tr.pdf, Q2 FY27, page 12 (amounts in INR Mn): \"Revenue from operations 15,764 11,310 39% 15,555 1% 31,319 21,588 45%\"\n[s190] emmvee_tr.pdf, Q2 FY27, page 12 (amounts in INR Mn): \"EBITDA 5,569 3,994 39% 5,481 2% 11,050 7,499 47%\"\n[s190] emmvee_tr.pdf, Q2 FY27, page 12 (amounts in INR Mn): \"Profit after tax for the year / period 3,820 2,379 61% 3,803 0% 7,623 4,255 79%\"\n[s164] immvee_transcipt.pdf, Q2 FY27, page 5: \"Starting with the second quarter, revenue from operations for Q2 FY27 stood at INR1,576 crores, representing growth of 39% year-on-year. EBITDA increased by 39% to INR557 crores, while our\"\n</untrusted-web-page>",
+  "pages": [
+   "s164",
+   "s213",
+   "s162",
+   "s190",
+   "s172",
+   "s165",
+   "s185",
+   "s184",
+   "s208",
+   "s177",
+   "s178"
+  ],
+  "result": "answered in part",
+  "leftOut": {
+   "answer": "Q2 FY27 (quarter ended 30 September 2026): revenue from operations INR15,764 mn, up 39% from INR11,310 mn in Q2 FY26. EBITDA INR5,569 mn, up 39% from INR3,994 mn. Profit after tax INR3,820 mn, up 61% from INR2,379 mn. Figures are from the company's Q2 FY27 P&L statement (amounts in INR mn; the transcript rounds them to INR1,576 crores, INR557 crores and INR382 crores).",
+   "notInQuotes": [
+    382.0
+   ]
+  }
+ },
+ {
+  "id": "emmvee-orders",
+  "text": "<untrusted-web-page source=\"s165, s184\">\nThe order book stood at approximately 10.4 gigawatts as of 30 September 2026, per the Q2 FY27 earnings call transcript and presentation. New order inflows during Q2 FY27 were approximately 1.5 gigawatts.\n[s165] immvee_transcipt.pdf, Q2 FY27, page 6: \"as of 30th September 2026, our order book stood at approximately 10.4 gigawatts, supported by new order inflows of approximately 1.5 gigawatts during the quarter.\"\n[s184] emmvee_tr.pdf, Q2 FY27, page 6 (amounts in INR Mn): \"New Order inflow for Q2FY27: 1.5 GW\"\n</untrusted-web-page>",
+  "pages": [
+   "s177",
+   "s169",
+   "s165",
+   "s189",
+   "s174",
+   "s173",
+   "s184",
+   "s7",
+   "s29",
+   "s175",
+   "s188"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "emmvee-expansion",
+  "text": "<untrusted-web-page source=\"s187\">\nThe module line is expected to be commissioned by December 2026 and the cell line by March 2027. Upon completion, total installed capacity will increase to approximately 16.3 GW of modules and 8.9 GW of cells (the company's Q2 FY27 presentation says this is reached by early FY28).\n[s187] emmvee_tr.pdf, Q2 FY27, page 9: \"Module line is expected to be commissioned by December 2026, with the cell line expected by March 2027.\"\n[s187] emmvee_tr.pdf, Q2 FY27, page 9: \"which will increase total capacity to approximately 16.3 GW of modules and 8.9 GW of cells by early FY28\"\n</untrusted-web-page>",
+  "pages": [
+   "s165",
+   "s187",
+   "s194",
+   "s166",
+   "s163",
+   "s178",
+   "s168",
+   "s209",
+   "s213",
+   "s197"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "emmvee-customers",
+  "text": "<untrusted-web-page source=\"s98, s142\">\nThe standalone note (36.3) shows FY26 shares of Customer B 40.73%, Customer E 11.42% and Customer F 10.99%, which is a different basis. The passages do not give a combined total for the largest customers. (A part was left out, as its figures could not be matched to a printed line.)\n[s98] emmvee.pdf, FY26, page 82 (amounts in INR Lakh): \"Customer A | FY26: 15.12% | FY25: 37.47%\"\n[s98] emmvee.pdf, FY26, page 82 (amounts in INR Lakh): \"Customer B | FY26: 15.93% | FY25: 16.08%\"\n[s142] emmvee.pdf, FY26, page 118 (amounts in INR Lakh): \"Customer B | Mar-26: 40.73% | Mar-25: 19.44%\"\n[s142] emmvee.pdf, FY26, page 118 (amounts in INR Lakh): \"Customer E | Mar-26: 11.42% | Mar-25: -\"\n[s142] emmvee.pdf, FY26, page 118 (amounts in INR Lakh): \"Customer F | Mar-26: 10.99% | Mar-25: -\"\n[s142] emmvee.pdf, FY26, page 118 (amounts in INR Lakh): \"36.3 Major customers\"\nNot in the pages read: A single combined share of FY26 revenue for all largest customers; the consolidated and standalone tables differ.\n</untrusted-web-page>\n<untrusted-web-page source=\"s189, s100, s143, s172\">\nThe passages do not give the combined FY26 share of revenue from all largest customers. The investor chart (emmvee_tr.pdf, Q2 FY27, p.11) shows the largest customer at 19% of revenue in FY26, and the top 5 and top 10 shares for FY26 are not separated from their other chart values. The concentration note for the consolidated and standalone accounts is not shown in the passages.\n[s189] emmvee_tr.pdf, Q2 FY27, page 11: \"Largest Customer Top 5 Top 10\"\n[s100] emmvee.pdf, FY26, page 84 (amounts in INR Lakh): \"Details of concentration of revenue are included in Note 34.\"\n[s143] emmvee.pdf, FY26, page 119 (amounts in INR Lakh): \"Details of concentration of revenue are included in Note 36.\"\n[s172] immvee_transcipt.pdf, Q2 FY27, page 13: \"the largest customer has increased to 44% in Q2 versus 19% in FY26. If you can shed some light on\"\nNot in the pages read: Combined FY26 revenue share of all largest customers (top 5 / top 10), consolidated and standalone\n</untrusted-web-page>",
+  "pages": [
+   "s142",
+   "s98",
+   "s62",
+   "s123",
+   "s106",
+   "s97",
+   "s77",
+   "s93",
+   "s12",
+   "s143",
+   "s78",
+   "s172",
+   "s189",
+   "s5",
+   "s10",
+   "s100",
+   "s136",
+   "s7",
+   "s164",
+   "s162",
+   "s185",
+   "s188"
+  ],
+  "result": "answered in part",
+  "again": [
+   "major customers revenue share",
+   "significant customers revenue",
+   "concentration of revenue",
+   "customer contributed revenue"
+  ],
+  "missing": "A single combined share of FY26 revenue for all largest customers; the consolidated and standalone tables differ.",
+  "missingFound": "answered in part",
+  "leftOut": {
+   "answer": "The consolidated accounts' major customers note (Note 34.5) gives FY26 revenue shares of Customer A 15.12%, Customer B 15.93% and Customer C nil, totalling 31.05% for the top two named customers. The standalone note (36.3) shows FY26 shares of Customer B 40.73%, Customer E 11.42% and Customer F 10.99%, which is a different basis. The passages do not give a combined total for the largest customers.",
+   "notInQuotes": [
+    31.05
+   ]
+  }
+ },
+ {
+  "id": "emmvee-claims",
+  "text": "<untrusted-web-page source=\"s95\">\nAt 31 March 2026 the Group's claims not acknowledged as debt (matters under appeals) were: Customs duty INR 1,812.08 lakhs; Goods and service tax (including value added tax) INR 614.65 lakhs; Service taxes INR 42.03 lakhs. These are from the consolidated accounts (note 32.1).\n[s95] emmvee.pdf, FY26, page 79 (amounts in INR Lakh): \"Customs duty | Mar-26: 1,812.08 | Mar-25: 806.50\"\n[s95] emmvee.pdf, FY26, page 79 (amounts in INR Lakh): \"Goods and service tax (including value added tax) | Mar-26: 614.65 | Mar-25: 1,079.94\"\n[s95] emmvee.pdf, FY26, page 79 (amounts in INR Lakh): \"Service taxes | Mar-26: 42.03 | Mar-25: 42.03\"\n</untrusted-web-page>",
+  "pages": [
+   "s139",
+   "s122",
+   "s95",
+   "s82",
+   "s126",
+   "s10",
+   "s77",
+   "s76",
+   "s127",
+   "s80",
+   "s147"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "premier-quarter",
+  "text": "<untrusted-web-page source=\"s365, s364, s316\">\nQ2 FY27 revenue from operations was INR26,318.52 million (consolidated), against INR total income of INR26,560.44 million; the passages do not give the Q2 FY26 revenue from operations figure. Q2 FY27 PAT was INR4,623.86 million (consolidated), up 30.82% from INR3,534.39 million in Q2 FY26 (per the investor presentation). The management call put total revenue growth at 38.2% Y-o-Y to INR2,656 crores and PAT growth at 30.8% Y-o-Y to INR462 crores.\n[s365] premier_investir.pdf, Q2 FY27, page 32 (amounts in INR Mn): \"Revenue from operations 25,096.97 1,221.55 26,318.52\"\n[s364] premier_investir.pdf, Q2 FY27, page 31 (amounts in INR Mn): \"PAT | Q2 FY27: 4,623.86 | Q2 FY26: 3,534.39 | YoY (%): 30.82% | Q1 FY27: 4,719.18 | QoQ (%): -2.02%\"\n[s316] premier_transcript.pdf, Q2 FY27, page 3: \"total revenue increasing by 38.2% Y-o-Y to INR2,656 crores on a consol basis.\"\n[s365] premier_investir.pdf, Q2 FY27, page 32 (amounts in INR Mn): \"Total Income 25,320.14 1,240.30 26,560.44\"\n[s316] premier_transcript.pdf, Q2 FY27, page 3: \"EBITDA and PAT have grown by 17.8% and 30.8% Y-o-Y to INR760 crores and INR462 crores\"\nNot in the pages read: Q2 FY26 revenue from operations (only total income growth of 38.2% is given in the call).\n</untrusted-web-page>",
+  "pages": [
+   "s316",
+   "s326",
+   "s365",
+   "s332",
+   "s321",
+   "s319",
+   "s323",
+   "s364",
+   "s333",
+   "s314",
+   "s334"
+  ],
+  "result": "answered",
+  "leftOpen": "Q2 FY26 revenue from operations (only total income growth of 38.2% is given in the call)."
+ },
+ {
+  "id": "premier-year",
+  "text": "<untrusted-web-page source=\"s215\">\nConsolidated revenue from operations was ₹78,243.74 million for FY26 against ₹65,187.45 million in FY25. Consolidated profit for the year was ₹15,096.89 million in FY26 against ₹9,371.32 million in FY25 (consolidated statement of profit and loss, year ended March 31, 2026).\n[s215] premier_annuka.pdf, FY26, page 216 (amounts in INR Mn): \"Revenue from operations 23 78,243.74 65,187.45\"\n[s215] premier_annuka.pdf, FY26, page 216 (amounts in INR Mn): \"Profit for the year | Mar-26: 15,096.89 | FY25: 9,371.32\"\n</untrusted-web-page>",
+  "pages": [
+   "s287",
+   "s200",
+   "s274",
+   "s215",
+   "s37",
+   "s235",
+   "s222",
+   "s209",
+   "s206",
+   "s223",
+   "s220",
+   "s261",
+   "s233"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "premier-cash",
+  "text": "<untrusted-web-page source=\"s216\">\nNet cash flows from operating activities (A) in the consolidated accounts were INR 12,610.56 million in FY26 (year ended March 31, 2026), against INR 13,480.45 million in FY25.\n[s216] premier_annuka.pdf, FY26, page 217 (amounts in INR Mn): \"Net cash flows from operating activities (A) | Mar-26: 12,610.56 | FY25: 13,480.45\"\n</untrusted-web-page>",
+  "pages": [
+   "s234",
+   "s155",
+   "s216",
+   "s227",
+   "s217",
+   "s235",
+   "s140",
+   "s141",
+   "s286",
+   "s230"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "premier-orders",
+  "text": "<untrusted-web-page source=\"s347\">\nAs on 30 September 2026 (Q2 FY27), the order book is 10,729 MW and INR 166 Bn. The split by geography shows Export at 1% and Domestic at 99%, so exports are about 1% of the order book.\n[s347] premier_investir.pdf, Q2 FY27, page 14 (amounts in INR Bn): \"10,729\nMW\n166\nINR Bn\"\n[s347] premier_investir.pdf, Q2 FY27, page 14 (amounts in INR Bn): \"Export\n1%\nDomestic\n99%\"\n</untrusted-web-page>",
+  "pages": [
+   "s352",
+   "s347",
+   "s327",
+   "s326",
+   "s322",
+   "s316",
+   "s325",
+   "s14",
+   "s131",
+   "s235",
+   "s350"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "premier-expansion",
+  "text": "<untrusted-web-page source=\"s322, s316, s318\">\nManagement guided that the 7 GW Naidupeta plant will ramp up to about 25%-30% CUF in December, then gradually move towards about 70% CUF by end of March (Sudhir Moola, Q2 FY27 call). Commercial production from the new 7 GW TOPCon cell line was expected to start later in the month of the call (November).\n[s322] premier_transcript.pdf, Q2 FY27, page 9: \"We expect to do about 25%-30% CUF ramp-up in December on the Naidupeta plant, and gradually move towards about 70% CUF by end of March.\"\n[s316] premier_transcript.pdf, Q2 FY27, page 3: \"Trial runs are currently underway, and commercial production is expected to start later this month.\"\n[s318] premier_transcript.pdf, Q2 FY27, page 5: \"Naidupeta, very next to our 7 GW plant, have been in position for that plant. Water allocation\"\n</untrusted-web-page>",
+  "pages": [
+   "s316",
+   "s368",
+   "s338",
+   "s350",
+   "s317",
+   "s353",
+   "s325",
+   "s318",
+   "s322",
+   "s369",
+   "s327",
+   "s323",
+   "s363",
+   "s324"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "hitachi-quarter",
+  "text": "<untrusted-web-page source=\"s298\">\nRevenue from operations was Rs 2,996.5 crores in Q2 FY27, up 63.5% YoY. PBT was Rs 430.4 crores in Q2 FY27, up 22% YoY. These are from the CFO's remarks on the Q2 FY27 call; the passages do not say whether these figures are consolidated or standalone.\n[s298] Hitachi Energy India Limited “Q2 FY27 Analyst Conference Call ..., Q2 FY27, page 8: \"Revenue from operations was Rs 2,996.5 crores with the robust execution of the order backlog, and\nwe achieved 63.5% growth Y-o-Y on the revenues.\"\n[s298] Hitachi Energy India Limited “Q2 FY27 Analyst Conference Call ..., Q2 FY27, page 8: \"On profitability, PBT grew by 22% YoY to Rs 430.4 crores in Q2FY27 and QoQ PBT growth was\n10.5%.\"\n</untrusted-web-page>",
+  "pages": [
+   "s296",
+   "s298",
+   "s299",
+   "s305",
+   "s297",
+   "s295",
+   "s294",
+   "s303",
+   "s304",
+   "s302"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "hitachi-orders",
+  "text": "<untrusted-web-page source=\"s296, s298\">\nThe order backlog at the close of Q2 FY27 was Rs 33,335.4 crores, per the management's remarks on the Q2 FY27 analyst call. In Q2 FY27 the company booked orders of Rs 4,120.8 crores, which is the latest quarter's order intake.\n[s296] Hitachi Energy India Limited “Q2 FY27 Analyst Conference Call ..., Q2 FY27, page 6: \"we closed the quarter with a strong order backlog of Rs 33,335.4 crores\"\n[s298] Hitachi Energy India Limited “Q2 FY27 Analyst Conference Call ..., Q2 FY27, page 8: \"the order booking was Rs 4,120.8 crores\"\n</untrusted-web-page>",
+  "pages": [
+   "s13",
+   "s298",
+   "s166",
+   "s296",
+   "s41",
+   "s297",
+   "s56",
+   "s54",
+   "s301",
+   "s295",
+   "s145",
+   "s53",
+   "s218"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "hitachi-year",
+  "text": "<untrusted-web-page source=\"s228\">\nRevenue from operations was ₹6,384.93 Crores in FY25 against ₹5,237.49 Crores in FY24. Profit for the year (profit after tax) was ₹383.98 Crores in FY25 against ₹163.78 Crores in FY24. These are from the standalone statement of profit and loss for the year ended March 31, 2025.\n[s228] HITACHI - bsmedia.business-standard.com, FY25, page 228 (amounts in INR Cr): \"Revenue from operations 23 6,384.93 5,237.49\"\n[s228] HITACHI - bsmedia.business-standard.com, FY25, page 228 (amounts in INR Cr): \"Profit for the year | Mar-25: 383.98 | FY24: 163.78\"\n</untrusted-web-page>",
+  "pages": [
+   "s145",
+   "s228",
+   "s273",
+   "s283",
+   "s167",
+   "s141",
+   "s229",
+   "s259",
+   "s249",
+   "s73",
+   "s230"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "hitachi-cash",
+  "text": "<untrusted-web-page source=\"s229\">\nNet cash flow from operating activities was INR 1,493.77 crore in FY25 (year ended March 31, 2025), against INR 252.31 crore in FY24. Cash generated from operations before direct taxes was INR 1,650.62 crore in FY25 and INR 303.02 crore in FY24. The statement is from the Hitachi Energy India Limited statement of cash flows; it does not say whether it is consolidated or standalone.\n[s229] HITACHI - bsmedia.business-standard.com, FY25, page 229 (amounts in INR Cr): \"Net cash flow from / (used in) operating activities | FY25: 1,493.77 | FY24: 252.31\"\n[s229] HITACHI - bsmedia.business-standard.com, FY25, page 229 (amounts in INR Cr): \"Cash generated from operations | FY25: 1,650.62 | FY24: 303.02\"\n</untrusted-web-page>",
+  "pages": [
+   "s229",
+   "s242",
+   "s251",
+   "s266",
+   "s244",
+   "s248",
+   "s240",
+   "s234",
+   "s215",
+   "s127",
+   "s270"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "hitachi-share",
+  "text": "<untrusted-web-page source=\"s306\">\nManagement claims a 50% market share for HVDC projects, said by Venu Nuguri (Managing Director & CEO) on the Q2 FY27 analyst conference call.\n[s306] Hitachi Energy India Limited “Q2 FY27 Analyst Conference Call ..., Q2 FY27, page 16: \"But for HVDC,\nwe have 50% market share.\"\n</untrusted-web-page>",
+  "pages": [
+   "s50",
+   "s41",
+   "s306",
+   "s57",
+   "s146",
+   "s271",
+   "s36",
+   "s243",
+   "s302",
+   "s213",
+   "s297",
+   "s97"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "bosch-quarter",
+  "text": "<untrusted-web-page source=\"s152\">\nConsolidated: revenue from operations for July-September 2026 was INR76,551 million, up 28.2% over July-September 2025. EBITDA for July-September 2026 was INR10,371 million, up 23.2% over the same quarter of the previous year.\n[s152] “Bosch Limited 2Q FY '26-'27 Post Results Conference Call ..., Q2 FY27, page 4: \"revenue from operations in July-September 2026 stood at INR76,551 million, which grew by 28.2% over July-September 2025\"\n[s152] “Bosch Limited 2Q FY '26-'27 Post Results Conference Call ..., Q2 FY27, page 4: \"The EBITDA for July-September '26 was INR10,371 million, which grew by 23.2% over the same quarter of previous year.\"\n</untrusted-web-page>",
+  "pages": [
+   "s152",
+   "s153",
+   "s156",
+   "s155",
+   "s164",
+   "s160",
+   "s151",
+   "s158",
+   "s159",
+   "s162"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "bosch-driver",
+  "text": "<untrusted-web-page source=\"s151\">\nBosch Chassis Systems India Private Limited (RBIC) is included in the group's figures for the first time in Q2 FY27. Bosch Limited acquired it on 1st July 2026, and its consolidated results include it from that date.\n[s151] “Bosch Limited 2Q FY '26-'27 Post Results Conference Call ..., Q2 FY27, page 3: \"Following Bosch Limited's acquisition of Bosch Chassis Systems India Private Limited on 1st July 2026, the consolidated financial results for Q2 FY27 incorporate the performance of this wholly owned subsidiary for the first time.\"\n</untrusted-web-page>",
+  "pages": [
+   "s155",
+   "s152",
+   "s153",
+   "s156",
+   "s157",
+   "s161",
+   "s151",
+   "s154",
+   "s159",
+   "s160"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "bosch-year",
+  "text": "<untrusted-web-page source=\"s155\">\nThe newly acquired chassis company is Bosch Chassis Systems India Private Limited (RBIC). It closed FY25-'26 with revenue of INR48,935 million and a PAT of INR5,891 million.\n[s155] “Bosch Limited 2Q FY '26-'27 Post Results Conference Call ..., Q2 FY27, page 7: \"RBIC closed FY25-'26 with INR48,935 million in revenue, delivering an EBITDA of INR9,045 million and a PAT of INR5,891 million.\"\n</untrusted-web-page>",
+  "pages": [
+   "s152",
+   "s153",
+   "s156",
+   "s162",
+   "s151",
+   "s155",
+   "s159",
+   "s158",
+   "s161"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "bosch-guidance",
+  "text": "<untrusted-web-page source=\"s151\">\nManagement expects flat to modest growth in the two-wheeler market in Q3 FY27, relative to a high prior-year base. This is the outlook stated by Guruprasad Mudlapur, Managing Director, on the Bosch Limited 2Q FY27 post-results call.\n[s151] “Bosch Limited 2Q FY '26-'27 Post Results Conference Call ..., Q2 FY27, page 3: \"We expect flat to modest growth in Q3 FY27 relative to a high prior-year base.\"\n[s151] “Bosch Limited 2Q FY '26-'27 Post Results Conference Call ..., Q2 FY27, page 3: \"Annamalai Jayaraj: Good day and welcome to Bosch Limited 2Q FY 2026-'27 Post-Result Conference Call hosted\"\n</untrusted-web-page>",
+  "pages": [
+   "s153",
+   "s157",
+   "s151",
+   "s152",
+   "s164",
+   "s155",
+   "s165",
+   "s162",
+   "s156"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "hexaware-quarter",
+  "text": "<untrusted-web-page source=\"s21\">\nLatest quarter revenue was $411.9 million, up 4.3% year-on-year (4.5% in constant currency), and INR 39,331 million, up 12.9% year-on-year. The passages give growth rates only, not the prior-year quarter's dollar or rupee amounts. Source: Q2 FY27 / Q3 CY26 earnings call transcript.\n[s21] Transcript - Hexaware_Q3CY26_Earnings_Call (2), Q2 FY27, page 6: \"revenue for the quarter came in $411.9 million. This represented sequential growth of 1.6% and YoY growth of 4.3%.\"\n[s21] Transcript - Hexaware_Q3CY26_Earnings_Call (2), Q2 FY27, page 6: \"In Rupee terms, revenue was INR 39,331 million up 2.3% sequentially and 12.9% YoY.\"\n[s21] Transcript - Hexaware_Q3CY26_Earnings_Call (2), Q2 FY27, page 6: \"represented sequential growth of 1.6% and YoY growth of 4.3%. In constant currency terms, revenue grew over 1.7% sequentially and 4.5% YoY. In Rupee terms, revenue was INR 39,331\"\nNot in the pages read: Prior-year quarter revenue amounts in dollars and rupees (only the YoY growth rates are given).\n</untrusted-web-page>",
+  "pages": [
+   "s21",
+   "s5",
+   "s26",
+   "s24",
+   "s4",
+   "s22",
+   "s31",
+   "s6",
+   "s34",
+   "s23"
+  ],
+  "result": "answered",
+  "leftOpen": "Prior-year quarter revenue amounts in dollars and rupees (only the YoY growth rates are given)."
+ },
+ {
+  "id": "hexaware-driver",
+  "text": "<untrusted-web-page source=\"s21\">\nReported EBIT margin for the latest quarter (Q3 CY26 / Q2 FY27) was 12.2%, and the adjusted EBIT margin was 13.8%, with 160 bps of items adjusted for. Figures are as stated by management on the earnings call.\n[s21] Transcript - Hexaware_Q3CY26_Earnings_Call (2), Q2 FY27, page 6: \"On margins, reported EBIT for the quarter was at 12.2%. This quarter included 160 bps of items that we have adjusted for, resulting in an adjusted EBIT margin of 13.8%.\"\n</untrusted-web-page>",
+  "pages": [
+   "s22",
+   "s21",
+   "s24",
+   "s29",
+   "s13",
+   "s4",
+   "s23",
+   "s26",
+   "s6",
+   "s19"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "hexaware-year",
+  "text": "<untrusted-web-page source=\"s24\">\nEPS for the latest quarter (Q3 FY27) was 7.06, up 16.1% year-on-year (and up 30.7% sequentially, supported by the earn-out reversal). The passage gives the growth percentage but not the prior-year EPS figure itself.\n[s24] Transcript - Hexaware_Q3CY26_Earnings_Call (2), Q2 FY27, page 9: \"EPS for the quarter was 7.06, up 30.7% sequentially and 16.1% year-on-year.\"\nNot in the pages read: The prior-year quarter's EPS amount in absolute terms.\n</untrusted-web-page>",
+  "pages": [
+   "s31",
+   "s8",
+   "s22",
+   "s26",
+   "s15",
+   "s5",
+   "s24",
+   "s6",
+   "s17",
+   "s23",
+   "s30"
+  ],
+  "result": "answered",
+  "leftOpen": "The prior-year quarter's EPS amount in absolute terms."
+ },
+ {
+  "id": "hexaware-cash",
+  "text": "<untrusted-web-page source=\"s24\">\nFor the December quarter (Q3 CY26, Q2 FY27), closing cash and investment balance was close to $200 million, up $23 million sequentially, per CFO Vikash Jain. The company said it is debt-free.\n[s24] Transcript - Hexaware_Q3CY26_Earnings_Call (2), Q2 FY27, page 9: \"Our closing cash and investment balance was close to $200 million, an increase of $23 million\"\n[s24] Transcript - Hexaware_Q3CY26_Earnings_Call (2), Q2 FY27, page 9: \"We continue to be debt-free.\"\n</untrusted-web-page>",
+  "pages": [
+   "s24",
+   "s7",
+   "s3",
+   "s20",
+   "s16",
+   "s1",
+   "s23",
+   "s12",
+   "s21",
+   "s6",
+   "s4",
+   "s33"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "hexaware-pledge",
+  "text": "<untrusted-web-page source=\"s9, s29, s19, s11, s34, s33, s22, s23, s31, s21, s8, s4\">\nThe answer is not in the passages found (pages s9, s29, s19, s11, s34, s33, s22, s23, s31, s21, s8, s4). Try other words.\nThe closest printed lines, which may be about another period or thing:\n[s21] \"In terms of our financial performance, revenue for the quarter came in $411.9 million.\"\n</untrusted-web-page>\n<untrusted-web-page source=\"s21, s5, s26, s36, s25\">\nThe answer is not in the passages found (pages s21, s5, s26, s36, s25). The passages do not say what share of their holding the promoters have pledged. They are earnings call transcripts covering revenue, margins, one-time items and guidance only. Try other words.\n</untrusted-web-page>",
+  "pages": [
+   "s9",
+   "s29",
+   "s19",
+   "s11",
+   "s34",
+   "s33",
+   "s22",
+   "s23",
+   "s31",
+   "s21",
+   "s8",
+   "s4",
+   "s5",
+   "s26",
+   "s36",
+   "s25"
+  ],
+  "result": "not found",
+  "again": [
+   "promoter shareholding pledged",
+   "shares pledged by promoters",
+   "encumbered shares promoter holding"
+  ]
+ },
+ {
+  "id": "ultratech-quarter",
+  "text": "<untrusted-web-page source=\"s46, s47\">\nConsolidated Operating EBITDA for Q2 FY27 was INR 3,721 Cr versus INR 3,094 Cr in Q2 FY26, and consolidated PAT was INR 1,501 Cr versus INR 1,238 Cr in Q2 FY26. Both are from the consolidated accounts; the standalone figures were Operating EBITDA INR 3,304 Cr (vs 2,770 Cr) and PAT INR 1,332 Cr (vs 1,064 Cr).\n[s46] UltraTech Cement Limited Q2FY27 Results, Q2 FY27, page 30 (standalone accounts) (amounts in INR Cr): \"Operating EBITDA 2,770 3,094 3,304 3,721\"\n[s47] UltraTech Cement Limited Q2FY27 Results, Q2 FY27, page 31 (standalone accounts) (amounts in INR Cr): \"PAT 1,064 1,238 1,332 1,501\"\nThese pages are about the parent company alone. Do not give this as the whole group's: ask for the consolidated accounts, or say it is the parent's.\n</untrusted-web-page>",
+  "pages": [
+   "s47",
+   "s8",
+   "s3",
+   "s46",
+   "s15",
+   "s4",
+   "s2",
+   "s5",
+   "s13",
+   "s12",
+   "s7",
+   "s35",
+   "s25",
+   "s49",
+   "s11",
+   "s16",
+   "s56"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "ultratech-driver",
+  "text": "<untrusted-web-page source=\"s18\">\nOperating EBITDA per tonne was Rs. 974 in Q2 FY27, up Rs. 60 vs Q2 FY26. (A part was left out, as its figures could not be matched to a printed line.)\n[s18] UltraTech Cement Limited Q2FY27 Results, Q2 FY27, page 2 (amounts in INR Cr): \"Volume (MnT)\n33.9 → 38.2\"\n[s18] UltraTech Cement Limited Q2FY27 Results, Q2 FY27, page 2 (amounts in INR Cr): \"Op. EBITDA/t\nRs. 974\n▲ +Rs. 60\"\n</untrusted-web-page>",
+  "pages": [
+   "s3",
+   "s12",
+   "s18",
+   "s14",
+   "s16",
+   "s8",
+   "s5",
+   "s6",
+   "s4",
+   "s13",
+   "s2",
+   "s42",
+   "s43"
+  ],
+  "result": "answered in part",
+  "leftOut": {
+   "answer": "UltraTech's volume rose from 33.9 MnT in Q2 FY26 to 38.2 MnT in Q2 FY27, up 12.7% (the slide shows +12.9%). Operating EBITDA per tonne was Rs. 974 in Q2 FY27, up Rs. 60 vs Q2 FY26.",
+   "notInQuotes": [
+    12.9
+   ]
+  }
+ },
+ {
+  "id": "ultratech-expansion",
+  "text": "<untrusted-web-page source=\"s29\">\nUltraTech's capacity expansion roadmap (Q2FY27 results presentation) shows a capacity addition of 16.3 mtpa planned for FY27 and 29.8 mtpa planned for FY28 (cement capacity, mtpa).\n[s29] UltraTech Cement Limited Q2FY27 Results, Q2 FY27, page 13: \"Capacity addition in FY27 16.3\"\n[s29] UltraTech Cement Limited Q2FY27 Results, Q2 FY27, page 13: \"Capacity addition in FY28 29.8\"\n</untrusted-web-page>",
+  "pages": [
+   "s10",
+   "s9",
+   "s29",
+   "s49",
+   "s15",
+   "s4",
+   "s48",
+   "s53",
+   "s28",
+   "s24",
+   "s6",
+   "s31",
+   "s25",
+   "s35"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "ultratech-guidance",
+  "text": "<untrusted-web-page source=\"s13, s18\">\nManagement targets an EBITDA of INR1,400 per tonne at exit March 2028, per an analyst's reference to the company's \"exit March '28 vision or guidance\". CEO Atul Daga said \"Business as usual is what my expectation is to deliver that INR1,400\" and that cost pressures would be covered by price increases, so \"we will deliver our commitment.\" This is management's stated expectation, not a delivered result; the current figure is Op. EBITDA/t of Rs. 974 in Q2 FY27.\n[s13] “UltraTech Cement Limited Q2 FY27 Earnings Conference Call ..., Q2 FY27, page 13: \"Pinakin: Sir, I have one question. We had a INR1,400 EBITDA per ton exit March '28 vision or guidance.\"\n[s13] “UltraTech Cement Limited Q2 FY27 Earnings Conference Call ..., Q2 FY27, page 13: \"Business as usual is what my expectation is to deliver that INR1,400. If the cost pressures come in, they will get covered by price increases. So yes, we will deliver our commitment.\"\n[s18] UltraTech Cement Limited Q2FY27 Results, Q2 FY27, page 2 (amounts in INR Cr): \"Op. EBITDA/t\nRs. 974\n▲ +Rs. 60\"\nNot in the pages read: Whether the March 2028 target has been achieved is not yet known; the passages only show management's expectation.\n</untrusted-web-page>",
+  "pages": [
+   "s54",
+   "s13",
+   "s10",
+   "s15",
+   "s18",
+   "s3",
+   "s21",
+   "s12",
+   "s16",
+   "s8",
+   "s9",
+   "s5"
+  ],
+  "result": "answered",
+  "leftOpen": "Whether the March 2028 target has been achieved is not yet known; the passages only show management's expectation."
+ },
+ {
+  "id": "ultratech-pledge",
+  "text": "<untrusted-web-page source=\"s15, s47, s14, s12, s10, s53, s5, s13, s6, s11, s4\">\nThe answer is not in the passages found (pages s15, s47, s14, s12, s10, s53, s5, s13, s6, s11, s4). Try other words.\n</untrusted-web-page>",
+  "pages": [
+   "s15",
+   "s47",
+   "s14",
+   "s12",
+   "s10",
+   "s53",
+   "s5",
+   "s13",
+   "s6",
+   "s11",
+   "s4"
+  ],
+  "result": "not found"
+ },
+ {
+  "id": "apollo-quarter",
+  "text": "<untrusted-web-page source=\"s7, s34, s35\">\nThe passages give the latest quarter (Q2 FY27) only for the HealthCo segment and AHLL, not the group. Consolidated Q2 FY27 figures are shown on page 5: Total revenue growth YoY of 23% and EBITDA (Post Ind AS) growth YoY of 20%, with PAT growth of 64% to Rs. 1,205 Mn for HealthCo. The group-level revenue, EBITDA and PAT values in INR are not clearly legible in the extracted table.\n[s7] APOLLO HOSPITALS ENTERPRISE LIMITED, Q2 FY27, page 5: \"Financial Performance Snapshot Q2FY27\"\n[s34] APOLLO HOSPITALS ENTERPRISE LIMITED, Q2 FY27, page 32 (amounts in INR Mn): \"PAT increased 64% to Rs. 1,205 Mn in Q2’FY 27, compared to Rs. 734 Mn in Q2’FY26.\"\n[s34] APOLLO HOSPITALS ENTERPRISE LIMITED, Q2 FY27, page 32 (amounts in INR Mn): \"o Platform GMV grew 20%, while Core Segment GMV grew (27% YoY Growth) : Rs 5,708 Mn\"\n[s35] APOLLO HOSPITALS ENTERPRISE LIMITED, Q2 FY27, page 33 (amounts in INR Mn): \"o Health Co Revenue growth @23% growth in H1’ FY27 vs H1’ FY26 excluding closure of non\"\nNot in the pages read: Group consolidated Q2 FY27 revenue, EBITDA and PAT values in INR with their YoY growth are not clearly legible; growth percentages for the group PAT are not given.\n</untrusted-web-page>\n<untrusted-web-page source=\"s14\">\nQ2 FY27 consolidated Total Revenues were ₹76,149 mio, up 23% YoY from ₹61,888 mio; EBITDA was ₹11,910 mio, up 29% from ₹9,244 mio; PAT (Reported) was ₹6,301 mio, up 32% from ₹4,773 mio (Q2 FY26). The PAT growth figure is given on the page as 32%, so the open part is resolved from the consolidated Q2 FY27 page.\n[s14] APOLLO HOSPITALS ENTERPRISE LIMITED, Q2 FY27, page 12: \"Overall Consolidated Revenue grew by 23% to ` 76,149 mio.\"\n[s14] APOLLO HOSPITALS ENTERPRISE LIMITED, Q2 FY27, page 12: \"EBITDA grew by 29% to ` 11,910 mio.\"\n[s14] APOLLO HOSPITALS ENTERPRISE LIMITED, Q2 FY27, page 12: \"Consolidated PAT grew by 32% to ` 6,301 mio.\"\n[s14] APOLLO HOSPITALS ENTERPRISE LIMITED, Q2 FY27, page 12: \"Total Revenues 31,690 3,592 26,606 61,888\"\n[s14] APOLLO HOSPITALS ENTERPRISE LIMITED, Q2 FY27, page 12: \"PAT (Reported) 4,082 (40) 731 4,773\"\n[s14] APOLLO HOSPITALS ENTERPRISE LIMITED, Q2 FY27, page 12: \"EBITDA 7,800 342 1,102 9,244\"\n</untrusted-web-page>",
+  "pages": [
+   "s35",
+   "s7",
+   "s34",
+   "s41",
+   "s8",
+   "s28",
+   "s12",
+   "s4",
+   "s30",
+   "s1",
+   "s13",
+   "s14",
+   "s15",
+   "s6",
+   "s20",
+   "s29",
+   "s38",
+   "s17",
+   "s10",
+   "s9",
+   "s24",
+   "s26",
+   "s31"
+  ],
+  "result": "answered in part",
+  "again": [
+   "consolidated profit after tax Q2 FY27",
+   "Q2 FY27 consolidated revenue from operations",
+   "Apollo Hospitals consolidated EBITDA quarter"
+  ],
+  "missing": "Group consolidated Q2 FY27 revenue, EBITDA and PAT values in INR with their YoY growth are not clearly legible; growth percentages for the group PAT are not given.",
+  "missingFound": "answered"
+ },
+ {
+  "id": "apollo-driver",
+  "text": "<untrusted-web-page source=\"s17\">\nIn Q2 FY27 occupancy was 73%, against 69% in Q2 FY26. Operating beds were 8,522 in Q2 FY27, against 8,050 in Q2 FY26, up 6% YoY. Both figures are from the Healthcare Services operating metrics table.\n[s17] APOLLO HOSPITALS ENTERPRISE LIMITED, Q2 FY27, page 15: \"Operating beds | Q2 FY27: 8,522 | Q2 FY26: 8,050 | YoY (%): 6%\"\n[s17] APOLLO HOSPITALS ENTERPRISE LIMITED, Q2 FY27, page 15: \"Occupancy 73% 69% 71% 67%\"\n</untrusted-web-page>",
+  "pages": [
+   "s17",
+   "s35",
+   "s11",
+   "s12",
+   "s34",
+   "s7",
+   "s8",
+   "s14",
+   "s15",
+   "s30",
+   "s1"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "apollo-pledge",
+  "text": "<untrusted-web-page source=\"s36, s37, s4, s14, s15, s7, s8, s10, s30, s29, s5, s19\">\nThe answer is not in the passages found (pages s36, s37, s4, s14, s15, s7, s8, s10, s30, s29, s5, s19). The passages do not say what share of the promoters' holding is pledged. They cover the Apollo HealthCo scheme, AHLL financials, and expansion plans only. Try other words.\n</untrusted-web-page>\n<untrusted-web-page source=\"s19, s22, s25, s24, s23, s21, s26, s34, s35, s20, s15, s38\">\nThe answer is not in the passages found (pages s19, s22, s25, s24, s23, s21, s26, s34, s35, s20, s15, s38). Try other words.\n</untrusted-web-page>",
+  "pages": [
+   "s36",
+   "s37",
+   "s4",
+   "s14",
+   "s15",
+   "s7",
+   "s8",
+   "s10",
+   "s30",
+   "s29",
+   "s5",
+   "s19",
+   "s22",
+   "s25",
+   "s24",
+   "s23",
+   "s21",
+   "s26",
+   "s34",
+   "s35",
+   "s20",
+   "s38"
+  ],
+  "result": "not found",
+  "again": [
+   "promoter shareholding pledged",
+   "shares pledged as percentage of promoter holding",
+   "encumbered shares promoter"
+  ]
+ },
+ {
+  "id": "sun-quarter",
+  "text": "<untrusted-web-page source=\"s62\">\nQ2 FY27 sales were ₹ 161,000 mn (₹ 161.0 bn), up 11.8% from ₹ 144,052 mn in Q2 FY26. Reported PAT was ₹ 19,885 mn in Q2 FY27 versus ₹ 31,180 mn in Q2 FY26, a decline; the page's summary states Profit After Tax of ₹ 19.8 bn for Q2 FY27.\n[s62] Q2 FY27 - media.eulerpool.com, Q2 FY27, page 4 (amounts in INR Mn): \"Sales | Q2 FY27: 1,61,000 | Q2 FY26: 1,44,052 | YoY (%): 11.8%\"\n[s62] Q2 FY27 - media.eulerpool.com, Q2 FY27, page 4 (amounts in INR Mn): \"Reported PAT 19,885 31,180 48,833 53,966\"\n[s62] Q2 FY27 - media.eulerpool.com, Q2 FY27, page 4 (amounts in INR Mn): \"Q2FY27 : Sales of ₹ 161.0 bn, 11.8% growth over last year, with Profit After Tax of ₹ 19.8 bn\"\n</untrusted-web-page>",
+  "pages": [
+   "s62",
+   "s61",
+   "s67",
+   "s68",
+   "s66",
+   "s64",
+   "s60",
+   "s65",
+   "s63",
+   "s71",
+   "s69"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "sun-year",
+  "text": "<untrusted-web-page source=\"s1\">\nConsolidated revenue from operations was ₹ 584,620.4 million in FY26 versus ₹ 525,784.4 million in the year before. Consolidated profit after tax was ₹ 115,645.2 million in FY26 versus ₹ 109,801.0 million in the year before (the printed row is \"Profit after tax\"; no separate \"profit for the year\" line is shown).\n[s1] Sun Pharmaceutical Industries Limited | Annual Report 2025-26, FY26, page 1 (amounts in INR Mn): \"Revenue from operations 207,546.4 229,774.0 584,620.4 525,784.4\"\n[s1] Sun Pharmaceutical Industries Limited | Annual Report 2025-26, FY26, page 1 (amounts in INR Mn): \"Profit after tax 26,234.2 42,280.8 115,645.2 109,801.0\"\n</untrusted-web-page>",
+  "pages": [
+   "s1",
+   "s2",
+   "s49",
+   "s4",
+   "s34",
+   "s25",
+   "s6",
+   "s35",
+   "s13",
+   "s26"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "sun-share",
+  "text": "<untrusted-web-page source=\"s65\">\nSun Pharma's India Formulations market share is 8.6% as of Sep'26, up from 8.3% in Sep'25, a gain of 0.3 percentage points over the year (per Pharmarack MAT Sep 2026, as stated in the Q2 FY27 presentation).\n[s65] Q2 FY27 - media.eulerpool.com, Q2 FY27, page 7 (amounts in INR Mn): \"Sustained market share growth; 0.3pp gain over the year to reach 8.6%\"\n[s65] Q2 FY27 - media.eulerpool.com, Q2 FY27, page 7 (amounts in INR Mn): \"8.3%\n8.6%\nSep'25 Sep'26\"\n</untrusted-web-page>",
+  "pages": [
+   "s65",
+   "s67",
+   "s64",
+   "s34",
+   "s2",
+   "s48",
+   "s61",
+   "s51",
+   "s12",
+   "s9",
+   "s68",
+   "s4"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "sun-dividend",
+  "text": "<untrusted-web-page source=\"s2\">\nFor FY26 (year ended 31 March 2026), the Board declared an interim dividend of ₹ 11.00 per equity share of ₹ 1.00 each and recommended a final dividend of ₹ 5.00 per equity share of face value ₹ 1.00 each, making a total of ₹ 16.00 per share. The final dividend is subject to shareholder approval at the 34th AGM.\n[s2] Sun Pharmaceutical Industries Limited | Annual Report 2025-26, FY26, page 2: \"the Board has declared an interim dividend of ₹ 11.00 (Rupees Eleven only) per equity share of ₹ 1.00 (Rupee One only) each\"\n[s2] Sun Pharmaceutical Industries Limited | Annual Report 2025-26, FY26, page 2: \"the Board has recommended a final dividend of ₹ 5.00 (Rupees Five only) per equity share of face value ₹ 1.00 (Rupee One only) each\"\n[s2] Sun Pharmaceutical Industries Limited | Annual Report 2025-26, FY26, page 2: \"[previous year ₹ 16.00 (Rupees Sixteen only) per equity share\"\n[s2] Sun Pharmaceutical Industries Limited | Annual Report 2025-26, FY26, page 2: \"shareholders at the ensuing 34th Annual General Meeting\"\n</untrusted-web-page>",
+  "pages": [
+   "s2",
+   "s44",
+   "s3",
+   "s50",
+   "s43",
+   "s13",
+   "s32",
+   "s53",
+   "s25",
+   "s51"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "sun-customers",
+  "text": "<untrusted-web-page source=\"s15, s49, s37, s1, s2, s34, s6, s12, s31, s51\">\nThe answer is not in the passages found (pages s15, s49, s37, s1, s2, s34, s6, s12, s31, s51). The passages do not state what share of sales came from the ten largest customers. Try other words.\nThe closest printed lines, which may be about another period or thing:\n[s1] \"Sales Trend – 5 Year View (₹ in Million)\"\n</untrusted-web-page>\n<untrusted-web-page source=\"s1, s63, s68, s67, s54, s35, s65, s53, s2, s3, s51, s5, s10, s4\">\nThe answer is not in the passages found (pages s1, s63, s68, s67, s54, s35, s65, s53, s2, s3, s51, s5, s10, s4). Try other words.\n</untrusted-web-page>",
+  "pages": [
+   "s15",
+   "s49",
+   "s37",
+   "s1",
+   "s2",
+   "s34",
+   "s6",
+   "s12",
+   "s31",
+   "s51",
+   "s63",
+   "s68",
+   "s67",
+   "s54",
+   "s35",
+   "s65",
+   "s53",
+   "s3",
+   "s5",
+   "s10",
+   "s4"
+  ],
+  "result": "not found",
+  "again": [
+   "ten largest customers",
+   "top ten customers",
+   "largest customers revenue share",
+   "customer concentration"
+  ]
+ },
+ {
+  "id": "infosys-year",
+  "text": "<untrusted-web-page source=\"s37, s293\">\nConsolidated revenue from operations was INR 1,78,650 crore in FY26 versus INR 1,62,990 crore in FY25, growing 9.6% YoY (Integrated Annual Report 2025-26, Board's report table). The consolidated Statement of Profit and Loss shows the same figures.\n[s37] Integrated Annual Report 2025-26 - Infosys, FY26, page 33 (amounts in INR Cr): \"Revenue from operations 1,48,819 1,36,592 9.0 1,78,650 1,62,990 9.6\"\n[s293] Integrated Annual Report 2025-26 - Infosys, FY26, page 287 (amounts in INR Cr): \"Revenue from operations 2.18 1,78,650 1,62,990\"\n</untrusted-web-page>",
+  "pages": [
+   "s37",
+   "s339",
+   "s280",
+   "s282",
+   "s293",
+   "s308",
+   "s340",
+   "s279",
+   "s341",
+   "s259",
+   "s348",
+   "s350"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "infosys-cash",
+  "text": "<untrusted-web-page source=\"s300\">\nConsolidated net cash generated by operating activities was ₹33,986 crore in FY26 (year ended March 31, 2026), compared with ₹35,694 crore in FY25 (year ended March 31, 2025).\n[s300] Integrated Annual Report 2025-26 - Infosys, FY26, page 294 (amounts in INR Cr): \"Net cash generated by operating activities 33,986 35,694\"\n</untrusted-web-page>",
+  "pages": [
+   "s300",
+   "s221",
+   "s84",
+   "s317",
+   "s339",
+   "s325",
+   "s42",
+   "s15",
+   "s282",
+   "s280",
+   "s293",
+   "s40",
+   "s327"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "infosys-customers",
+  "text": "<untrusted-web-page source=\"s325\">\nFor FY26 (year ended March 31, 2026), revenue from the top five customers was 12.9% and from the top ten customers was 20.5% (consolidated accounts, page 319). For FY25 the figures were 13.2% and 20.5%. (A part was left out, as its figures could not be matched to a printed line.)\n[s325] Integrated Annual Report 2025-26 - Infosys, FY26, page 319 (amounts in INR Cr): \"Revenue from top five customers 12.9 13.2\"\n[s325] Integrated Annual Report 2025-26 - Infosys, FY26, page 319 (amounts in INR Cr): \"Revenue from top ten customers 20.5 20.5\"\n</untrusted-web-page>",
+  "pages": [
+   "s245",
+   "s324",
+   "s325",
+   "s16",
+   "s223",
+   "s339",
+   "s258",
+   "s201",
+   "s196",
+   "s5",
+   "s283",
+   "s2"
+  ],
+  "result": "answered in part",
+  "leftOut": {
+   "answer": "For FY26 (year ended March 31, 2026), revenue from the top five customers was 12.9% and from the top ten customers was 20.5% (consolidated accounts, page 319). For FY25 the figures were 13.2% and 20.5%. The standalone company figures on page 240 are 12.7% and 20.5% for FY26.",
+   "notInQuotes": [
+    12.7
+   ]
+  }
+ },
+ {
+  "id": "infosys-dividend",
+  "text": "<untrusted-web-page source=\"s42\">\nFor FY26, the interim dividend was ₹23.00 per share (paid during the year ended March 31, 2026), and the Board recommended a final dividend of ₹25 per equity share on April 23, 2026, subject to AGM approval. Total dividend for FY26 is ₹48.00 per share (Integrated Annual Report 2025-26, page 38).\n[s42] Integrated Annual Report 2025-26 - Infosys, FY26, page 38 (amounts in INR Cr): \"Interim dividend 23.00 9,534 21.00 8,698\"\n[s42] Integrated Annual Report 2025-26 - Infosys, FY26, page 38 (amounts in INR Cr): \"Final dividend 25.00(1) 10,117(1) 22.00 9,116\"\n[s42] Integrated Annual Report 2025-26 - Infosys, FY26, page 38 (amounts in INR Cr): \"Total dividend 48.00 43.00\"\n</untrusted-web-page>",
+  "pages": [
+   "s248",
+   "s42",
+   "s328",
+   "s40",
+   "s329",
+   "s367",
+   "s124",
+   "s247",
+   "s327",
+   "s205",
+   "s287"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "infosys-claims",
+  "text": "<untrusted-web-page source=\"s267\">\nClaims against the Company not acknowledged as debts (standalone) were INR 1,944 crore at March 31, 2026 and INR 1,772 crore at March 31, 2025. Of these, income tax matters were INR 1,326 crore and INR 1,290 crore respectively. (A part was left out, as its figures could not be matched to a printed line.)\n[s267] Integrated Annual Report 2025-26 - Infosys, FY26, page 262 (amounts in INR Cr): \"Claims against the Company, not acknowledged as debts(1) 1,944 1,772\"\n[s267] Integrated Annual Report 2025-26 - Infosys, FY26, page 262 (amounts in INR Cr): \"claims against the Company not acknowledged as debts in respect of India income tax matters amounted to `1,326\ncrore and `1,290 crore, respectively.\"\n</untrusted-web-page>",
+  "pages": [
+   "s267",
+   "s350",
+   "s279",
+   "s124",
+   "s368",
+   "s16",
+   "s304",
+   "s210",
+   "s281",
+   "s351"
+  ],
+  "result": "answered in part",
+  "leftOut": {
+   "answer": "Claims against the Company not acknowledged as debts (standalone) were INR 1,944 crore at March 31, 2026 and INR 1,772 crore at March 31, 2025. Of these, income tax matters were INR 1,326 crore and INR 1,290 crore respectively. The consolidated figures for the Group were INR 3,117 crore and INR 2,953 crore.",
+   "notInQuotes": [
+    2953.0,
+    3117.0
+   ]
+  }
+ },
+ {
+  "id": "shriram-year",
+  "text": "<untrusted-web-page source=\"s49, s10\">\nGroup (consolidated) revenue from operations was Rs. 44,587 Million in FY 2025-26 (year ended March 31, 2026), up 25.60% from Rs. 35,498 Million in FY 2024-25. Standalone revenue from operations was Rs. 35,266 Million against Rs. 31,795 Million in the prior year.\n[s49] SPR AUTO TECHNOLOGIES LIMITED - files.tijorifinance.com, FY26, page 37: \"The Company’s consolidated revenue from operations during the year ended March 31, 2026, was Rs. 44,587 Million, which increased by 25.60% from Rs. 35,498 Million for the year ended March 31, 2025.\"\n[s10] SPR AUTO TECHNOLOGIES LIMITED - files.tijorifinance.com, FY26, page 10 (amounts in INR Mn): \"revenue from operations grew from Rs. 31,795 Million to Rs. 35,266 Million.\"\n</untrusted-web-page>",
+  "pages": [
+   "s10",
+   "s190",
+   "s196",
+   "s49",
+   "s197",
+   "s157",
+   "s148",
+   "s199",
+   "s16"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "shriram-cash",
+  "text": "<untrusted-web-page source=\"s157\">\nNet cash generated from operating activities (consolidated) was Rs. 6,250.50 million in FY26 (year ended 31 March 2026), against Rs. 4,343.79 million in FY25 (year ended 31 March 2025).\n[s157] SPR AUTO TECHNOLOGIES LIMITED - files.tijorifinance.com, FY26, page 132 (consolidated accounts) (amounts in INR Mn): \"Net cash generated from operating activities (A) 6,250.50 4,343.79\"\n</untrusted-web-page>",
+  "pages": [
+   "s158",
+   "s157",
+   "s113",
+   "s173",
+   "s192",
+   "s198",
+   "s193",
+   "s148",
+   "s162",
+   "s195",
+   "s5"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "shriram-customers",
+  "text": "<untrusted-web-page source=\"s190\">\nYes. Revenue from one customer amounting to Rs. 5,808.53 million (previous year Rs. 4,575.25 million) represents 10% or more of the Group's revenue from operations for the year ended 31 March 2026. This is from the consolidated accounts' segment note, not the parent company's standalone accounts.\n[s190] SPR AUTO TECHNOLOGIES LIMITED - files.tijorifinance.com, FY26, page 160 (consolidated accounts) (amounts in INR Mn): \"revenue from one customer amounting to Rs. 5,808.53 million\n(previous year Rs. 4,575.25 million) represents 10% or more of the Group’s revenue from operations.\"\nNot in the pages read: Parent company (standalone) customer figure is not given; the passage gives only the Group (consolidated) figure.\n</untrusted-web-page>",
+  "pages": [
+   "s140",
+   "s103",
+   "s148",
+   "s190",
+   "s167",
+   "s104",
+   "s120",
+   "s44",
+   "s150",
+   "s92",
+   "s133",
+   "s45",
+   "s184",
+   "s164"
+  ],
+  "result": "answered",
+  "leftOpen": "Parent company (standalone) customer figure is not given; the passage gives only the Group (consolidated) figure."
+ },
+ {
+  "id": "shriram-dividend",
+  "text": "<untrusted-web-page source=\"s213, s130\">\nThe total dividend for FY26 was Rs. 10/- per equity share: an interim dividend of Rs. 5/- (paid in February 2026) plus a final dividend of Rs. 5/- recommended by the Board on 11 May 2026, subject to shareholder approval at the AGM. This is stated in the standalone and consolidated notes (dividends, note 15 g).\n[s213] SPR AUTO TECHNOLOGIES LIMITED - files.tijorifinance.com, FY26, page 183: \"an Interim Dividend of Rs. 5/- per equity share of the face value of Rs. 10/- each fully paid up was paid in the month of February 2026.\"\n[s130] SPR AUTO TECHNOLOGIES LIMITED - files.tijorifinance.com, FY26, page 108 (standalone accounts) (amounts in INR Mn): \"This dividend together with the interim dividend of Rs. 5/- per equity share, aggregating total dividend to Rs. 10/- per equity share for the financial year 2025-26.\"\n</untrusted-web-page>",
+  "pages": [
+   "s130",
+   "s179",
+   "s213",
+   "s15",
+   "s16",
+   "s218",
+   "s41",
+   "s207",
+   "s216",
+   "s154",
+   "s178"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "quality-quarter",
+  "text": "<untrusted-web-page source=\"s243, s231\">\nIn Q2 FY27 (quarter ended 30 September 2026), consolidated Total Income was Rs. 294 Cr, up 34.1% YoY from Rs. 219 Cr in Q2 FY26. Profit After Tax was Rs. 63 Cr, up 80.1% YoY from Rs. 35 Cr in Q2 FY26.\n[s243] For QUALITY POWER ELECTRICAL EQUIPMENTS LIMITED, Q2 FY27, page 18 (amounts in INR Cr): \"Profit After Tax | Q2 FY27: 63 | Q2 FY26: 35 | YoY (%): 80.1%\"\n[s243] For QUALITY POWER ELECTRICAL EQUIPMENTS LIMITED, Q2 FY27, page 18 (amounts in INR Cr): \"Total Income | Q2 FY27: 294 | Q2 FY26: 219 | YoY (%): 34.1%\"\n[s231] For QUALITY POWER ELECTRICAL EQUIPMENTS LIMITED, Q2 FY27, page 6: \"Consolidated revenue grew by 38.7%\nto Rs. 285.45 Cr, while profit after tax increased by 80.1% to Rs. 63.33 Cr.\"\n</untrusted-web-page>",
+  "pages": [
+   "s231",
+   "s227",
+   "s226",
+   "s234",
+   "s235",
+   "s243",
+   "s233",
+   "s232",
+   "s228",
+   "s230",
+   "s245",
+   "s229"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "quality-orders",
+  "text": "<untrusted-web-page source=\"s227, s237, s5\">\nThe latest order book is approx. Rs. 2,010 Cr as on date (Q2 FY27 earnings presentation, quarter ended 30 September 2026); the consolidated order book chart shows Rs. 2,010 Cr for Q2 FY27. At the end of FY25 (Q4 FY25), the consolidated order book was Rs. 750 Cr per the chart.\n[s227] For QUALITY POWER ELECTRICAL EQUIPMENTS LIMITED, Q2 FY27, page 2: \"Rs. 2,010 Cr approx. Order Book as on date\"\n[s237] For QUALITY POWER ELECTRICAL EQUIPMENTS LIMITED, Q2 FY27, page 12 (amounts in INR Cr): \"Q4 FY25 Q1 FY26 Q2 FY26 Q3 FY26 Q4 FY26 Q1 FY27 Q2 FY27\"\n[s5] Intimation-Annual Report, FY25, page 5: \"a robust consolidated order backlog\nof almost ₹750 Crores\"\n</untrusted-web-page>",
+  "pages": [
+   "s237",
+   "s99",
+   "s31",
+   "s227",
+   "s103",
+   "s6",
+   "s160",
+   "s5",
+   "s220",
+   "s101",
+   "s239",
+   "s172"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "quality-year",
+  "text": "<untrusted-web-page source=\"s30, s108\">\nThe parent company's standalone profit for the year (Profit After Tax) was Rs. 303.11 million in FY25 (year ended 31 March 2025), against Rs. 175.44 million in FY24. Standalone profit before tax was Rs. 394.44 million in FY25 against Rs. 237.11 million in FY24 (per the statement of profit and loss).\n[s30] Intimation-Annual Report, FY25, page 30 (consolidated accounts) (amounts in INR Mn): \"Profit After Tax 303.11 175.44 1001.49 554.76\"\n[s108] Intimation-Annual Report, FY25, page 108 (standalone accounts) (amounts in INR Mn): \"Profit/(loss) before tax | FY25: 394.44 | FY24: 237.11\"\n</untrusted-web-page>",
+  "pages": [
+   "s94",
+   "s219",
+   "s218",
+   "s166",
+   "s181",
+   "s217",
+   "s30",
+   "s191",
+   "s172",
+   "s31",
+   "s108",
+   "s199"
+  ],
+  "result": "answered"
+ },
+ {
+  "id": "meesho-guidance",
+  "text": "<untrusted-web-page source=\"s61, s60\">\nManagement guides to a five-year growth of 25% on NMV (net merchandise value), which it is maintaining for now, with the horizon towards FY31 (Dhiresh Bansal, Meesho). The guidance was earlier described by an analyst as mid-20s FY26 to FY30 CAGR.\n[s61] “Meesho Limited Q2 FY27 Earnings Conference Call”, Q2 FY27, page 12: \"I think this was a five-year guidance for let's say 25% growth on the NMV side. To maintain for now.\"\n[s60] “Meesho Limited Q2 FY27 Earnings Conference Call”, Q2 FY27, page 11: \"Vijit Jain: Got it. My next question is you have this existing guidance right of mid-20s, if I remember this\"\n</untrusted-web-page>",
+  "pages": [
+   "s61",
+   "s52",
+   "s59",
+   "s62",
+   "s56",
+   "s57",
+   "s51",
+   "s63",
+   "s60"
+  ],
+  "result": "answered"
+ }
+]

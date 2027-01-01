@@ -42,8 +42,7 @@ def main(stdin: str | None = None) -> int:
         model_name = os.environ.get("SENTIMENT_MODEL", "").strip()
         if not model_name:
             raise RuntimeError("SENTIMENT_MODEL is not set. Set it to provider:model in .env.")
-        from langchain.chat_models import init_chat_model
-
+        from .models import open_model
         from .search_backends import DuckDuckGoBackend
 
         raw = stdin if stdin is not None else sys.stdin.buffer.read().decode("utf-8")
@@ -57,7 +56,7 @@ def main(stdin: str | None = None) -> int:
                     data_off = str(error)
             result = run_research(
                 ResearchInput.model_validate_json(raw),
-                init_chat_model(model_name, max_retries=8),
+                open_model(model_name, max_retries=8),
                 DuckDuckGoBackend(),
                 progress=report_progress,
                 data_server=data_server,

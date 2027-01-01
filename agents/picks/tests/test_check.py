@@ -159,3 +159,12 @@ def test_what_was_not_found_is_kept_beside_the_facts_and_never_sent_to_the_check
     assert got["answers"][0]["reason"] == "The central bank raised the cap to 85%. No figure for the company was given."
     _, got = run(monkeypatch, [answer("policy", 1, reason, "s1")], lambda t: False)
     assert got["answers"][0]["score"] is None and got["answers"][0]["reason"] == ""
+
+
+def test_a_true_answer_with_the_wrong_page_beside_it_returns_with_the_right_one(monkeypatch):
+    verdicts = iter([False, True])  # refused against s1, proven against s2
+    calls, got = run(monkeypatch, [answer("clean_record", -2, NOTICE, "s1")], lambda t: next(verdicts))
+    back = got["answers"][0]
+    assert back["score"] == -1 and "s2" in back["sourceIds"] and "s1" not in back["sourceIds"] and NOTICE.rstrip(".") in back["reason"]
+    assert calls == [["clean_record"], ["clean_record_further0"]]
+    assert got["removedByReview"] == 0 and got["returned"][0]["sourceIds"] == ["s2"]

@@ -22,6 +22,9 @@ export interface CompanyResearchView {
 export const runsRoot = (env: Record<string, string | undefined> = process.env): string =>
   path.resolve(process.cwd(), env.PICKS_RUNS_DIR || "agents/picks/runs");
 
+/** A run kept in the database answers from there alone, so a report deleted from it does not come back from the files it was made from. */
+export const livesOnDisk = (run: { sample: boolean } | null | undefined): boolean => !run || run.sample;
+
 export const isRunId = (id: unknown): id is string =>
   typeof id === "string" && RUN_ID_RE.test(id);
 

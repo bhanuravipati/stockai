@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { limitReached, takeOne } from "@/lib/accounts/usage";
+import { signInFirst, spaceFrom } from "@/lib/accounts/viewer";
 import { prisma } from "@/lib/db";
 import { resolveCompany } from "@/lib/queries";
 import { companyForRun } from "@/lib/sentiment/company";
@@ -19,13 +21,17 @@ const allowed = (request: NextRequest, method: "GET" | "POST") =>
 
 /** Whether this visitor may start a run, and how this company's run is going. */
 export async function GET(request: NextRequest, { params }: Context) {
+  const space = await spaceFrom(request);
+  if (!space) return signInFirst();
   const { symbol } = await params;
   const canRun = allowed(request, "GET");
-  return NextResponse.json({ canRun, job: canRun ? jobs.get(symbol) : null });
+  return NextResponse.json({ canRun, job: canRun ? jobs.get(symbol, space.owner) : null });
 }
 
 /** Starts an analysis. This spends AI credit, so see runAllowed before changing the guard. */
 export async function POST(request: NextRequest, { params }: Context) {
+  const space = await spaceFrom(request);
+  if (!space) return signInFirst();
   if (!allowed(request, "POST")) {
     return NextResponse.json({ error: "Running an analysis is switched off here." }, { status: 403 });
   }
@@ -40,7 +46,7 @@ export async function POST(request: NextRequest, { params }: Context) {
     const { again } = (await request.json().catch(() => ({}))) as { again?: boolean };
     if (!again) {
       const latest = await prisma.sentimentReport.findFirst({
-        where: { companyId: company.id },
+        where: { owner: space.owner, companyId: company.id },
         orderBy: { createdAt: "desc" },
       });
       if (isRecent((latest?.report as unknown as Report | undefined) ?? null, new Date())) {
@@ -48,10 +54,12 @@ export async function POST(request: NextRequest, { params }: Context) {
       }
     }
 
-    const started = jobs.start(symbol, async (onProgress) => {
-      await analyzeStock(symbol, prismaDeps(), { onProgress });
-    });
+    const usage = await takeOne(prisma, space, "sentiment", symbol);
+    const started = jobs.start(symbol, usage.wrap(async (onProgress) => {
+      await analyzeStock(symbol, prismaDeps(space), { onProgress });
+    }), space.owner);
     if ("busy" in started) {
+      await usage.undo();
       return NextResponse.json(
         { error: `${started.busy} is being analysed. Wait for it to finish.`, symbol: started.busy },
         { status: 409 }
@@ -59,6 +67,8 @@ export async function POST(request: NextRequest, { params }: Context) {
     }
     return NextResponse.json(started, { status: 202 });
   } catch (error) {
+    const full = limitReached(error);
+    if (full) return full;
     console.error("[/api/sentiment/run] Error:", error);
     return NextResponse.json({ error: "Could not start the analysis" }, { status: 500 });
   }

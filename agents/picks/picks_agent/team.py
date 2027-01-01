@@ -22,7 +22,7 @@ from sentiment_agent.health import CheckedFlag
 from sentiment_agent.sources import SourceRegistry
 from sentiment_agent.tools import Limits, make_tools, untrusted
 
-from . import audit, guards, overlooked
+from . import audit, gaps, guards, musts, overlooked
 from .budget import CreditSpent
 from .closing import close, marks_text
 from .contract import CompanyInput, Domain, Question
@@ -33,8 +33,8 @@ from .second_look import second_look
 SKILLS = Path(__file__).resolve().parents[1] / "skills"
 ANALYSTS: dict[str, Domain] = {f"{d}-analyst": d for d in ("business", "growth", "news", "impact", "crowd")}
 READS = {
-    "business": ("annual_report", "transcript", "shareholding", "other_document"),
-    "growth": ("transcript", "presentation", "other_document"),
+    "business": ("annual_report", "transcript", "shareholding", "results_file", "other_document"),
+    "growth": ("transcript", "presentation", "results_file", "other_document"),
     "news": (),
     "impact": ("annual_report", "other_document"),
     "crowd": (),
@@ -99,7 +99,7 @@ CHECKS = [
         None,
     ),
 ]
-ONLY_IN = {"latest_quarter": ("transcript", "presentation", "other_document")}  # an annual report has no latest quarter
+ONLY_IN = {"latest_quarter": ("results_file", "transcript", "presentation", "other_document")}  # an annual report has no latest quarter
 # Who is told what. The news analyst opens no documents, so what they say of trouble and results is read for it.
 TOLD = {
     "business": ("concentration", "pledge", "claims", "audit", "one_off"),
@@ -268,7 +268,7 @@ def _save_tool(
             else:
                 answers[a.question_id] = kept = a.model_copy(update={"source_ids": ids})
                 if name:
-                    problems += [*guards.problems(kept, registry, name), *overlooked.notes(kept, registry, name, today.isoformat())]
+                    problems += [*guards.problems(kept, registry, name), *overlooked.notes(kept, registry, name, today.isoformat()), *musts.notes(kept, registry, documents), *gaps.notes(kept, registry, name, today.isoformat())]
         def disproved(flag: CheckedFlag) -> bool:
             wrong = clean_audit and flag.type == "auditor" and bool(_ON_OPINION.search(flag.detail)) and not _LEFT.search(flag.detail)
             if wrong:
@@ -417,6 +417,10 @@ def standing_checks(model, registry: SourceRegistry, base: Knowledge, kinds: tup
         if name == "audit" and (opinion := audit.audit_opinion(registry, base.page_kinds)):
             earlier.add(question, kinds, opinion.text, "answered", about)
             return {"id": name, "question": question, "answer": opinion.text, "result": "clean" if opinion.clean else "not clean"}
+        if name == "pledge" and (none := musts.no_pledge(registry, base.page_kinds)):  # printed in words every report shares
+            text = f'The promoters have pledged none of their shares. [{none.page}]: "{none.text}"'
+            earlier.add(question, kinds, text, "answered", about)
+            return {"id": name, "question": question, "answer": text, "result": "answered"}
         passages, went = base.find([*words, question], places), []
         text = ask(model, registry, question, passages, went, lambda other, read: base.find(other, places, passages, read))
         log.extend(went)
@@ -544,7 +548,7 @@ def research(
         answers |= second_look(company, [q for q in questions if q.domain not in down], answers, registry, page_kinds, reader_model or model, web, today, callbacks, asks, base)
     answers = {a.question_id: a for a in guards.finish([answers[q.id] for q in questions if q.id in answers], registry, company.name, company.industry, page_kinds, today)}
     if any(q.id == "governance" for q in questions) and getattr(answers.get("governance"), "score", None) is None and (opinion := audit.audit_opinion(registry, page_kinds)):
-        answers["governance"] = _from_opinion(opinion)
+        answers["governance"] = musts.add(_from_opinion(opinion), registry, page_kinds)
     empty = lambda q: Answer(question_id=q, score=None, reason="", source_ids=[])  # noqa: E731
     return {
         "answers": [answers.get(q.id, empty(q.id)).model_dump(by_alias=True) for q in questions],

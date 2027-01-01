@@ -1,5 +1,5 @@
 /** What `python -m picks_agent.documents` says of one added file. Types only, so client code can import it. */
-export type DocumentKind = "annual_report" | "transcript" | "presentation" | "shareholding" | "other_document";
+export type DocumentKind = "annual_report" | "transcript" | "presentation" | "shareholding" | "results_file" | "other_document";
 export type DocumentStatus = "used" | "wrong_company" | "wrong_period" | "wrong_kind" | "unreadable";
 
 export interface FoundDocument {

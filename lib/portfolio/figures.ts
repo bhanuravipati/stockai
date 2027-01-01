@@ -140,6 +140,7 @@ export interface RecordInput {
   sector?: string | null;
   roe?: number;
   debtToEquity?: number; // Yahoo percent: 45 = 0.45 times
+  /** Of the profit itself. Yahoo's `earningsGrowth` is per share, so it differs once a company issues shares. */
   quarterProfitGrowth?: number;
 }
 

@@ -84,7 +84,10 @@ export function AddWidgetDialog({ onAdd }: { onAdd: (widget: DashboardWidget) =>
                       value={column.label}
                       onSelect={() => (xKey ? handlePickY(column.key as string) : handlePickX(column.key as string))}
                     >
-                      {column.label}
+                      <span>
+                        {column.label}
+                        <span className="block text-xs text-muted-foreground">{column.about}</span>
+                      </span>
                     </CommandItem>
                   ))}
                 </CommandGroup>

@@ -27,6 +27,24 @@ export const ALIASES: Record<string, PeerColumnDef["key"]> = {
   de: "debtToEquity",
   cash: "totalCash",
   debt: "totalDebt",
+  opm: "operatingMargin",
+  npm: "netMargin",
+  bv: "bookValue",
+  icr: "interestCover",
+  ccc: "cashCycle",
+  dma50: "avg50",
+  dma200: "avg200",
+  "50dma": "avg50",
+  "200dma": "avg200",
+  fscore: "piotroski",
+  zscore: "altmanZ",
+  mscore: "beneish",
+  ncavps: "ncavPerShare",
+  cwip: "capitalWork",
+  rs: "relativeStrength",
+  netFixedAssets: "netBlock",
+  insiders: "insiderHolding",
+  promoterHolding: "insiderHolding",
 };
 
 export const METRIC_LOOKUP: Map<string, PeerColumnDef> = new Map();
@@ -74,6 +92,10 @@ export function unitLabel(column: PeerColumnDef): string {
       return "×";
     case "score":
       return "/ 100";
+    case "days":
+      return "days";
+    case "count":
+      return "no.";
     case "inr":
     default:
       return "₹";

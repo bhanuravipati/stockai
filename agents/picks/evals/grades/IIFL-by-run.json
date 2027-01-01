@@ -1,5 +1,5 @@
 {
- "note": "IIFL Finance, seven runs. Grades by Claude, 2026-12-23, same definitions as the other files. The six Haiku runs were graded before Claude saw the Sonnet answers. crowd_mood left out. Anything not listed is right, or blank when it has no score. Code changed between the Haiku runs, so they are not repeats of one setup.",
+ "note": "IIFL Finance, seven runs. Grades by Claude, 2026-12-23, same definitions as the other files. The six Haiku runs were graded before Claude saw the Sonnet answers. crowd_mood left out. Anything not listed is right, or blank when it has no score. Code changed between the Haiku runs, so they are not repeats of one setup. The three mix-… runs were graded on 2026-12-30 with the setups shuffled per question and hidden; the grader had already seen their costs and lists of gaps. They share documents, briefs, questions and code (commit 59407af).",
  "runs": {
   "IIFL-haiku-test": {
    "answers": {
@@ -208,6 +208,69 @@
      "not an objection"
     ]
    }
+  },
+  "mix-sonnet-lead-2026-12-30": {
+   "answers": {
+    "management_delivery": [
+     "flawed",
+     "does not say the bad-loan target was missed"
+    ],
+    "guidance": [
+     "wrong",
+     "says there are no targets for FY27; a page it collected gives about 25% loan growth and ROE of 16-20%"
+    ],
+    "world": [
+     "flawed",
+     "old: calls gold prices a help, though they have fallen about 30% since January"
+    ]
+   },
+   "objections": {}
+  },
+  "mix-haiku-2026-12-30": {
+   "answers": {
+    "advantage": [
+     "flawed",
+     "out-of-date branch count (2,800 against 4,829 in the report) and an unrelated risk pasted in"
+    ],
+    "expansion": [
+     "flawed",
+     "misses the main point: the 200+ new branches"
+    ],
+    "guidance": [
+     "flawed",
+     "misses the main point: the FY27 targets, on a page it collected"
+    ]
+   },
+   "objections": {}
+  },
+  "mix-sonnet-orch-2026-12-30": {
+   "answers": {
+    "governance": [
+     "flawed",
+     "unrelated comparison pasted in"
+    ],
+    "advantage": [
+     "flawed",
+     "answers another question: lists size, never says whether rivals could copy it"
+    ],
+    "expansion": [
+     "flawed",
+     "misses the main point: never says whether it is funded or on schedule"
+    ],
+    "guidance": [
+     "wrong",
+     "says there are no targets for FY27; a page it collected gives about 25% loan growth and ROE of 16-20%"
+    ],
+    "world": [
+     "flawed",
+     "old: calls gold prices a help, though they have fallen about 30% since January"
+    ],
+    "india": [
+     "flawed",
+     "misses the main point: the rate rise itself"
+    ]
+   },
+   "objections": {}
   }
  }
 }

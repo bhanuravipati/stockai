@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpDown } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { gainLossText } from "@/lib/colors";
 import { formatPeerValue, type PeerColumnDef } from "@/lib/peer-columns";
@@ -45,13 +46,20 @@ export function PeerComparisonTable({ companies, columns }: { companies: PeerMet
             <th className="sticky left-0 bg-muted/40 px-4 py-3 text-left font-medium text-muted-foreground">Company</th>
             {columns.map((col) => (
               <th key={col.key} className="px-4 py-3 text-right font-medium text-muted-foreground">
-                <button
-                  onClick={() => handleSort(col.key as string)}
-                  className="ml-auto flex items-center gap-1 hover:text-foreground"
-                >
-                  {col.label}
-                  <ArrowUpDown className="size-3" />
-                </button>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <button
+                        onClick={() => handleSort(col.key as string)}
+                        className="ml-auto flex items-center gap-1 hover:text-foreground"
+                      />
+                    }
+                  >
+                    {col.label}
+                    <ArrowUpDown className="size-3" />
+                  </TooltipTrigger>
+                  <TooltipContent className="text-left font-normal">{col.about}</TooltipContent>
+                </Tooltip>
               </th>
             ))}
           </tr>

@@ -3,8 +3,8 @@
  * plus the sources an answer may cite. Pure apart from the injected data functions, and never throws.
  */
 import { formatCr, formatINR } from "@/lib/format";
-import { latestYearProfit, statementRate } from "@/lib/money";
 import { formatPeerValue, getPeerColumn, toChartValue } from "@/lib/peer-columns";
+import { rupeeRate } from "@/lib/statements";
 import {
   getYahooTicker,
   reportsNetRevenue,
@@ -20,6 +20,7 @@ import {
   type getPeerComparison,
   type getPriceHistory,
   type getQuote,
+  type IncomeStatementPeriod,
   type searchNews,
 } from "@/lib/yfinance";
 
@@ -210,19 +211,11 @@ export async function financialStatements(
       .sort((a, b) => a.date.localeCompare(b.date));
     if (!rows.length) return NO_DATA(what);
 
-    /** The label can be wrong, so the yearly profit is checked against the market value and P/E. */
-    const checkedRate = async (labelledRate: number | null, peRatio: number) => {
-      const [info, income] = await Promise.all([deps.getCompanyInfo(symbol, exchange), statement === "income" ? all : deps.getIncomeStatement(symbol, exchange)]);
-      return statementRate({ rate: labelledRate, profit: latestYearProfit(income), expectedProfit: info?.marketCap ? info.marketCap / peRatio : null });
-    };
-
     // getFinancialRatios returns {} when Yahoo fails; assuming INR would show dollars as rupees.
-    const currency = ratios.financialCurrency;
+    const { currency, rate } = await rupeeRate({ ...deps, getFinancialRatios: async () => ratios }, symbol, exchange, statement === "income" ? (all as IncomeStatementPeriod[]) : undefined);
     if (!currency) {
       return { text: `The ${what}'s reporting currency could not be confirmed, so its figures are not shown.`, sources: [] };
     }
-    const labelled = await deps.getFxRateToInr(currency);
-    const rate = labelled === 1 || !ratios.peRatio ? labelled : await checkedRate(labelled, ratios.peRatio);
     if (rate == null) {
       return { text: `The ${what} is reported in ${currency} and could not be converted to rupees.`, sources: [] };
     }
@@ -344,7 +337,7 @@ export async function peerComparison(deps: StockDataDeps, { symbol, exchange }: 
     const table = [
       ["Company", ...columns.map((c) => c.label)].join(" | "),
       ...rows,
-      "Debt / Equity is a percent as Yahoo reports it (100 means debt equals equity).",
+      "Debt / Equity is in times (1 means debt equals equity).",
     ].join("\n");
     const figures: ToolTable = {
       unit: "x",
@@ -353,8 +346,7 @@ export async function peerComparison(deps: StockDataDeps, { symbol, exchange }: 
           const column = getPeerColumn(key)!;
           const value = toChartValue(column, (c as unknown as Record<string, number | undefined>)[key]);
           const unit = column.format === "cr" ? "INR Cr" : column.format === "percent" ? "%" : "x";
-          // Yahoo gives debt to equity as a percent.
-          return latest(`${c.symbol}.${key}`, `${c.name}: ${column.label}`, unit, key === "debtToEquity" && value != null ? value / 100 : value);
+          return latest(`${c.symbol}.${key}`, `${c.name}: ${column.label}`, unit, value);
         })
       ),
     };

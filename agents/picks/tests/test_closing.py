@@ -143,3 +143,41 @@ def test_the_question_itself_is_searched_too():
     asks = [Question(id="vision", domain="growth", text="Where does the zeppelin business go?")]
     close(COMPANY, asks, {"vision": blank("vision")}, pool("Zeppelin sales will treble."), {}, m, "2026-12-23", [], [])
     assert shown_pages(m) == {"s1"}
+
+
+RESULTS = "Quarter profit was Rs 160 crore against Rs 200 crore a year earlier. A customs demand of Rs 6,171.53 lakh is pending."
+QUOTE = "Quarter profit was Rs 160 crore against Rs 200 crore a year earlier"
+
+
+@pytest.mark.parametrize("reason", [
+    "Profit fell from Rs 200 crore to Rs 160 crore, down 20%.",  # follows from two printed figures
+    "A demand of Rs 6,171.53 lakh (about Rs 61.7 crore) is pending.",  # the same amount in another unit
+    "Over the last 90 days profit fell to Rs 160 crore.",  # the question's own words
+    "Profit fell to Rs 160 crore, small beside sales of Rs 6,102 crore.",  # a figure we gave the reader
+])
+def test_a_true_figure_no_page_prints_does_not_cost_the_answer(reason):
+    company = COMPANY.model_copy(update={"evidence": [type("E", (), {"text": "Sales in the last year: Rs 6,102 crore, 45% of them abroad."})()]})
+    m = ScriptedModel(scripts={"closer": closed(-1, reason, "s1", QUOTE)})
+    got = close(company, [Question(id="latest_results", domain="growth", text="Were results in the last 90 days good?")], {"latest_results": blank("latest_results")}, pool(RESULTS), {}, m, "2026-12-23", [], [])
+    assert got["latest_results"].reason.startswith(reason[:20]) and got["latest_results"].source_ids == ["s1"]
+
+
+@pytest.mark.parametrize("reason", [
+    "Profit fell from Rs 200 crore to Rs 160 crore, down 35%.",  # a wrong sum
+    "A demand of Rs 6,171.53 lakh (about Rs 617 crore) is pending.",  # a wrong unit
+    "Profit fell 20%.",  # nothing in the sentence to work it out from
+    "Profit fell to Rs 160 crore and 45% of sales are at risk.",  # a small figure of ours may stand there by chance
+])
+def test_a_wrong_sum_or_unit_still_leaves_it_blank(reason):
+    company = COMPANY.model_copy(update={"evidence": [type("E", (), {"text": "Sales in the last year: Rs 6,102 crore, 45% of them abroad."})()]})
+    log = []
+    m = ScriptedModel(scripts={"closer": closed(-1, reason, "s1", QUOTE)})
+    assert close(company, [Question(id="vision", domain="growth", text="Is it good?")], {"vision": blank("vision")}, pool(RESULTS), {}, m, "2026-12-23", [], log) == {}
+    assert log[0]["result"] == "closing: not proved" and log[0]["unproved"]
+
+
+def test_the_log_says_when_no_quote_was_on_a_page():
+    log = []
+    m = ScriptedModel(scripts={"closer": closed(1, "It has a plan.", "s1", "Project PACE will double profit in three years")})
+    close(COMPANY, [Question(id="vision", domain="growth", text="Is it good?")], {"vision": blank("vision")}, pool(PLAN), {}, m, "2026-12-23", [], log)
+    assert log[0]["unproved"] == ["no quote is on a page it was shown"]

@@ -5,7 +5,10 @@ import useSWR from "swr";
 import { format } from "date-fns";
 import { fetcher, extractErrorMessage } from "@/lib/swr-fetcher";
 import { Skeleton } from "@/components/ui/skeleton";
-import { FinancialTable, type RowDef, type StatementRow } from "@/components/company/financial-table";
+import type { RowDef, StatementRow } from "@/components/company/financial-table";
+import { PeriodToggleTable } from "@/components/company/period-toggle-table";
+import { ConvertedNote } from "@/components/company/converted-note";
+import { splitPeriods, type StatementsAnswer } from "@/lib/statements";
 import { StatementSection } from "@/components/company/statement-section";
 import { BalanceSheetDashboard } from "@/components/company/balance-sheet-dashboard";
 
@@ -36,10 +39,7 @@ interface BalanceSheet {
   minorityInterest?: number;
 }
 
-interface BalanceSheetResponse {
-  statements: BalanceSheet[];
-  refreshing?: boolean;
-}
+type BalanceSheetResponse = StatementsAnswer<BalanceSheet>;
 
 const ROWS: RowDef[] = [
   { key: "totalAssets", label: "Total Assets", emphasis: true },
@@ -119,17 +119,18 @@ export default function BalanceSheetPage({
     );
   }
 
-  const rows = statements.map((stmt) => ({
-    ...stmt,
-    periodLabel: format(new Date(stmt.date), "MMM yyyy"),
-  }));
+  const { annual, quarterly } = splitPeriods(
+    statements.map((stmt) => ({ ...stmt, periodLabel: format(new Date(stmt.date), "MMM yyyy") })),
+    ROWS.filter((row) => row.emphasis).map((row) => row.key)
+  );
 
   return (
     <div className="space-y-6">
       <StatementSection
         title="Balance Sheet"
-        table={<FinancialTable statements={rows as StatementRow[]} rows={ROWS} />}
-        dashboard={<BalanceSheetDashboard statements={rows} />}
+        note={data?.converted && <ConvertedNote converted={data.converted} />}
+        table={<PeriodToggleTable annual={annual as StatementRow[]} quarterly={quarterly as StatementRow[]} rows={ROWS} atDate />}
+        dashboard={<BalanceSheetDashboard statements={[...annual, ...quarterly]} />}
       />
     </div>
   );
