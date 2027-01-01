@@ -61,3 +61,6 @@ __pycache__/
 
 # what customers add for their own research
 /customer_files/
+
+# code map made by graphify
+/graphify-out/

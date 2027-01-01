@@ -17,6 +17,9 @@
 - The mix is in the link (`style`, `mix=key:weight`), 0 to 3, six blocks at most.
 - Nothing here moves our own score or fair price.
 
+## One-off profits
+Selling land or shares can fill a year's profit, and a company then looks cheap, growing and good at once. Such companies were first by five of the ten ideas. When over a third of last year's profit before tax came from outside the business, `lib/screener/own-profit.ts` gives the Towers and the scale the figures with only the rest: P/E and what is made from it, EV/EBIT, growth, PEG, return on equity and capital, interest cover. In a three-year average one year is corrected, as only last year's part is known. All from outside counts like a loss. EV/EBITDA, cash, sales and book figures are not made from this profit and stay. Finance companies are left alone, and lose the warning: interest and gains are their business.
+
 ## The weighing scale
 Click a tower. Left: ₹100 of price. Right: what it gets, as the plain average of up to five measures, each in ₹ for each ₹100:
 - **Profit** and **what it owns:** ₹100 at its industry's usual P/E and P/B.

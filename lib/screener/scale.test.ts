@@ -27,7 +27,7 @@ test("a loss weighs nothing, and an unknown figure is left out and not counted a
 });
 
 test("profit from outside the business is not weighed, and owing more than it owns is worth nothing", () => {
-  assert.deepEqual(worths(make({ otherIncomeShare: 0.5 })), [100, 100, 150, 30, 40]);
+  assert.deepEqual(worths(make({ otherIncomeShare: 0.5 })), [100, 100, 150, 0, 40]);
   assert.deepEqual(worths(make({ otherIncomeShare: 1.7, priceToBook: undefined, pbVsIndustry: undefined, netWorth: -5 })), [0, 0, 150, 0, 0]);
   assert.deepEqual(worths(make({ otherIncomeShare: 0.2 }))[0], 200);
 });

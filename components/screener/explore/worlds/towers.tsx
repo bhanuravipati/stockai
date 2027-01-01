@@ -24,7 +24,7 @@ const FADED = ["#294a77", "#6b3a2b", "#1f5447", "#4c4b79", "#614a1c", "#69354f"]
 const COUNTS = ["Not at all", "A little", "Normal", "A lot"];
 
 const label = (key: string) => getPeerColumn(key)!.label;
-const figureOf = (p: Part) => (p.value === null ? "Loss or no growth" : formatChartValue(getPeerColumn(p.key)!, p.value));
+const figureOf = (p: Part) => (p.value === null ? "No profit or growth of its own" : formatChartValue(getPeerColumn(p.key)!, p.value));
 
 /** One tower for each company, one block for each thing that makes a good price. Taller fits the chosen idea better. */
 interface TowersProps extends WorldProps { styleId: string | null; mix: string | null; /** The open company is on the scale. */ weighing: boolean; /** The measures taken off it. */ off: string | null; set: (next: Record<string, string | null>) => void }
@@ -109,7 +109,7 @@ function Skyline({ companies, open, motion, styleId, mix, set }: Omit<TowersProp
       {changed && <Button size="sm" variant="outline" onClick={() => set({ mix: null })}><RotateCcwIcon />Back to {style.name}</Button>}
 
       <div className="space-y-1 text-[11px] text-muted-foreground">
-        <p>{blocks.some((b) => b.wants) ? "A bright block meets the limit, a dark one does not. " : ""}Within that, a block is taller the better the company stands among those on your screen. Banks and lenders are asked questions that suit them. A company with too few figures has no tower.{style.leavesOut && ` ${style.leavesOut.says}.`}</p>
+        <p>{blocks.some((b) => b.wants) ? "A bright block meets the limit, a dark one does not. " : ""}Within that, a block is taller the better the company stands among those on your screen. Banks and lenders are asked questions that suit them. When over a third of a profit came from outside the business, such as from selling land, only the rest is counted, so its P/E here differs from the one on its page. A company with too few figures has no tower.{style.leavesOut && ` ${style.leavesOut.says}.`}</p>
         <p>{style.note}</p>
         <p>{style.id !== "balanced" && "Our reading of published rules. Not made, checked or endorsed by the investor. "}A tall tower is a place to start reading, not advice to buy.</p>
         {photo && <p>Photo of {style.name}: <a href={photo.from} target="_blank" rel="noreferrer" className="underline underline-offset-2">{photo.by}</a>, <a href={photo.terms} target="_blank" rel="noreferrer" className="underline underline-offset-2">{photo.licence}</a>, cropped.</p>}

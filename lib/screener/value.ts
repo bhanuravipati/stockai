@@ -5,6 +5,7 @@
 import { isLender } from "../company-metrics";
 import { formatChartValue, getPeerColumn, toChartValue } from "../peer-columns";
 import type { Explored } from "./explore";
+import { outsideOf, OWN_KEYS, ownBusiness } from "./own-profit";
 
 /** What the investor wants of a figure, in the units shown on screen. */
 export type Wants = { over: number } | { under: number }
@@ -131,7 +132,8 @@ const lender = (c: Explored) => isLender(c.sector, c.industry);
 
 type Read = number | "none" | null;
 /** "none": it lost money or did not grow, which is an answer. Null: not known. */
-function read(c: Explored, key: string): Read {
+function read(company: Explored, key: string): Read {
+  const c = ownBusiness(company);
   const v = shown(c, key);
   const noProfit = (c.netIncome ?? 0) < 0 || (c.peRatio ?? 1) < 0;
   if (OVER_PROFIT.has(key) && noProfit) return "none";
@@ -179,11 +181,12 @@ export function flagsOf(c: Explored): string[] {
   const out: string[] = [];
   const at = (key: string) => shown(c, key);
   if ((c.netIncome ?? 0) < 0) out.push("It lost money in the last 12 months");
+  const outside = outsideOf(c);
+  if (outside) out.push(outside >= 1 ? "All its profit came from outside its business, so none of it is counted" : "Over a third of its profit came from outside its business, so only the rest is counted");
   if ((at("epsGrowth3y") ?? 0) < 0) out.push("Profit for each share fell over three years");
   if (!lender(c)) {
     if ((at("debtToEquity") ?? 0) > 1.5) out.push("It owes more than 1.5 times the owners' money");
     if ((at("cashToProfit3y") ?? 100) < 50) out.push("Less than half of its profit came in as cash over three years");
-    if ((at("otherIncomeShare") ?? 0) > 100 / 3) out.push("Over a third of its profit came from outside its business");
   }
   return out;
 }
@@ -218,7 +221,7 @@ export function towers(companies: Explored[], blocks: Block[], style?: Style): T
 }
 
 /** Every figure any tower may read, so that changing the mix needs no new request. */
-export const valueKeys = (blocks: { key: string }[]) => [...new Set(["marketCap", "netIncome", "peRatio", "epsGrowth3y", "debtToEquity", "cashToProfit3y", "otherIncomeShare", ...blocks.flatMap((b) => [b.key, FOR_LENDERS[b.key]?.key ?? b.key])])];
+export const valueKeys = (blocks: { key: string }[]) => [...new Set(["marketCap", "netIncome", "peRatio", "epsGrowth3y", "debtToEquity", "cashToProfit3y", ...OWN_KEYS, ...blocks.flatMap((b) => [b.key, FOR_LENDERS[b.key]?.key ?? b.key])])];
 /** What the weighing scale reads besides (`scale.ts`). */
 const SCALE_KEYS = ["industryPe", "peVsIndustry", "industryPb", "pbVsIndustry", "priceToBook", "worthGap", "growthForPrice", "peVsPast", "netWorth"];
 export const VALUE_KEYS = [...new Set([...valueKeys([...ALLOWED].map((key) => ({ key }))), ...SCALE_KEYS])];

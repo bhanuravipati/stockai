@@ -5,6 +5,7 @@
 import { isLender } from "../company-metrics";
 import { formatPeerValue, getPeerColumn } from "../peer-columns";
 import type { Explored } from "./explore";
+import { outsideOf, ownBusiness } from "./own-profit";
 
 export const PAID = 100;
 /** One odd figure must not tip the scale alone. */
@@ -12,8 +13,6 @@ export const MOST_COUNTED = 250;
 /** One measure is an opinion, not a weighing. */
 export const LEAST_WEIGHTS = 2;
 const LEVEL = 10;
-/** Above this part of the profit from outside the business (the same limit as the warning), only the business's own part is weighed. */
-const MUCH_FROM_OUTSIDE = 1 / 3;
 
 export const WEIGHTS = {
   profit: "Its profit",
@@ -42,19 +41,21 @@ export function weightsOf(c: Explored): Weight[] {
   /** A price so far above or below the usual, turned into what ₹100 would be at the usual one. */
   const usual = (gap: number | undefined) => (known(gap) && gap > -1 ? PAID / (1 + gap) : null);
   const make = (id: WeightId, worth: number | null, says: string, label: string = WEIGHTS[id]): Weight => ({ id, label, worth, counted: worth === null ? null : Math.min(MOST_COUNTED, Math.max(0, worth)), says: worth === null ? "We do not have the figures for this" : says });
-  const outside = known(c.otherIncomeShare) && c.otherIncomeShare > MUCH_FROM_OUTSIDE ? c.otherIncomeShare : 0;
-  /** A one-off gain makes a P/E look low and growth look high. */
-  const own = (worth: number | null) => (worth === null ? null : worth * Math.max(0, 1 - outside));
+  const outside = outsideOf(c);
+  const own = ownBusiness(c);
+  /** With all of its profit from outside, there is nothing of its own to weigh: 0, unless the figure was never known. */
+  const of = (before: number | undefined, worth: number | null) => (outside >= 1 ? (known(before) ? 0 : null) : worth);
   const but = outside >= 1 ? ". But all its profit came from outside its business, so it weighs nothing" : outside ? ". Only the profit from its own business is counted" : "";
   // Yahoo leaves P/B blank when a company owes more than it owns.
   const noBook = known(c.priceToBook) ? c.priceToBook <= 0 : known(c.netWorth) && c.netWorth < 0;
-  const shrinks = loss || (known(c.epsGrowth3y) && c.epsGrowth3y <= 0);
+  const fell = loss || (known(c.epsGrowth3y) && c.epsGrowth3y <= 0);
+  const shrinks = fell || (known(own.epsGrowth3y) && own.epsGrowth3y <= 0);
   return [
-    make("profit", loss ? 0 : own(usual(c.peVsIndustry)), loss ? "It makes a loss, so there is no profit to weigh" : `Its P/E is ${say(c, "peRatio")}, and ${say(c, "industryPe")} is usual in its industry${but}`),
+    make("profit", loss ? 0 : of(c.peVsIndustry, usual(own.peVsIndustry)), loss ? "It makes a loss, so there is no profit to weigh" : `Its P/E is ${say(c, "peRatio")}, and ${say(c, "industryPe")} is usual in its industry${but}`),
     make("assets", noBook ? 0 : usual(c.pbVsIndustry), noBook ? "It owes more than it owns" : `Its P/B is ${say(c, "priceToBook")}, and ${say(c, "industryPb")} is usual in its industry`),
     make("cash", known(c.worthGap) ? PAID * (1 + c.worthGap) : null, lender ? "What its own money should earn for its owners, if they want 13% a year" : "What its future cash is worth today, if investors want 13% a year. A rough sum", lender ? "Its future earnings" : WEIGHTS.cash),
-    make("growth", shrinks ? 0 : own(known(c.growthForPrice) ? PAID * c.growthForPrice : null), shrinks ? "Its profit for each share did not grow over three years" : `By Peter Lynch's rule a fair P/E equals yearly growth plus dividend${but}`),
-    make("past", loss ? 0 : own(usual(c.peVsPast)), loss ? "It makes a loss, so its P/E says nothing" : `Its P/E against its own usual one: ${say(c, "peVsPast")}${but}`),
+    make("growth", shrinks ? 0 : of(c.growthForPrice, known(own.growthForPrice) ? PAID * own.growthForPrice : null), shrinks ? (fell ? "Its profit for each share did not grow over three years" : "Without the profit from outside its business, it did not grow over three years") : `By Peter Lynch's rule a fair P/E equals yearly growth plus dividend${but}`),
+    make("past", loss ? 0 : of(c.peVsPast, usual(own.peVsPast)), loss ? "It makes a loss, so its P/E says nothing" : `Its P/E against its own usual one: ${say(c, "peVsPast")}${but}`),
   ];
 }
 
