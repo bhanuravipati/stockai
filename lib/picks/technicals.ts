@@ -25,7 +25,7 @@ export function mondayKey(dateStr: string): string {
   return utc.toISOString().slice(0, 10);
 }
 
-function monthKey(dateStr: string): string {
+export function monthKey(dateStr: string): string {
   return dateStr.slice(0, 7);
 }
 
@@ -33,7 +33,7 @@ function utcIsoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-function resample(daily: PriceBar[], keyOf: (dateStr: string) => string): PriceBar[] {
+export function resample(daily: PriceBar[], keyOf: (dateStr: string) => string): PriceBar[] {
   const bars: PriceBar[] = [];
   let currentKey: string | null = null;
   let current: PriceBar | null = null;
@@ -137,10 +137,8 @@ export function rsi(closes: number[], period = 14): number | null {
   return 100 - 100 / (1 + rs);
 }
 
-function findLevels(
-  daily: PriceBar[],
-  lastClose: number
-): { support: number | null; resistance: number | null } {
+/** Prices where the share turned at least twice in the last year, lowest first. */
+export function levelsOf(daily: PriceBar[]): { price: number; touches: number }[] {
   const window = daily.slice(-LEVEL_WINDOW);
   const swings: number[] = [];
 
@@ -164,7 +162,7 @@ function findLevels(
 
   swings.sort((a, b) => a - b);
 
-  const levels: number[] = [];
+  const levels: { price: number; touches: number }[] = [];
   let i = 0;
   while (i < swings.length) {
     const anchor = swings[i];
@@ -177,12 +175,19 @@ function findLevels(
       count += 1;
       i += 1;
     }
-    if (count >= 2) levels.push(sum / count);
+    if (count >= 2) levels.push({ price: sum / count, touches: count });
   }
+  return levels;
+}
+
+function findLevels(
+  daily: PriceBar[],
+  lastClose: number
+): { support: number | null; resistance: number | null } {
 
   let support: number | null = null;
   let resistance: number | null = null;
-  for (const level of levels) {
+  for (const { price: level } of levelsOf(daily)) {
     if (level < lastClose) {
       if (support === null || level > support) support = level;
     } else if (level > lastClose) {

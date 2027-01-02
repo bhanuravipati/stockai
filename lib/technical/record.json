@@ -1,0 +1,428 @@
+{
+ "measured": "2027-01-02",
+ "companies": 401,
+ "from": "2018",
+ "to": "2026",
+ "signals": {
+  "trend-up": {
+   "times": 9292,
+   "ahead20": 0.5,
+   "ahead60": 1.2,
+   "beat60": 45,
+   "early": 1.1,
+   "late": 1.2,
+   "t": 3.7,
+   "sure": true
+  },
+  "trend-down": {
+   "times": 5863,
+   "ahead20": -0.3,
+   "ahead60": -1.3,
+   "beat60": 40,
+   "early": -1.1,
+   "late": -1.4,
+   "t": -3.7,
+   "sure": true
+  },
+  "cross-up": {
+   "times": 1305,
+   "ahead20": 0,
+   "ahead60": 0.1,
+   "beat60": 44,
+   "early": -0.6,
+   "late": 0.4,
+   "t": -0.1,
+   "sure": false
+  },
+  "cross-down": {
+   "times": 1257,
+   "ahead20": -0.6,
+   "ahead60": -0.9,
+   "beat60": 41,
+   "early": -1.9,
+   "late": -0.4,
+   "t": -2.9,
+   "sure": true
+  },
+  "long-average-up": {
+   "times": 3853,
+   "ahead20": -0.5,
+   "ahead60": -1,
+   "beat60": 39,
+   "early": -1.6,
+   "late": -0.7,
+   "t": -3.4,
+   "sure": true
+  },
+  "long-average-down": {
+   "times": 3971,
+   "ahead20": -0.3,
+   "ahead60": -0.9,
+   "beat60": 40,
+   "early": -1.4,
+   "late": -0.6,
+   "t": -2.7,
+   "sure": true
+  },
+  "near-high-up": {
+   "times": 7738,
+   "ahead20": 0.7,
+   "ahead60": 1.4,
+   "beat60": 46,
+   "early": 1.3,
+   "late": 1.5,
+   "t": 3.7,
+   "sure": true
+  },
+  "near-high-down": {
+   "times": 4173,
+   "ahead20": -0.3,
+   "ahead60": -1.1,
+   "beat60": 41,
+   "early": -0.8,
+   "late": -1.2,
+   "t": -2.3,
+   "sure": false
+  },
+  "new-high-up": {
+   "times": 2908,
+   "ahead20": 0.3,
+   "ahead60": 1.2,
+   "beat60": 45,
+   "early": 1.3,
+   "late": 1.1,
+   "t": 1.7,
+   "sure": false
+  },
+  "new-high-down": {
+   "times": 1354,
+   "ahead20": -0.4,
+   "ahead60": -0.5,
+   "beat60": 43,
+   "early": -0.8,
+   "late": -0.4,
+   "t": -2,
+   "sure": false
+  },
+  "nifty-up": {
+   "times": 11762,
+   "ahead20": 0.3,
+   "ahead60": 0.8,
+   "beat60": 43,
+   "early": 0.8,
+   "late": 0.8,
+   "t": 2.3,
+   "sure": false
+  },
+  "nifty-down": {
+   "times": 11389,
+   "ahead20": -0.3,
+   "ahead60": -0.8,
+   "beat60": 41,
+   "early": -0.9,
+   "late": -0.7,
+   "t": -3,
+   "sure": true
+  },
+  "level-up": {
+   "times": 5056,
+   "ahead20": -0.3,
+   "ahead60": -0.4,
+   "beat60": 42,
+   "early": -0.6,
+   "late": -0.3,
+   "t": -1.3,
+   "sure": false
+  },
+  "level-down": {
+   "times": 2502,
+   "ahead20": -0.7,
+   "ahead60": -1.4,
+   "beat60": 40,
+   "early": -1,
+   "late": -1.5,
+   "t": -3,
+   "sure": true
+  },
+  "squeeze-up": {
+   "times": 1744,
+   "ahead20": 0,
+   "ahead60": -0.3,
+   "beat60": 42,
+   "early": 0.2,
+   "late": -0.6,
+   "t": 0.5,
+   "sure": false
+  },
+  "squeeze-down": {
+   "times": 1833,
+   "ahead20": -0.5,
+   "ahead60": -0.6,
+   "beat60": 42,
+   "early": 0.3,
+   "late": -1,
+   "t": -0.2,
+   "sure": false
+  },
+  "volume-side-up": {
+   "times": 14788,
+   "ahead20": 0,
+   "ahead60": 0.1,
+   "beat60": 42,
+   "early": 0.3,
+   "late": 0,
+   "t": 0.4,
+   "sure": false
+  },
+  "volume-side-down": {
+   "times": 5029,
+   "ahead20": 0,
+   "ahead60": -0.2,
+   "beat60": 43,
+   "early": -0.2,
+   "late": -0.2,
+   "t": -0.8,
+   "sure": false
+  },
+  "volume-day-up": {
+   "times": 6925,
+   "ahead20": -0.4,
+   "ahead60": -0.4,
+   "beat60": 41,
+   "early": -0.5,
+   "late": -0.3,
+   "t": -1.9,
+   "sure": false
+  },
+  "volume-day-down": {
+   "times": 2683,
+   "ahead20": -0.4,
+   "ahead60": 0.1,
+   "beat60": 42,
+   "early": -0.2,
+   "late": 0.3,
+   "t": 0.2,
+   "sure": false
+  },
+  "macd-up": {
+   "times": 11815,
+   "ahead20": -0.1,
+   "ahead60": -0.2,
+   "beat60": 42,
+   "early": 0,
+   "late": -0.3,
+   "t": -1.3,
+   "sure": false
+  },
+  "macd-down": {
+   "times": 11962,
+   "ahead20": 0,
+   "ahead60": 0.1,
+   "beat60": 43,
+   "early": 0,
+   "late": 0.2,
+   "t": 0.7,
+   "sure": false
+  },
+  "rsi-up": {
+   "times": 3471,
+   "ahead20": -0.4,
+   "ahead60": -1.1,
+   "beat60": 41,
+   "early": -1.8,
+   "late": -0.7,
+   "t": -2.6,
+   "sure": true
+  },
+  "rsi-down": {
+   "times": 4874,
+   "ahead20": 0.4,
+   "ahead60": 0.8,
+   "beat60": 43,
+   "early": 0.8,
+   "late": 0.8,
+   "t": 2.6,
+   "sure": true
+  },
+  "divergence-up": {
+   "times": 1372,
+   "ahead20": -0.6,
+   "ahead60": -1.3,
+   "beat60": 40,
+   "early": -1.4,
+   "late": -1.3,
+   "t": -2,
+   "sure": false
+  },
+  "divergence-down": {
+   "times": 2042,
+   "ahead20": 0.2,
+   "ahead60": 1,
+   "beat60": 42,
+   "early": 1.3,
+   "late": 0.8,
+   "t": 2,
+   "sure": false
+  },
+  "double-up": {
+   "times": 2774,
+   "ahead20": -0.1,
+   "ahead60": -0.2,
+   "beat60": 43,
+   "early": -0.4,
+   "late": -0.1,
+   "t": -0.2,
+   "sure": false
+  },
+  "double-down": {
+   "times": 2481,
+   "ahead20": -0.7,
+   "ahead60": -1.3,
+   "beat60": 40,
+   "early": -1.2,
+   "late": -1.3,
+   "t": -1.1,
+   "sure": false
+  },
+  "shoulders-up": {
+   "times": 1308,
+   "ahead20": -0.1,
+   "ahead60": -0.7,
+   "beat60": 43,
+   "early": -1.8,
+   "late": -0.3,
+   "t": -1.4,
+   "sure": false
+  },
+  "shoulders-down": {
+   "times": 1401,
+   "ahead20": -0.9,
+   "ahead60": -1.3,
+   "beat60": 40,
+   "early": -0.9,
+   "late": -1.4,
+   "t": -1.9,
+   "sure": false
+  },
+  "engulfing-up": {
+   "times": 6513,
+   "ahead20": -0.2,
+   "ahead60": 0.1,
+   "beat60": 43,
+   "early": 0.5,
+   "late": -0.2,
+   "t": 0.8,
+   "sure": false
+  },
+  "engulfing-down": {
+   "times": 10015,
+   "ahead20": 0,
+   "ahead60": 0.1,
+   "beat60": 43,
+   "early": 0,
+   "late": 0.2,
+   "t": 1.1,
+   "sure": false
+  },
+  "hammer-up": {
+   "times": 1853,
+   "ahead20": 0.2,
+   "ahead60": 0.7,
+   "beat60": 44,
+   "early": 0.2,
+   "late": 1,
+   "t": 1.2,
+   "sure": false
+  },
+  "hammer-down": {
+   "times": 2653,
+   "ahead20": 0.6,
+   "ahead60": 0.9,
+   "beat60": 44,
+   "early": 0.9,
+   "late": 0.9,
+   "t": 2.9,
+   "sure": true
+  },
+  "star-up": {
+   "times": 1515,
+   "ahead20": -0.2,
+   "ahead60": -0.1,
+   "beat60": 42,
+   "early": -0.9,
+   "late": 0.2,
+   "t": -0.9,
+   "sure": false
+  },
+  "star-down": {
+   "times": 1592,
+   "ahead20": -0.3,
+   "ahead60": -0.3,
+   "beat60": 41,
+   "early": -0.5,
+   "late": -0.3,
+   "t": -0.9,
+   "sure": false
+  },
+  "verdict:bearish": {
+   "times": 4955,
+   "ahead20": -0.5,
+   "ahead60": -1.7,
+   "beat60": 39,
+   "early": -1.2,
+   "late": -1.9,
+   "t": -4.4,
+   "sure": true
+  },
+  "any": {
+   "times": 21928,
+   "ahead20": 0,
+   "ahead60": 0,
+   "beat60": 42,
+   "early": 0,
+   "late": 0,
+   "t": -0.8,
+   "sure": false
+  },
+  "verdict:very-bullish": {
+   "times": 5068,
+   "ahead20": 0.5,
+   "ahead60": 1.2,
+   "beat60": 45,
+   "early": 1.8,
+   "late": 0.9,
+   "t": 3.2,
+   "sure": true
+  },
+  "verdict:neutral": {
+   "times": 6469,
+   "ahead20": -0.4,
+   "ahead60": -0.5,
+   "beat60": 41,
+   "early": -1.6,
+   "late": 0,
+   "t": -2.5,
+   "sure": false
+  },
+  "verdict:bullish": {
+   "times": 4182,
+   "ahead20": 0.5,
+   "ahead60": 1.2,
+   "beat60": 45,
+   "early": 0.8,
+   "late": 1.5,
+   "t": 2.8,
+   "sure": true
+  },
+  "verdict:very-bearish": {
+   "times": 1254,
+   "ahead20": 0.3,
+   "ahead60": 0,
+   "beat60": 45,
+   "early": 1.7,
+   "late": -0.8,
+   "t": -0.5,
+   "sure": false
+  }
+ }
+}

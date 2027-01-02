@@ -187,13 +187,24 @@ export function completeBars(bars: RawBar[]): StockHistory[] {
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
+/** The newest day's blank close, filled from the last price when Yahoo sends that price for the same day. */
+export function withLastPrice(bars: RawBar[], meta?: { regularMarketPrice?: number; regularMarketTime?: Date | number }): RawBar[] {
+  const newest = bars.at(-1);
+  const { regularMarketPrice: price, regularMarketTime: time } = meta ?? {};
+  if (!newest || newest.close != null || !price || !time || newest.open == null || newest.high == null || newest.low == null) return bars;
+  const day = (at: Date | number) => new Date(typeof at === "number" ? at * 1000 : at).toISOString().slice(0, 10);
+  if (day(newest.date) !== day(time)) return bars;
+  return [...bars.slice(0, -1), { ...newest, close: price, high: Math.max(newest.high, price), low: Math.min(newest.low, price) }];
+}
+
 /**
- * Fetch historical price data (OHLCV) for the last year.
+ * Daily prices (OHLCV) of the last `days` days. `newest` also keeps a last day whose close Yahoo has not filled in yet.
  */
 export async function getPriceHistory(
   symbol: string,
   days: number = 365,
-  exchange?: string
+  exchange?: string,
+  { newest = false }: { newest?: boolean } = {}
 ): Promise<StockHistory[]> {
   try {
     const ticker = getYahooTicker(symbol, exchange);
@@ -215,7 +226,8 @@ export async function getPriceHistory(
       )
     );
 
-    const bars = completeBars(result?.quotes ?? []);
+    const quotes = result?.quotes ?? [];
+    const bars = completeBars(newest ? withLastPrice(quotes, result?.meta) : quotes);
     return applyGaps(bars, splitGaps(bars, result?.events?.splits ?? []));
   } catch (error) {
     console.error(`Error fetching price history for ${symbol}:`, error);

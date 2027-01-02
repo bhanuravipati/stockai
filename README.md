@@ -13,6 +13,7 @@ For research and information only. This is not investment advice.
 | `/` | The page a visitor sees. Signed in, it goes to `/screens` | No |
 | `/our-research` | How often our AI is right, with the test questions | No |
 | `/screens` | Screen about 2,000 companies on about 200 figures, with charts and a 3D market | No |
+| `/company/SYMBOL/technical` | Reads the price chart by fixed rules, from very bearish to very bullish, and shows each signal on the chart, with drawing and measuring tools | No |
 | `/company/SYMBOL` | Overview, SWOT, statements, peers, ratios, news, depth and the research report | Only a new report |
 | `/compare`, `/industry` | Companies side by side; a whole sector | No |
 | `/ready-to-buy` | Ranks companies and researches them from their documents; ask those documents questions afterwards | Research and questions |
@@ -63,4 +64,4 @@ Agent tests, in `agents/picks` (likewise in `equity` and `sentiment`): `.venv/Sc
 
 ## Built with
 
-Next.js 16, React 19, TypeScript, Tailwind 4, Prisma 7, PostgreSQL 16, Better Auth, Recharts, three.js; Python with LangGraph and Deep Agents; Claude models.
+Next.js 16, React 19, TypeScript, Tailwind 4, Prisma 7, PostgreSQL 16, Better Auth, Recharts, KLineChart, three.js; Python with LangGraph and Deep Agents; Claude models.

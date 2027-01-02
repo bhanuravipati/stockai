@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 const TABS = [
   { label: "Overview", segment: "" },
+  { label: "Technical", segment: "technical" },
   { label: "Sentiment", segment: "sentiment" },
   { label: "Research", segment: "research" },
   { label: "SWOT", segment: "swot" },
