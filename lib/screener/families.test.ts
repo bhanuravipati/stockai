@@ -4,7 +4,7 @@ import { getPeerColumn } from "../peer-columns";
 import type { PeerMetrics } from "../yfinance";
 import { readBoard } from "./board";
 import { keysOf } from "./city";
-import { boardOf, choiceQuery, EVERYONE, FAMILIES, industriesIn, leadOf, linesOf, nameOf, readChoice, SHARED, sidesOf, watchOf, withCondition, writeChoice } from "./families";
+import { boardOf, choiceQuery, EVERYONE, FAMILIES, industriesIn, leadOf, linesOf, nameOf, readChoice, SHARED, sidesOf, watchOf, withCondition, withFamily, withIndustry, writeChoice } from "./families";
 import { familyFigures } from "./family-figures";
 import { compileScreen } from "./index";
 
@@ -34,6 +34,23 @@ test("the choice survives the address, and what is not known is left out", () =>
   assert.deepEqual([...industriesIn(choice)!], ["Steel", "Copper", "Banks - Regional", "Banks - Diversified"]);
   assert.equal(nameOf(choice), "Steel, Copper and Banks");
   assert.deepEqual([industriesIn(readChoice(null, "Steel")), choiceQuery(readChoice(null, null))], [null, ""]);
+});
+
+test("a click chooses, adds, narrows and lets go", () => {
+  const nobody = readChoice(null, null);
+  const of = (key: string) => FAMILIES.find((f) => f.key === key)!;
+  const metals = withFamily(nobody, of("metals"), false);
+  assert.deepEqual(writeChoice(metals), { in: "metals", only: null });
+  assert.deepEqual(writeChoice(withFamily(metals, of("banks"), false)), { in: "banks", only: null });
+  assert.deepEqual(writeChoice(withFamily(metals, of("banks"), true)), { in: "metals,banks", only: null });
+  assert.deepEqual(writeChoice(withFamily(metals, of("metals"), false)), { in: null, only: null });
+  // An industry found by search brings its family along, and a second click widens to all of it.
+  const steel = withIndustry(nobody, "Steel", false);
+  assert.deepEqual(writeChoice(steel), { in: "metals", only: "Steel" });
+  assert.deepEqual(writeChoice(withIndustry(steel, "Steel", false)), { in: "metals", only: null });
+  assert.deepEqual(writeChoice(withIndustry(readChoice("banks", null), "Steel", true)), { in: "banks,metals", only: "Steel" });
+  assert.deepEqual(writeChoice(withFamily(steel, of("banks"), false)), { in: "banks", only: null });
+  assert.equal(withIndustry(steel, "No such industry", false), steel);
 });
 
 test("the page is laid out by one family, or by several judged alike", () => {

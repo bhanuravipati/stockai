@@ -4,7 +4,7 @@
  */
 import { evaluateRow } from "./evaluator";
 import type { CompareOp, ScreenNode } from "./parser";
-import { getPeerColumn, type PeerColumnDef } from "@/lib/peer-columns";
+import { getPeerColumn, toChartValue, type PeerColumnDef } from "@/lib/peer-columns";
 import type { PeerMetrics } from "@/lib/yfinance";
 
 /** A company as the explorer holds it: its name, where it belongs, and the asked figures as saved. */
@@ -63,6 +63,20 @@ export function funnel(rows: PeerMetrics[], conditions: Condition[]): Step[] {
 export interface Picked { ranges: Record<string, [number, number]>; industries: string[] }
 export const NOTHING_PICKED: Picked = { ranges: {}, industries: [] };
 export const isPicked = (p: Picked) => p.industries.length > 0 || Object.keys(p.ranges).length > 0;
+
+/** A company without one of the figures is outside. */
+export function isInside(company: Explored, { ranges, industries }: Picked): boolean {
+  if (industries.length && !industries.includes(company.industry)) return false;
+  return Object.entries(ranges).every(([key, [low, high]]) => { const column = getPeerColumn(key)!; const v = toChartValue(column, company[column.key] as number | undefined); return v !== null && v >= low && v <= high; });
+}
+/**
+ * What is picked after a box was drawn: inside what was picked before, or, when nobody of those is in it, the box alone.
+ * Null when the box holds nobody, as picking no one would leave every chart empty.
+ */
+export function afterBox(companies: Explored[], picked: Picked, box: Picked["ranges"]): Picked | null {
+  const choices: Picked[] = [{ ...picked, ranges: { ...picked.ranges, ...box } }, { ranges: box, industries: [] }];
+  return choices.find((p) => companies.some((c) => isInside(c, p))) ?? null;
+}
 
 /** `peRatio:5~20,roce:15~40;Steel|Copper`, for the page's address. */
 export function writePicked({ ranges, industries }: Picked): string {

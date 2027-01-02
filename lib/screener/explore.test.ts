@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { compileScreen } from "./evaluator";
-import { conditionsOf, funnel, pack, readPicked, unpack, withValue, writePicked } from "./explore";
+import { afterBox, conditionsOf, funnel, pack, readPicked, unpack, withValue, writePicked, type Explored } from "./explore";
 import { metricsOf, readBoard, STARTER, writeBoard } from "./board";
 import { bins, grouped, scaleOf, standing, treemap } from "./shapes";
 
@@ -68,4 +68,21 @@ test("a treemap fills its space, each tile by its size", () => {
 test("standing among the others, and groups", () => {
   assert.deepEqual([standing(5, [1, 3, 5]), standing(1, [1, 3, 5]), standing(1, [1, 3, 5], true), standing(3, [3, 3, 3])], [1, 0, 1, 0.5]);
   assert.deepEqual(grouped([["a", 1], ["b", 5], ["a", 2]] as [string, number][], (x) => x[0], (x) => x[1]).map((g) => [g.name, g.size]), [["b", 5], ["a", 3]]);
+});
+
+test("a box never leaves the charts with nobody", () => {
+  const of = (symbol: string, industry: string, peRatio: number, roce?: number) => ({ symbol, name: symbol, sector: "S", industry, peRatio, roce }) as Explored;
+  // ROCE is saved as 0.2 for 20%.
+  const all = [of("A", "Steel", 10, 0.2), of("B", "Copper", 30, 0.3), of("C", "Steel", 50)];
+  const none = { ranges: {}, industries: [] };
+  const box = (low: number, high: number) => ({ peRatio: [low, high] as [number, number], roce: [0, 100] as [number, number] });
+  assert.deepEqual(afterBox(all, none, box(5, 15)), { ranges: box(5, 15), industries: [] });
+  assert.equal(afterBox(all, none, box(15, 20)), null);
+  // No ROCE, so C is not on that map and cannot be in the box.
+  assert.equal(afterBox(all, none, box(45, 55)), null);
+  // Inside an industry picked before, or, when only others are in the box, the box alone.
+  assert.deepEqual(afterBox(all, { ranges: {}, industries: ["Steel"] }, box(5, 35)), { ranges: box(5, 35), industries: ["Steel"] });
+  assert.deepEqual(afterBox(all, { ranges: {}, industries: ["Steel"] }, box(25, 35)), { ranges: box(25, 35), industries: [] });
+  // A second box on the same map takes the place of the first.
+  assert.deepEqual(afterBox(all, { ranges: box(5, 15), industries: [] }, box(25, 35)), { ranges: box(25, 35), industries: [] });
 });

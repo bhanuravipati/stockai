@@ -10,7 +10,8 @@ import { QueryEditor } from "@/components/screener/query-editor";
 import { ContextualHint } from "@/components/screener/contextual-hint";
 import { ReferenceChips } from "@/components/screener/reference-chips";
 import { ExploreView, type ExploreMode } from "@/components/screener/explore/explore-view";
-import { IndustryFilter } from "@/components/screener/industry-filter";
+import { IndustryFilter, useAbsent } from "@/components/screener/industry-filter";
+import { IndustryPicker } from "@/components/screener/industry-picker";
 import { ScreenResults } from "@/components/screener/screen-results";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AiChatPanel } from "@/components/screener/ai/ai-chat-panel";
@@ -28,6 +29,7 @@ import {
 import { analyseLink } from "@/lib/screener/analyse";
 import { choiceQuery, EVERYONE, leadOf, readChoice, withCondition, writeChoice, type Choice } from "@/lib/screener/families";
 import { resolvePeerColumns, SCREENER_BASE_COLUMN_KEYS, type PeerColumnDef } from "@/lib/peer-columns";
+import { cn } from "@/lib/utils";
 
 function parseColumnsParam(value: string | null): string[] {
   if (!value) return [];
@@ -81,6 +83,7 @@ export function ScreenEditorView() {
   const inParam = searchParams.get("in");
   const onlyParam = searchParams.get("only");
   const choice = useMemo(() => readChoice(inParam, onlyParam), [inParam, onlyParam]);
+  const absent = useAbsent(choice, executedMetricKeys);
   const defaultColumnKeys = useMemo(() => {
     const lead = leadOf(choice);
     return Array.from(new Set([...(lead ? ["marketCap", ...lead.watch] : SCREENER_BASE_COLUMN_KEYS), ...executedMetricKeys]));
@@ -141,7 +144,7 @@ export function ScreenEditorView() {
   /** Another industry has other companies and other figures that matter, so what was set in the charts goes. */
   function handleChoose(next: Choice) {
     const params = new URLSearchParams(window.location.search);
-    for (const key of ["cols", "sel", "co", "pins", "ask", "page", "x", "y", "size", "tint", "tall", "board"]) params.delete(key);
+    for (const key of ["cols", "sel", "co", "pins", "ask", "page", "x", "y", "size", "tint", "tall", "board", "zoom"]) params.delete(key);
     for (const [key, value] of Object.entries(writeChoice(next))) {
       if (value) params.set(key, value);
       else params.delete(key);
@@ -342,18 +345,21 @@ export function ScreenEditorView() {
 
     <div ref={results} className={view === "table" ? "mx-auto max-w-5xl scroll-mt-20 space-y-4 px-4 pb-10 md:px-6" : "mx-auto max-w-[100rem] scroll-mt-20 space-y-4 px-4 pb-10 md:px-6"}>
       {qParam && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        // Stays in view beside the charts, so another industry is one click away while looking at them.
+        <div className={cn("flex flex-wrap items-center gap-3", view !== "table" && "z-30 -mx-4 bg-background/95 px-4 py-2 backdrop-blur md:sticky md:top-16 md:-mx-6 md:px-6")}>
           <Tabs value={view} onValueChange={(v) => updateUrl({ view: v as string })}>
             <TabsList>
               {Object.entries(VIEWS).map(([key, label]) => <TabsTrigger key={key} value={key}>{label}</TabsTrigger>)}
             </TabsList>
           </Tabs>
-          <Button size="sm" variant="outline" nativeButton={false} render={<Link href={analyseLink({ q: qParam, ...writeChoice(choice), screen: screenId })} />}>
+          <IndustryPicker choice={choice} onChoose={handleChoose} />
+          <Button size="sm" variant="outline" className="sm:ml-auto" nativeButton={false} render={<Link href={analyseLink({ q: qParam, ...writeChoice(choice), screen: screenId })} />}>
             <MicroscopeIcon />
             Analyse these companies
           </Button>
         </div>
       )}
+      {qParam && view !== "table" && absent && <p role="status" className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs">{absent}</p>}
       {qParam && view !== "table" ? (
         <ExploreView key={choiceQuery(choice)} query={qParam} choice={choice} mode={view as ExploreMode} columns={columns} onQuery={handleSlide} />
       ) : (

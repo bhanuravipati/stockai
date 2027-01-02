@@ -145,7 +145,7 @@ function Stretch({ companies, chosen, open, onOpen }: ChartProps) {
       const on = !chosen || chosen.has(d.company.symbol);
       ctx.beginPath();
       ctx.arc(px(d.x), py(d.y), d.r, 0, 2 * Math.PI);
-      ctx.globalAlpha = on ? 0.6 : 0.08;
+      ctx.globalAlpha = on ? 0.6 : 0.2;
       ctx.fillStyle = ink.accent;
       ctx.fill();
       ctx.globalAlpha = 1;
@@ -163,8 +163,11 @@ function Stretch({ companies, chosen, open, onOpen }: ChartProps) {
     }
   }, [dots, xs, ys, chosen, open, hover]);
   const { ref, width, height } = useCanvas(draw);
-  /** The smallest under the pointer, as it lies on top. */
-  const under = ({ x, y }: { x: number; y: number }) => [...dots].reverse().find((d) => (!chosen || chosen.has(d.company.symbol)) && Math.hypot(LEFT + d.x * (width - LEFT - RIGHT) - x, TOP + (1 - d.y) * (height - TOP - BOTTOM) - y) < d.r + 4)?.company ?? null;
+  /** The smallest under the pointer, as it lies on top; a picked one before the others. */
+  const under = ({ x, y }: { x: number; y: number }) => {
+    const here = [...dots].reverse().filter((d) => Math.hypot(LEFT + d.x * (width - LEFT - RIGHT) - x, TOP + (1 - d.y) * (height - TOP - BOTTOM) - y) < d.r + 4);
+    return (here.find((d) => chosen?.has(d.company.symbol)) ?? here[0])?.company ?? null;
+  };
   const returns = figures(companies, RETURN);
   return (
     <div className="flex h-full min-h-0 flex-col gap-2">

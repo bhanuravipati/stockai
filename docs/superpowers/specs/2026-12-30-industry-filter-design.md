@@ -18,4 +18,6 @@
 
 **Link and saved screens.** `in=metals,banks&only=Steel|Copper`. Changing the industry clears what was set in the charts and keeps the query.
 
+**Beside the charts** (`components/screener/industry-picker.tsx`): the same choice in a small menu next to the tabs, which stays in view over the Explorer, My board and the 3D market. Searching finds a single industry, such as Steel, and brings its family along. One choice, two places: a second filter for the charts alone would disagree with the list. The rules of a click are `withFamily` and `withIndustry`.
+
 **Limits.** Yahoo decides which industry a company is in, and it is sometimes wrong. The query language still knows only `Sector`; Ask AI does not see the filter, though its query runs inside it.

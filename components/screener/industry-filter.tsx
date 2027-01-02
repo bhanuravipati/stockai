@@ -6,13 +6,22 @@ import { CheckIcon, PlusIcon } from "lucide-react";
 import { formatChartValue, getPeerColumn, type PeerColumnDef } from "@/lib/peer-columns";
 import { QUESTIONS, type Question } from "@/lib/screener/city";
 import type { FamilyWire } from "@/lib/screener/family-figures";
-import { FAMILIES, leadOf, SHARED, type Choice, type Family } from "@/lib/screener/families";
+import { FAMILIES, leadOf, SHARED, withFamily, withIndustry, type Choice, type Family } from "@/lib/screener/families";
 import { fetcher } from "@/lib/swr-fetcher";
 import { cn } from "@/lib/utils";
 
 /** A lower price for the same business is better, though P/B on its own may mean little. */
 const lowerIsBetter = (c: PeerColumnDef) => c.invert || (c.group === "Valuation" && c.format === "ratio");
 const count = (n: number) => n.toLocaleString("en-IN");
+
+/** Says which metrics asked about a chosen family does not have; null when all is well. */
+export function useAbsent(choice: Choice, used: string[]): string | null {
+  const { data } = useSWR<FamilyWire>("/api/companies/screen/industries", fetcher, { revalidateOnFocus: false });
+  return used.flatMap((key) => {
+    const without = choice.families.filter((f) => data?.families[f.key]?.silent.includes(key));
+    return without.length ? [`${without.map((f) => f.label).join(" and ")}: no ${getPeerColumn(key)!.label} there, so a condition on it leaves them out.`] : [];
+  }).join(" ") || null;
+}
 
 /** Which industry a screen looks at, and what matters in it. */
 export function IndustryFilter({ choice, used, onChoose, onCondition, onIdea }: {
@@ -26,30 +35,24 @@ export function IndustryFilter({ choice, used, onChoose, onCondition, onIdea }: 
   onIdea: (query: string) => void;
 }) {
   const { data } = useSWR<FamilyWire>("/api/companies/screen/industries", fetcher, { revalidateOnFocus: false });
-  const [several, setSeveral] = useState(choice.families.length > 1);
+  const [wanted, setSeveral] = useState(false);
   const { families, only } = choice;
+  /** The picker beside the charts may have chosen several too. */
+  const several = wanted || families.length > 1;
 
-  function pick(family: Family) {
-    const has = families.includes(family);
-    const next = several ? (has ? families.filter((f) => f !== family) : [...families, family]) : has && families.length === 1 ? [] : [family];
-    onChoose({ families: next, only: only.filter((name) => next.some((f) => f.industries.includes(name))) });
-  }
-  const narrow = (name: string) => onChoose({ families, only: only.includes(name) ? only.filter((o) => o !== name) : [...only, name] });
+  const pick = (family: Family) => onChoose(withFamily(choice, family, several));
+  const narrow = (name: string) => onChoose(withIndustry(choice, name, several));
 
   const inside = families.flatMap((f) => f.industries.filter((i) => data?.families[f.key]?.industries[i]).map((name) => ({ name, n: data!.families[f.key].industries[name] })));
   const lead = families.length === 1 ? families[0] : null;
   const ready = leadOf(choice)?.ideas ?? [];
-  /** Metrics asked about that a chosen family does not have, and which families these are. */
-  const absent = used.flatMap((key) => {
-    const without = families.filter((f) => data?.families[f.key]?.silent.includes(key));
-    return without.length ? [{ label: getPeerColumn(key)!.label, without: without.map((f) => f.label).join(" and ") }] : [];
-  });
+  const absent = useAbsent(choice, used);
 
   return (
     <section aria-label="Industry" className="space-y-3 rounded-lg border bg-card p-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-medium">Industry</h2>
-        <button type="button" aria-pressed={several} onClick={() => { if (several && families.length > 1) onChoose({ families: families.slice(0, 1), only: only.filter((o) => families[0].industries.includes(o)) }); setSeveral(!several); }} className={cn("inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs hover:bg-muted", several ? "bg-muted font-medium" : "text-muted-foreground")}>
+        <button type="button" aria-pressed={several} onClick={() => { if (families.length > 1) onChoose(withFamily(choice, families[0], false)); setSeveral(!several); }} className={cn("inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs hover:bg-muted", several ? "bg-muted font-medium" : "text-muted-foreground")}>
           {several && <CheckIcon className="size-3" />}Pick several
         </button>
       </div>
@@ -73,9 +76,9 @@ export function IndustryFilter({ choice, used, onChoose, onCondition, onIdea }: 
               {data && <Strip family={lead} data={data} used={used} onCondition={onCondition} />}
             </>
           ) : data && <SideBySide families={families} data={data} />}
-          {absent.length > 0 && (
+          {absent && (
             <p role="status" className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs">
-              {absent.map((a) => `${a.without}: no ${a.label} there, so a condition on it leaves them out.`).join(" ")}{ready.length > 0 && " The ready screens below fit."}
+              {absent}{ready.length > 0 && " The ready screens below fit."}
             </p>
           )}
           {ready.length > 0 && <Ready ideas={ready} onIdea={onIdea} />}

@@ -38,7 +38,7 @@ export function Heatmap({ companies, chosen, picked, onPick, open, onOpen, tintK
       }
       block.items.forEach((company, i) => {
         const t = block.tiles[i];
-        ctx.globalAlpha = !chosen || chosen.has(company.symbol) ? 1 : 0.14;
+        ctx.globalAlpha = !chosen || chosen.has(company.symbol) ? 1 : 0.28;
         ctx.fillStyle = tint.of(figure(company, column));
         ctx.fillRect(t.x + 0.5, t.y + 0.5, Math.max(0.5, t.w - 1), Math.max(0.5, t.h - 1));
         if (company.symbol === open) { ctx.lineWidth = 2; ctx.strokeStyle = ink.text; ctx.strokeRect(t.x + 1, t.y + 1, t.w - 2, t.h - 2); }

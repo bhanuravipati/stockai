@@ -63,7 +63,7 @@ export function Board({ charts, starter, onChange, inRanges, lineKeys, ...shared
 
   function picture({ kind, keys }: BoardChart) {
     switch (kind) {
-      case "map": return <MarketMap {...shared} xKey={keys[0]} yKey={keys[1]} sizeKey="marketCap" tintKey="return1y" />;
+      case "map": return <MarketMap {...shared} xKey={keys[0]} yKey={keys[1]} sizeKey="marketCap" tintKey="return1y" small />;
       case "spread": return <Spread {...shared} metricKey={keys[0]} />;
       case "top": return <TopCompanies {...shared} metricKey={keys[0]} />;
       case "industries": return <Industries {...shared} companies={inRanges} metricKey={keys[0]} />;

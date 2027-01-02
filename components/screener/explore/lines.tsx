@@ -34,7 +34,7 @@ export function Lines({ keys, companies, chosen, picked, onPick, open, onOpen }:
     ctx.lineWidth = 1.2;
     const many = lines.length > 300 ? 0.22 : lines.length > 80 ? 0.4 : 0.7;
     for (const l of lines) {
-      ctx.globalAlpha = !chosen ? many : chosen.has(l.company.symbol) ? Math.max(0.6, many) : 0.04;
+      ctx.globalAlpha = !chosen ? many : chosen.has(l.company.symbol) ? Math.max(0.6, many) : 0.08;
       ctx.strokeStyle = l.color;
       line(l.at);
     }
@@ -66,9 +66,12 @@ export function Lines({ keys, companies, chosen, picked, onPick, open, onOpen }:
     let [best, least]: [Explored | null, number] = [null, 14];
     for (const l of lines) {
       const [a, b] = [l.at[i], l.at[i + 1]];
-      if (a === null || b === null || (chosen && !chosen.has(l.company.symbol))) continue;
+      if (a === null || b === null) continue;
       const away = Math.abs(a + (b - a) * part - up(y)) * (height - TOP - BOTTOM);
-      if (away < least) [best, least] = [l.company, away];
+      if (away >= 14) continue;
+      // Those outside the pick can still be pointed at, but a picked one nearby is meant first.
+      const rank = chosen && !chosen.has(l.company.symbol) ? Math.min(away + 6, 13.9) : away;
+      if (rank < least) [best, least] = [l.company, rank];
     }
     return best;
   }

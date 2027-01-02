@@ -275,6 +275,20 @@ export function readChoice(families: string | null | undefined, only: string | n
 }
 export const writeChoice = ({ families, only }: Choice) => ({ in: families.map((f) => f.key).join(",") || null, only: only.join("|") || null });
 
+/** After a click on a family. One at a time, a second click on it lets everybody in again. */
+export function withFamily({ families, only }: Choice, family: Family, several: boolean): Choice {
+  const has = families.includes(family);
+  const next = several ? (has ? families.filter((f) => f !== family) : [...families, family]) : has && families.length === 1 ? [] : [family];
+  return { families: next, only: only.filter((name) => next.some((f) => f.industries.includes(name))) };
+}
+/** After a click on one industry: narrows a chosen family to it, or opens the family it belongs to. */
+export function withIndustry(choice: Choice, name: string, several: boolean): Choice {
+  const family = familyOf(name);
+  if (!family) return choice;
+  const { families, only } = choice.families.includes(family) ? choice : withFamily(choice, family, several);
+  return { families, only: only.includes(name) ? only.filter((o) => o !== name) : [...only, name] };
+}
+
 /** The same as part of a request. */
 export function choiceQuery(choice: Choice): string {
   return Object.entries(writeChoice(choice)).map(([key, value]) => (value ? `&${key}=${encodeURIComponent(value)}` : "")).join("");

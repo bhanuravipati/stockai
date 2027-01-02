@@ -126,10 +126,11 @@ export function ExploreView({ query, choice, mode, columns, onQuery }: {
   }
   const onPick = useCallback((next: Picked) => set({ sel: writePicked(next) }), [set]);
   const onOpen = useCallback((symbol: string | null) => set({ co: symbol }), [set]);
+  const onZoom = useCallback((zoom: string | null) => set({ zoom }), [set]);
   const find = (symbol: string | null) => pool.find((c) => c.symbol === symbol) ?? null;
 
   if (error && !data) return <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">{extractErrorMessage(error, "Failed to run screen")}</p>;
-  if (!data || needs.some((k) => !data.keys.includes(k))) return <div className="space-y-3"><Skeleton className="h-16" /><Skeleton className="h-[34rem]" /></div>;
+  if (!data || needs.some((k) => !data.keys.includes(k))) return <div className="space-y-3"><Skeleton className="h-16" /><Skeleton className="h-[34rem]" />{/* As tall as what comes, or the page would jump up when another industry is chosen. */}<div className="h-[60rem]" /></div>;
 
   const single = new Set(pool.map((c) => c.industry)).size < 2;
   const shared: ChartProps = { companies, chosen, picked, onPick, open, onOpen };
@@ -169,7 +170,7 @@ export function ExploreView({ query, choice, mode, columns, onQuery }: {
               {(picture === "map" || picture === "heat") && <MetricSelect label="Colour" value={tint} onChange={(k) => set({ tint: k })} />}
             </div>
             <div className="h-[30rem] shrink-0 lg:h-auto lg:min-h-[34rem] lg:flex-1">
-              {picture === "own" && lead ? <OwnPicture {...shared} own={lead.own} /> : picture === "heat" ? <Heatmap {...shared} tintKey={tint} /> : picture === "book" ? <BookYears {...shared} /> : picture === "lines" ? <Lines {...shared} keys={lineKeys} /> : <MarketMap {...shared} ghosts={moving ? ghosts : undefined} xKey={x} yKey={y} sizeKey={size} tintKey={tint} />}
+              {picture === "own" && lead ? <OwnPicture {...shared} own={lead.own} /> : picture === "heat" ? <Heatmap {...shared} tintKey={tint} /> : picture === "book" ? <BookYears {...shared} /> : picture === "lines" ? <Lines {...shared} keys={lineKeys} /> : <MarketMap {...shared} ghosts={moving ? ghosts : undefined} xKey={x} yKey={y} sizeKey={size} tintKey={tint} zoom={params.get("zoom")} onZoom={onZoom} />}
             </div>
           </section>
           <aside className="order-3 lg:col-span-2 xl:col-span-1">{panel}</aside>
@@ -180,7 +181,7 @@ export function ExploreView({ query, choice, mode, columns, onQuery }: {
           {mode === "board"
             ? <Board {...shared} starter={starter} lineKeys={lineKeys} charts={board} onChange={changeBoard} inRanges={inRanges} />
             : <World {...shared} world={world} trade={params.get("trade")} styleId={params.get("style")} mix={params.get("mix")} weighing={params.get("weigh") === "1"} off={params.get("off")} heightKey={tall} tintKey={tint} lens={lens} questions={questions} question={params.get("ask")} blockBy={choice.families.length > 1 ? "family" : narrowed ? "industry" : "sector"} measure={measure} set={set} />}
-          <aside className="space-y-3 xl:sticky xl:top-20">{panel}{filters}</aside>
+          <aside className="space-y-3 xl:sticky xl:top-32">{panel}{filters}</aside>
         </div>
       )}
 
@@ -188,6 +189,16 @@ export function ExploreView({ query, choice, mode, columns, onQuery }: {
         <h3 className="mb-3 text-sm font-medium">{shown.length > ROWS ? `The ${ROWS} largest of these ${shown.length.toLocaleString("en-IN")} companies` : "These companies"}</h3>
         <PeerComparisonTable companies={top} columns={columns} />
       </section>
+
+      {/* In sight whichever chart the group was picked in, as the list of what is picked is above them all. */}
+      {chosen && (
+        <div className="pointer-events-none sticky bottom-4 z-20 flex justify-center">
+          <div className="pointer-events-auto flex items-center gap-2 rounded-full border bg-popover py-1 pr-1 pl-4 text-xs text-popover-foreground shadow-lg">
+            <span className="tabular-nums">{shown.length.toLocaleString("en-IN")} of {companies.length.toLocaleString("en-IN")} selected</span>
+            <Button size="sm" variant="secondary" className="h-7 rounded-full text-xs" onClick={() => onPick(NOTHING_PICKED)}><XIcon className="size-3.5" />Clear selection</Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

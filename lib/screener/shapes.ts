@@ -30,7 +30,7 @@ export function scaleOf(values: number[], { ticks = 5, zero = false } = {}): Sca
   return { low, high, log, place, value, ticks: log ? logTicks(low, high, ticks) : linearTicks(low, high, ticks) };
 }
 
-function linearTicks(low: number, high: number, count: number): number[] {
+export function linearTicks(low: number, high: number, count: number): number[] {
   const rough = (high - low) / count;
   const size = 10 ** Math.floor(Math.log10(rough));
   const step = [1, 2, 5, 10].map((n) => n * size).find((s) => s >= rough)!;
@@ -38,7 +38,7 @@ function linearTicks(low: number, high: number, count: number): number[] {
   for (let i = Math.ceil(low / step); i * step <= high + step * 1e-9; i++) out.push(Number((i * step).toPrecision(12)));
   return out;
 }
-function logTicks(low: number, high: number, count: number): number[] {
+export function logTicks(low: number, high: number, count: number): number[] {
   const all: number[] = [];
   for (let power = Math.floor(Math.log10(low)); 10 ** power <= high; power++) for (const n of [1, 2, 5]) all.push(Number((n * 10 ** power).toPrecision(3)));
   const inside = all.filter((v) => v >= low && v <= high);
